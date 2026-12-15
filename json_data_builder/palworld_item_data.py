@@ -21,7 +21,7 @@ from palworld_text_util import TextTable
 # from config.name_map import RARITY_NAME_MAP
 
 # Define root input dir
-root_input_dir = r"_input/v1.0.1"
+root_input_dir = r"_input/v1.1.0"
 blueprint_dir = root_input_dir + r"/Blueprint"
 
 dataasset_dir = root_input_dir + r"/DataAsset"

@@ -149,10 +149,10 @@ class TextTable:
 
 
 if __name__ == "__main__":
-    mega_dict = load_datatable_json_tree("_input/v1.0.1/DataTable", AsUEObj=True)
+    mega_dict = load_datatable_json_tree("_input/v1.1.0/DataTable", AsUEObj=True)
 
     # Import localization
-    lionlocal = l10n_localization_importer("_input/v1.0.1/L10N")
+    lionlocal = l10n_localization_importer("_input/v1.1.0/L10N")
 
     # build alltext table.
     alltext = TextTable(lionlocal["en"])

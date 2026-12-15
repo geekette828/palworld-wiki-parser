@@ -1,6 +1,10 @@
 from palworld_building_data import build_full_building_data_json
 from palworld_item_data import build_full_item_data_json
+from palworld_pal_data import build_full_pal_data_json
+from palworld_game_setting_data import build_game_setting_data
 
 build_full_building_data_json()
 
 build_full_item_data_json()
+build_full_pal_data_json()
+build_game_setting_data()

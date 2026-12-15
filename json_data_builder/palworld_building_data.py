@@ -14,7 +14,7 @@ from palworld_data_load import (
 from palworld_text_util import TextTable
 
 # Define root input dir
-root_input_dir = r"_input/v1.0.1"
+root_input_dir = r"_input/v1.1.0"
 blueprint_dir = root_input_dir + r"/Blueprint"
 dataasset_dir = root_input_dir + r"/DataAsset"
 mega_dict = load_datatable_json_tree(root_input_dir + "/DataTable", AsUEObj=True)

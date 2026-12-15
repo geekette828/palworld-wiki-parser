@@ -43,18 +43,12 @@ public class AssetExporter
         // Submit AES keys BEFORE Mount() — Initialize() only reads pak/utoc
         // headers (works even when encrypted), but Mount() needs the keys
         // to decrypt the directory index and asset data.
-        // Submit AES keys BEFORE Mount() — Initialize() only reads pak/utoc
-        // headers (works even when encrypted), but Mount() needs the keys
-        // to decrypt the directory index and asset data.
         if (!string.IsNullOrEmpty(options.AesKey))
         {
             var mountedCount = await provider.SubmitKeyAsync(new FGuid(), new FAesKey(options.AesKey));
             if (options.DebugOut)
                 Debug.WriteLine($"[AES] main key mounted {mountedCount} vfs entries");
         }
-
-
-
 
         provider.MappingsContainer = Path.GetExtension(options.MappingsFile)
             .Equals(".jmap", StringComparison.OrdinalIgnoreCase)
@@ -93,6 +87,16 @@ public class AssetExporter
 
                 var subfolder = matchedPrefix.TrimEnd('/').Split('/').Last();
                 var relative = path[matchedPrefix.Length..].TrimStart('/');
+                var basePath = Path.Combine(
+                    options.OutputDir, subfolder,
+                    relative.Replace('/', Path.DirectorySeparatorChar));
+
+                // Collect every non-texture export so the whole package is
+                // written once, as a JSON array (list of dictionaries).
+                var jsonExports = new List<object>();
+
+                var textures = exports.OfType<UTexture2D>().ToArray();
+                var multipleTextures = textures.Length > 1;
 
                 foreach (var export in exports)
                 {
@@ -107,10 +111,15 @@ public class AssetExporter
 
                         var imageBytes = TextureEncoder.Encode(cTexture, ETextureFormat.Png, false, out var ext);
 
-                        // texture output path
-                        var texOutPath = Path.ChangeExtension(
-                            Path.Combine(options.OutputDir, subfolder, relative.Replace('/', Path.DirectorySeparatorChar)),
-                            $".{ext}");
+                        // If a package holds several textures, add the export
+                        // name so they don't overwrite each other.
+                        var texBase = multipleTextures
+                            ? Path.Combine(
+                                Path.GetDirectoryName(basePath)!,
+                                $"{Path.GetFileNameWithoutExtension(basePath)}_{export.Name}")
+                            : basePath;
+
+                        var texOutPath = Path.ChangeExtension(texBase, $".{ext}");
 
                         Directory.CreateDirectory(Path.GetDirectoryName(texOutPath)!);
                         File.WriteAllBytes(texOutPath, imageBytes);
@@ -119,16 +128,23 @@ public class AssetExporter
                     }
                     else
                     {
-                        // non-texture JSON export path
-                        var fullJson = JsonConvert.SerializeObject(export, jsonSettings);
-                        outPath = Path.ChangeExtension(
-                            Path.Combine(options.OutputDir, subfolder, relative.Replace('/', Path.DirectorySeparatorChar)),
-                            ".json");
-
-                        Directory.CreateDirectory(Path.GetDirectoryName(outPath)!);
-                        File.WriteAllText(outPath, fullJson);
+                        jsonExports.Add(export);
                     }
                 }
+
+                if (jsonExports.Count > 0)
+                {
+                    var jsonOutPath = Path.ChangeExtension(basePath, ".json");
+                    var fullJson = JsonConvert.SerializeObject(jsonExports, jsonSettings);
+
+                    Directory.CreateDirectory(Path.GetDirectoryName(jsonOutPath)!);
+                    File.WriteAllText(jsonOutPath, fullJson);
+
+                    outPath = jsonOutPath;
+                }
+
+                if (error is not null)
+                    failed++;
             }
             catch (Exception ex)
             {
@@ -139,22 +155,8 @@ public class AssetExporter
             progress?.Report(new ExportProgress(processed, total, failed, path, outPath, error));
         }
 
-
         return new ExportResult(processed, failed);
     }
-    //public ExportResult Run(
-    //    ExportOptions options,
-    //    Action<ExportProgress>? onProgress = null,
-    //    CancellationToken ct = default)
-    //{
-    //    var progress = onProgress is null
-    //        ? null
-    //        : new Progress<ExportProgress>(onProgress);
-
-    //    return RunAsync(options, progress, ct)
-    //        .GetAwaiter()
-    //        .GetResult();
-    //}
 
     public ExportResult Run(ExportOptions options)
     {

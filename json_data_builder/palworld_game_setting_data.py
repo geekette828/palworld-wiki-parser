@@ -14,7 +14,7 @@ from palworld_data_load import (
 from palworld_text_util import TextTable
 
 # Define root input dir
-root_input_dir = r"_input/v1.0.1"
+root_input_dir = r"_input/v1.1.0"
 blueprint_dir = root_input_dir + r"/Blueprint"
 mega_dict = load_datatable_json_tree(root_input_dir + "/DataTable", AsUEObj=True)
 
@@ -146,6 +146,17 @@ def check_technology(key, technology, strings):
 
 
 def build_game_setting_data():
+    allbuildings = mega_dict["MapObject"]["DT_BuildObjectDataTable"][0]
+    mapobjects = mega_dict["MapObject"]["DT_MapObjectMasterDataTable"][0]
+    mapobjectitemproduct = mega_dict["MapObject"]["DT_MapObjectItemProductDataTable"][0]
+    mapobjectassigndata = mega_dict["MapObject"]["DT_MapObjectAssignData"][0]
+    mapobjectfarmcrop = mega_dict["MapObject"]["DT_MapObjectFarmCrop"][0]
+    items = mega_dict["Item"]["DT_ItemDataTable"][0]
+    tech_unlocks = mega_dict["Technology"]["DT_TechnologyRecipeUnlock"][0]
+    building_icons = mega_dict["MapObject"]["DT_BuildObjectIconDataTable"][0]
+
+    game_settings = get_blueprint("BP_PalGameSetting", blueprint_dir)[1]
+
     target_bp = get_blueprint("BP_PalGameSetting", root_dir=blueprint_dir)
 
     new_rows = defaultdict(list)

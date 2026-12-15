@@ -24,6 +24,7 @@ PREFIXES = [
     "Pal/Content/Pal/DataAsset",
     "Pal/Content/L10N/",
     "Pal/Content/Pal/Texture",
+    "Pal/Content/Others/InventoryItemIcon",
 ]
 
 
