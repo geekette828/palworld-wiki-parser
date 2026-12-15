@@ -341,6 +341,9 @@ def build_game_setting_data():
             clinic = {}
             # Yeah, the blueprints are a total mess.
             for b in blueprint:
+                print(b)
+                if b.Properties is None:
+                    continue
                 if b.Type == assetpathclass:
                     if b.Properties.get("CropDataId"):
                         crop_data.append(

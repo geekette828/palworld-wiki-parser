@@ -353,6 +353,7 @@ def build_full_building_data_json():
             clinic = {}
             # Yeah, the blueprints are a total mess.
             for b in blueprint:
+                print(b.Type)
                 if b.Type == assetpathclass:
                     if b.Properties.get("CropDataId"):
                         crop_data.append(

@@ -8,7 +8,10 @@ using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse.UE4.Objects.Core.Misc; // for FGuid
 using CUE4Parse.UE4.Versions;
 using CUE4Parse_Conversion.Textures;
+using CUE4Parse_Conversion.Options;
+using ConversionOptions = CUE4Parse_Conversion.Options.ExportOptions;
 using Newtonsoft.Json;
+using Newtonsoft.Json.Linq;
 using SkiaSharp;
 using System.Diagnostics;
 
@@ -60,6 +63,11 @@ public class AssetExporter
         Directory.CreateDirectory(options.OutputDir);
 
         var jsonSettings = new JsonSerializerSettings { Formatting = Formatting.Indented };
+        var jsonSerializer = JsonSerializer.Create(jsonSettings);
+        var errorLog = new List<string>();
+
+        // CUE4Parse-Conversion's own options (not our ExportOptions record).
+        var conversionOptions = new ConversionOptions(textureFormat: ETextureFormat.Png);
 
         var matchingFiles = provider.Files
             .Where(kv => options.PackagePathPrefixes.Any(p =>
@@ -80,6 +88,8 @@ public class AssetExporter
             string? outPath = null;
             string? error = null;
 
+            var errors = new List<string>();
+
             try
             {
                 var package = provider.LoadPackage(path);
@@ -91,69 +101,96 @@ public class AssetExporter
                     options.OutputDir, subfolder,
                     relative.Replace('/', Path.DirectorySeparatorChar));
 
-                // Collect every non-texture export so the whole package is
-                // written once, as a JSON array (list of dictionaries).
-                var jsonExports = new List<object>();
+                // Every non-texture export (and any texture that fails to decode)
+                // goes into one JSON array per package (list of dictionaries).
+                var jsonExports = new JArray();
 
-                var textures = exports.OfType<UTexture2D>().ToArray();
-                var multipleTextures = textures.Length > 1;
+                var multipleTextures = exports.OfType<UTexture2D>().Count() > 1;
 
                 foreach (var export in exports)
                 {
                     if (export is UTexture2D texture)
                     {
-                        var cTexture = texture.Decode(); // CTexture?, not SKBitmap
-                        if (cTexture is null)
+                        try
                         {
-                            error = $"Failed to decode texture: {export.Name}";
+                            var cTexture = texture.Decode(conversionOptions); // CTexture?, not SKBitmap
+                            if (cTexture is null)
+                                throw new InvalidOperationException("Decode returned null");
+
+                            var imageBytes = TextureEncoder.Encode(cTexture, conversionOptions, out var ext);
+
+                            // If a package holds several textures, add the export
+                            // name so they don't overwrite each other.
+                            var texBase = multipleTextures
+                                ? Path.Combine(
+                                    Path.GetDirectoryName(basePath)!,
+                                    $"{Path.GetFileNameWithoutExtension(basePath)}_{export.Name}")
+                                : basePath;
+
+                            var texOutPath = Path.ChangeExtension(texBase, $".{ext}");
+
+                            Directory.CreateDirectory(Path.GetDirectoryName(texOutPath)!);
+                            File.WriteAllBytes(texOutPath, imageBytes);
+
+                            outPath = texOutPath;
                             continue;
                         }
-
-                        var imageBytes = TextureEncoder.Encode(cTexture, ETextureFormat.Png, false, out var ext);
-
-                        // If a package holds several textures, add the export
-                        // name so they don't overwrite each other.
-                        var texBase = multipleTextures
-                            ? Path.Combine(
-                                Path.GetDirectoryName(basePath)!,
-                                $"{Path.GetFileNameWithoutExtension(basePath)}_{export.Name}")
-                            : basePath;
-
-                        var texOutPath = Path.ChangeExtension(texBase, $".{ext}");
-
-                        Directory.CreateDirectory(Path.GetDirectoryName(texOutPath)!);
-                        File.WriteAllBytes(texOutPath, imageBytes);
-
-                        outPath = texOutPath;
+                        catch (Exception ex)
+                        {
+                            // Don't lose it: fall through and keep its metadata as JSON.
+                            errors.Add($"Texture {export.Name}: {ex.Message}");
+                        }
                     }
-                    else
+
+                    // Serialize each export on its own, so one bad export can't
+                    // wipe out the rest of the package.
+                    try
                     {
-                        jsonExports.Add(export);
+                        jsonExports.Add(JToken.FromObject(export, jsonSerializer));
+                    }
+                    catch (Exception ex)
+                    {
+                        errors.Add($"Export {export.Name} ({export.ExportType}): {ex.Message}");
+                        jsonExports.Add(new JObject
+                        {
+                            ["Type"] = export.ExportType,
+                            ["Name"] = export.Name,
+                            ["ExportError"] = ex.Message,
+                        });
                     }
                 }
 
                 if (jsonExports.Count > 0)
                 {
                     var jsonOutPath = Path.ChangeExtension(basePath, ".json");
-                    var fullJson = JsonConvert.SerializeObject(jsonExports, jsonSettings);
 
                     Directory.CreateDirectory(Path.GetDirectoryName(jsonOutPath)!);
-                    File.WriteAllText(jsonOutPath, fullJson);
+                    File.WriteAllText(jsonOutPath, jsonExports.ToString(Formatting.Indented));
 
                     outPath = jsonOutPath;
                 }
-
-                if (error is not null)
-                    failed++;
             }
             catch (Exception ex)
             {
+                errors.Add(ex.Message);
+            }
+
+            if (errors.Count > 0)
+            {
                 failed++;
-                error = ex.Message;
+                error = string.Join(" | ", errors);
+                errorLog.Add($"{path}\t{error}");
             }
 
             progress?.Report(new ExportProgress(processed, total, failed, path, outPath, error));
         }
+
+        // Full list of everything that went wrong, so nothing is lost in console scroll.
+        var errorLogPath = Path.Combine(options.OutputDir, "_export_errors.tsv");
+        if (errorLog.Count > 0)
+            File.WriteAllLines(errorLogPath, errorLog);
+        else if (File.Exists(errorLogPath))
+            File.Delete(errorLogPath);
 
         return new ExportResult(processed, failed);
     }
