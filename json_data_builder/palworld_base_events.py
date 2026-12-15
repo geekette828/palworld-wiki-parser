@@ -211,7 +211,7 @@ def create_recipe(key: str, value: UnrealObject, recipes: Dict[str, UnrealObject
     return newrecipe
 
 
-def build_full_item_data_json():
+def build_full_base_event_data_json():
     base_camp_san_events = mega_dict["BaseCamp"]["DT_BaseCampWorkerEventDataTable"][0]
 
     complete_item_json = {}
@@ -231,4 +231,4 @@ def build_full_item_data_json():
 
 
 if __name__ == "__main__":
-    build_full_item_data_json()
+    build_full_base_event_data_json()
