@@ -6,11 +6,7 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from config import constants
 from typing import List
 from utils.console_utils import force_utf8_stdout
-from builders.active_skill_infobox import (
-    build_all_active_skill_infobox_models,
-    ActiveSkillInfoboxModel,
-)
-
+from builders.active_skill_infobox import (build_all_active_skill_infobox_models, list_placeholder_named_skill_ids, ActiveSkillInfoboxModel)
 force_utf8_stdout()
 
 # Paths
@@ -27,9 +23,16 @@ def write_text(path: str, text: str) -> None:
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
 
+def _bool_param(value: object) -> str:
+    """Template:Active Skill switches on lowercase true/false."""
+    return "true" if value else "false"
+
 
 def render_active_skill_infobox(
-    model: ActiveSkillInfoboxModel, *, include_heading: bool = True
+    model: ActiveSkillInfoboxModel,
+    *,
+    include_heading: bool = True,
+    heading_suffix: str = "",
 ) -> str:
     if not model:
         return ""
@@ -40,12 +43,14 @@ def render_active_skill_infobox(
     ct = model.get("ct", "")
     power = model.get("power", "")
     rng = model.get("range", "")
-    fruit = "True" if model.get("fruit") else "False"
+    unique_to = ", ".join(model.get("unique_to") or [])
+    fruit = _bool_param(model.get("fruit"))
+    inherited = _bool_param(model.get("inherited"))
 
     lines: List[str] = []
 
     if include_heading:
-        lines.append(f"## {display_name}")
+        lines.append(f"## {display_name}{heading_suffix}")
 
     lines.extend(
         [
@@ -75,23 +80,35 @@ def render_active_skill_infobox(
         lines.append("|status = ")
         lines.append("|chance = ")
 
-    lines.extend(
-        [
-            f"|fruit = {fruit}",
-            "}}",
-            "",
-            "",
-        ]
-    )
+    lines.extend([
+        f"|uniqueto = {unique_to}",
+        f"|fruit = {fruit}",
+        f"|inherited = {inherited}",
+        "}}",
+        "",
+        "",
+    ])
 
     return "\n".join(lines)
 
 
 def build_all_active_skill_infoboxes_text() -> str:
     items = build_all_active_skill_infobox_models()
-    return "".join(
-        render_active_skill_infobox(model, include_heading=True) for _, model in items
-    )
+
+    # Several skills share a display name (different internal skills, different stats).
+    # Tag those headings with the internal id so they can be told apart.
+    name_counts: dict[str, int] = {}
+    for display_name, _ in items:
+        name_counts[display_name] = name_counts.get(display_name, 0) + 1
+
+    parts: List[str] = []
+    for display_name, model in items:
+        suffix = ""
+        if name_counts.get(display_name, 0) > 1:
+            suffix = f" ({model.get('skill_id', '')})"
+        parts.append(render_active_skill_infobox(model, include_heading=True, heading_suffix=suffix))
+
+    return "".join(parts)
 
 
 def main() -> None:
@@ -100,6 +117,10 @@ def main() -> None:
 
     print(f"🔄 Writing output file: {output_file}")
     write_text(output_file, text)
+
+    placeholders = list_placeholder_named_skill_ids()
+    if placeholders:
+        print(f"🛠️ Skipped {len(placeholders)} skill(s) with untranslated names: {', '.join(placeholders)}")
 
     line_count = text.count("\n") + (1 if text else 0)
     print(f"✅ Done. Wrote {line_count} lines.")
