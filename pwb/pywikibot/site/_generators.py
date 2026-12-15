@@ -1,4 +1,5 @@
 """Objects representing API generators to MediaWiki site."""
+
 #
 # (C) Pywikibot team, 2008-2025
 #
@@ -40,7 +41,6 @@ if typing.TYPE_CHECKING:
 
 
 class GeneratorsMixin:
-
     """API generators mixin to MediaWiki site."""
 
     if typing.TYPE_CHECKING:
@@ -77,8 +77,8 @@ class GeneratorsMixin:
         if not pageids:
             return
         if isinstance(pageids, str):
-            pageids = pageids.replace('|', ',')
-            pageids = pageids.split(',')
+            pageids = pageids.replace("|", ",")
+            pageids = pageids.split(",")
             pageids = [p.strip() for p in pageids]
 
         # Validate pageids.
@@ -90,17 +90,17 @@ class GeneratorsMixin:
 
             prio_queue = []
             next_prio = 0
-            params = {'pageids': batch}
-            rvgen = api.PropertyGenerator('info', site=self, parameters=params)
+            params = {"pageids": batch}
+            rvgen = api.PropertyGenerator("info", site=self, parameters=params)
 
             for pagedata in rvgen:
-                title = pagedata['title']
-                pageid = str(pagedata['pageid'])
+                title = pagedata["title"]
+                pageid = str(pagedata["pageid"])
                 page = pywikibot.Page(pywikibot.Link(title, source=self))
                 api.update_page(page, pagedata)
-                priority, page = heapq.heappushpop(prio_queue,
-                                                   (priority_dict[pageid],
-                                                    page))
+                priority, page = heapq.heappushpop(
+                    prio_queue, (priority_dict[pageid], page)
+                )
                 # Smallest priority matches expected one; yield early.
                 if priority == next_prio:
                     yield page
@@ -156,27 +156,27 @@ class GeneratorsMixin:
         :param quiet: If True (default), do not show the "Retrieving
             pages" message
         """
-        props = 'revisions|info|categoryinfo'
+        props = "revisions|info|categoryinfo"
         if templates:
-            props += '|templates'
+            props += "|templates"
         if langlinks:
-            props += '|langlinks'
+            props += "|langlinks"
         if pageprops:
-            props += '|pageprops'
+            props += "|pageprops"
         if categories:
-            props += '|categories'
+            props += "|categories"
 
         groupsize_ = min(groupsize or self.maxlimit, self.maxlimit)
         for batch in batched(pagelist, groupsize_):
             # Do not use p.pageid property as it will force page loading.
-            pageids = [str(p._pageid) for p in batch
-                       if hasattr(p, '_pageid') and p._pageid > 0]
+            pageids = [
+                str(p._pageid) for p in batch if hasattr(p, "_pageid") and p._pageid > 0
+            ]
             cache = {}
             # In case of duplicates, return the first entry.
             for priority, page in enumerate(batch):
                 try:
-                    cache.setdefault(page.title(with_section=False),
-                                     (priority, page))
+                    cache.setdefault(page.title(with_section=False), (priority, page))
                 except InvalidTitleError:
                     pywikibot.exception()
 
@@ -185,20 +185,19 @@ class GeneratorsMixin:
             rvgen = api.PropertyGenerator(props, site=self)
             rvgen.set_maximum_items(-1)  # suppress use of "rvlimit" parameter
 
-            if len(pageids) == len(batch) \
-               and len(set(pageids)) <= self.maxlimit:
+            if len(pageids) == len(batch) and len(set(pageids)) <= self.maxlimit:
                 # only use pageids if all pages have them
-                rvgen.request['pageids'] = set(pageids)
+                rvgen.request["pageids"] = set(pageids)
             else:
-                rvgen.request['titles'] = list(cache.keys())
-            rvgen.request['rvprop'] = self._rvprops(content=content)
+                rvgen.request["titles"] = list(cache.keys())
+            rvgen.request["rvprop"] = self._rvprops(content=content)
             if not quiet:
-                pywikibot.info(f'Retrieving {len(cache)} pages from {self}.')
+                pywikibot.info(f"Retrieving {len(cache)} pages from {self}.")
 
             for pagedata in rvgen:
-                pywikibot.debug(f'Preloading {pagedata}')
+                pywikibot.debug(f"Preloading {pagedata}")
                 try:
-                    if (pd_title := pagedata['title']) not in cache:
+                    if (pd_title := pagedata["title"]) not in cache:
                         # API always returns a "normalized" title which is
                         # usually the same as the canonical form returned by
                         # page.title(), but sometimes not (e.g.,
@@ -211,20 +210,23 @@ class GeneratorsMixin:
                                 cache[pd_title] = value
                                 break
                         else:
-                            pywikibot.warning('preloadpages: Query returned '
-                                              f'unexpected title {pd_title!r}')
+                            pywikibot.warning(
+                                "preloadpages: Query returned "
+                                f"unexpected title {pd_title!r}"
+                            )
                             continue
 
                 except KeyError:
-                    pywikibot.debug(f"No 'title' in {pagedata}\n"
-                                    f'{pageids=!s}\n'
-                                    f'titles={list(cache.keys())}')
+                    pywikibot.debug(
+                        f"No 'title' in {pagedata}\n"
+                        f"{pageids=!s}\n"
+                        f"titles={list(cache.keys())}"
+                    )
                     continue
 
-                priority, page = cache[pagedata['title']]
+                priority, page = cache[pagedata["title"]]
                 api.update_page(page, pagedata, rvgen.props)
-                priority, page = heapq.heappushpop(prio_queue,
-                                                   (priority, page))
+                priority, page = heapq.heappushpop(prio_queue, (priority, page))
                 # Smallest priority matches expected one; yield.
                 if priority == next_prio:
                     yield page
@@ -268,22 +270,30 @@ class GeneratorsMixin:
             type such as NoneType or bool
         """
         bltitle = page.title(with_section=False).encode(self.encoding())
-        blargs: dict[str, Any] = {'gbltitle': bltitle}
+        blargs: dict[str, Any] = {"gbltitle": bltitle}
         if filter_redirects is not None:
-            blargs['gblfilterredir'] = ('redirects' if filter_redirects
-                                        else 'nonredirects')
-        blgen = self._generator(api.PageGenerator, type_arg='backlinks',
-                                namespaces=namespaces, total=total,
-                                g_content=content, **blargs)
+            blargs["gblfilterredir"] = (
+                "redirects" if filter_redirects else "nonredirects"
+            )
+        blgen = self._generator(
+            api.PageGenerator,
+            type_arg="backlinks",
+            namespaces=namespaces,
+            total=total,
+            g_content=content,
+            **blargs,
+        )
         if follow_redirects:
             # links identified by MediaWiki as redirects may not really be,
             # so we have to check each "redirect" page and see if it
             # really redirects to this page
             # see fixed MediaWiki bug T9304
-            redirgen = self._generator(api.PageGenerator,
-                                       type_arg='backlinks',
-                                       gbltitle=bltitle,
-                                       gblfilterredir='redirects')
+            redirgen = self._generator(
+                api.PageGenerator,
+                type_arg="backlinks",
+                gbltitle=bltitle,
+                gblfilterredir="redirects",
+            )
             genlist = {None: blgen}
             for redir in redirgen:
                 if redir == page:
@@ -296,10 +306,11 @@ class GeneratorsMixin:
                     continue
                 if redir.getRedirectTarget() == page:
                     genlist[redir.title()] = self.pagebacklinks(
-                        redir, follow_redirects=True,
+                        redir,
+                        follow_redirects=True,
                         filter_redirects=filter_redirects,
                         namespaces=namespaces,
-                        content=content
+                        content=content,
                     )
             return itertools.chain(*genlist.values())
         return blgen
@@ -330,14 +341,20 @@ class GeneratorsMixin:
             type such as NoneType or bool
         """
         eiargs: dict[str, Any] = {
-            'geititle': page.title(with_section=False).encode(self.encoding()),
+            "geititle": page.title(with_section=False).encode(self.encoding()),
         }
         if filter_redirects is not None:
-            eiargs['geifilterredir'] = ('redirects' if filter_redirects
-                                        else 'nonredirects')
-        return self._generator(api.PageGenerator, type_arg='embeddedin',
-                               namespaces=namespaces, total=total,
-                               g_content=content, **eiargs)
+            eiargs["geifilterredir"] = (
+                "redirects" if filter_redirects else "nonredirects"
+            )
+        return self._generator(
+            api.PageGenerator,
+            type_arg="embeddedin",
+            namespaces=namespaces,
+            total=total,
+            g_content=content,
+            **eiargs,
+        )
 
     def page_redirects(
         self,
@@ -346,7 +363,7 @@ class GeneratorsMixin:
         filter_fragments: bool | None = None,
         namespaces: NamespaceArgType = None,
         total: int | None = None,
-        content: bool = False
+        content: bool = False,
     ) -> Iterable[pywikibot.Page]:
         """Iterale all redirects to the given page.
 
@@ -363,17 +380,23 @@ class GeneratorsMixin:
         :param content: load the current content of each redirect
         """
         rdargs: dict[str, Any] = {
-            'titles': page.title(with_section=False).encode(self.encoding()),
+            "titles": page.title(with_section=False).encode(self.encoding()),
         }
         if filter_fragments is not None:
-            rdargs['grdshow'] = ('' if filter_fragments else '!') + 'fragment'
-        return self._generator(api.PageGenerator, type_arg='redirects',
-                               namespaces=namespaces, total=total,
-                               g_content=content, **rdargs)
+            rdargs["grdshow"] = ("" if filter_fragments else "!") + "fragment"
+        return self._generator(
+            api.PageGenerator,
+            type_arg="redirects",
+            namespaces=namespaces,
+            total=total,
+            g_content=content,
+            **rdargs,
+        )
 
     def pagereferences(
         self,
-        page, *,
+        page,
+        *,
         follow_redirects: bool = False,
         filter_redirects: bool | None = None,
         with_template_inclusion: bool = True,
@@ -391,25 +414,40 @@ class GeneratorsMixin:
             type such as NoneType or bool
         """
         if only_template_inclusion:
-            return self.page_embeddedin(page,
-                                        filter_redirects=filter_redirects,
-                                        namespaces=namespaces, total=total,
-                                        content=content)
+            return self.page_embeddedin(
+                page,
+                filter_redirects=filter_redirects,
+                namespaces=namespaces,
+                total=total,
+                content=content,
+            )
         if not with_template_inclusion:
-            return self.pagebacklinks(page, follow_redirects=follow_redirects,
-                                      filter_redirects=filter_redirects,
-                                      namespaces=namespaces, total=total,
-                                      content=content)
+            return self.pagebacklinks(
+                page,
+                follow_redirects=follow_redirects,
+                filter_redirects=filter_redirects,
+                namespaces=namespaces,
+                total=total,
+                content=content,
+            )
         return itertools.islice(
             itertools.chain(
                 self.pagebacklinks(
-                    page, follow_redirects=follow_redirects,
+                    page,
+                    follow_redirects=follow_redirects,
                     filter_redirects=filter_redirects,
-                    namespaces=namespaces, content=content),
+                    namespaces=namespaces,
+                    content=content,
+                ),
                 self.page_embeddedin(
-                    page, filter_redirects=filter_redirects,
-                    namespaces=namespaces, content=content)
-            ), total)
+                    page,
+                    filter_redirects=filter_redirects,
+                    namespaces=namespaces,
+                    content=content,
+                ),
+            ),
+            total,
+        )
 
     def pagelinks(
         self,
@@ -437,15 +475,20 @@ class GeneratorsMixin:
             type such as NoneType or bool
         """
         plargs: dict[str, Any] = {}
-        if hasattr(page, '_pageid'):
-            plargs['pageids'] = str(page._pageid)
+        if hasattr(page, "_pageid"):
+            plargs["pageids"] = str(page._pageid)
         else:
             pltitle = page.title(with_section=False).encode(self.encoding())
-            plargs['titles'] = pltitle
-        return self._generator(api.PageGenerator, type_arg='links',
-                               namespaces=namespaces, total=total,
-                               g_content=content, redirects=follow_redirects,
-                               **plargs)
+            plargs["titles"] = pltitle
+        return self._generator(
+            api.PageGenerator,
+            type_arg="links",
+            namespaces=namespaces,
+            total=total,
+            g_content=content,
+            redirects=follow_redirects,
+            **plargs,
+        )
 
     def pagecategories(
         self,
@@ -475,39 +518,41 @@ class GeneratorsMixin:
             contained in the category
         """
         clargs: dict[str, Any] = {}
-        if hasattr(page, '_pageid'):
-            clargs['pageids'] = str(page._pageid)
+        if hasattr(page, "_pageid"):
+            clargs["pageids"] = str(page._pageid)
         else:
-            clargs['titles'] = page.title(
-                with_section=False).encode(self.encoding())
+            clargs["titles"] = page.title(with_section=False).encode(self.encoding())
 
         if with_sort_key:
-            page_dict = next(iter(self._generator(
-                api.PropertyGenerator,
-                type_arg='categories',
-                total=total,
-                clprop='sortkey',
-                **clargs)))
+            page_dict = next(
+                iter(
+                    self._generator(
+                        api.PropertyGenerator,
+                        type_arg="categories",
+                        total=total,
+                        clprop="sortkey",
+                        **clargs,
+                    )
+                )
+            )
             cats = (
-                pywikibot.Category(self,
-                                   cat_dict['title'],
-                                   sort_key=cat_dict['sortkeyprefix'] or None)
-                for cat_dict in page_dict.get('categories', [])
+                pywikibot.Category(
+                    self, cat_dict["title"], sort_key=cat_dict["sortkeyprefix"] or None
+                )
+                for cat_dict in page_dict.get("categories", [])
             )
             return self.preloadpages(cats) if content else cats
 
-        return self._generator(api.PageGenerator,
-                               type_arg='categories',
-                               total=total,
-                               g_content=content,
-                               **clargs)
+        return self._generator(
+            api.PageGenerator,
+            type_arg="categories",
+            total=total,
+            g_content=content,
+            **clargs,
+        )
 
     def pageimages(
-        self,
-        page: pywikibot.Page,
-        *,
-        total: int | None = None,
-        content: bool = False
+        self, page: pywikibot.Page, *, total: int | None = None, content: bool = False
     ) -> Iterable[pywikibot.Page]:
         """Iterate images used (not just linked) on the page.
 
@@ -519,9 +564,13 @@ class GeneratorsMixin:
 
         """
         imtitle = page.title(with_section=False).encode(self.encoding())
-        return self._generator(api.PageGenerator, type_arg='images',
-                               titles=imtitle, total=total,
-                               g_content=content)
+        return self._generator(
+            api.PageGenerator,
+            type_arg="images",
+            titles=imtitle,
+            total=total,
+            g_content=content,
+        )
 
     def pagetemplates(
         self,
@@ -552,9 +601,14 @@ class GeneratorsMixin:
             to namespace restriction
         """
         tltitle = page.title(with_section=False).encode(self.encoding())
-        return self._generator(api.PageGenerator, type_arg='templates',
-                               titles=tltitle, namespaces=namespaces,
-                               total=total, g_content=content)
+        return self._generator(
+            api.PageGenerator,
+            type_arg="templates",
+            titles=tltitle,
+            namespaces=namespaces,
+            total=total,
+            g_content=content,
+        )
 
     def categorymembers(
         self,
@@ -619,49 +673,48 @@ class GeneratorsMixin:
         """
         if category.namespace() != 14:
             raise TypeError(
-                f'categorymembers: non-Category page {category!r} specified')
+                f"categorymembers: non-Category page {category!r} specified"
+            )
 
         cmtitle = category.title(with_section=False).encode(self.encoding())
         cmargs: dict[str, Any] = {
-            'type_arg': 'categorymembers',
-            'gcmtitle': cmtitle,
-            'gcmprop': 'ids|title|sortkey'
+            "type_arg": "categorymembers",
+            "gcmtitle": cmtitle,
+            "gcmprop": "ids|title|sortkey",
         }
 
-        if sortby in ['sortkey', 'timestamp']:
-            cmargs['gcmsort'] = sortby
+        if sortby in ["sortkey", "timestamp"]:
+            cmargs["gcmsort"] = sortby
         elif sortby:
-            raise ValueError(
-                f'categorymembers: invalid sortby value {sortby!r}')
+            raise ValueError(f"categorymembers: invalid sortby value {sortby!r}")
 
         if starttime and endtime and starttime > endtime:
-            raise ValueError(
-                'categorymembers: starttime must be before endtime')
+            raise ValueError("categorymembers: starttime must be before endtime")
 
         if startprefix and endprefix and startprefix > endprefix:
-            raise ValueError(
-                'categorymembers: startprefix must be less than endprefix')
+            raise ValueError("categorymembers: startprefix must be less than endprefix")
 
         if isinstance(member_type, str):
             member_type = {member_type}
 
-        if member_type and sortby == 'timestamp':
+        if member_type and sortby == "timestamp":
             # Covert namespaces to a known type
             namespaces = set(self.namespaces.resolve(namespaces or []))
 
-            if 'page' in member_type:
+            if "page" in member_type:
                 excluded_namespaces = set()
 
-                if 'file' not in member_type:
+                if "file" not in member_type:
                     excluded_namespaces.add(6)
-                if 'subcat' not in member_type:
+                if "subcat" not in member_type:
                     excluded_namespaces.add(14)
 
                 if namespaces:
                     if excluded_namespaces.intersection(namespaces):
                         raise ValueError(
-                            f'incompatible namespaces {namespaces!r} and '
-                            f'member_type {member_type!r}')
+                            f"incompatible namespaces {namespaces!r} and "
+                            f"member_type {member_type!r}"
+                        )
                     # All excluded namespaces are not present in `namespaces`.
                 else:
                     # If the number of namespaces is greater than permitted by
@@ -673,61 +726,81 @@ class GeneratorsMixin:
                     excluded_namespaces.update([-1, -2])
                     namespaces = set(self.namespaces) - excluded_namespaces
             else:
-                if 'file' in member_type:
+                if "file" in member_type:
                     namespaces.add(6)
-                if 'subcat' in member_type:
+                if "subcat" in member_type:
                     namespaces.add(14)
 
             member_type = None
 
         if member_type:
-            cmargs['gcmtype'] = member_type
+            cmargs["gcmtype"] = member_type
 
         if reverse:
-            cmargs['gcmdir'] = 'desc'
+            cmargs["gcmdir"] = "desc"
             # API wants start/end params in opposite order if using descending
             # sort; we take care of this reversal for the user
             starttime, endtime = endtime, starttime
             startprefix, endprefix = endprefix, startprefix
 
-        if starttime and sortby == 'timestamp':
-            cmargs['gcmstart'] = starttime
+        if starttime and sortby == "timestamp":
+            cmargs["gcmstart"] = starttime
         elif starttime:
-            raise ValueError('categorymembers: '
-                             "invalid combination of 'sortby' and 'starttime'")
+            raise ValueError(
+                "categorymembers: invalid combination of 'sortby' and 'starttime'"
+            )
 
-        if endtime and sortby == 'timestamp':
-            cmargs['gcmend'] = endtime
+        if endtime and sortby == "timestamp":
+            cmargs["gcmend"] = endtime
         elif endtime:
-            raise ValueError('categorymembers: '
-                             "invalid combination of 'sortby' and 'endtime'")
+            raise ValueError(
+                "categorymembers: invalid combination of 'sortby' and 'endtime'"
+            )
 
-        if startprefix and sortby != 'timestamp':
-            cmargs['gcmstartsortkeyprefix'] = startprefix
+        if startprefix and sortby != "timestamp":
+            cmargs["gcmstartsortkeyprefix"] = startprefix
         elif startprefix:
-            raise ValueError('categorymembers: invalid combination of '
-                             "'sortby' and 'startprefix'")
+            raise ValueError(
+                "categorymembers: invalid combination of 'sortby' and 'startprefix'"
+            )
 
-        if endprefix and sortby != 'timestamp':
-            cmargs['gcmendsortkeyprefix'] = endprefix
+        if endprefix and sortby != "timestamp":
+            cmargs["gcmendsortkeyprefix"] = endprefix
         elif endprefix:
-            raise ValueError('categorymembers: '
-                             "invalid combination of 'sortby' and 'endprefix'")
+            raise ValueError(
+                "categorymembers: invalid combination of 'sortby' and 'endprefix'"
+            )
 
-        return self._generator(api.PageGenerator, namespaces=namespaces,
-                               total=total, g_content=content, **cmargs)
+        return self._generator(
+            api.PageGenerator,
+            namespaces=namespaces,
+            total=total,
+            g_content=content,
+            **cmargs,
+        )
 
     def _rvprops(self, content: bool = False) -> list[str]:
         """Setup rvprop items for loadrevisions and preloadpages.
 
         :return: rvprop items
         """
-        props = ['comment', 'contentmodel', 'flags', 'ids', 'parsedcomment',
-                 'sha1', 'size', 'tags', 'timestamp', 'user', 'userid']
+        props = [
+            "comment",
+            "contentmodel",
+            "flags",
+            "ids",
+            "parsedcomment",
+            "sha1",
+            "size",
+            "tags",
+            "timestamp",
+            "user",
+            "userid",
+        ]
         if content:
-            props.append('content')
-        if self.mw_version >= '1.32':
-            props.append('roles')
+            props.append("content")
+        if self.mw_version >= "1.32":
+            props.append("roles")
         return props
 
     def loadrevisions(
@@ -776,90 +849,88 @@ class GeneratorsMixin:
         """
         latest = all(val is None for val in kwargs.values())
 
-        revids = kwargs.get('revids')
-        startid = kwargs.get('startid')
-        starttime = kwargs.get('starttime')
-        endid = kwargs.get('endid')
-        endtime = kwargs.get('endtime')
-        rvdir = kwargs.get('rvdir')
-        user = kwargs.get('user')
-        step = kwargs.get('step')
+        revids = kwargs.get("revids")
+        startid = kwargs.get("startid")
+        starttime = kwargs.get("starttime")
+        endid = kwargs.get("endid")
+        endtime = kwargs.get("endtime")
+        rvdir = kwargs.get("rvdir")
+        user = kwargs.get("user")
+        step = kwargs.get("step")
 
         # check for invalid argument combinations
-        if (startid is not None or endid is not None) \
-           and (starttime is not None or endtime is not None):
+        if (startid is not None or endid is not None) and (
+            starttime is not None or endtime is not None
+        ):
             raise ValueError(
-                'loadrevisions: startid/endid combined with starttime/endtime')
+                "loadrevisions: startid/endid combined with starttime/endtime"
+            )
 
         if starttime is not None and endtime is not None:
             if rvdir and starttime >= endtime:
-                raise ValueError(
-                    'loadrevisions: starttime > endtime with rvdir=True')
+                raise ValueError("loadrevisions: starttime > endtime with rvdir=True")
 
             if not rvdir and endtime >= starttime:
-                raise ValueError(
-                    'loadrevisions: endtime > starttime with rvdir=False')
+                raise ValueError("loadrevisions: endtime > starttime with rvdir=False")
 
         if startid is not None and endid is not None:
             if rvdir and startid >= endid:
-                raise ValueError(
-                    'loadrevisions: startid > endid with rvdir=True')
+                raise ValueError("loadrevisions: startid > endid with rvdir=True")
             if not rvdir and endid >= startid:
-                raise ValueError(
-                    'loadrevisions: endid > startid with rvdir=False')
+                raise ValueError("loadrevisions: endid > startid with rvdir=False")
 
         rvargs: dict[str, Any] = {
-            'type_arg': 'info|revisions',
-            'rvprop': self._rvprops(content=content),
+            "type_arg": "info|revisions",
+            "rvprop": self._rvprops(content=content),
         }
 
         if content and section is not None:
-            rvargs['rvsection'] = str(section)
+            rvargs["rvsection"] = str(section)
 
         if revids is None:
             rvtitle = page.title(with_section=False).encode(self.encoding())
-            rvargs['titles'] = rvtitle
+            rvargs["titles"] = rvtitle
         else:
             if isinstance(revids, (int, str)):
                 ids = str(revids)
             else:
-                ids = '|'.join(str(r) for r in revids)
-            rvargs['revids'] = ids
+                ids = "|".join(str(r) for r in revids)
+            rvargs["revids"] = ids
 
         if rvdir:
-            rvargs['rvdir'] = 'newer'
+            rvargs["rvdir"] = "newer"
         elif rvdir is not None:
-            rvargs['rvdir'] = 'older'
+            rvargs["rvdir"] = "older"
 
         if startid:
-            rvargs['rvstartid'] = startid
+            rvargs["rvstartid"] = startid
         if endid:
-            rvargs['rvendid'] = endid
+            rvargs["rvendid"] = endid
         if starttime:
-            rvargs['rvstart'] = starttime
+            rvargs["rvstart"] = starttime
         if endtime:
-            rvargs['rvend'] = endtime
+            rvargs["rvend"] = endtime
 
         if user:
-            rvargs['rvuser'] = user
+            rvargs["rvuser"] = user
         else:
-            rvargs['rvexcludeuser'] = kwargs.get('excludeuser')
+            rvargs["rvexcludeuser"] = kwargs.get("excludeuser")
 
         # assemble API request
-        rvgen = self._generator(api.PropertyGenerator,
-                                total=kwargs.get('total'), **rvargs)
+        rvgen = self._generator(
+            api.PropertyGenerator, total=kwargs.get("total"), **rvargs
+        )
 
         if step:
             rvgen.set_query_increment = step
 
-        if latest or 'revids' in rvgen.request:
+        if latest or "revids" in rvgen.request:
             rvgen.set_maximum_items(-1)  # suppress use of rvlimit parameter
 
         for pagedata in rvgen:
-            if not self.sametitle(pagedata['title'],
-                                  page.title(with_section=False)):
-                raise InconsistentTitleError(page, pagedata['title'])
-            if 'missing' in pagedata:
+            if not self.sametitle(pagedata["title"], page.title(with_section=False)):
+                raise InconsistentTitleError(page, pagedata["title"])
+            if "missing" in pagedata:
                 raise NoPageError(page)
             api.update_page(page, pagedata, rvgen.props)
 
@@ -884,19 +955,21 @@ class GeneratorsMixin:
             title is empty but redirects to a site like [[en:]]
         """
         lltitle = page.title(with_section=False)
-        llquery = self._generator(api.PropertyGenerator,
-                                  type_arg='langlinks',
-                                  titles=lltitle.encode(self.encoding()),
-                                  total=total)
+        llquery = self._generator(
+            api.PropertyGenerator,
+            type_arg="langlinks",
+            titles=lltitle.encode(self.encoding()),
+            total=total,
+        )
         for pageitem in llquery:
-            if not self.sametitle(pageitem['title'], lltitle):
-                raise InconsistentTitleError(page, pageitem['title'])
-            if 'langlinks' not in pageitem:
+            if not self.sametitle(pageitem["title"], lltitle):
+                raise InconsistentTitleError(page, pageitem["title"])
+            if "langlinks" not in pageitem:
                 continue
-            for linkdata in pageitem['langlinks']:
-                link = pywikibot.Link.langlinkUnsafe(linkdata['lang'],
-                                                     linkdata['*'],
-                                                     source=self)
+            for linkdata in pageitem["langlinks"]:
+                link = pywikibot.Link.langlinkUnsafe(
+                    linkdata["lang"], linkdata["*"], source=self
+                )
                 if link.site.obsolete and not include_obsolete:
                     continue
 
@@ -914,21 +987,24 @@ class GeneratorsMixin:
         .. seealso:: :api:`Extlinks`
         """
         eltitle = page.title(with_section=False)
-        elquery = self._generator(api.PropertyGenerator, type_arg='extlinks',
-                                  titles=eltitle.encode(self.encoding()),
-                                  total=total)
+        elquery = self._generator(
+            api.PropertyGenerator,
+            type_arg="extlinks",
+            titles=eltitle.encode(self.encoding()),
+            total=total,
+        )
         for pageitem in elquery:
-            if not self.sametitle(pageitem['title'], eltitle):
-                raise InconsistentTitleError(page, pageitem['title'])
-            if 'extlinks' not in pageitem:
+            if not self.sametitle(pageitem["title"], eltitle):
+                raise InconsistentTitleError(page, pageitem["title"])
+            if "extlinks" not in pageitem:
                 continue
-            for linkdata in pageitem['extlinks']:
-                yield linkdata['*']
+            for linkdata in pageitem["extlinks"]:
+                yield linkdata["*"]
 
     def allpages(
         self,
-        start: str = '!',
-        prefix: str = '',
+        start: str = "!",
+        prefix: str = "",
         namespace: SingleNamespaceType = 0,
         filterredir: bool | None = None,
         filterlanglinks: bool | None = None,
@@ -970,38 +1046,45 @@ class GeneratorsMixin:
             namespace or *filterredir* parameter has an invalid type.
         """
         if filterredir not in (True, False, None):
-            raise TypeError('filterredir parameter must be True, False or '
-                            f'None, not {type(filterredir)}')
+            raise TypeError(
+                "filterredir parameter must be True, False or "
+                f"None, not {type(filterredir)}"
+            )
 
-        apgen = self._generator(api.PageGenerator, type_arg='allpages',
-                                namespaces=namespace,
-                                gapfrom=start, total=total,
-                                g_content=content)
+        apgen = self._generator(
+            api.PageGenerator,
+            type_arg="allpages",
+            namespaces=namespace,
+            gapfrom=start,
+            total=total,
+            g_content=content,
+        )
         if prefix:
-            apgen.request['gapprefix'] = prefix
+            apgen.request["gapprefix"] = prefix
         if filterredir is not None:
-            apgen.request['gapfilterredir'] = ('redirects' if filterredir else
-                                               'nonredirects')
+            apgen.request["gapfilterredir"] = (
+                "redirects" if filterredir else "nonredirects"
+            )
         if filterlanglinks is not None:
-            apgen.request['gapfilterlanglinks'] = ('withlanglinks'
-                                                   if filterlanglinks else
-                                                   'withoutlanglinks')
+            apgen.request["gapfilterlanglinks"] = (
+                "withlanglinks" if filterlanglinks else "withoutlanglinks"
+            )
         if isinstance(minsize, int):
-            apgen.request['gapminsize'] = str(minsize)
+            apgen.request["gapminsize"] = str(minsize)
         if isinstance(maxsize, int):
-            apgen.request['gapmaxsize'] = str(maxsize)
+            apgen.request["gapmaxsize"] = str(maxsize)
         if isinstance(protect_type, str):
-            apgen.request['gapprtype'] = protect_type
+            apgen.request["gapprtype"] = protect_type
             if isinstance(protect_level, str):
-                apgen.request['gapprlevel'] = protect_level
+                apgen.request["gapprlevel"] = protect_level
         if reverse:
-            apgen.request['gapdir'] = 'descending'
+            apgen.request["gapdir"] = "descending"
         return apgen
 
     def alllinks(
         self,
-        start: str = '',
-        prefix: str = '',
+        start: str = "",
+        prefix: str = "",
         namespace: SingleNamespaceType = 0,
         unique: bool = False,
         fromids: bool = False,
@@ -1054,41 +1137,43 @@ class GeneratorsMixin:
             than one namespace
         """
         if unique and fromids:
-            raise Error('alllinks: unique and fromids cannot both be True.')
-        algen = self._generator(api.ListGenerator, type_arg='alllinks',
-                                namespaces=namespace, total=total)
+            raise Error("alllinks: unique and fromids cannot both be True.")
+        algen = self._generator(
+            api.ListGenerator, type_arg="alllinks", namespaces=namespace, total=total
+        )
         if fromids:
-            algen.request['alprop'] = 'title|ids'
+            algen.request["alprop"] = "title|ids"
 
         # circumvent problems with unique and prefix due to T359425 and T359427
-        if self.mw_version < '1.43':
+        if self.mw_version < "1.43":
             if prefix:
-                algen.request['alprefix'] = prefix
-                prefix = ''  # don't break the loop later
+                algen.request["alprefix"] = prefix
+                prefix = ""  # don't break the loop later
             if start:
-                algen.request['alfrom'] = start
-            algen.request['alunique'] = unique
+                algen.request["alfrom"] = start
+            algen.request["alunique"] = unique
         else:
             if prefix:
-                algen.request['alfrom'] = prefix
+                algen.request["alfrom"] = prefix
             elif start:
-                algen.request['alfrom'] = start
+                algen.request["alfrom"] = start
             if unique:
                 algen = filter_unique(
-                    algen, key=lambda link: (link['title'], link['ns']))
+                    algen, key=lambda link: (link["title"], link["ns"])
+                )
 
         for link in algen:
-            p = pywikibot.Page(self, link['title'], link['ns'])
+            p = pywikibot.Page(self, link["title"], link["ns"])
             if prefix and p.title() > prefix:  # T359425, T359427
                 break
             if fromids:
-                p._fromid = link['fromid']  # type: ignore[attr-defined]
+                p._fromid = link["fromid"]  # type: ignore[attr-defined]
             yield p
 
     def allcategories(
         self,
-        start: str = '!',
-        prefix: str = '',
+        start: str = "!",
+        prefix: str = "",
         total: int | None = None,
         reverse: bool = False,
         content: bool = False,
@@ -1109,13 +1194,17 @@ class GeneratorsMixin:
             (default False); note that this means the contents of the category
             description page, not the pages that are members of the category
         """
-        acgen = self._generator(api.PageGenerator,
-                                type_arg='allcategories', gacfrom=start,
-                                total=total, g_content=content)
+        acgen = self._generator(
+            api.PageGenerator,
+            type_arg="allcategories",
+            gacfrom=start,
+            total=total,
+            g_content=content,
+        )
         if prefix:
-            acgen.request['gacprefix'] = prefix
+            acgen.request["gacprefix"] = prefix
         if reverse:
-            acgen.request['gacdir'] = 'descending'
+            acgen.request["gacdir"] = "descending"
         return acgen
 
     def botusers(
@@ -1129,20 +1218,20 @@ class GeneratorsMixin:
         the user is a member of at least 1 group, and will be a list of
         str; all the other values are str and should always be present.
         """
-        if not hasattr(self, '_bots'):
+        if not hasattr(self, "_bots"):
             self._bots: dict[str, dict[str, str | list[str]]] = {}
 
         if not self._bots:
-            for item in self.allusers(group='bot', total=total):
-                assert isinstance(item['name'], str)
-                self._bots.setdefault(item['name'], item)
+            for item in self.allusers(group="bot", total=total):
+                assert isinstance(item["name"], str)
+                self._bots.setdefault(item["name"], item)
 
         yield from self._bots.values()
 
     def allusers(
         self,
-        start: str = '!',
-        prefix: str = '',
+        start: str = "!",
+        prefix: str = "",
         group: str | None = None,
         total: int | None = None,
     ) -> Iterable[dict[str, str | list[str]]]:
@@ -1160,19 +1249,23 @@ class GeneratorsMixin:
         :param prefix: only iterate usernames starting with this substring
         :param group: only iterate users that are members of this group
         """
-        augen = self._generator(api.ListGenerator, type_arg='allusers',
-                                auprop='editcount|groups|registration',
-                                aufrom=start, total=total)
+        augen = self._generator(
+            api.ListGenerator,
+            type_arg="allusers",
+            auprop="editcount|groups|registration",
+            aufrom=start,
+            total=total,
+        )
         if prefix:
-            augen.request['auprefix'] = prefix
+            augen.request["auprefix"] = prefix
         if group:
-            augen.request['augroup'] = group
+            augen.request["augroup"] = group
         return augen
 
     def allimages(
         self,
-        start: str = '!',
-        prefix: str = '',
+        start: str = "!",
+        prefix: str = "",
         minsize: int | None = None,
         maxsize: int | None = None,
         reverse: bool = False,
@@ -1199,21 +1292,25 @@ class GeneratorsMixin:
             (default False); note that this means the content of the image
             description page, not the image itself
         """
-        aigen = self._generator(api.PageGenerator,
-                                type_arg='allimages', gaifrom=start,
-                                total=total, g_content=content)
+        aigen = self._generator(
+            api.PageGenerator,
+            type_arg="allimages",
+            gaifrom=start,
+            total=total,
+            g_content=content,
+        )
         if prefix:
-            aigen.request['gaiprefix'] = prefix
+            aigen.request["gaiprefix"] = prefix
         if isinstance(minsize, int):
-            aigen.request['gaiminsize'] = str(minsize)
+            aigen.request["gaiminsize"] = str(minsize)
         if isinstance(maxsize, int):
-            aigen.request['gaimaxsize'] = str(maxsize)
+            aigen.request["gaimaxsize"] = str(maxsize)
         if reverse:
-            aigen.request['gaidir'] = 'descending'
+            aigen.request["gaidir"] = "descending"
         if sha1:
-            aigen.request['gaisha1'] = sha1
+            aigen.request["gaisha1"] = sha1
         if sha1base36:
-            aigen.request['gaisha1base36'] = sha1base36
+            aigen.request["gaisha1base36"] = sha1base36
         return aigen
 
     def filearchive(
@@ -1241,16 +1338,19 @@ class GeneratorsMixin:
         """
         if start and end:
             self.assert_valid_iter_params(
-                'filearchive', start, end, reverse, is_ts=False)
-        fagen = self._generator(api.ListGenerator,
-                                type_arg='filearchive',
-                                fafrom=start,
-                                fato=end,
-                                total=total)
+                "filearchive", start, end, reverse, is_ts=False
+            )
+        fagen = self._generator(
+            api.ListGenerator,
+            type_arg="filearchive",
+            fafrom=start,
+            fato=end,
+            total=total,
+        )
         for k, v in kwargs.items():
-            fagen.request['fa' + k] = v
+            fagen.request["fa" + k] = v
         if reverse:
-            fagen.request['fadir'] = 'descending'
+            fagen.request["fadir"] = "descending"
         return fagen
 
     def blocks(
@@ -1287,31 +1387,40 @@ class GeneratorsMixin:
         :param total: total amount of block entries
         """
         if starttime and endtime:
-            self.assert_valid_iter_params('blocks', starttime, endtime,
-                                          reverse)
-        bkgen = self._generator(api.ListGenerator, type_arg='blocks',
-                                total=total)
-        bkgen.request['bkprop'] = ['id', 'user', 'by', 'timestamp', 'expiry',
-                                   'reason', 'range', 'flags', 'userid']
+            self.assert_valid_iter_params("blocks", starttime, endtime, reverse)
+        bkgen = self._generator(api.ListGenerator, type_arg="blocks", total=total)
+        bkgen.request["bkprop"] = [
+            "id",
+            "user",
+            "by",
+            "timestamp",
+            "expiry",
+            "reason",
+            "range",
+            "flags",
+            "userid",
+        ]
         if starttime:
-            bkgen.request['bkstart'] = starttime
+            bkgen.request["bkstart"] = starttime
         if endtime:
-            bkgen.request['bkend'] = endtime
+            bkgen.request["bkend"] = endtime
         if reverse:
-            bkgen.request['bkdir'] = 'newer'
+            bkgen.request["bkdir"] = "newer"
         if blockids:
-            bkgen.request['bkids'] = blockids
+            bkgen.request["bkids"] = blockids
         if users:
             if isinstance(users, str):
-                users = users.split('|')
+                users = users.split("|")
 
             # actual IPv6 addresses (anonymous users) are uppercase, but they
             # have never a :: in the username (so those are registered users)
-            users = [user.upper() if is_ip_address(user) and '::' not in user
-                     else user for user in users]
-            bkgen.request['bkusers'] = users
+            users = [
+                user.upper() if is_ip_address(user) and "::" not in user else user
+                for user in users
+            ]
+            bkgen.request["bkusers"] = users
         elif iprange:
-            bkgen.request['bkip'] = iprange
+            bkgen.request["bkip"] = iprange
         return bkgen
 
     def exturlusage(
@@ -1335,26 +1444,33 @@ class GeneratorsMixin:
                 default. Full list shown on Special:LinkSearch wikipage
         """
         if url is not None:
-            found_protocol, _, url = url.rpartition('://')
+            found_protocol, _, url = url.rpartition("://")
 
             # If url is * we make it None in order to search for every page
             # with any URL.
-            if url == '*':
+            if url == "*":
                 url = None
 
             if found_protocol:
                 if protocol and protocol != found_protocol:
-                    raise ValueError('Protocol was specified, but a different '
-                                     'one was found in searched url')
+                    raise ValueError(
+                        "Protocol was specified, but a different "
+                        "one was found in searched url"
+                    )
                 protocol = found_protocol
 
         if not protocol:
-            protocol = 'http'
+            protocol = "http"
 
-        return self._generator(api.PageGenerator, type_arg='exturlusage',
-                               geuquery=url, geuprotocol=protocol,
-                               namespaces=namespaces,
-                               total=total, g_content=content)
+        return self._generator(
+            api.PageGenerator,
+            type_arg="exturlusage",
+            geuquery=url,
+            geuprotocol=protocol,
+            namespaces=namespaces,
+            total=total,
+            g_content=content,
+        )
 
     def imageusage(
         self,
@@ -1383,13 +1499,17 @@ class GeneratorsMixin:
         :raises TypeError: a namespace identifier has an inappropriate
             type such as NoneType or bool
         """
-        iuargs = {'giutitle': image.title(with_section=False)}
+        iuargs = {"giutitle": image.title(with_section=False)}
         if filterredir is not None:
-            iuargs['giufilterredir'] = ('redirects' if filterredir else
-                                        'nonredirects')
-        return self._generator(api.PageGenerator, type_arg='imageusage',
-                               namespaces=namespaces,
-                               total=total, g_content=content, **iuargs)
+            iuargs["giufilterredir"] = "redirects" if filterredir else "nonredirects"
+        return self._generator(
+            api.PageGenerator,
+            type_arg="imageusage",
+            namespaces=namespaces,
+            total=total,
+            g_content=content,
+            **iuargs,
+        )
 
     def logevents(
         self,
@@ -1432,26 +1552,27 @@ class GeneratorsMixin:
             type such as bool, or an iterable with more than one namespace
         """
         if start and end:
-            self.assert_valid_iter_params('logevents', start, end, reverse)
+            self.assert_valid_iter_params("logevents", start, end, reverse)
 
-        legen = self._generator(api.LogEntryListGenerator, type_arg=logtype,
-                                total=total)
+        legen = self._generator(
+            api.LogEntryListGenerator, type_arg=logtype, total=total
+        )
         if logtype is not None:
-            legen.request['letype'] = logtype
+            legen.request["letype"] = logtype
         if user is not None:
-            legen.request['leuser'] = user
+            legen.request["leuser"] = user
         if page is not None:
-            legen.request['letitle'] = page
+            legen.request["letitle"] = page
         if start is not None:
-            legen.request['lestart'] = start
+            legen.request["lestart"] = start
         if end is not None:
-            legen.request['leend'] = end
+            legen.request["leend"] = end
         if reverse:
-            legen.request['ledir'] = 'newer'
+            legen.request["ledir"] = "newer"
         if namespace is not None:
             legen.set_namespace(namespace)
         if tag:
-            legen.request['letag'] = tag
+            legen.request["letag"] = tag
 
         return legen
 
@@ -1512,41 +1633,45 @@ class GeneratorsMixin:
             type such as NoneType or bool
         """
         if start and end:
-            self.assert_valid_iter_params('recentchanges', start, end, reverse)
+            self.assert_valid_iter_params("recentchanges", start, end, reverse)
 
-        rcgen = self._generator(api.ListGenerator, type_arg='recentchanges',
-                                rcprop='user|comment|timestamp|title|ids'
-                                       '|sizes|redirect|loginfo|flags|tags',
-                                namespaces=namespaces,
-                                total=total, rctoponly=top_only)
+        rcgen = self._generator(
+            api.ListGenerator,
+            type_arg="recentchanges",
+            rcprop="user|comment|timestamp|title|ids|sizes|redirect|loginfo|flags|tags",
+            namespaces=namespaces,
+            total=total,
+            rctoponly=top_only,
+        )
         if start is not None:
-            rcgen.request['rcstart'] = start
+            rcgen.request["rcstart"] = start
         if end is not None:
-            rcgen.request['rcend'] = end
+            rcgen.request["rcend"] = end
         if reverse:
-            rcgen.request['rcdir'] = 'newer'
+            rcgen.request["rcdir"] = "newer"
         if changetype:
-            rcgen.request['rctype'] = changetype
+            rcgen.request["rctype"] = changetype
         if page:
-            rcgen.request['rctitle'] = page
-        filters = {'minor': minor,
-                   'bot': bot,
-                   'anon': anon,
-                   'redirect': redirect,
-                   }
+            rcgen.request["rctitle"] = page
+        filters = {
+            "minor": minor,
+            "bot": bot,
+            "anon": anon,
+            "redirect": redirect,
+        }
         if patrolled is not None and (
-                self.has_right('patrol') or self.has_right('patrolmarks')):
-            rcgen.request['rcprop'] += ['patrolled']
-            filters['patrolled'] = patrolled
-        rcgen.request['rcshow'] = api.OptionSet(self, 'recentchanges', 'show',
-                                                filters)
+            self.has_right("patrol") or self.has_right("patrolmarks")
+        ):
+            rcgen.request["rcprop"] += ["patrolled"]
+            filters["patrolled"] = patrolled
+        rcgen.request["rcshow"] = api.OptionSet(self, "recentchanges", "show", filters)
 
         if user:
-            rcgen.request['rcuser'] = user
+            rcgen.request["rcuser"] = user
 
         if excludeuser:
-            rcgen.request['rcexcludeuser'] = excludeuser
-        rcgen.request['rctag'] = tag
+            rcgen.request["rcexcludeuser"] = excludeuser
+        rcgen.request["rctag"] = tag
         return rcgen
 
     def search(
@@ -1554,15 +1679,23 @@ class GeneratorsMixin:
         searchstring: str,
         *,
         namespaces: NamespaceArgType = None,
-        where: typing.Literal['text', 'title', 'nearmatch'] | None = None,
+        where: typing.Literal["text", "title", "nearmatch"] | None = None,
         total: int | None = None,
         content: bool = False,
         sort: typing.Literal[
-            'create_timestamp_asc', 'create_timestamp_desc',
-            'incoming_links_asc', 'incoming_links_desc', 'just_match',
-            'last_edit_asc', 'last_edit_desc', 'none', 'random', 'relevance',
-            'user_random'
-        ] | None = 'relevance',
+            "create_timestamp_asc",
+            "create_timestamp_desc",
+            "incoming_links_asc",
+            "incoming_links_desc",
+            "just_match",
+            "last_edit_asc",
+            "last_edit_desc",
+            "none",
+            "random",
+            "relevance",
+            "user_random",
+        ]
+        | None = "relevance",
     ) -> Iterable[pywikibot.Page]:
         """Iterate Pages that contain the searchstring.
 
@@ -1601,17 +1734,21 @@ class GeneratorsMixin:
         if not namespaces and namespaces != 0:
             namespaces = [ns_id for ns_id in self.namespaces if ns_id >= 0]
         parameters = {
-            'gsrsearch': searchstring,
-            'gsrwhat': where,
+            "gsrsearch": searchstring,
+            "gsrwhat": where,
         }
         if sort is None:
-            sort = 'none'
-        if sort != 'relevance':
-            parameters['gsrsort'] = sort
-        srgen = self._generator(api.PageGenerator, type_arg='search',
-                                namespaces=namespaces,
-                                total=total, g_content=content,
-                                parameters=parameters)
+            sort = "none"
+        if sort != "relevance":
+            parameters["gsrsort"] = sort
+        srgen = self._generator(
+            api.PageGenerator,
+            type_arg="search",
+            namespaces=namespaces,
+            total=total,
+            g_content=content,
+            parameters=parameters,
+        )
         return srgen
 
     def usercontribs(
@@ -1653,29 +1790,32 @@ class GeneratorsMixin:
             type such as NoneType or bool
         """
         if not (user or userprefix):
-            raise Error(
-                'usercontribs: either user or userprefix must be non-empty')
+            raise Error("usercontribs: either user or userprefix must be non-empty")
 
         if start and end:
-            self.assert_valid_iter_params('usercontribs', start, end, reverse)
+            self.assert_valid_iter_params("usercontribs", start, end, reverse)
 
-        ucgen = self._generator(api.ListGenerator, type_arg='usercontribs',
-                                ucprop='ids|title|timestamp|comment|flags',
-                                namespaces=namespaces,
-                                total=total, uctoponly=top_only)
+        ucgen = self._generator(
+            api.ListGenerator,
+            type_arg="usercontribs",
+            ucprop="ids|title|timestamp|comment|flags",
+            namespaces=namespaces,
+            total=total,
+            uctoponly=top_only,
+        )
         if user:
-            ucgen.request['ucuser'] = user
+            ucgen.request["ucuser"] = user
         if userprefix:
-            ucgen.request['ucuserprefix'] = userprefix
+            ucgen.request["ucuserprefix"] = userprefix
         if start is not None:
-            ucgen.request['ucstart'] = str(start)
+            ucgen.request["ucstart"] = str(start)
         if end is not None:
-            ucgen.request['ucend'] = str(end)
+            ucgen.request["ucend"] = str(end)
         if reverse:
-            ucgen.request['ucdir'] = 'newer'
-        option_set = api.OptionSet(self, 'usercontribs', 'show')
-        option_set['minor'] = minor
-        ucgen.request['ucshow'] = option_set
+            ucgen.request["ucdir"] = "newer"
+        option_set = api.OptionSet(self, "usercontribs", "show")
+        option_set["minor"] = minor
+        ucgen.request["ucshow"] = option_set
         return ucgen
 
     def watchlist_revs(
@@ -1710,23 +1850,25 @@ class GeneratorsMixin:
             type such as NoneType or bool
         """
         if start and end:
-            self.assert_valid_iter_params(
-                'watchlist_revs', start, end, reverse)
+            self.assert_valid_iter_params("watchlist_revs", start, end, reverse)
 
         wlgen = self._generator(
-            api.ListGenerator, type_arg='watchlist',
-            wlprop='user|comment|timestamp|title|ids|flags',
-            wlallrev='', namespaces=namespaces, total=total)
+            api.ListGenerator,
+            type_arg="watchlist",
+            wlprop="user|comment|timestamp|title|ids|flags",
+            wlallrev="",
+            namespaces=namespaces,
+            total=total,
+        )
         # TODO: allow users to ask for "patrol" as well?
         if start is not None:
-            wlgen.request['wlstart'] = start
+            wlgen.request["wlstart"] = start
         if end is not None:
-            wlgen.request['wlend'] = end
+            wlgen.request["wlend"] = end
         if reverse:
-            wlgen.request['wldir'] = 'newer'
-        filters = {'minor': minor, 'bot': bot, 'anon': anon}
-        wlgen.request['wlshow'] = api.OptionSet(self, 'watchlist', 'show',
-                                                filters)
+            wlgen.request["wldir"] = "newer"
+        filters = {"minor": minor, "bot": bot, "anon": anon}
+        wlgen.request["wlshow"] = api.OptionSet(self, "watchlist", "show", filters)
         return wlgen
 
     def _check_view_deleted(self, msg_prefix: str, prop: list[str]) -> None:
@@ -1736,15 +1878,16 @@ class GeneratorsMixin:
         :param prop: Requested props to check
         :raises UserRightsError: user cannot view a requested prop
         """
-        err = f'{msg_prefix}: User:{self.user()} not authorized to view '
-        if not self.has_right('deletedhistory'):
-            if self.mw_version < '1.34':
-                raise UserRightsError(err + 'deleted revisions.')
-            if 'comment' in prop or 'parsedcomment' in prop:
-                raise UserRightsError(err + 'comments of deleted revisions.')
-        if ('content' in prop and not (self.has_right('deletedtext')
-                                       or self.has_right('undelete'))):
-            raise UserRightsError(err + 'deleted content.')
+        err = f"{msg_prefix}: User:{self.user()} not authorized to view "
+        if not self.has_right("deletedhistory"):
+            if self.mw_version < "1.34":
+                raise UserRightsError(err + "deleted revisions.")
+            if "comment" in prop or "parsedcomment" in prop:
+                raise UserRightsError(err + "comments of deleted revisions.")
+        if "content" in prop and not (
+            self.has_right("deletedtext") or self.has_right("undelete")
+        ):
+            raise UserRightsError(err + "deleted content.")
 
     def deletedrevs(
         self,
@@ -1788,40 +1931,44 @@ class GeneratorsMixin:
             comment, flags and timestamp
         """
         # set default properties
-        prop = kwargs.pop('prop',
-                          ['ids', 'user', 'comment', 'flags', 'timestamp'])
+        prop = kwargs.pop("prop", ["ids", "user", "comment", "flags", "timestamp"])
         if isinstance(prop, str):
-            prop = prop.split('|')
+            prop = prop.split("|")
         if content:
-            prop.append('content')
+            prop.append("content")
 
         if start and end:
-            self.assert_valid_iter_params('deletedrevs', start, end, reverse)
+            self.assert_valid_iter_params("deletedrevs", start, end, reverse)
 
-        self._check_view_deleted('deletedrevs', prop)
+        self._check_view_deleted("deletedrevs", prop)
 
-        revids = kwargs.pop('revids', None)
+        revids = kwargs.pop("revids", None)
         if not bool(titles) ^ (revids is not None):
-            raise Error('deletedrevs: either "titles" or "revids" parameter '
-                        'must be given.')
+            raise Error(
+                'deletedrevs: either "titles" or "revids" parameter must be given.'
+            )
 
-        gen = self._generator(api.PropertyGenerator,
-                              type_arg='deletedrevisions',
-                              titles=titles, revids=revids, total=total)
+        gen = self._generator(
+            api.PropertyGenerator,
+            type_arg="deletedrevisions",
+            titles=titles,
+            revids=revids,
+            total=total,
+        )
 
-        gen.request['drvstart'] = start
-        gen.request['drvend'] = end
-        gen.request['drvprop'] = prop
+        gen.request["drvstart"] = start
+        gen.request["drvend"] = end
+        gen.request["drvprop"] = prop
         if reverse:
-            gen.request['drvdir'] = 'newer'
+            gen.request["drvdir"] = "newer"
 
         # handle other parameters like user
         for k, v in kwargs.items():
-            gen.request['drv' + k] = v
+            gen.request["drv" + k] = v
 
         for data in gen:
             with suppress(KeyError):
-                data['revisions'] = data.pop('deletedrevisions')
+                data["revisions"] = data.pop("deletedrevisions")
                 yield data
 
     def alldeletedrevisions(
@@ -1857,28 +2004,29 @@ class GeneratorsMixin:
             ``ids``, ``timestamp``, ``flags``, ``user``, and ``comment``
             (if the bot has the right to view).
         """
-        if 'start' in kwargs and 'end' in kwargs:
-            self.assert_valid_iter_params('alldeletedrevisions',
-                                          kwargs['start'],
-                                          kwargs['end'],
-                                          reverse)
-        prop = kwargs.pop('prop', [])
-        parameters = {'adr' + k: v for k, v in kwargs.items()}
+        if "start" in kwargs and "end" in kwargs:
+            self.assert_valid_iter_params(
+                "alldeletedrevisions", kwargs["start"], kwargs["end"], reverse
+            )
+        prop = kwargs.pop("prop", [])
+        parameters = {"adr" + k: v for k, v in kwargs.items()}
         if not prop:
-            prop = ['ids', 'timestamp', 'flags', 'user']
-            if self.has_right('deletedhistory'):
-                prop.append('comment')
+            prop = ["ids", "timestamp", "flags", "user"]
+            if self.has_right("deletedhistory"):
+                prop.append("comment")
         if content:
-            prop.append('content')
-        self._check_view_deleted('alldeletedrevisions', prop)
-        parameters['adrprop'] = prop
+            prop.append("content")
+        self._check_view_deleted("alldeletedrevisions", prop)
+        parameters["adrprop"] = prop
         if reverse:
-            parameters['adrdir'] = 'newer'
-        yield from self._generator(api.ListGenerator,
-                                   type_arg='alldeletedrevisions',
-                                   namespaces=namespaces,
-                                   total=total,
-                                   parameters=parameters)
+            parameters["adrdir"] = "newer"
+        yield from self._generator(
+            api.ListGenerator,
+            type_arg="alldeletedrevisions",
+            namespaces=namespaces,
+            total=total,
+            parameters=parameters,
+        )
 
     def users(
         self,
@@ -1890,11 +2038,18 @@ class GeneratorsMixin:
 
         :param usernames: a list of user names
         """
-        usprop = ['blockinfo', 'gender', 'groups', 'editcount', 'registration',
-                  'rights', 'emailable']
+        usprop = [
+            "blockinfo",
+            "gender",
+            "groups",
+            "editcount",
+            "registration",
+            "rights",
+            "emailable",
+        ]
         usgen = api.ListGenerator(
-            'users', site=self, parameters={
-                'ususers': usernames, 'usprop': usprop})
+            "users", site=self, parameters={"ususers": usernames, "usprop": usprop}
+        )
         return usgen
 
     def randompages(
@@ -1926,29 +2081,35 @@ class GeneratorsMixin:
             type such as NoneType or bool
         :raises TypeError: unsupported redirects parameter
         """
-        mapping = {False: None, True: 'redirects', None: 'all'}
+        mapping = {False: None, True: "redirects", None: "all"}
         if redirects not in mapping:
-            raise TypeError(f"Invalid type for 'redirects' parameter: "
-                            f'{type(redirects).__name__}({redirects})')
+            raise TypeError(
+                f"Invalid type for 'redirects' parameter: "
+                f"{type(redirects).__name__}({redirects})"
+            )
         redirects_ = mapping[redirects]
         params = {}
         if redirects_ is not None:
-            params['grnfilterredir'] = redirects_
-        return self._generator(api.PageGenerator, type_arg='random',
-                               namespaces=namespaces, total=total,
-                               g_content=content, **params)
+            params["grnfilterredir"] = redirects_
+        return self._generator(
+            api.PageGenerator,
+            type_arg="random",
+            namespaces=namespaces,
+            total=total,
+            g_content=content,
+            **params,
+        )
 
     _patrol_errors = {
-        'nosuchrcid': 'There is no change with rcid {rcid}',
-        'nosuchrevid': 'There is no change with revid {revid}',
-        'patroldisabled': 'Patrolling is disabled on {site} wiki',
-        'noautopatrol': 'User {user} has no permission to patrol its own '
-                        'changes, "autopatrol" is needed',
-        'notpatrollable':
-            "The revision {revid} can't be patrolled as it's too old."
+        "nosuchrcid": "There is no change with rcid {rcid}",
+        "nosuchrevid": "There is no change with revid {revid}",
+        "patroldisabled": "Patrolling is disabled on {site} wiki",
+        "noautopatrol": "User {user} has no permission to patrol its own "
+        'changes, "autopatrol" is needed',
+        "notpatrollable": "The revision {revid} can't be patrolled as it's too old.",
     }
 
-    @need_right('patrol')
+    @need_right("patrol")
     def patrol(
         self,
         rcid: int | str | Iterable[int] | Iterable[str] | None = None,
@@ -1974,11 +2135,11 @@ class GeneratorsMixin:
         """
         # If patrol is not enabled, attr will be set the first time a
         # request is done.
-        if hasattr(self, '_patroldisabled') and self._patroldisabled:
+        if hasattr(self, "_patroldisabled") and self._patroldisabled:
             return
 
         if all(_ is None for _ in [rcid, revid, revision]):
-            raise Error('No rcid, revid or revision provided.')
+            raise Error("No rcid, revid or revision provided.")
 
         if rcid is None:
             rcid_ = set()
@@ -2002,38 +2163,38 @@ class GeneratorsMixin:
         combined_revid = revid_ | {r.revid for r in revision_}  # type: ignore[attr-defined]  # noqa: E501
 
         gen = itertools.chain(
-            zip_longest(rcid_, [], fillvalue='rcid'),
-            zip_longest(combined_revid, [], fillvalue='revid'))
+            zip_longest(rcid_, [], fillvalue="rcid"),
+            zip_longest(combined_revid, [], fillvalue="revid"),
+        )
 
-        token = self.tokens['patrol']
+        token = self.tokens["patrol"]
 
         for idvalue, idtype in gen:
-            req = self._request(parameters={'action': 'patrol',
-                                            'token': token,
-                                            idtype: idvalue})
+            req = self._request(
+                parameters={"action": "patrol", "token": token, idtype: idvalue}
+            )
 
             try:
                 result = req.submit()
             except APIError as err:
                 # patrol is disabled, store in attr to avoid other requests
-                if err.code == 'patroldisabled':
+                if err.code == "patroldisabled":
                     self._patroldisabled = True
                     return
 
                 errdata = {
-                    'site': self,
-                    'user': self.user(),
+                    "site": self,
+                    "user": self.user(),
                     idtype: idvalue,
                 }
                 if err.code in self._patrol_errors:
-                    raise Error(self._patrol_errors[err.code]
-                                .format_map(errdata))
+                    raise Error(self._patrol_errors[err.code].format_map(errdata))
                 pywikibot.debug(
                     f"protect: Unexpected error code '{err.code}' received."
                 )
                 raise
 
-            yield result['patrol']
+            yield result["patrol"]
 
     def newpages(
         self,
@@ -2074,19 +2235,31 @@ class GeneratorsMixin:
         # directly, so we get new pages indirectly through 'recentchanges'
 
         gen = self.recentchanges(
-            start=start, end=end, reverse=reverse,
-            namespaces=namespaces, changetype='new', user=user,
-            excludeuser=excludeuser, bot=bot,
-            redirect=redirect, patrolled=patrolled,
-            total=total
+            start=start,
+            end=end,
+            reverse=reverse,
+            namespaces=namespaces,
+            changetype="new",
+            user=user,
+            excludeuser=excludeuser,
+            bot=bot,
+            redirect=redirect,
+            patrolled=patrolled,
+            total=total,
         )
         for pageitem in gen:
-            newpage = pywikibot.Page(self, pageitem['title'])
+            newpage = pywikibot.Page(self, pageitem["title"])
             if returndict:
                 yield (newpage, pageitem)
             else:
-                yield (newpage, pageitem['timestamp'], pageitem['newlen'],
-                       '', pageitem['user'], pageitem.get('comment', ''))
+                yield (
+                    newpage,
+                    pageitem["timestamp"],
+                    pageitem["newlen"],
+                    "",
+                    pageitem["user"],
+                    pageitem.get("comment", ""),
+                )
 
     def querypage(
         self,
@@ -2107,13 +2280,13 @@ class GeneratorsMixin:
         :param total: number of pages to return
         :raise ValueError: special_page is not supported in SpecialPages.
         """
-        param = self._paraminfo.parameter('query+querypage', 'page')
-        if special_page not in param['type']:
+        param = self._paraminfo.parameter("query+querypage", "page")
+        if special_page not in param["type"]:
             raise ValueError(f"{special_page} not in {param['type']}")
 
-        return self._generator(api.PageGenerator,
-                               type_arg='querypage', gqppage=special_page,
-                               total=total)
+        return self._generator(
+            api.PageGenerator, type_arg="querypage", gqppage=special_page, total=total
+        )
 
     def longpages(
         self,
@@ -2125,12 +2298,11 @@ class GeneratorsMixin:
 
         :param total: number of pages to return
         """
-        lpgen = self._generator(api.ListGenerator,
-                                type_arg='querypage', qppage='Longpages',
-                                total=total)
+        lpgen = self._generator(
+            api.ListGenerator, type_arg="querypage", qppage="Longpages", total=total
+        )
         for pageitem in lpgen:
-            yield (pywikibot.Page(self, pageitem['title']),
-                   int(pageitem['value']))
+            yield (pywikibot.Page(self, pageitem["title"]), int(pageitem["value"]))
 
     def shortpages(
         self,
@@ -2142,12 +2314,11 @@ class GeneratorsMixin:
 
         :param total: number of pages to return
         """
-        spgen = self._generator(api.ListGenerator,
-                                type_arg='querypage', qppage='Shortpages',
-                                total=total)
+        spgen = self._generator(
+            api.ListGenerator, type_arg="querypage", qppage="Shortpages", total=total
+        )
         for pageitem in spgen:
-            yield (pywikibot.Page(self, pageitem['title']),
-                   int(pageitem['value']))
+            yield (pywikibot.Page(self, pageitem["title"]), int(pageitem["value"]))
 
     def deadendpages(
         self,
@@ -2157,7 +2328,7 @@ class GeneratorsMixin:
 
         :param total: number of pages to return
         """
-        return self.querypage('Deadendpages', total)
+        return self.querypage("Deadendpages", total)
 
     def ancientpages(
         self,
@@ -2167,12 +2338,14 @@ class GeneratorsMixin:
 
         :param total: number of pages to return
         """
-        apgen = self._generator(api.ListGenerator,
-                                type_arg='querypage', qppage='Ancientpages',
-                                total=total)
+        apgen = self._generator(
+            api.ListGenerator, type_arg="querypage", qppage="Ancientpages", total=total
+        )
         for pageitem in apgen:
-            yield (pywikibot.Page(self, pageitem['title']),
-                   pywikibot.Timestamp.fromISOformat(pageitem['timestamp']))
+            yield (
+                pywikibot.Page(self, pageitem["title"]),
+                pywikibot.Timestamp.fromISOformat(pageitem["timestamp"]),
+            )
 
     def lonelypages(
         self,
@@ -2182,7 +2355,7 @@ class GeneratorsMixin:
 
         :param total: number of pages to return
         """
-        return self.querypage('Lonelypages', total)
+        return self.querypage("Lonelypages", total)
 
     def unwatchedpages(
         self,
@@ -2192,7 +2365,7 @@ class GeneratorsMixin:
 
         :param total: number of pages to return
         """
-        return self.querypage('Unwatchedpages', total)
+        return self.querypage("Unwatchedpages", total)
 
     def wantedpages(
         self,
@@ -2202,7 +2375,7 @@ class GeneratorsMixin:
 
         :param total: number of pages to return
         """
-        return self.querypage('Wantedpages', total)
+        return self.querypage("Wantedpages", total)
 
     def wantedfiles(
         self,
@@ -2212,7 +2385,7 @@ class GeneratorsMixin:
 
         :param total: number of pages to return
         """
-        return self.querypage('Wantedfiles', total)
+        return self.querypage("Wantedfiles", total)
 
     def wantedtemplates(
         self,
@@ -2222,7 +2395,7 @@ class GeneratorsMixin:
 
         :param total: number of pages to return
         """
-        return self.querypage('Wantedtemplates', total)
+        return self.querypage("Wantedtemplates", total)
 
     def wantedcategories(
         self,
@@ -2232,7 +2405,7 @@ class GeneratorsMixin:
 
         :param total: number of pages to return
         """
-        return self.querypage('Wantedcategories', total)
+        return self.querypage("Wantedcategories", total)
 
     def uncategorizedcategories(
         self,
@@ -2242,7 +2415,7 @@ class GeneratorsMixin:
 
         :param total: number of pages to return
         """
-        return self.querypage('Uncategorizedcategories', total)
+        return self.querypage("Uncategorizedcategories", total)
 
     def uncategorizedimages(
         self,
@@ -2252,7 +2425,7 @@ class GeneratorsMixin:
 
         :param total: number of pages to return
         """
-        return self.querypage('Uncategorizedimages', total)
+        return self.querypage("Uncategorizedimages", total)
 
     # synonym
     uncategorizedfiles = uncategorizedimages
@@ -2265,7 +2438,7 @@ class GeneratorsMixin:
 
         :param total: number of pages to return
         """
-        return self.querypage('Uncategorizedpages', total)
+        return self.querypage("Uncategorizedpages", total)
 
     def uncategorizedtemplates(
         self,
@@ -2275,7 +2448,7 @@ class GeneratorsMixin:
 
         :param total: number of pages to return
         """
-        return self.querypage('Uncategorizedtemplates', total)
+        return self.querypage("Uncategorizedtemplates", total)
 
     def unusedcategories(
         self,
@@ -2285,7 +2458,7 @@ class GeneratorsMixin:
 
         :param total: number of pages to return
         """
-        return self.querypage('Unusedcategories', total)
+        return self.querypage("Unusedcategories", total)
 
     def unusedfiles(
         self,
@@ -2295,7 +2468,7 @@ class GeneratorsMixin:
 
         :param total: number of pages to return
         """
-        return self.querypage('Unusedimages', total)
+        return self.querypage("Unusedimages", total)
 
     def withoutinterwiki(
         self,
@@ -2305,7 +2478,7 @@ class GeneratorsMixin:
 
         :param total: number of pages to return
         """
-        return self.querypage('Withoutinterwiki', total)
+        return self.querypage("Withoutinterwiki", total)
 
     def broken_redirects(
         self,
@@ -2315,7 +2488,7 @@ class GeneratorsMixin:
 
         :param total: number of pages to return
         """
-        return self.querypage('BrokenRedirects', total)
+        return self.querypage("BrokenRedirects", total)
 
     def double_redirects(
         self,
@@ -2325,7 +2498,7 @@ class GeneratorsMixin:
 
         :param total: number of pages to return
         """
-        return self.querypage('DoubleRedirects', total)
+        return self.querypage("DoubleRedirects", total)
 
     def redirectpages(
         self,
@@ -2335,13 +2508,13 @@ class GeneratorsMixin:
 
         :param total: number of pages to return
         """
-        return self.querypage('Listredirects', total)
+        return self.querypage("Listredirects", total)
 
-    @deprecate_arg('type', 'protect_type')
+    @deprecate_arg("type", "protect_type")
     def protectedpages(
         self,
         namespace: NamespaceArgType = 0,
-        protect_type: str = 'edit',
+        protect_type: str = "edit",
         level: str | bool = False,
         total: int | None = None,
     ) -> Iterable[pywikibot.Page]:
@@ -2365,14 +2538,23 @@ class GeneratorsMixin:
         """
         namespaces = self.namespaces.resolve(namespace)
         # always assert, so we are be sure that protect_type could be 'create'
-        assert 'create' in self.protection_types(), \
+        assert "create" in self.protection_types(), (
             "'create' should be a valid protection type."
-        if protect_type == 'create':
+        )
+        if protect_type == "create":
             return self._generator(
-                api.PageGenerator, type_arg='protectedtitles',
-                namespaces=namespaces, gptlevel=level, total=total)
-        return self.allpages(namespace=namespaces[0], protect_level=level,
-                             protect_type=protect_type, total=total)
+                api.PageGenerator,
+                type_arg="protectedtitles",
+                namespaces=namespaces,
+                gptlevel=level,
+                total=total,
+            )
+        return self.allpages(
+            namespace=namespaces[0],
+            protect_level=level,
+            protect_type=protect_type,
+            total=total,
+        )
 
     def pages_with_property(
         self,
@@ -2390,10 +2572,13 @@ class GeneratorsMixin:
         :rtype: iterator
         """
         if propname not in self.get_property_names():
-            raise NotImplementedError(
-                f'"{propname}" is not a valid page property')
-        return self._generator(api.PageGenerator, type_arg='pageswithprop',
-                               gpwppropname=propname, total=total)
+            raise NotImplementedError(f'"{propname}" is not a valid page property')
+        return self._generator(
+            api.PageGenerator,
+            type_arg="pageswithprop",
+            gpwppropname=propname,
+            total=total,
+        )
 
     def watched_pages(
         self,
@@ -2417,14 +2602,14 @@ class GeneratorsMixin:
             pages
         :return: generator of pages in watchlist
         """
+
         def ignore_talkpages(page: pywikibot.page.BasePage) -> bool:
             """Ignore talk pages and special pages."""
             ns = page.namespace()
             return ns >= 0 and not page.namespace() % 2
 
         expiry = None if force else pywikibot.config.API_config_expiry
-        gen = api.PageGenerator(site=self, generator='watchlistraw',
-                                expiry=expiry)
+        gen = api.PageGenerator(site=self, generator="watchlistraw", expiry=expiry)
         gen.set_maximum_items(total)
 
         if not with_talkpage:

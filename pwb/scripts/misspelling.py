@@ -19,6 +19,7 @@ Command line options:
                misspelling pages, starting at XY. If the -start argument is not
                given, it starts at the beginning.
 """
+
 #
 # (C) Pywikibot team, 2007-2024
 #
@@ -53,43 +54,48 @@ these misspellings.\n"""
 
 
 class MisspellingRobot(BaseDisambigBot):
-
     """Spelling bot."""
 
     misspelling_templates = {
-        'wikipedia:de': ('Falschschreibung', 'Obsolete Schreibung'),
+        "wikipedia:de": ("Falschschreibung", "Obsolete Schreibung"),
     }
 
     # Optional: if there is a category, one can use the -start parameter
-    misspelling_categories = ('Q8644265', 'Q9195708')
-    update_options = {'start': None}
+    misspelling_categories = ("Q8644265", "Q9195708")
+    update_options = {"start": None}
 
     @property
     def generator(self) -> Generator[pywikibot.Page]:
         """Generator to retrieve misspelling pages or misspelling redirects."""
         templates = self.misspelling_templates.get(self.site.sitename)
-        categories = [cat for cat in (self.site.page_from_repository(item)
-                                      for item in self.misspelling_categories)
-                      if cat is not None]
+        categories = [
+            cat
+            for cat in (
+                self.site.page_from_repository(item)
+                for item in self.misspelling_categories
+            )
+            if cat is not None
+        ]
 
         if templates:
-            pywikibot.info('<<yellow>>Working on templates...')
+            pywikibot.info("<<yellow>>Working on templates...")
             if isinstance(templates, str):
-                templates = (templates, )
+                templates = (templates,)
 
             generators = (
                 pywikibot.Page(self.site, template_name, ns=10).getReferences(
-                    follow_redirects=False,
-                    only_template_inclusion=True)
+                    follow_redirects=False, only_template_inclusion=True
+                )
                 for template_name in templates
             )
 
             if self.opt.start:
                 pywikibot.info(
-                    '-start parameter is not supported on this wiki\n'
-                    'because templates are used for misspellings.')
+                    "-start parameter is not supported on this wiki\n"
+                    "because templates are used for misspellings."
+                )
         elif categories:
-            pywikibot.info('<<yellow>>Working on categories...')
+            pywikibot.info("<<yellow>>Working on categories...")
             generators = (
                 pagegenerators.CategorizedPageGenerator(
                     cat, recurse=True, start=self.opt.start
@@ -120,7 +126,7 @@ class MisspellingRobot(BaseDisambigBot):
             return False
 
         if isinstance(templates, str):
-            templates = (templates, )
+            templates = (templates,)
 
         for template, params in page.templatesWithParams():
             if template.title(with_ns=False) in templates:
@@ -130,7 +136,7 @@ class MisspellingRobot(BaseDisambigBot):
                 # misspelling is ambiguous, see for example:
                 # https://de.wikipedia.org/wiki/Buthan
                 for match in self.linkR.finditer(correct_spelling):
-                    self.opt.pos.append(match['title'])
+                    self.opt.pos.append(match["title"])
 
                 if not self.opt.pos:
                     # There were no links in the parameter, so there is
@@ -146,8 +152,9 @@ class MisspellingRobot(BaseDisambigBot):
         """
         # TODO: setSummaryMessage() in solve_disambiguation now has parameters
         # new_targets and unlink. Make use of these here.
-        self.summary = i18n.twtranslate(self.site, 'misspelling-fixing',
-                                        {'page': page.title()})
+        self.summary = i18n.twtranslate(
+            self.site, "misspelling-fixing", {"page": page.title()}
+        )
 
 
 def main(*args: str) -> None:
@@ -159,24 +166,25 @@ def main(*args: str) -> None:
     """
     options = {}
     for arg in pywikibot.handle_args(args):
-        opt, _, value = arg.partition(':')
-        if not opt.startswith('-'):
+        opt, _, value = arg.partition(":")
+        if not opt.startswith("-"):
             continue
         opt = opt[1:]
-        if opt == 'always':
+        if opt == "always":
             # the option that's always selected when the bot wonders
             # what to do with a link. If it's None, the user is prompted
             # (default behaviour).
             options[opt] = value
-        elif opt == 'start':
+        elif opt == "start":
             options[opt] = value or pywikibot.input(
-                'At which page do you want to start?')
-        elif opt == 'main':
+                "At which page do you want to start?"
+            )
+        elif opt == "main":
             options[opt] = True
 
     bot = MisspellingRobot(**options)
     bot.run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

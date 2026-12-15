@@ -7,11 +7,13 @@ from config import constants
 from typing import List
 from utils.console_utils import force_utf8_stdout
 from builders.pal_drops import build_all_pal_drops_models, PalDropsModel
+
 force_utf8_stdout()
 
-#Paths
-output_file = os.path.join(constants.OUTPUT_DIRECTORY, "Wiki Formatted", "pal_drops.txt")
-
+# Paths
+output_file = os.path.join(
+    constants.OUTPUT_DIRECTORY, "Wiki Formatted", "pal_drops.txt"
+)
 
 
 def write_text(path: str, text: str) -> None:
@@ -20,6 +22,7 @@ def write_text(path: str, text: str) -> None:
         os.makedirs(directory, exist_ok=True)
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
+
 
 def render_pal_drops(model: PalDropsModel) -> str:
     if not model:

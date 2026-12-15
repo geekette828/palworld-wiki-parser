@@ -1,4 +1,5 @@
 """Base for terminal user interfaces."""
+
 #
 # (C) Pywikibot team, 2003-2025
 #
@@ -33,31 +34,31 @@ transliterator = transliteration.Transliterator(config.console_encoding)
 
 #: Colors supported by Pywikibot
 colors = [
-    'default',
-    'black',
-    'blue',
-    'green',
-    'aqua',
-    'red',
-    'purple',
-    'yellow',
-    'lightgray',
-    'gray',
-    'lightblue',
-    'lightgreen',
-    'lightaqua',
-    'lightred',
-    'lightpurple',
-    'lightyellow',
-    'white',
+    "default",
+    "black",
+    "blue",
+    "green",
+    "aqua",
+    "red",
+    "purple",
+    "yellow",
+    "lightgray",
+    "gray",
+    "lightblue",
+    "lightgreen",
+    "lightaqua",
+    "lightred",
+    "lightpurple",
+    "lightyellow",
+    "white",
 ]
 
 colorTagR = re.compile(
-    '<<((?:{0})(?:;(?:{0}))?)>>'.format('|'.join([*colors, 'previous'])))
+    "<<((?:{0})(?:;(?:{0}))?)>>".format("|".join([*colors, "previous"]))
+)
 
 
 class UI(ABUIC):
-
     """Base for terminal user interfaces.
 
     .. versionchanged:: 6.2:
@@ -65,7 +66,7 @@ class UI(ABUIC):
        :py:obj:`userinterfaces._interface_base.ABUIC`
     """
 
-    split_col_pat = re.compile(r'(\w+);?(\w+)?')
+    split_col_pat = re.compile(r"(\w+);?(\w+)?")
 
     def __init__(self) -> None:
         """Initialize the UI.
@@ -87,11 +88,7 @@ class UI(ABUIC):
         self.cache = []
         self.lock = RLock()
 
-    def init_handlers(
-        self,
-        root_logger,
-        default_stream: str = 'stderr'
-    ) -> None:
+    def init_handlers(self, root_logger, default_stream: str = "stderr") -> None:
         """Initialize the handlers for user output.
 
         This method initializes handler(s) for output levels VERBOSE (if
@@ -100,9 +97,9 @@ class UI(ABUIC):
         others write theirs to sys.stderr.
 
         """
-        if default_stream == 'stdout':
+        if default_stream == "stdout":
             default_stream = self.stdout
-        elif default_stream == 'stderr':
+        elif default_stream == "stderr":
             default_stream = self.stderr
 
         # default handler for display to terminal
@@ -113,32 +110,32 @@ class UI(ABUIC):
             default_handler.setLevel(INFO)
         # this handler ignores levels above INPUT
         default_handler.addFilter(MaxLevelFilter(INPUT))
-        default_handler.setFormatter(
-            logging.Formatter(fmt='%(message)s%(newline)s'))
+        default_handler.setFormatter(logging.Formatter(fmt="%(message)s%(newline)s"))
         root_logger.addHandler(default_handler)
 
         # handler for level STDOUT
         output_handler = TerminalHandler(self, stream=self.stdout)
         output_handler.setLevel(STDOUT)
         output_handler.addFilter(MaxLevelFilter(STDOUT))
-        output_handler.setFormatter(
-            logging.Formatter(fmt='%(message)s%(newline)s'))
+        output_handler.setFormatter(logging.Formatter(fmt="%(message)s%(newline)s"))
         root_logger.addHandler(output_handler)
 
         # handler for levels WARNING and higher
         warning_handler = TerminalHandler(self, stream=self.stderr)
         warning_handler.setLevel(WARNING)
         warning_handler.setFormatter(
-            logging.Formatter(fmt='%(levelname)s: %(message)s%(newline)s'))
+            logging.Formatter(fmt="%(levelname)s: %(message)s%(newline)s")
+        )
         root_logger.addHandler(warning_handler)
 
-        warnings_logger = logging.getLogger('py.warnings')
+        warnings_logger = logging.getLogger("py.warnings")
         warnings_logger.addHandler(warning_handler)
 
     def encounter_color(self, color, target_stream):
         """Abstract method to handle the next color encountered."""
-        raise NotImplementedError(f'The {type(self).__name__} class does not'
-                                  ' support colors.')
+        raise NotImplementedError(
+            f"The {type(self).__name__} class does not support colors."
+        )
 
     @classmethod
     def divide_color(cls, color):
@@ -178,8 +175,10 @@ class UI(ABUIC):
                 out, err = self.stdout.name, self.stderr.name
             except AttributeError:
                 out, err = self.stdout, self.stderr
-            raise OSError(f'Target stream {target_stream.name} is neither '
-                          f'stdin ({out}) nor stderr ({err})')
+            raise OSError(
+                f"Target stream {target_stream.name} is neither "
+                f"stdin ({out}) nor stderr ({err})"
+            )
 
     def support_color(self, target_stream) -> bool:
         """Return whether the target stream does support colors."""
@@ -187,26 +186,24 @@ class UI(ABUIC):
 
     def _print(self, text, target_stream) -> None:
         """Write the text to the target stream handling the colors."""
-        colorized = (config.colorized_output
-                     and self.support_color(target_stream))
+        colorized = config.colorized_output and self.support_color(target_stream)
         colored_line = False
         # Color tags might be cascaded, e.g. because of transliteration.
         # Therefore we need this stack.
-        color_stack = ['default']
+        color_stack = ["default"]
         text_parts = colorTagR.split(text)
 
         # Add default before the last linefeed
-        if text.endswith('\n'):
-            text_parts[-1] = re.sub(r'\r?\n\Z', '', text_parts[-1])
-            text_parts.extend(('default', '\n'))
+        if text.endswith("\n"):
+            text_parts[-1] = re.sub(r"\r?\n\Z", "", text_parts[-1])
+            text_parts.extend(("default", "\n"))
 
-        text_parts.append('default')
+        text_parts.append("default")
 
         len_text_parts = len(text_parts) // 2
-        for index, (txt, next_color) in enumerate(batched(text_parts, 2,
-                                                          strict=True)):
+        for index, (txt, next_color) in enumerate(batched(text_parts, 2, strict=True)):
             current_color = color_stack[-1]
-            if next_color == 'previous':
+            if next_color == "previous":
                 if len(color_stack) > 1:  # keep the last element in the stack
                     color_stack.pop()
                 next_color = color_stack[-1]
@@ -217,11 +214,11 @@ class UI(ABUIC):
                 colored_line = True
 
             if colored_line and not colorized:
-                if '\n' in txt:  # Normal end of line
-                    txt = txt.replace('\n', ' ***\n', 1)
+                if "\n" in txt:  # Normal end of line
+                    txt = txt.replace("\n", " ***\n", 1)
                     colored_line = False
                 elif index == len_text_parts - 1:  # Or end of text
-                    txt += ' ***'
+                    txt += " ***"
                     colored_line = False
 
             # print the text up to the tag.
@@ -285,32 +282,33 @@ class UI(ABUIC):
             # We need to take min(console_encoding, transliteration_target)
             # the first is what the terminal is capable of
             # the second is how unicode-y the user would like the output
-            codecedText = text.encode(self.encoding,
-                                      'replace').decode(self.encoding)
+            codecedText = text.encode(self.encoding, "replace").decode(self.encoding)
             if self.transliteration_target:
                 codecedText = codecedText.encode(
-                    self.transliteration_target,
-                    'replace').decode(self.transliteration_target)
-            transliteratedText = ''
+                    self.transliteration_target, "replace"
+                ).decode(self.transliteration_target)
+            transliteratedText = ""
             # Note: A transliteration replacement might be longer than the
             # original character, e.g. ч is transliterated to ch.
-            prev = '-'
+            prev = "-"
             for i, char in enumerate(codecedText):
                 # work on characters that couldn't be encoded, but not on
                 # original question marks.
-                if char == '?' and text[i] != '?':
+                if char == "?" and text[i] != "?":
                     try:
                         transliterated = transliterator.transliterate(
-                            text[i], default='?', prev=prev, succ=text[i + 1])
+                            text[i], default="?", prev=prev, succ=text[i + 1]
+                        )
                     except IndexError:
                         transliterated = transliterator.transliterate(
-                            text[i], default='?', prev=prev, succ=' ')
+                            text[i], default="?", prev=prev, succ=" "
+                        )
                     # transliteration was successful. The replacement
                     # could consist of multiple letters.
                     # mark the transliterated letters in yellow.
                     transliteratedText = (
-                        f'{transliteratedText}'
-                        f'<<lightyellow>>{transliterated}<<previous>>'
+                        f"{transliteratedText}"
+                        f"<<lightyellow>>{transliterated}<<previous>>"
                     )
                     # memorize if we replaced a single letter by multiple
                     # letters.
@@ -331,10 +329,13 @@ class UI(ABUIC):
         # May be overridden by subclass
         return input()
 
-    def input(self, question: str,
-              password: bool = False,
-              default: str | None = '',
-              force: bool = False) -> str:
+    def input(
+        self,
+        question: str,
+        password: bool = False,
+        default: str | None = "",
+        force: bool = False,
+    ) -> str:
         """Ask the user a question and return the answer.
 
         Works like raw_input(), but returns a unicode string instead of ASCII.
@@ -353,28 +354,28 @@ class UI(ABUIC):
 
         question = question.strip()
         end_marker = question[-1]
-        if end_marker in (':', '?'):
+        if end_marker in (":", "?"):
             question = question[:-1]
         else:
-            end_marker = ':'
+            end_marker = ":"
 
         if default:
-            question += f' (default: {default})'
+            question += f" (default: {default})"
         question += end_marker
 
         # lock stream output
         with self.lock:
             if force:
-                self.stream_output(question + '\n')
+                self.stream_output(question + "\n")
                 return default
 
             # sound the terminal bell to notify the user
             if config.ring_bell:
-                sys.stdout.write('\07')
+                sys.stdout.write("\07")
 
             # TODO: make sure this is logged as well
             while True:
-                self.stream_output(question + ' ')
+                self.stream_output(question + " ")
                 text = self._input_reraise_cntl_c(password)
 
                 if text is None:
@@ -393,7 +394,7 @@ class UI(ABUIC):
                 # Python 3 requires that stderr gets flushed, otherwise is the
                 # message only visible after the query.
                 self.stderr.flush()
-                text = getpass.getpass('')
+                text = getpass.getpass("")
             else:
                 text = self._raw_input()
         except KeyboardInterrupt:
@@ -443,34 +444,40 @@ class UI(ABUIC):
             *force* or no or an invalid option is given.
         :raises TypeError: *default* value is neither None nor str
         """
+
         def output_option(option, before_question) -> None:
             """Print an OutputOption before or after question."""
-            if isinstance(option, OutputOption) \
-               and option.before_question is before_question:
-                self.stream_output(option.out + '\n')
+            if (
+                isinstance(option, OutputOption)
+                and option.before_question is before_question
+            ):
+                self.stream_output(option.out + "\n")
 
         if force and not default:
-            raise ValueError('With no default option it cannot be forced')
+            raise ValueError("With no default option it cannot be forced")
 
         # make a copy
         options = [options] if isinstance(options, Option) else list(options)
 
         if not options:
-            raise ValueError('No options are given.')
+            raise ValueError("No options are given.")
         if automatic_quit:
             options.append(QuitKeyboardInterrupt())
 
         if isinstance(default, str):
             default = default.lower()
         elif default is not None:
-            raise TypeError(f'Invalid type {type(default).__name__!r} for '
-                            f"parameter 'default' ({default}); str expected")
+            raise TypeError(
+                f"Invalid type {type(default).__name__!r} for "
+                f"parameter 'default' ({default}); str expected"
+            )
 
         for i, option in enumerate(options):
             if not isinstance(option, Option):
                 if len(option) != 2:
-                    raise ValueError(f'Option #{i} does not consist of an '
-                                     'option and shortcut.')
+                    raise ValueError(
+                        f"Option #{i} does not consist of an option and shortcut."
+                    )
                 options[i] = StandardOption(*option)
             # TODO: Test for uniquity
 
@@ -483,7 +490,7 @@ class UI(ABUIC):
                     output_option(option, before_question=True)
                 output = Option.formatted(question, options, default)
                 if force:
-                    self.stream_output(output + '\n')
+                    self.stream_output(output + "\n")
                     answer = default
                 else:
                     answer = self.input(output) or default
@@ -498,8 +505,9 @@ class UI(ABUIC):
                     else:
                         if force:
                             raise ValueError(
-                                f'{default!r} is not a valid Option for '
-                                f'{removeprefix(output, question).lstrip()}')
+                                f"{default!r} is not a valid Option for "
+                                f"{removeprefix(output, question).lstrip()}"
+                            )
 
         if isinstance(answer, ChoiceException):
             raise answer
@@ -507,9 +515,13 @@ class UI(ABUIC):
             return index
         return answer
 
-    def input_list_choice(self, question: str, answers: Sequence[Any],
-                          default: int | str | None = None,
-                          force: bool = False) -> Any:
+    def input_list_choice(
+        self,
+        question: str,
+        answers: Sequence[Any],
+        default: int | str | None = None,
+        force: bool = False,
+    ) -> Any:
         """Ask the user to select one entry from a list of entries.
 
         :param question: The question, without trailing whitespace.
@@ -522,7 +534,7 @@ class UI(ABUIC):
         # lock stream output
         with self.lock:
             if not force:
-                line_template = f'{{0: >{len(str(len(answers)))}}}: {{1}}\n'
+                line_template = f"{{0: >{len(str(len(answers)))}}}: {{1}}\n"
                 for i, entry in enumerate(answers, start=1):
                     self.stream_output(line_template.format(i, entry))
 
@@ -542,14 +554,15 @@ class UI(ABUIC):
 
                 if force:
                     raise ValueError(
-                        f'Invalid value "{default}" for default during force.')
+                        f'Invalid value "{default}" for default during force.'
+                    )
 
-                self.stream_output('Error: Invalid response\n')
+                self.stream_output("Error: Invalid response\n")
 
     @staticmethod
-    def editText(text: str,
-                 jumpIndex: int | None = None,
-                 highlight: str | None = None) -> str | None:
+    def editText(
+        text: str, jumpIndex: int | None = None, highlight: str | None = None
+    ) -> str | None:
         """Return the text as edited by the user.
 
         Uses a Tkinter edit box because we don't have a console editor
@@ -563,14 +576,13 @@ class UI(ABUIC):
         try:
             from pywikibot.userinterfaces import gui
         except ImportError as e:
-            pywikibot.warning(f'Could not load GUI modules: {e}')
+            pywikibot.warning(f"Could not load GUI modules: {e}")
             return text
         editor = gui.EditBoxWindow()
         return editor.edit(text, jumpIndex=jumpIndex, highlight=highlight)
 
 
 class TerminalHandler(logging.StreamHandler):
-
     """A handler class that writes logging records to a terminal.
 
     This class does not close the stream, as sys.stdout or sys.stderr
@@ -603,20 +615,19 @@ class TerminalHandler(logging.StreamHandler):
     def emit(self, record) -> None:
         """Emit the record formatted to the output."""
         self.flush()
-        if record.name == 'py.warnings':
+        if record.name == "py.warnings":
             # Each warning appears twice
             # the second time it has a 'message'
-            if 'message' in record.__dict__:
+            if "message" in record.__dict__:
                 return
 
-            record.__dict__.setdefault('newline', '\n')
+            record.__dict__.setdefault("newline", "\n")
 
         msg = self.format(record)
         self.UI.output(msg, targetStream=self.stream)
 
 
 class MaxLevelFilter:
-
     """Filter that only passes records at or below a specific level.
 
     .. note:: setting handler level only passes records at or *above* a

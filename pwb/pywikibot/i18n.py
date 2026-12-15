@@ -14,6 +14,7 @@ The default message location may be changed by calling
 __init__.py, and a message bundle called 'pywikibot' containing messages.
 See :py:obj:`twtranslate` for more information on the messages.
 """
+
 #
 # (C) Pywikibot team, 2004-2024
 #
@@ -45,317 +46,320 @@ from pywikibot.backports import (
 from pywikibot.plural import plural_rule
 
 
-PLURAL_PATTERN = r'{{PLURAL:(?:%\()?([^\)]*?)(?:\)d)?\|(.*?)}}'
+PLURAL_PATTERN = r"{{PLURAL:(?:%\()?([^\)]*?)(?:\)d)?\|(.*?)}}"
 
 # Package name for the translation messages. The messages data must loaded
 # relative to that package name. In the top of this package should be
 # directories named after for each script/message bundle, and each directory
 # should contain JSON files called <lang>.json
-_messages_package_name = 'scripts.i18n'
+_messages_package_name = "scripts.i18n"
 # Flag to indicate whether translation messages are available
 _messages_available = None
 
-_LANG_TO_GROUP_NAME = defaultdict(str, {
-    'aa': 'aa',
-    'ab': 'ab',
-    'ace': 'ace',
-    'ady': 'kbd',
-    'af': 'af',
-    'ak': 'ak',
-    'als': 'als',
-    'an': 'an',
-    'arc': 'arc',
-    'arn': 'an',
-    'ary': 'arc',
-    'arz': 'arc',
-    'as': 'as',
-    'ast': 'an',
-    'atj': 'atj',
-    'av': 'ab',
-    'ay': 'an',
-    'azb': 'azb',
-    'ba': 'ab',
-    'bar': 'bar',
-    'bat-smg': 'bat-smg',
-    'bcl': 'bcl',
-    'be': 'be',
-    'be-tarask': 'be',
-    'bh': 'bh',
-    'bho': 'bh',
-    'bi': 'bi',
-    'bjn': 'ace',
-    'bm': 'atj',
-    'bpy': 'as',
-    'br': 'atj',
-    'bs': 'bs',
-    'bug': 'ace',
-    'bxr': 'ab',
-    'ca': 'ca',
-    'cbk-zam': 'cbk-zam',
-    'cdo': 'cdo',
-    'ce': 'ab',
-    'ceb': 'bcl',
-    'ckb': 'ckb',
-    'co': 'co',
-    'crh': 'crh',
-    'crh-latn': 'crh',
-    'cs': 'cs',
-    'csb': 'csb',
-    'cu': 'cu',
-    'cv': 'ab',
-    'da': 'da',
-    'diq': 'diq',
-    'dsb': 'dsb',
-    'dty': 'dty',
-    'eml': 'eml',
-    'eu': 'eu',
-    'ext': 'an',
-    'fab': 'fab',
-    'ff': 'atj',
-    'fit': 'fit',
-    'fiu-vro': 'fiu-vro',
-    'fo': 'fo',
-    'frp': 'co',
-    'frr': 'bar',
-    'fur': 'eml',
-    'fy': 'af',
-    'gag': 'gag',
-    'gan': 'cdo',
-    'gl': 'gl',
-    'glk': 'glk',
-    'gn': 'gl',
-    'grc': 'grc',
-    'gsw': 'als',
-    'hak': 'cdo',
-    'hmo': 'meu',
-    'hr': 'bs',
-    'hsb': 'dsb',
-    'ht': 'atj',
-    'ia': 'ia',
-    'id': 'ace',
-    'ie': 'ia',
-    'ii': 'cdo',
-    'ik': 'ik',
-    'ilo': 'bcl',
-    'inh': 'ab',
-    'io': 'io',
-    'is': 'fo',
-    'iu': 'ik',
-    'jv': 'ace',
-    'kaa': 'kaa',
-    'kab': 'kab',
-    'kbd': 'kbd',
-    'kbp': 'atj',
-    'kg': 'atj',
-    'kj': 'kj',
-    'kk': 'ab',
-    'kl': 'kl',
-    'koi': 'ab',
-    'krc': 'ab',
-    'ksh': 'bar',
-    'ku': 'diq',
-    'kv': 'ab',
-    'ky': 'ab',
-    'lad': 'an',
-    'lb': 'lb',
-    'lbe': 'ab',
-    'lez': 'ab',
-    'li': 'af',
-    'lij': 'eml',
-    'liv': 'liv',
-    'lmo': 'eml',
-    'ln': 'atj',
-    'lrc': 'azb',
-    'ltg': 'ltg',
-    'lzh': 'zh-classical',
-    'mai': 'mai',
-    'map-bms': 'map-bms',
-    'mdf': 'ab',
-    'meu': 'meu',
-    'mg': 'atj',
-    'mhr': 'ab',
-    'min': 'min',
-    'minnan': 'zh-classical',
-    'mk': 'cu',
-    'mn': 'ab',
-    'mo': 'mo',
-    'mrj': 'ab',
-    'ms': 'ace',
-    'mwl': 'fab',
-    'myv': 'ab',
-    'mzn': 'glk',
-    'nah': 'an',
-    'nan': 'zh-classical',
-    'nap': 'eml',
-    'nb': 'no',
-    'nds': 'nds',
-    'nds-nl': 'nds-nl',
-    'ne': 'ne',
-    'new': 'ne',
-    'ng': 'kj',
-    'nn': 'nn',
-    'no': 'no',
-    'nov': 'io',
-    'nrm': 'atj',
-    'nso': 'nso',
-    'nv': 'an',
-    'oc': 'oc',
-    'olo': 'olo',
-    'os': 'ab',
-    'pag': 'bcl',
-    'pam': 'bcl',
-    'pap': 'af',
-    'pcd': 'atj',
-    'pdc': 'bar',
-    'pfl': 'bar',
-    'pms': 'eml',
-    'pnt': 'grc',
-    'ps': 'azb',
-    'pt': 'pt',
-    'pt-br': 'pt',
-    'qu': 'an',
-    'rm': 'rm',
-    'rmy': 'mo',
-    'roa-rup': 'roa-rup',
-    'roa-tara': 'eml',
-    'rue': 'rue',
-    'rup': 'roa-rup',
-    'rw': 'atj',
-    'sa': 'mai',
-    'sah': 'ab',
-    'sc': 'eml',
-    'scn': 'eml',
-    'se': 'se',
-    'sg': 'atj',
-    'sgs': 'bat-smg',
-    'sh': 'bs',
-    'sk': 'cs',
-    'sli': 'sli',
-    'so': 'arc',
-    'sr': 'sr',
-    'srn': 'af',
-    'st': 'nso',
-    'stq': 'stq',
-    'su': 'ace',
-    'sv': 'da',
-    'szl': 'csb',
-    'tcy': 'tcy',
-    'tet': 'fab',
-    'tg': 'ab',
-    'ti': 'aa',
-    'tpi': 'bi',
-    'tt': 'tt',
-    'tw': 'ak',
-    'ty': 'atj',
-    'tyv': 'ab',
-    'udm': 'ab',
-    'uk': 'ab',
-    'vec': 'eml',
-    'vep': 'vep',
-    'vls': 'af',
-    'vro': 'fiu-vro',
-    'wa': 'atj',
-    'war': 'bcl',
-    'wo': 'atj',
-    'wuu': 'cdo',
-    'xal': 'ab',
-    'xmf': 'xmf',
-    'yi': 'yi',
-    'yua': 'an',
-    'yue': 'cdo',
-    'za': 'cdo',
-    'zea': 'af',
-    'zh': 'zh-classical',
-    'zh-classical': 'zh-classical',
-    'zh-cn': 'cdo',
-    'zh-hans': 'zh-classical',
-    'zh-min-nan': 'zh-min-nan',
-    'zh-tw': 'zh-classical',
-    'zh-yue': 'cdo'})
+_LANG_TO_GROUP_NAME = defaultdict(
+    str,
+    {
+        "aa": "aa",
+        "ab": "ab",
+        "ace": "ace",
+        "ady": "kbd",
+        "af": "af",
+        "ak": "ak",
+        "als": "als",
+        "an": "an",
+        "arc": "arc",
+        "arn": "an",
+        "ary": "arc",
+        "arz": "arc",
+        "as": "as",
+        "ast": "an",
+        "atj": "atj",
+        "av": "ab",
+        "ay": "an",
+        "azb": "azb",
+        "ba": "ab",
+        "bar": "bar",
+        "bat-smg": "bat-smg",
+        "bcl": "bcl",
+        "be": "be",
+        "be-tarask": "be",
+        "bh": "bh",
+        "bho": "bh",
+        "bi": "bi",
+        "bjn": "ace",
+        "bm": "atj",
+        "bpy": "as",
+        "br": "atj",
+        "bs": "bs",
+        "bug": "ace",
+        "bxr": "ab",
+        "ca": "ca",
+        "cbk-zam": "cbk-zam",
+        "cdo": "cdo",
+        "ce": "ab",
+        "ceb": "bcl",
+        "ckb": "ckb",
+        "co": "co",
+        "crh": "crh",
+        "crh-latn": "crh",
+        "cs": "cs",
+        "csb": "csb",
+        "cu": "cu",
+        "cv": "ab",
+        "da": "da",
+        "diq": "diq",
+        "dsb": "dsb",
+        "dty": "dty",
+        "eml": "eml",
+        "eu": "eu",
+        "ext": "an",
+        "fab": "fab",
+        "ff": "atj",
+        "fit": "fit",
+        "fiu-vro": "fiu-vro",
+        "fo": "fo",
+        "frp": "co",
+        "frr": "bar",
+        "fur": "eml",
+        "fy": "af",
+        "gag": "gag",
+        "gan": "cdo",
+        "gl": "gl",
+        "glk": "glk",
+        "gn": "gl",
+        "grc": "grc",
+        "gsw": "als",
+        "hak": "cdo",
+        "hmo": "meu",
+        "hr": "bs",
+        "hsb": "dsb",
+        "ht": "atj",
+        "ia": "ia",
+        "id": "ace",
+        "ie": "ia",
+        "ii": "cdo",
+        "ik": "ik",
+        "ilo": "bcl",
+        "inh": "ab",
+        "io": "io",
+        "is": "fo",
+        "iu": "ik",
+        "jv": "ace",
+        "kaa": "kaa",
+        "kab": "kab",
+        "kbd": "kbd",
+        "kbp": "atj",
+        "kg": "atj",
+        "kj": "kj",
+        "kk": "ab",
+        "kl": "kl",
+        "koi": "ab",
+        "krc": "ab",
+        "ksh": "bar",
+        "ku": "diq",
+        "kv": "ab",
+        "ky": "ab",
+        "lad": "an",
+        "lb": "lb",
+        "lbe": "ab",
+        "lez": "ab",
+        "li": "af",
+        "lij": "eml",
+        "liv": "liv",
+        "lmo": "eml",
+        "ln": "atj",
+        "lrc": "azb",
+        "ltg": "ltg",
+        "lzh": "zh-classical",
+        "mai": "mai",
+        "map-bms": "map-bms",
+        "mdf": "ab",
+        "meu": "meu",
+        "mg": "atj",
+        "mhr": "ab",
+        "min": "min",
+        "minnan": "zh-classical",
+        "mk": "cu",
+        "mn": "ab",
+        "mo": "mo",
+        "mrj": "ab",
+        "ms": "ace",
+        "mwl": "fab",
+        "myv": "ab",
+        "mzn": "glk",
+        "nah": "an",
+        "nan": "zh-classical",
+        "nap": "eml",
+        "nb": "no",
+        "nds": "nds",
+        "nds-nl": "nds-nl",
+        "ne": "ne",
+        "new": "ne",
+        "ng": "kj",
+        "nn": "nn",
+        "no": "no",
+        "nov": "io",
+        "nrm": "atj",
+        "nso": "nso",
+        "nv": "an",
+        "oc": "oc",
+        "olo": "olo",
+        "os": "ab",
+        "pag": "bcl",
+        "pam": "bcl",
+        "pap": "af",
+        "pcd": "atj",
+        "pdc": "bar",
+        "pfl": "bar",
+        "pms": "eml",
+        "pnt": "grc",
+        "ps": "azb",
+        "pt": "pt",
+        "pt-br": "pt",
+        "qu": "an",
+        "rm": "rm",
+        "rmy": "mo",
+        "roa-rup": "roa-rup",
+        "roa-tara": "eml",
+        "rue": "rue",
+        "rup": "roa-rup",
+        "rw": "atj",
+        "sa": "mai",
+        "sah": "ab",
+        "sc": "eml",
+        "scn": "eml",
+        "se": "se",
+        "sg": "atj",
+        "sgs": "bat-smg",
+        "sh": "bs",
+        "sk": "cs",
+        "sli": "sli",
+        "so": "arc",
+        "sr": "sr",
+        "srn": "af",
+        "st": "nso",
+        "stq": "stq",
+        "su": "ace",
+        "sv": "da",
+        "szl": "csb",
+        "tcy": "tcy",
+        "tet": "fab",
+        "tg": "ab",
+        "ti": "aa",
+        "tpi": "bi",
+        "tt": "tt",
+        "tw": "ak",
+        "ty": "atj",
+        "tyv": "ab",
+        "udm": "ab",
+        "uk": "ab",
+        "vec": "eml",
+        "vep": "vep",
+        "vls": "af",
+        "vro": "fiu-vro",
+        "wa": "atj",
+        "war": "bcl",
+        "wo": "atj",
+        "wuu": "cdo",
+        "xal": "ab",
+        "xmf": "xmf",
+        "yi": "yi",
+        "yua": "an",
+        "yue": "cdo",
+        "za": "cdo",
+        "zea": "af",
+        "zh": "zh-classical",
+        "zh-classical": "zh-classical",
+        "zh-cn": "cdo",
+        "zh-hans": "zh-classical",
+        "zh-min-nan": "zh-min-nan",
+        "zh-tw": "zh-classical",
+        "zh-yue": "cdo",
+    },
+)
 
 _GROUP_NAME_TO_FALLBACKS: dict[str, list[str]] = {
-    '': [],
-    'aa': ['am'],
-    'ab': ['ru'],
-    'ace': ['id', 'ms', 'jv'],
-    'af': ['nl'],
-    'ak': ['ak', 'tw'],
-    'als': ['als', 'gsw', 'de'],
-    'an': ['es'],
-    'arc': ['ar'],
-    'as': ['bn'],
-    'atj': ['fr'],
-    'azb': ['fa'],
-    'bar': ['de'],
-    'bat-smg': ['bat-smg', 'sgs', 'lt'],
-    'bcl': ['tl'],
-    'be': ['be', 'be-tarask', 'ru'],
-    'bh': ['bh', 'bho'],
-    'bi': ['bi', 'tpi'],
-    'bs': ['sh', 'hr', 'bs', 'sr', 'sr-el'],
-    'ca': ['oc', 'es'],
-    'cbk-zam': ['es', 'tl'],
-    'cdo': ['zh', 'zh-hanszh-cn', 'zh-tw', 'zh-classical', 'lzh'],
-    'ckb': ['ku'],
-    'co': ['fr', 'it'],
-    'crh': ['crh', 'crh-latn', 'uk', 'ru'],
-    'cs': ['cs', 'sk'],
-    'csb': ['pl'],
-    'cu': ['bg', 'sr', 'sh'],
-    'da': ['da', 'no', 'nb', 'sv', 'nn'],
-    'diq': ['ku', 'ku-latn', 'tr'],
-    'dsb': ['hsb', 'dsb', 'de'],
-    'dty': ['ne'],
-    'eml': ['it'],
-    'eu': ['es', 'fr'],
-    'fab': ['pt'],
-    'fit': ['fi', 'sv'],
-    'fiu-vro': ['fiu-vro', 'vro', 'et'],
-    'fo': ['da', 'no', 'nb', 'nn', 'sv'],
-    'gag': ['tr'],
-    'gl': ['es', 'pt'],
-    'glk': ['glk', 'mzn', 'fa', 'ar'],
-    'grc': ['el'],
-    'ia': ['ia', 'la', 'it', 'fr', 'es'],
-    'ik': ['iu', 'kl'],
-    'io': ['eo'],
-    'kaa': ['uz', 'ru'],
-    'kab': ['ar', 'fr'],
-    'kbd': ['kbd', 'ady', 'ru'],
-    'kj': ['kj', 'ng'],
-    'kl': ['da', 'iu', 'no', 'nb'],
-    'lb': ['de', 'fr'],
-    'liv': ['et', 'lv'],
-    'ltg': ['lv'],
-    'mai': ['hi'],
-    'map-bms': ['jv', 'id', 'ms'],
-    'meu': ['meu', 'hmo'],
-    'min': ['id'],
-    'mo': ['ro'],
-    'nds': ['nds-nl', 'de'],
-    'nds-nl': ['nds', 'nl'],
-    'ne': ['ne', 'new', 'hi'],
-    'nn': ['no', 'nb', 'sv', 'da'],
-    'no': ['no', 'nb', 'da', 'nn', 'sv'],
-    'nso': ['st', 'nso'],
-    'oc': ['fr', 'ca', 'es'],
-    'olo': ['fi'],
-    'pt': ['pt', 'pt-br'],
-    'rm': ['de', 'it'],
-    'roa-rup': ['roa-rup', 'rup', 'ro'],
-    'rue': ['uk', 'ru'],
-    'se': ['sv', 'no', 'nb', 'nn', 'fi'],
-    'sli': ['de', 'pl'],
-    'sr': ['sr-el', 'sh', 'hr', 'bs'],
-    'stq': ['nds', 'de'],
-    'tcy': ['kn'],
-    'tt': ['tt-cyrl', 'ru'],
-    'vep': ['et', 'fi', 'ru'],
-    'xmf': ['ka'],
-    'yi': ['he', 'de'],
-    'zh-classical': ['zh', 'zh-hans', 'zh-tw', 'zh-cn', 'zh-classical', 'lzh'],
-    'zh-min-nan': [
-        'cdo', 'zh', 'zh-hans', 'zh-tw', 'zh-cn', 'zh-classical', 'lzh']
+    "": [],
+    "aa": ["am"],
+    "ab": ["ru"],
+    "ace": ["id", "ms", "jv"],
+    "af": ["nl"],
+    "ak": ["ak", "tw"],
+    "als": ["als", "gsw", "de"],
+    "an": ["es"],
+    "arc": ["ar"],
+    "as": ["bn"],
+    "atj": ["fr"],
+    "azb": ["fa"],
+    "bar": ["de"],
+    "bat-smg": ["bat-smg", "sgs", "lt"],
+    "bcl": ["tl"],
+    "be": ["be", "be-tarask", "ru"],
+    "bh": ["bh", "bho"],
+    "bi": ["bi", "tpi"],
+    "bs": ["sh", "hr", "bs", "sr", "sr-el"],
+    "ca": ["oc", "es"],
+    "cbk-zam": ["es", "tl"],
+    "cdo": ["zh", "zh-hanszh-cn", "zh-tw", "zh-classical", "lzh"],
+    "ckb": ["ku"],
+    "co": ["fr", "it"],
+    "crh": ["crh", "crh-latn", "uk", "ru"],
+    "cs": ["cs", "sk"],
+    "csb": ["pl"],
+    "cu": ["bg", "sr", "sh"],
+    "da": ["da", "no", "nb", "sv", "nn"],
+    "diq": ["ku", "ku-latn", "tr"],
+    "dsb": ["hsb", "dsb", "de"],
+    "dty": ["ne"],
+    "eml": ["it"],
+    "eu": ["es", "fr"],
+    "fab": ["pt"],
+    "fit": ["fi", "sv"],
+    "fiu-vro": ["fiu-vro", "vro", "et"],
+    "fo": ["da", "no", "nb", "nn", "sv"],
+    "gag": ["tr"],
+    "gl": ["es", "pt"],
+    "glk": ["glk", "mzn", "fa", "ar"],
+    "grc": ["el"],
+    "ia": ["ia", "la", "it", "fr", "es"],
+    "ik": ["iu", "kl"],
+    "io": ["eo"],
+    "kaa": ["uz", "ru"],
+    "kab": ["ar", "fr"],
+    "kbd": ["kbd", "ady", "ru"],
+    "kj": ["kj", "ng"],
+    "kl": ["da", "iu", "no", "nb"],
+    "lb": ["de", "fr"],
+    "liv": ["et", "lv"],
+    "ltg": ["lv"],
+    "mai": ["hi"],
+    "map-bms": ["jv", "id", "ms"],
+    "meu": ["meu", "hmo"],
+    "min": ["id"],
+    "mo": ["ro"],
+    "nds": ["nds-nl", "de"],
+    "nds-nl": ["nds", "nl"],
+    "ne": ["ne", "new", "hi"],
+    "nn": ["no", "nb", "sv", "da"],
+    "no": ["no", "nb", "da", "nn", "sv"],
+    "nso": ["st", "nso"],
+    "oc": ["fr", "ca", "es"],
+    "olo": ["fi"],
+    "pt": ["pt", "pt-br"],
+    "rm": ["de", "it"],
+    "roa-rup": ["roa-rup", "rup", "ro"],
+    "rue": ["uk", "ru"],
+    "se": ["sv", "no", "nb", "nn", "fi"],
+    "sli": ["de", "pl"],
+    "sr": ["sr-el", "sh", "hr", "bs"],
+    "stq": ["nds", "de"],
+    "tcy": ["kn"],
+    "tt": ["tt-cyrl", "ru"],
+    "vep": ["et", "fi", "ru"],
+    "xmf": ["ka"],
+    "yi": ["he", "de"],
+    "zh-classical": ["zh", "zh-hans", "zh-tw", "zh-cn", "zh-classical", "lzh"],
+    "zh-min-nan": ["cdo", "zh", "zh-hans", "zh-tw", "zh-cn", "zh-classical", "lzh"],
 }
 
 
@@ -390,7 +394,7 @@ def messages_available() -> bool:
         return _messages_available
 
     try:
-        mod = __import__(_messages_package_name, fromlist=['__path__'])
+        mod = __import__(_messages_package_name, fromlist=["__path__"])
     except ImportError:
         _messages_available = False
         return False
@@ -425,11 +429,11 @@ def _get_bundle(lang: str, dirname: str) -> dict[str, str]:
 
     .. versionadded:: 7.0
     """
-    filename = f'{dirname}/{lang}.json'
+    filename = f"{dirname}/{lang}.json"
     try:
         data = pkgutil.get_data(_messages_package_name, filename)
         assert data is not None
-        trans_text = data.decode('utf-8')
+        trans_text = data.decode("utf-8")
     except OSError:  # file open can cause several exceptions
         return {}
 
@@ -441,21 +445,21 @@ def _get_translation(lang: str, twtitle: str) -> str | None:
 
     For internal use, don't use it directly.
     """
-    message_bundle = twtitle.split('-')[0]
+    message_bundle = twtitle.split("-")[0]
     transdict = _get_bundle(lang, message_bundle)
     return transdict.get(twtitle)
 
 
-def _extract_plural(lang: str, message: str, parameters: Mapping[str, int]
-                    ) -> str:
+def _extract_plural(lang: str, message: str, parameters: Mapping[str, int]) -> str:
     """Check for the plural variants in message and replace them.
 
     :param message: the message to be replaced
     :param parameters: plural parameters passed from other methods
     :return: The message with the plural instances replaced
     """
+
     def static_plural_value(n: int) -> int:
-        plural_rule = rule['plural']
+        plural_rule = rule["plural"]
         assert not callable(plural_rule)
         return plural_rule
 
@@ -464,21 +468,23 @@ def _extract_plural(lang: str, message: str, parameters: Mapping[str, int]
         variants = match[2]
         num = parameters[selector]
         if not isinstance(num, int):
-            raise ValueError(f"'{selector}' must be a number, not a {num} "
-                             f'({type(num).__name__})')
+            raise ValueError(
+                f"'{selector}' must be a number, not a {num} ({type(num).__name__})"
+            )
 
         plural_entries = []
         specific_entries = {}
         # A plural entry cannot start at the end of the variants list,
         # and must end with | or the end of the variants list.
         for number, plural in re.findall(
-            r'(?!$)(?: *(\d+) *= *)?(.*?)(?:\||$)', variants
+            r"(?!$)(?: *(\d+) *= *)?(.*?)(?:\||$)", variants
         ):
             if number:
                 specific_entries[int(number)] = plural
             else:
                 assert not specific_entries, (
-                    f'generic entries defined after specific in "{variants}"')
+                    f'generic entries defined after specific in "{variants}"'
+                )
                 plural_entries.append(plural)
 
         if num in specific_entries:
@@ -487,7 +493,7 @@ def _extract_plural(lang: str, message: str, parameters: Mapping[str, int]
         assert callable(plural_value)
 
         index = plural_value(num)
-        needed = rule['nplurals']
+        needed = rule["nplurals"]
         if needed == 1:
             assert index == 0
 
@@ -497,22 +503,22 @@ def _extract_plural(lang: str, message: str, parameters: Mapping[str, int]
             index = -1
         return plural_entries[index]
 
-    assert isinstance(parameters, Mapping), \
-        f'parameters is not Mapping but {type(parameters)}'
+    assert isinstance(parameters, Mapping), (
+        f"parameters is not Mapping but {type(parameters)}"
+    )
 
     rule = plural_rule(lang)
 
-    if callable(rule['plural']):
-        plural_value = rule['plural']
+    if callable(rule["plural"]):
+        plural_value = rule["plural"]
     else:
-        assert rule['nplurals'] == 1
+        assert rule["nplurals"] == 1
         plural_value = static_plural_value
 
     return re.sub(PLURAL_PATTERN, replace_plural, message)
 
 
 class _PluralMappingAlias(abc.Mapping):
-
     """Aliasing class to allow non mappings in _extract_plural.
 
     That function only uses __getitem__ so this is only implemented here.
@@ -537,8 +543,7 @@ class _PluralMappingAlias(abc.Mapping):
         if isinstance(self.source, (tuple, list)):
             if self.index < len(self.source):
                 return int(self.source[self.index])
-            raise ValueError('Length of parameter does not match PLURAL '
-                             'occurrences.')
+            raise ValueError("Length of parameter does not match PLURAL occurrences.")
         assert isinstance(self.source, int)
         return self.source
 
@@ -549,13 +554,15 @@ class _PluralMappingAlias(abc.Mapping):
         raise NotImplementedError
 
 
-DEFAULT_FALLBACK = ('_default', )
+DEFAULT_FALLBACK = ("_default",)
 
 
-def translate(code: str | pywikibot.site.BaseSite,
-              xdict: str | Mapping[str, str],
-              parameters: Mapping[str, int] | None = None,
-              fallback: bool | Iterable[str] = False) -> str | None:
+def translate(
+    code: str | pywikibot.site.BaseSite,
+    xdict: str | Mapping[str, str],
+    parameters: Mapping[str, int] | None = None,
+    fallback: bool | Iterable[str] = False,
+) -> str | None:
     """Return the most appropriate localization from a localization dict.
 
     Given a site code and a dictionary, returns the dictionary's value for
@@ -588,7 +595,7 @@ def translate(code: str | pywikibot.site.BaseSite,
     """
     family = pywikibot.config.family
     # If a site is given instead of a code, use its language
-    if hasattr(code, 'code'):
+    if hasattr(code, "code"):
         family = code.family.name
         code = code.code
     assert isinstance(code, str)
@@ -610,7 +617,7 @@ def translate(code: str | pywikibot.site.BaseSite,
     else:
         codes = [code]
         if fallback is True:
-            codes += [*_altlang(code), '_default', 'en']
+            codes += [*_altlang(code), "_default", "en"]
         elif fallback is not False:
             assert not isinstance(fallback, bool)
             codes.extend(fallback)
@@ -620,15 +627,15 @@ def translate(code: str | pywikibot.site.BaseSite,
                 break
         else:
             if fallback is not False:
-                raise KeyError(
-                    f'No fallback key found in lookup dict for "{code}"')
+                raise KeyError(f'No fallback key found in lookup dict for "{code}"')
             trans = None
 
     if trans is None:
-        if isinstance(xdict, dict) and 'wikipedia' in xdict:
+        if isinstance(xdict, dict) and "wikipedia" in xdict:
             # fallback to wikipedia family
-            return translate(code, xdict['wikipedia'],
-                             parameters=parameters, fallback=fallback)
+            return translate(
+                code, xdict["wikipedia"], parameters=parameters, fallback=fallback
+            )
         return None  # return None if we have no translation found
 
     if parameters is None:
@@ -636,7 +643,7 @@ def translate(code: str | pywikibot.site.BaseSite,
 
     if not isinstance(parameters, Mapping):
         raise ValueError(
-            f'parameters should be a mapping, not {type(parameters).__name__}'
+            f"parameters should be a mapping, not {type(parameters).__name__}"
         )
 
     # else we check for PLURAL variants
@@ -649,10 +656,7 @@ def translate(code: str | pywikibot.site.BaseSite,
     return trans
 
 
-def get_bot_prefix(
-    source: str | pywikibot.site.BaseSite,
-    use_prefix: bool
-) -> str:
+def get_bot_prefix(source: str | pywikibot.site.BaseSite, use_prefix: bool) -> str:
     """Get the bot prefix string like 'Bot: ' including space delimiter.
 
     .. note:: If *source* is a str and ``config.bot_prefix`` is set to
@@ -667,24 +671,26 @@ def get_bot_prefix(
     """
     config_prefix = config.bot_prefix_summary
     if not use_prefix or config_prefix is False:
-        return ''
+        return ""
 
     if isinstance(config_prefix, str):
-        return config_prefix + ' '
+        return config_prefix + " "
 
     try:
-        prefix = twtranslate(source, 'pywikibot-bot-prefix') + ' '
+        prefix = twtranslate(source, "pywikibot-bot-prefix") + " "
     except pywikibot.exceptions.TranslationError:
         # the 'pywikibot' package is available but the message key may
         # be missing
-        prefix = 'Bot: '
+        prefix = "Bot: "
 
-    if config_prefix is True \
-       or not hasattr(source, 'lang') \
-       or source.isBot(source.username()):
+    if (
+        config_prefix is True
+        or not hasattr(source, "lang")
+        or source.isBot(source.username())
+    ):
         return prefix
 
-    return ''
+    return ""
 
 
 def twtranslate(
@@ -695,7 +701,7 @@ def twtranslate(
     fallback: bool = True,
     fallback_prompt: str | None = None,
     only_plural: bool = False,
-    bot_prefix: bool = False
+    bot_prefix: bool = False,
 ) -> str | None:
     r"""Translate a message using JSON files in messages_package_name.
 
@@ -777,42 +783,45 @@ def twtranslate(
             return fallback_prompt
 
         raise pywikibot.exceptions.TranslationError(
-            f'Unable to load messages package {_messages_package_name} for '
-            f' bundle {twtitle}\nIt can happen due to lack of i18n submodule '
-            f'or files. See {__url__}/i18n'
+            f"Unable to load messages package {_messages_package_name} for "
+            f" bundle {twtitle}\nIt can happen due to lack of i18n submodule "
+            f"or files. See {__url__}/i18n"
         )
 
     # if source is a site then use its lang attribute, otherwise it's a str
-    lang = getattr(source, 'lang', source)
+    lang = getattr(source, "lang", source)
 
     # There are two possible failure modes: the translation dict might not have
     # the language altogether, or a specific key could be untranslated. Both
     # modes are caught with the KeyError.
     langs = [lang]
     if fallback:
-        langs += [*_altlang(lang), 'en']
+        langs += [*_altlang(lang), "en"]
     for alt in langs:
         trans = _get_translation(alt, twtitle)
         if trans:
             break
     else:
-        raise pywikibot.exceptions.TranslationError(fill(
-            'No {} translation has been defined for TranslateWiki key "{}". '
-            'It can happen due to lack of i18n submodule or files or an '
-            'outdated submodule. See {}/i18n'
-            .format('English' if 'en' in langs else f"'{lang}'",
-                    twtitle, __url__)))
+        raise pywikibot.exceptions.TranslationError(
+            fill(
+                'No {} translation has been defined for TranslateWiki key "{}". '
+                "It can happen due to lack of i18n submodule or files or an "
+                "outdated submodule. See {}/i18n".format(
+                    "English" if "en" in langs else f"'{lang}'", twtitle, __url__
+                )
+            )
+        )
 
-    if '{{PLURAL:' in trans:
+    if "{{PLURAL:" in trans:
         # _extract_plural supports in theory non-mappings, but they are
         # deprecated
         if not isinstance(parameters, Mapping):
-            raise TypeError('parameters must be a mapping.')
+            raise TypeError("parameters must be a mapping.")
         trans = _extract_plural(alt, trans, parameters)
 
     if parameters is not None and not isinstance(parameters, Mapping):
         raise ValueError(
-            f'parameters should be a mapping, not {type(parameters).__name__}'
+            f"parameters should be a mapping, not {type(parameters).__name__}"
         )
 
     if not only_plural and parameters:
@@ -833,7 +842,7 @@ def twhas_key(source: str | pywikibot.site.BaseSite, twtitle: str) -> bool:
     :param twtitle: The TranslateWiki string title, in <package>-<key> format
     """
     # If a site is given instead of a code, use its language
-    lang = getattr(source, 'lang', source)
+    lang = getattr(source, "lang", source)
     transdict = _get_translation(lang, twtitle)
     return transdict is not None
 
@@ -846,19 +855,20 @@ def twget_keys(twtitle: str) -> list[str]:
     :raises OSError: the package i18n cannot be loaded
     """
     # obtain the directory containing all the json files for this package
-    package = twtitle.split('-')[0]
-    mod = __import__(_messages_package_name, fromlist=['__file__'])
+    package = twtitle.split("-")[0]
+    mod = __import__(_messages_package_name, fromlist=["__file__"])
     pathname = os.path.join(next(iter(mod.__path__)), package)
 
     # build a list of languages in that directory
-    langs = [removesuffix(filename, '.json')
-             for filename in sorted(os.listdir(pathname))
-             if filename.endswith('.json')]
+    langs = [
+        removesuffix(filename, ".json")
+        for filename in sorted(os.listdir(pathname))
+        if filename.endswith(".json")
+    ]
 
     # exclude languages does not have this specific message in that package
     # i.e. an incomplete set of translated messages.
-    return [lang for lang in langs
-            if lang != 'qqq' and _get_translation(lang, twtitle)]
+    return [lang for lang in langs if lang != "qqq" and _get_translation(lang, twtitle)]
 
 
 def bundles(stem: bool = False) -> Generator[Path | str, None, None]:
@@ -892,8 +902,8 @@ def bundles(stem: bool = False) -> Generator[Path | str, None, None]:
 
     :param stem: yield the Path.stem if True and the Path object otherwise
     """
-    for dirpath in Path(*_messages_package_name.split('.')).iterdir():
-        if dirpath.is_dir() and not dirpath.match('*__'):  # ignore cache
+    for dirpath in Path(*_messages_package_name.split(".")).iterdir():
+        if dirpath.is_dir() and not dirpath.match("*__"):  # ignore cache
             if stem:
                 yield dirpath.stem
             else:
@@ -925,15 +935,21 @@ def known_languages() -> list[str]:
     .. versionadded:: 7.0
     """
     return sorted(
-        {fname.stem for dirpath in bundles() for fname in dirpath.iterdir()
-         if fname.suffix == '.json'}
+        {
+            fname.stem
+            for dirpath in bundles()
+            for fname in dirpath.iterdir()
+            if fname.suffix == ".json"
+        }
     )
 
 
-def input(twtitle: str,
-          parameters: Mapping[str, int] | None = None,
-          password: bool = False,
-          fallback_prompt: str | None = None) -> str:
+def input(
+    twtitle: str,
+    parameters: Mapping[str, int] | None = None,
+    password: bool = False,
+    fallback_prompt: str | None = None,
+) -> str:
     """Ask the user a question, return the user's answer.
 
     The prompt message is retrieved via :py:obj:`twtranslate` and uses the
@@ -951,11 +967,11 @@ def input(twtitle: str,
         prompt = fallback_prompt
     else:
         raise pywikibot.exceptions.TranslationError(
-            f'Unable to load messages package {_messages_package_name} for '
-            f'bundle {twtitle}'
+            f"Unable to load messages package {_messages_package_name} for "
+            f"bundle {twtitle}"
         )
     return pywikibot.input(prompt, password)
 
 
 if not messages_available():
-    set_messages_package('pywikibot.scripts.i18n')
+    set_messages_package("pywikibot.scripts.i18n")

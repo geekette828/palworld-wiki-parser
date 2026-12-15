@@ -2,6 +2,7 @@
 
 .. versionadded:: 6.2
 """
+
 #
 # (C) Pywikibot team, 2021
 #
@@ -15,7 +16,6 @@ from typing import Any
 
 
 class ABUIC(ABC):
-
     """Abstract base user interface class.
 
     Every user interface should derive from it to ensure that all

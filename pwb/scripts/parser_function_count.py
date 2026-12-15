@@ -42,6 +42,7 @@ if atleast is used as well).
 Should you specify neither first nor atleast, all templates using parser
 functions will be listed.
 """
+
 #
 # (C) Pywikibot team, 2013-2022
 #
@@ -66,18 +67,17 @@ from pywikibot.bot import ExistingPageBot, SingleSiteBot
 
 
 class ParserFunctionCountBot(SingleSiteBot, ExistingPageBot):
-
     """Bot class used for obtaining Parser function Count."""
 
     use_redirects = False
 
     update_options = {
-        'atleast': None,
-        'first': None,
-        'nosort': False,
-        'save': None,
-        'start': '!',
-        'upload': None,
+        "atleast": None,
+        "first": None,
+        "nosort": False,
+        "save": None,
+        "start": "!",
+        "upload": None,
     }
 
     def __init__(self, **kwargs) -> None:
@@ -85,12 +85,8 @@ class ParserFunctionCountBot(SingleSiteBot, ExistingPageBot):
         super().__init__(**kwargs)
         editcomment = {
             # This will be used for uploading the list to your wiki.
-            'en':
-                'Bot: uploading list of templates having too many parser '
-                'functions',
-            'hu':
-                'A túl sok parserfüggvényt használó sablonok listájának '
-                'feltöltése',
+            "en": "Bot: uploading list of templates having too many parser functions",
+            "hu": "A túl sok parserfüggvényt használó sablonok listájának feltöltése",
         }
 
         # Limitations for result:
@@ -112,54 +108,58 @@ class ParserFunctionCountBot(SingleSiteBot, ExistingPageBot):
                 self.opt.atleast = None
 
         lang = self.site.lang
-        self.summary = editcomment.get(lang, editcomment['en'])
+        self.summary = editcomment.get(lang, editcomment["en"])
 
     @property
     def generator(self):
         """Generator."""
-        gen = self.site.allpages(start=self.opt.start,
-                                 namespace=10, filterredir=False)
+        gen = self.site.allpages(start=self.opt.start, namespace=10, filterredir=False)
         if self.site.doc_subpage:
             gen = pagegenerators.RegexFilterPageGenerator(
-                gen, self.site.doc_subpage, quantifier='none')
+                gen, self.site.doc_subpage, quantifier="none"
+            )
         return gen
 
     def setup(self) -> None:
         """Setup magic words, regex and result counter."""
-        pywikibot.info('Hold on, this will need some time. '
-                       'You will be notified by 50 templates.')
+        pywikibot.info(
+            "Hold on, this will need some time. You will be notified by 50 templates."
+        )
         magicwords = []
-        for magic_word in self.site.siteinfo['magicwords']:
-            magicwords += magic_word['aliases']
-        self.regex = re.compile(r'#({}):'.format('|'.join(magicwords)), re.I)
+        for magic_word in self.site.siteinfo["magicwords"]:
+            magicwords += magic_word["aliases"]
+        self.regex = re.compile(r"#({}):".format("|".join(magicwords)), re.I)
         self.results = Counter()
 
     def treat(self, page) -> None:
         """Process a single template."""
         title = page.title()
-        if (self.counter['read'] + 1) % 50 == 0:
+        if (self.counter["read"] + 1) % 50 == 0:
             # Don't let the poor user panic in front of a black screen.
-            pywikibot.info('{}th template is being processed: {}'
-                           .format(self.counter['read'] + 1, title))
+            pywikibot.info(
+                "{}th template is being processed: {}".format(
+                    self.counter["read"] + 1, title
+                )
+            )
 
         text = page.text
         functions = self.regex.findall(text)
-        if functions and (self.opt.atleast is None
-                          or self.opt.atleast <= len(functions)):
+        if functions and (
+            self.opt.atleast is None or self.opt.atleast <= len(functions)
+        ):
             self.results[title] = len(functions)
 
-        if self.opt.nosort and self.opt.first \
-           and len(self.results) >= self.opt.first:
+        if self.opt.nosort and self.opt.first and len(self.results) >= self.opt.first:
             self.stop()
 
     def teardown(self) -> None:
         """Final processing."""
-        resultlist = '\n'.join(
-            f'# [[{result[0]}]] ({result[1]})'
-
-            for result in self.results.most_common(self.opt.first))
+        resultlist = "\n".join(
+            f"# [[{result[0]}]] ({result[1]})"
+            for result in self.results.most_common(self.opt.first)
+        )
         pywikibot.info(resultlist)
-        pywikibot.info(f'{len(self.results)} templates were found.')
+        pywikibot.info(f"{len(self.results)} templates were found.")
 
         # File operations:
         if self.opt.save:
@@ -167,17 +167,20 @@ class ParserFunctionCountBot(SingleSiteBot, ExistingPageBot):
             # on encoding errors with ValueError.
             # See https://docs.python.org/3/library/codecs.html#codecs.open
             try:
-                with codecs.open(
-                        self.opt.save, encoding='utf-8', mode='a') as f:
+                with codecs.open(self.opt.save, encoding="utf-8", mode="a") as f:
                     f.write(resultlist)
             except OSError as e:
                 pywikibot.error(e)
 
         if self.opt.upload:
             page = pywikibot.Page(self.site, self.opt.upload)
-            self.userPut(page, page.text, resultlist,
-                         ignore_save_related_errors=True,
-                         summary=self.summary)
+            self.userPut(
+                page,
+                page.text,
+                resultlist,
+                ignore_save_related_errors=True,
+                summary=self.summary,
+            )
 
 
 def main(*args: str) -> None:
@@ -187,31 +190,32 @@ def main(*args: str) -> None:
 
     # Parse command line arguments
     for arg in local_args:
-        opt, _, value = arg.partition(':')
-        if not opt.startswith('-'):
+        opt, _, value = arg.partition(":")
+        if not opt.startswith("-"):
             continue
         opt = opt[1:]
-        if opt == 'start':
+        if opt == "start":
             options[opt] = value or pywikibot.input(
-                'From which title do you want to continue?')
-        elif opt == 'save':
+                "From which title do you want to continue?"
+            )
+        elif opt == "save":
+            options[opt] = value or pywikibot.input("Please enter the filename:")
+        elif opt == "upload":
+            options[opt] = value or pywikibot.input("Please enter the pagename:")
+        elif opt == "first":
             options[opt] = value or pywikibot.input(
-                'Please enter the filename:')
-        elif opt == 'upload':
+                "Please enter the max. number of templates to display:"
+            )
+        elif opt == "atleast":
             options[opt] = value or pywikibot.input(
-                'Please enter the pagename:')
-        elif opt == 'first':
-            options[opt] = value or pywikibot.input(
-                'Please enter the max. number of templates to display:')
-        elif opt == 'atleast':
-            options[opt] = value or pywikibot.input(
-                'Please enter the min. number of functions to display:')
-        elif opt == 'nosort':
+                "Please enter the min. number of functions to display:"
+            )
+        elif opt == "nosort":
             options[opt] = True
 
     bot = ParserFunctionCountBot(**options)
     bot.run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

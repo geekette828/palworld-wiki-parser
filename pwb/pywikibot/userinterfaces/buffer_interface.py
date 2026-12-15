@@ -2,6 +2,7 @@
 
 .. versionadded:: 6.4
 """
+
 #
 # (C) Pywikibot team, 2021-2024
 #
@@ -19,7 +20,6 @@ from pywikibot.userinterfaces._interface_base import ABUIC
 
 
 class UI(ABUIC):
-
     """Collects output into an unseen buffer.
 
     .. versionadded:: 6.4
@@ -42,20 +42,35 @@ class UI(ABUIC):
         """Initialize the handlers for user output."""
         root_logger.addHandler(self.log_handler)
 
-    def input(self, question: str, password: bool = False,
-              default: str = '', force: bool = False) -> str:
+    def input(
+        self,
+        question: str,
+        password: bool = False,
+        default: str = "",
+        force: bool = False,
+    ) -> str:
         """Ask the user a question and return the answer."""
         return default
 
-    def input_choice(self, question: str, options, default: str | None = None,
-                     return_shortcut: bool = True,
-                     automatic_quit: bool = True, force: bool = False):
+    def input_choice(
+        self,
+        question: str,
+        options,
+        default: str | None = None,
+        return_shortcut: bool = True,
+        automatic_quit: bool = True,
+        force: bool = False,
+    ):
         """Ask the user and returns a value from the options."""
         return default
 
-    def input_list_choice(self, question: str, answers: Sequence[Any],
-                          default: int | str | None = None,
-                          force: bool = False) -> Any:
+    def input_list_choice(
+        self,
+        question: str,
+        answers: Sequence[Any],
+        default: int | str | None = None,
+        force: bool = False,
+    ) -> Any:
         """Ask the user to select one entry from a list of entries."""
         return default
 
@@ -75,8 +90,10 @@ class UI(ABUIC):
             elif isinstance(record, logging.LogRecord):
                 output.append(record.getMessage())
             else:
-                raise ValueError('Buffer can only contain logs and strings, '
-                                 f'had {type(record).__name__}')
+                raise ValueError(
+                    "Buffer can only contain logs and strings, "
+                    f"had {type(record).__name__}"
+                )
 
         return output
 

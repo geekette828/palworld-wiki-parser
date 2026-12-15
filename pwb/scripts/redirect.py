@@ -64,6 +64,7 @@ Furthermore the following options are provided:
 
 &params;
 """
+
 #
 # (C) Pywikibot team, 2004-2024
 #
@@ -96,28 +97,27 @@ from pywikibot.exceptions import (
 from pywikibot.textlib import extract_templates_and_params_regex_simple
 
 
-docuReplacements = {'&params;': pagegenerators.parameterHelp}  # noqa: N816
+docuReplacements = {"&params;": pagegenerators.parameterHelp}  # noqa: N816
 
 
 def space_to_underscore(link) -> str:
     """Convert spaces to underscore."""
     # previous versions weren't expecting spaces but underscores
-    return link.canonical_title().replace(' ', '_')
+    return link.canonical_title().replace(" ", "_")
 
 
 class RedirectGenerator(OptionHandler):
-
     """Redirect generator."""
 
     available_options = {
-        'fullscan': False,
-        'moves': False,
-        'namespaces': {0},
-        'offset': -1,
-        'start': None,
-        'limit': None,
-        'until': None,
-        'xml': None,
+        "fullscan": False,
+        "moves": False,
+        "namespaces": {0},
+        "offset": -1,
+        "start": None,
+        "limit": None,
+        "until": None,
+        "xml": None,
     }
 
     def __init__(self, action, **kwargs) -> None:
@@ -127,16 +127,15 @@ class RedirectGenerator(OptionHandler):
 
         # connect the generator selected by 'action' parameter
         cls = self.__class__
-        if action == 'double':
+        if action == "double":
             cls.__iter__ = lambda slf: slf.retrieve_double_redirects()
-        elif action == 'broken':
+        elif action == "broken":
             cls.__iter__ = lambda slf: slf.retrieve_broken_redirects()
-        elif action == 'both':
+        elif action == "both":
             cls.__iter__ = lambda slf: slf.get_redirects_via_api(maxlen=2)
 
     def get_redirects_from_dump(
-        self,
-        alsoGetPageTitles: bool = False
+        self, alsoGetPageTitles: bool = False
     ) -> tuple[dict[str, str], set[str]]:
         """Extract redirects from dump.
 
@@ -156,15 +155,18 @@ class RedirectGenerator(OptionHandler):
             readPagesCount += 1
             # always print status message after 10000 pages
             if readPagesCount % 10000 == 0:
-                pywikibot.info(f'{readPagesCount} pages read...')
-            if self.opt.namespaces and pywikibot.Page(
-                    self.site,
-                    entry.title).namespace() not in self.opt.namespaces:
+                pywikibot.info(f"{readPagesCount} pages read...")
+            if (
+                self.opt.namespaces
+                and pywikibot.Page(self.site, entry.title).namespace()
+                not in self.opt.namespaces
+            ):
                 continue
 
             if alsoGetPageTitles:
-                pageTitles.add(space_to_underscore(pywikibot.Link(entry.title,
-                                                                  self.site)))
+                pageTitles.add(
+                    space_to_underscore(pywikibot.Link(entry.title, self.site))
+                )
 
             m = redirR.match(entry.text)
             if m:
@@ -176,38 +178,39 @@ class RedirectGenerator(OptionHandler):
                 except SiteDefinitionError as e:
                     pywikibot.log(e)
                     pywikibot.info(
-                        f'NOTE: Ignoring {entry.title} which is a redirect '
-                        f'({target}) to an unknown site.'
+                        f"NOTE: Ignoring {entry.title} which is a redirect "
+                        f"({target}) to an unknown site."
                     )
                     target_link = None
                 else:
                     if target_link.site != self.site:
                         pywikibot.info(
-                            f'NOTE: Ignoring {entry.title} which is a '
-                            f'redirect to another site {target_link.site}.'
+                            f"NOTE: Ignoring {entry.title} which is a "
+                            f"redirect to another site {target_link.site}."
                         )
                         target_link = None
                 # if the redirect does not link to another wiki
                 if target_link and target_link.title:
                     source = pywikibot.Link(entry.title, self.site)
                     if target_link.anchor:
-                        pywikibot.info(f'HINT: {entry.title} is a redirect'
-                                       ' with a pipelink.')
-                    redict[space_to_underscore(source)] = (
-                        space_to_underscore(target_link))
+                        pywikibot.info(
+                            f"HINT: {entry.title} is a redirect with a pipelink."
+                        )
+                    redict[space_to_underscore(source)] = space_to_underscore(
+                        target_link
+                    )
         return redict, pageTitles
 
     def get_redirect_pages_via_api(self) -> Generator[pywikibot.Page]:
         """Yield Pages that are redirects."""
         for ns in self.opt.namespaces:
-            gen = self.site.allpages(start=self.opt.start,
-                                     namespace=ns,
-                                     filterredir=True)
+            gen = self.site.allpages(
+                start=self.opt.start, namespace=ns, filterredir=True
+            )
             if self.opt.limit:
                 gen.set_maximum_items(self.opt.limit)
             for p in gen:
-                done = (self.opt.until
-                        and p.title(with_ns=False) >= self.opt.until)
+                done = self.opt.until and p.title(with_ns=False) >= self.opt.until
                 if done:
                     return
                 yield p
@@ -218,15 +221,14 @@ class RedirectGenerator(OptionHandler):
         for page in self.get_redirect_pages_via_api():
             chunk.append(str(page.pageid))
             if len(chunk) >= self.site.maxlimit:
-                pywikibot.info('.', newline=False)
+                pywikibot.info(".", newline=False)
                 yield chunk
                 chunk.clear()
         if chunk:
             yield chunk
 
     def get_redirects_via_api(
-        self,
-        maxlen: int = 8
+        self, maxlen: int = 8
     ) -> Generator[tuple[str, int | None, str, str | None]]:
         r"""Return a generator that yields tuples of data about redirect Pages.
 
@@ -257,21 +259,21 @@ class RedirectGenerator(OptionHandler):
         """
         for apiQ in self._next_redirect_group():
             gen = pywikibot.data.api.Request(
-                site=self.site, parameters={'action': 'query',
-                                            'redirects': True,
-                                            'pageids': apiQ})
+                site=self.site,
+                parameters={"action": "query", "redirects": True, "pageids": apiQ},
+            )
             data = gen.submit()
-            if 'error' in data:
-                raise RuntimeError(f'API query error: {data}')
-            if data == [] or 'query' not in data:
-                raise RuntimeError('No results given.')
+            if "error" in data:
+                raise RuntimeError(f"API query error: {data}")
+            if data == [] or "query" not in data:
+                raise RuntimeError("No results given.")
             pages = {}
-            redirects = {x['from']: x['to']
-                         for x in data['query']['redirects']}
+            redirects = {x["from"]: x["to"] for x in data["query"]["redirects"]}
 
-            for pagetitle in data['query']['pages'].values():
-                pages[pagetitle['title']] = \
-                    'missing' not in pagetitle or 'pageid' in pagetitle
+            for pagetitle in data["query"]["pages"].values():
+                pages[pagetitle["title"]] = (
+                    "missing" not in pagetitle or "pageid" in pagetitle
+                )
 
             for redirect, target in redirects.items():
                 result = None
@@ -289,8 +291,7 @@ class RedirectGenerator(OptionHandler):
                 if result != 1:
                     yield redirect, result, target, final
 
-    def retrieve_broken_redirects(self) -> Generator[
-            str | pywikibot.Page]:
+    def retrieve_broken_redirects(self) -> Generator[str | pywikibot.Page]:
         """Retrieve broken redirects."""
         if self.opt.fullscan:
             count = 0
@@ -302,19 +303,16 @@ class RedirectGenerator(OptionHandler):
                         break
         elif self.opt.xml:
             # retrieve information from XML dump
-            pywikibot.info(
-                'Getting a list of all redirects and of all page titles...')
-            redirs, pageTitles = self.get_redirects_from_dump(
-                alsoGetPageTitles=True)
-            for (key, value) in redirs.items():
+            pywikibot.info("Getting a list of all redirects and of all page titles...")
+            redirs, pageTitles = self.get_redirects_from_dump(alsoGetPageTitles=True)
+            for key, value in redirs.items():
                 if value not in pageTitles:
                     yield key
         else:
-            pywikibot.info('Retrieving broken redirect special page...')
+            pywikibot.info("Retrieving broken redirect special page...")
             yield from self.site.preloadpages(self.site.broken_redirects())
 
-    def retrieve_double_redirects(self) -> Generator[
-            str | pywikibot.Page]:
+    def retrieve_double_redirects(self) -> Generator[str | pywikibot.Page]:
         """Retrieve double redirects."""
         if self.opt.moves:
             yield from self.get_moved_pages_redirects()
@@ -333,10 +331,10 @@ class RedirectGenerator(OptionHandler):
                 # check if the value - that is, the redirect target - is a
                 # redirect as well
                 if num > self.opt.offset and value in redict:
-                    pywikibot.info(f'\nChecking redirect {num} of {total}...')
+                    pywikibot.info(f"\nChecking redirect {num} of {total}...")
                     yield key
         else:
-            pywikibot.info('Retrieving double redirect special page...')
+            pywikibot.info("Retrieving double redirect special page...")
             yield from self.site.preloadpages(self.site.double_redirects())
 
     def get_moved_pages_redirects(self) -> Generator[pywikibot.Page]:
@@ -344,23 +342,26 @@ class RedirectGenerator(OptionHandler):
         # this will run forever, until user interrupts it
         if self.opt.offset <= 0:
             self.opt.offset = 1
-        start = (pywikibot.Timestamp.nowutc()
-                 - datetime.timedelta(0, self.opt.offset * 3600))
+        start = pywikibot.Timestamp.nowutc() - datetime.timedelta(
+            0, self.opt.offset * 3600
+        )
         # self.opt.offset hours ago
-        offset_time = start.strftime('%Y%m%d%H%M%S')
-        pywikibot.info('Retrieving {} moved pages...'
-                       .format(self.opt.limit
-                               if self.opt.limit is not None else 'all'))
-        move_gen = self.site.logevents(logtype='move', start=offset_time)
+        offset_time = start.strftime("%Y%m%d%H%M%S")
+        pywikibot.info(
+            "Retrieving {} moved pages...".format(
+                self.opt.limit if self.opt.limit is not None else "all"
+            )
+        )
+        move_gen = self.site.logevents(logtype="move", start=offset_time)
         if self.opt.limit:
             move_gen.set_maximum_items(self.opt.limit)
-        pywikibot.info('.', newline=False)
+        pywikibot.info(".", newline=False)
         for logentry in move_gen:
             try:
                 moved_page = logentry.page()
             except KeyError:  # hidden page
                 continue
-            pywikibot.info('.', newline=False)
+            pywikibot.info(".", newline=False)
             try:
                 if not moved_page.isRedirectPage():
                     continue
@@ -369,36 +370,37 @@ class RedirectGenerator(OptionHandler):
             # moved_page is now a redirect, so any redirects pointing
             # to it need to be changed
             try:
-                yield from moved_page.getReferences(follow_redirects=True,
-                                                    filter_redirects=True)
-            except (CircularRedirectError,
-                    InterwikiRedirectPageError,
-                    NoPageError,
-                    ):
+                yield from moved_page.getReferences(
+                    follow_redirects=True, filter_redirects=True
+                )
+            except (
+                CircularRedirectError,
+                InterwikiRedirectPageError,
+                NoPageError,
+            ):
                 continue
 
 
 class RedirectRobot(ExistingPageBot):
-
     """Redirect bot."""
 
     use_redirects = True
 
     update_options = {
-        'limit': float('inf'),
-        'delete': False,
-        'sdtemplate': '',
+        "limit": float("inf"),
+        "delete": False,
+        "sdtemplate": "",
     }
 
     def __init__(self, action, **kwargs) -> None:
         """Initializer."""
         super().__init__(**kwargs)
         # connect the action treat to treat_page method called by treat
-        if action == 'double':
+        if action == "double":
             self.treat_page = self.fix_1_double_redirect
-        elif action == 'broken':
+        elif action == "broken":
             self.treat_page = self.delete_1_broken_redirect
-        elif action == 'both':
+        elif action == "both":
             self.treat_page = self.fix_double_or_delete_broken_redirect
         else:
             raise NotImplementedError(f'No valid action "{action}" found.')
@@ -414,10 +416,8 @@ class RedirectRobot(ExistingPageBot):
         title = None
         if site:
             sd = self.opt.sdtemplate
-            if not sd and i18n.twhas_key(site,
-                                         'redirect-broken-redirect-template'):
-                sd = i18n.twtranslate(site,
-                                      'redirect-broken-redirect-template')
+            if not sd and i18n.twhas_key(site, "redirect-broken-redirect-template"):
+                sd = i18n.twtranslate(site, "redirect-broken-redirect-template")
 
             # check whether template exists for this site
             if sd:
@@ -429,8 +429,10 @@ class RedirectRobot(ExistingPageBot):
                         return sd
 
         pywikibot.warning(
-            'No speedy deletion template {}available.'
-            .format(f'"{title}" ' if title else ''))
+            "No speedy deletion template {}available.".format(
+                f'"{title}" ' if title else ""
+            )
+        )
         return None
 
     @property
@@ -460,23 +462,29 @@ class RedirectRobot(ExistingPageBot):
         :param summary_key: The message key for the deletion summary
         """
         assert page.site == self.current_page.site, (
-            f'target page is on different site {page.site}')
+            f"target page is on different site {page.site}"
+        )
         reason = i18n.twtranslate(page.site, summary_key, bot_prefix=True)
-        if page.site.has_right('delete'):
+        if page.site.has_right("delete"):
             page.delete(reason, prompt=False)
         elif self.sdtemplate:
-            pywikibot.info('User does not have delete right, '
-                           'put page to speedy deletion.')
+            pywikibot.info(
+                "User does not have delete right, put page to speedy deletion."
+            )
             try:
                 content = page.get(get_redirect=True)
             except SectionError:
-                content_page = pywikibot.Page(page.site,
-                                              page.title(with_section=False))
+                content_page = pywikibot.Page(page.site, page.title(with_section=False))
                 content = content_page.get(get_redirect=True)
-            content = self.sdtemplate + '\n' + content
-            self.userPut(page, page.text, content, summary=reason,
-                         ignore_save_related_errors=True,
-                         ignore_server_errors=True)
+            content = self.sdtemplate + "\n" + content
+            self.userPut(
+                page,
+                page.text,
+                content,
+                summary=reason,
+                ignore_save_related_errors=True,
+                ignore_server_errors=True,
+            )
 
     @staticmethod
     def get_redirect_target(page):
@@ -485,9 +493,9 @@ class RedirectRobot(ExistingPageBot):
             return page.getRedirectTarget()
         except (CircularRedirectError, RuntimeError) as e:
             pywikibot.error(e)
-            pywikibot.info(f'Skipping {page}.')
+            pywikibot.info(f"Skipping {page}.")
         except InterwikiRedirectPageError:
-            pywikibot.info(f'{page} is on another site, skipping.')
+            pywikibot.info(f"{page} is on another site, skipping.")
         return None
 
     def delete_1_broken_redirect(self) -> None:
@@ -514,81 +522,88 @@ class RedirectRobot(ExistingPageBot):
             if movedTarget:
                 if not movedTarget.exists():
                     # FIXME: Test to another move
-                    pywikibot.info(f'Target page {movedTarget} does not exist')
+                    pywikibot.info(f"Target page {movedTarget} does not exist")
                 elif redir_page == movedTarget:
-                    pywikibot.info(
-                        'Redirect to target page forms a redirect loop')
+                    pywikibot.info("Redirect to target page forms a redirect loop")
                 else:
-                    pywikibot.info(
-                        f'{redir_page} has been moved to {movedTarget}')
+                    pywikibot.info(f"{redir_page} has been moved to {movedTarget}")
                     reason = i18n.twtranslate(
-                        redir_page.site, 'redirect-fix-broken-moved',
-                        {'from': targetPage.title(allow_interwiki=False),
-                         'to': movedTarget.title(as_link=True,
-                                                 allow_interwiki=False)},
-                        bot_prefix=True)
+                        redir_page.site,
+                        "redirect-fix-broken-moved",
+                        {
+                            "from": targetPage.title(allow_interwiki=False),
+                            "to": movedTarget.title(
+                                as_link=True, allow_interwiki=False
+                            ),
+                        },
+                        bot_prefix=True,
+                    )
                     content = redir_page.get(get_redirect=True)
                     redir_page.set_redirect_target(
-                        movedTarget, keep_section=True, save=False)
-                    pywikibot.info('Summary - ' + reason)
-                    done = self.userPut(redir_page, content,
-                                        redir_page.text, summary=reason,
-                                        ignore_save_related_errors=True,
-                                        ignore_server_errors=True)
+                        movedTarget, keep_section=True, save=False
+                    )
+                    pywikibot.info("Summary - " + reason)
+                    done = self.userPut(
+                        redir_page,
+                        content,
+                        redir_page.text,
+                        summary=reason,
+                        ignore_save_related_errors=True,
+                        ignore_server_errors=True,
+                    )
             if not done and self.user_confirm(
-                f'Redirect target {targetPage.title(as_link=True)} does not'
-                ' exist.\nDo you want to delete '
-                    f'{redir_page.title(as_link=True)}?'):
-                self.delete_redirect(redir_page, 'redirect-remove-broken')
+                f"Redirect target {targetPage.title(as_link=True)} does not"
+                " exist.\nDo you want to delete "
+                f"{redir_page.title(as_link=True)}?"
+            ):
+                self.delete_redirect(redir_page, "redirect-remove-broken")
             elif not (self.opt.delete or movedTarget):
-                pywikibot.info('Cannot fix or delete the broken redirect')
+                pywikibot.info("Cannot fix or delete the broken redirect")
         except IsRedirectPageError:
             pywikibot.info(
-                'Redirect target {} is also a redirect! {}'.format(
+                "Redirect target {} is also a redirect! {}".format(
                     targetPage.title(as_link=True),
-                    "Won't delete anything."
-                    if self.opt.delete else 'Skipping.'))
+                    "Won't delete anything." if self.opt.delete else "Skipping.",
+                )
+            )
         else:
             # we successfully get the target page, meaning that
             # it exists and is not a redirect: no reason to touch it.
-            pywikibot.info('Redirect target {} does exist! {}'
-                           .format(targetPage.title(as_link=True),
-                                   "Won't delete anything."
-                                   if self.opt.delete else 'Skipping.'))
+            pywikibot.info(
+                "Redirect target {} does exist! {}".format(
+                    targetPage.title(as_link=True),
+                    "Won't delete anything." if self.opt.delete else "Skipping.",
+                )
+            )
 
-    def _skip_on_exception(self,
-                           error: Exception,
-                           loop_length: int,
-                           new_redir: pywikibot.Page) -> bool:
+    def _skip_on_exception(
+        self, error: Exception, loop_length: int, new_redir: pywikibot.Page
+    ) -> bool:
         """Handle exceptions of fix_1_double_redirect."""
         if isinstance(error, IsNotRedirectPageError):
             if loop_length != 2:
                 return False  # do nothing
 
-            pywikibot.info(
-                f'Skipping: Redirect target {new_redir} is not a  redirect.')
+            pywikibot.info(f"Skipping: Redirect target {new_redir} is not a  redirect.")
 
         elif isinstance(error, SectionError):
-            pywikibot.warning(
-                f"Redirect target section {new_redir} doesn't exist.")
+            pywikibot.warning(f"Redirect target section {new_redir} doesn't exist.")
             return False
 
         elif isinstance(error, UnsupportedPageError):
             pywikibot.error(error)
-            pywikibot.info(f'Skipping {new_redir}.')
+            pywikibot.info(f"Skipping {new_redir}.")
 
         elif isinstance(error, NoPageError):
             if not self.opt.always:
-                pywikibot.warning(
-                    f"Redirect target {new_redir} doesn't exist.")
+                pywikibot.warning(f"Redirect target {new_redir} doesn't exist.")
                 return False
 
             # skip if automatic
-            pywikibot.info(
-                f"Skipping: Redirect target {new_redir} doesn't exist.")
+            pywikibot.info(f"Skipping: Redirect target {new_redir} doesn't exist.")
 
         elif isinstance(error, ServerError):
-            pywikibot.info('Skipping due to server error: No textarea found')
+            pywikibot.info("Skipping due to server error: No textarea found")
 
         else:
             # all uncatched exceptions
@@ -605,7 +620,8 @@ class RedirectRobot(ExistingPageBot):
         first_target = None
         while True:
             redirList.append(
-                f'{newRedir.site.lang}:{newRedir.title(with_section=False)}')
+                f"{newRedir.site.lang}:{newRedir.title(with_section=False)}"
+            )
             try:
                 targetPage = self.get_redirect_target(newRedir)
             except Exception as e:
@@ -616,35 +632,39 @@ class RedirectRobot(ExistingPageBot):
                     break
 
                 first_target = first_target or targetPage
-                pywikibot.info(f'   Links to: {targetPage}.')
+                pywikibot.info(f"   Links to: {targetPage}.")
                 mw_msg = None
                 with suppress(KeyError):
                     mw_msg = targetPage.site.mediawiki_message(
-                        'wikieditor-toolbar-tool-redirect-example')
+                        "wikieditor-toolbar-tool-redirect-example"
+                    )
                 if mw_msg and targetPage.title() == mw_msg:
-                    pywikibot.info('Skipping toolbar example: Redirect source '
-                                   'is potentially vandalized.')
+                    pywikibot.info(
+                        "Skipping toolbar example: Redirect source "
+                        "is potentially vandalized."
+                    )
                     break
 
                 # watch out for redirect loops
-                if redirList.count(f'{targetPage.site.lang}:'
-                                   f'{targetPage.title(with_section=False)}'):
+                if redirList.count(
+                    f"{targetPage.site.lang}:{targetPage.title(with_section=False)}"
+                ):
                     pywikibot.warning(
-                        f'Redirect target {targetPage} forms a redirect loop.')
+                        f"Redirect target {targetPage} forms a redirect loop."
+                    )
                     break  # FIXME: doesn't work. edits twice!
 
                     if self.opt.delete:
                         # Delete the two redirects
                         # TODO: Check whether pages aren't vandalized
                         # and (maybe) do not have a version history
-                        self.delete_redirect(targetPage,
-                                             'redirect-remove-loop')
-                        self.delete_redirect(redir, 'redirect-remove-loop')
+                        self.delete_redirect(targetPage, "redirect-remove-loop")
+                        self.delete_redirect(redir, "redirect-remove-loop")
                     break
 
                 # redirect target found
                 if targetPage.isStaticRedirect():
-                    pywikibot.info('   Redirect target is STATICREDIRECT.')
+                    pywikibot.info("   Redirect target is STATICREDIRECT.")
                 else:
                     newRedir = targetPage
                     continue
@@ -653,20 +673,27 @@ class RedirectRobot(ExistingPageBot):
             if self.is_repo and redir.namespace() == self.repo.item_namespace:
                 redir = pywikibot.ItemPage(self.repo, redir.title())
                 targetPage = pywikibot.ItemPage(self.repo, targetPage.title())
-                pywikibot.info('Fixing double item redirect')
+                pywikibot.info("Fixing double item redirect")
                 redir.set_redirect_target(targetPage)
                 break
-            redir.set_redirect_target(targetPage, keep_section=True,
-                                      save=False)
+            redir.set_redirect_target(targetPage, keep_section=True, save=False)
             summary = i18n.twtranslate(
-                redir.site, 'redirect-fix-double',
-                {'from': first_target.title(as_link=True,
-                                            allow_interwiki=False),
-                 'to': targetPage.title(as_link=True, allow_interwiki=False)},
-                bot_prefix=True)
-            self.userPut(redir, oldText, redir.text, summary=summary,
-                         ignore_save_related_errors=True,
-                         ignore_server_errors=True)
+                redir.site,
+                "redirect-fix-double",
+                {
+                    "from": first_target.title(as_link=True, allow_interwiki=False),
+                    "to": targetPage.title(as_link=True, allow_interwiki=False),
+                },
+                bot_prefix=True,
+            )
+            self.userPut(
+                redir,
+                oldText,
+                redir.text,
+                summary=summary,
+                ignore_save_related_errors=True,
+                ignore_server_errors=True,
+            )
             break
 
     def fix_double_or_delete_broken_redirect(self) -> None:
@@ -682,9 +709,8 @@ class RedirectRobot(ExistingPageBot):
         :param page: Page to be treated.
         :type page: pywikibot.page.BasePage
         """
-        if self.counter['read'] >= self.opt.limit:
-            pywikibot.info(
-                '\nNumber of pages reached the limit. Script terminated.')
+        if self.counter["read"] >= self.opt.limit:
+            pywikibot.info("\nNumber of pages reached the limit. Script terminated.")
             self.generator.close()
         super().treat(page)
 
@@ -706,64 +732,70 @@ def main(*args: str) -> None:
     gen_factory = pagegenerators.GeneratorFactory()
 
     local_args = pywikibot.handle_args(args)
-    shorts = {'do': 'double', 'br': 'broken'}
+    shorts = {"do": "double", "br": "broken"}
     for argument in local_args:
-        arg, _, value = argument.partition(':')
-        option = arg.partition('-')[2]
+        arg, _, value = argument.partition(":")
+        option = arg.partition("-")[2]
         # bot options
         if arg in shorts:
             action = shorts[arg]
-        elif arg in ('both', 'broken', 'double'):
+        elif arg in ("both", "broken", "double"):
             action = arg
-        elif option in ('always', 'delete'):
+        elif option in ("always", "delete"):
             options[option] = True
-        elif option == 'sdtemplate':
-            options['sdtemplate'] = value or pywikibot.input(
-                'Which speedy deletion template to use?')
+        elif option == "sdtemplate":
+            options["sdtemplate"] = value or pywikibot.input(
+                "Which speedy deletion template to use?"
+            )
         # generator options
-        elif option in ('fullscan', 'moves'):
+        elif option in ("fullscan", "moves"):
             gen_options[option] = True
             source.add(arg)
-        elif option == 'xml':
-            gen_options[option] = value or i18n.input(
-                'pywikibot-enter-xml-filename')
+        elif option == "xml":
+            gen_options[option] = value or i18n.input("pywikibot-enter-xml-filename")
             source.add(arg)
-        elif option == 'offset':
+        elif option == "offset":
             gen_options[option] = int(value)
-        elif option in ('start', 'until'):
+        elif option in ("start", "until"):
             gen_options[option] = value
-        elif option == 'limit':
-            options['limit'] = gen_options['limit'] = int(value)
+        elif option == "limit":
+            options["limit"] = gen_options["limit"] = int(value)
         elif gen_factory.handle_arg(argument):
             pass
         else:
             unknown.append(arg)
 
-    problem = 'You can only use one of {} options.'.format(
-        ' or '.join(source)) if len(source) > 1 else ''
+    problem = (
+        "You can only use one of {} options.".format(" or ".join(source))
+        if len(source) > 1
+        else ""
+    )
 
-    if action == 'both' and '-fullscan' in source:
-        problem += (' You can only use either -fullscan together with '
-                    "broken/double action or 'both' action")
+    if action == "both" and "-fullscan" in source:
+        problem += (
+            " You can only use either -fullscan together with "
+            "broken/double action or 'both' action"
+        )
 
-    if suggest_help(additional_text=fill(problem),
-                    unknown_parameters=unknown,
-                    missing_action=not action):
+    if suggest_help(
+        additional_text=fill(problem),
+        unknown_parameters=unknown,
+        missing_action=not action,
+    ):
         return
 
     gen = None
     if not gen_factory.gens:
         if gen_factory.namespaces:
-            gen_options['namespaces'] = gen_factory.namespaces
+            gen_options["namespaces"] = gen_factory.namespaces
         gen = RedirectGenerator(action, **gen_options)
 
-    if gen_factory.gens \
-       or action != 'both' and source not in ('-fullscan', '-xml'):
+    if gen_factory.gens or action != "both" and source not in ("-fullscan", "-xml"):
         gen = gen_factory.getCombinedGenerator(gen=gen)
 
     bot = RedirectRobot(action, generator=gen, **options)
     bot.run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

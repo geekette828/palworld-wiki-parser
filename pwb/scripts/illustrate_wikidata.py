@@ -17,6 +17,7 @@ Usage:
 
 &params;
 """
+
 #
 # (C) Pywikibot team, 2013-2024
 #
@@ -28,15 +29,14 @@ import pywikibot
 from pywikibot import WikidataBot, pagegenerators
 
 
-docuReplacements = {'&params;': pagegenerators.parameterHelp}  # noqa: N816
+docuReplacements = {"&params;": pagegenerators.parameterHelp}  # noqa: N816
 
 
 class IllustrateRobot(WikidataBot):
-
     """A bot to add Wikidata image claims."""
 
     update_options = {
-        'property': 'P18',
+        "property": "P18",
     }
 
     def __init__(self, **kwargs) -> None:
@@ -45,28 +45,29 @@ class IllustrateRobot(WikidataBot):
         self.cacheSources()
 
         claim = pywikibot.Claim(self.repo, self.opt.property)
-        if claim.type != 'commonsMedia':
-            raise ValueError(f'{self.opt.property} is of type {claim.type},'
-                             ' should be commonsMedia')
+        if claim.type != "commonsMedia":
+            raise ValueError(
+                f"{self.opt.property} is of type {claim.type}, should be commonsMedia"
+            )
 
     def treat_page_and_item(self, page, item) -> None:
         """Treat a page / item."""
-        pywikibot.info('Found ' + item.title())
-        imagename = page.properties().get('page_image_free')
+        pywikibot.info("Found " + item.title())
+        imagename = page.properties().get("page_image_free")
 
         if not imagename:
             return
 
-        claims = item.get().get('claims')
+        claims = item.get().get("claims")
         if self.opt.property in claims:
-            pywikibot.info(f'Item {item.title()} already contains image '
-                           f'({self.opt.property})')
+            pywikibot.info(
+                f"Item {item.title()} already contains image ({self.opt.property})"
+            )
             return
 
         newclaim = pywikibot.Claim(self.repo, self.opt.property)
-        commonssite = pywikibot.Site('commons')
-        imagelink = pywikibot.Link(imagename, source=commonssite,
-                                   default_namespace=6)
+        commonssite = pywikibot.Site("commons")
+        imagelink = pywikibot.Link(imagename, source=commonssite, default_namespace=6)
         image = pywikibot.FilePage(imagelink)
         if image.isRedirectPage():
             image = pywikibot.FilePage(image.getRedirectTarget())
@@ -94,19 +95,20 @@ def main(*args: str) -> None:
     options = {}
 
     for arg in local_args:
-        opt, _, value = arg.partition(':')
-        if opt == '-property':
-            options['property'] = value or pywikibot.input(
-                'Please enter the property you want to add:')
-        elif opt == '-always':
+        opt, _, value = arg.partition(":")
+        if opt == "-property":
+            options["property"] = value or pywikibot.input(
+                "Please enter the property you want to add:"
+            )
+        elif opt == "-always":
             options[opt[1:]] = True
         else:
             generator_factory.handle_arg(arg)
 
-    options['generator'] = generator_factory.getCombinedGenerator(preload=True)
+    options["generator"] = generator_factory.getCombinedGenerator(preload=True)
     bot = IllustrateRobot(**options)
     bot.run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

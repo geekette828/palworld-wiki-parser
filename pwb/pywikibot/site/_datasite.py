@@ -1,4 +1,5 @@
 """Objects representing API interface to Wikibase site."""
+
 #
 # (C) Pywikibot team, 2012-2024
 #
@@ -28,11 +29,10 @@ from pywikibot.site._decorators import need_extension, need_right
 from pywikibot.tools import deprecated, merge_unique_dicts
 
 
-__all__ = ('DataSite', )
+__all__ = ("DataSite",)
 
 
 class DataSite(APISite):
-
     """Wikibase data capable site."""
 
     def __init__(self, *args, **kwargs) -> None:
@@ -41,12 +41,12 @@ class DataSite(APISite):
         self._item_namespace = None
         self._property_namespace = None
         self._type_to_class = {
-            'item': pywikibot.ItemPage,
-            'property': pywikibot.PropertyPage,
-            'mediainfo': pywikibot.MediaInfo,
-            'lexeme': pywikibot.LexemePage,
-            'form': pywikibot.LexemeForm,
-            'sense': pywikibot.LexemeSense,
+            "item": pywikibot.ItemPage,
+            "property": pywikibot.PropertyPage,
+            "mediainfo": pywikibot.MediaInfo,
+            "lexeme": pywikibot.LexemePage,
+            "form": pywikibot.LexemeForm,
+            "sense": pywikibot.LexemeSense,
         }
 
     def get_repo_for_entity_type(self, entity_type: str) -> DataSite:
@@ -66,9 +66,8 @@ class DataSite(APISite):
         entity_sources = self.entity_sources()
         if entity_type in entity_sources:
             return pywikibot.Site(
-                *entity_sources[entity_type],
-                interface='DataSite',
-                user=self.username())
+                *entity_sources[entity_type], interface="DataSite", user=self.username()
+            )
         return self
 
     def _cache_entity_namespaces(self) -> None:
@@ -76,11 +75,11 @@ class DataSite(APISite):
         self._entity_namespaces = {}
         for entity_type in self._type_to_class:
             for namespace in self.namespaces.values():
-                if not hasattr(namespace, 'defaultcontentmodel'):
+                if not hasattr(namespace, "defaultcontentmodel"):
                     continue
 
                 content_model = namespace.defaultcontentmodel
-                if content_model == ('wikibase-' + entity_type):
+                if content_model == ("wikibase-" + entity_type):
                     self._entity_namespaces[entity_type] = namespace
                     break
 
@@ -90,7 +89,7 @@ class DataSite(APISite):
         :return: corresponding namespace
         :rtype: Namespace
         """
-        if not hasattr(self, '_entity_namespaces'):
+        if not hasattr(self, "_entity_namespaces"):
             self._cache_entity_namespaces()
         if entity_type in self._entity_namespaces:
             return self._entity_namespaces[entity_type]
@@ -107,7 +106,7 @@ class DataSite(APISite):
         :rtype: Namespace
         """
         if self._item_namespace is None:
-            self._item_namespace = self.get_namespace_for_entity_type('item')
+            self._item_namespace = self.get_namespace_for_entity_type("item")
         return self._item_namespace
 
     @property
@@ -118,8 +117,7 @@ class DataSite(APISite):
         :rtype: Namespace
         """
         if self._property_namespace is None:
-            self._property_namespace = self.get_namespace_for_entity_type(
-                'property')
+            self._property_namespace = self.get_namespace_for_entity_type("property")
         return self._property_namespace
 
     def get_entity_for_entity_id(self, entity_id):
@@ -144,7 +142,7 @@ class DataSite(APISite):
         :return: sparql endpoint url
         :rtype: str|None
         """
-        return self.siteinfo['general'].get('wikibase-sparql')
+        return self.siteinfo["general"].get("wikibase-sparql")
 
     @property
     def concept_base_uri(self):
@@ -153,11 +151,11 @@ class DataSite(APISite):
         :return: concept base uri
         :rtype: str
         """
-        return self.siteinfo['general']['wikibase-conceptbaseuri']
+        return self.siteinfo["general"]["wikibase-conceptbaseuri"]
 
     def geo_shape_repository(self):
         """Return Site object for the geo-shapes repository e.g. commons."""
-        url = self.siteinfo['general'].get('wikibase-geoshapestoragebaseurl')
+        url = self.siteinfo["general"].get("wikibase-geoshapestoragebaseurl")
         if url:
             return pywikibot.Site(url=url, user=self.username())
 
@@ -165,8 +163,7 @@ class DataSite(APISite):
 
     def tabular_data_repository(self):
         """Return Site object for the tabular-data repository e.g. commons."""
-        url = self.siteinfo['general'].get(
-            'wikibase-tabulardatastoragebaseurl')
+        url = self.siteinfo["general"].get("wikibase-tabulardatastoragebaseurl")
         if url:
             return pywikibot.Site(url=url, user=self.username())
 
@@ -184,22 +181,24 @@ class DataSite(APISite):
         :type identification: dict
         :param props: the optional properties to fetch.
         """
-        params = merge_unique_dicts(identification, action='wbgetentities',
-                                    # TODO: When props is empty it results in
-                                    # an empty string ('&props=') but it should
-                                    # result in a missing entry.
-                                    props=props or False)
+        params = merge_unique_dicts(
+            identification,
+            action="wbgetentities",
+            # TODO: When props is empty it results in
+            # an empty string ('&props=') but it should
+            # result in a missing entry.
+            props=props or False,
+        )
         req = self.simple_request(**params)
         data = req.submit()
-        if 'success' not in data:
-            raise APIError(data['errors'], '')
-        return data['entities']
+        if "success" not in data:
+            raise APIError(data["errors"], "")
+        return data["entities"]
 
     def preload_entities(
         self,
-        pagelist: Iterable[pywikibot.page.WikibaseEntity
-                           | pywikibot.page.Page],
-        groupsize: int = 50
+        pagelist: Iterable[pywikibot.page.WikibaseEntity | pywikibot.page.Page],
+        groupsize: int = 50,
     ) -> Generator[pywikibot.page.WikibaseEntity, None, None]:
         """Yield subclasses of WikibaseEntity's with content prefilled.
 
@@ -210,33 +209,35 @@ class DataSite(APISite):
             objects, or Page objects linked to an ItemPage.
         :param groupsize: how many pages to query at a time
         """
-        if not hasattr(self, '_entity_namespaces'):
+        if not hasattr(self, "_entity_namespaces"):
             self._cache_entity_namespaces()
         for batch in batched(pagelist, groupsize):
-            req = {'ids': [], 'titles': [], 'sites': []}
+            req = {"ids": [], "titles": [], "sites": []}
             for p in batch:
                 if isinstance(p, pywikibot.page.WikibaseEntity):
                     ident = p._defined_by()
                     for key in ident:
                         req[key].append(ident[key])
-                elif (p.site == self
-                      and p.namespace() in self._entity_namespaces.values()):
-                    req['ids'].append(p.title(with_ns=False))
+                elif (
+                    p.site == self and p.namespace() in self._entity_namespaces.values()
+                ):
+                    req["ids"].append(p.title(with_ns=False))
                 else:
-                    assert p.site.has_data_repository, \
-                        'Site must have a data repository'
-                    req['sites'].append(p.site.dbName())
-                    req['titles'].append(p._link._text)
+                    assert p.site.has_data_repository, (
+                        "Site must have a data repository"
+                    )
+                    req["sites"].append(p.site.dbName())
+                    req["titles"].append(p._link._text)
 
-            req = self.simple_request(action='wbgetentities', **req)
+            req = self.simple_request(action="wbgetentities", **req)
             data = req.submit()
-            for entity in data['entities']:
-                if 'missing' in data['entities'][entity]:
+            for entity in data["entities"]:
+                if "missing" in data["entities"][entity]:
                     continue
-                cls = self._type_to_class[data['entities'][entity]['type']]
+                cls = self._type_to_class[data["entities"][entity]["type"]]
                 page = cls(self, entity)
                 # No api call is made because item._content is given
-                page._content = data['entities'][entity]
+                page._content = data["entities"][entity]
                 with suppress(IsRedirectPageError):
                     page.get()  # cannot provide get_redirect=True (T145971)
                 yield page
@@ -251,8 +252,7 @@ class DataSite(APISite):
 
         :raises NoWikibaseEntityError: *prop* does not exist
         """
-        params = {'action': 'wbgetentities', 'ids': prop.getID(),
-                  'props': 'datatype'}
+        params = {"action": "wbgetentities", "ids": prop.getID(), "props": "datatype"}
         expiry = datetime.timedelta(days=365 * 100)
         # Store it for 100 years
         req = self._request(expiry=expiry, parameters=params)
@@ -261,19 +261,20 @@ class DataSite(APISite):
         # the IDs returned from the API can be upper or lowercase, depending
         # on the version. See bug T55894 for more information.
         try:
-            entity = data['entities'][prop.getID()]
+            entity = data["entities"][prop.getID()]
         except KeyError:
-            entity = data['entities'][prop.getID().lower()]
+            entity = data["entities"][prop.getID().lower()]
 
-        if 'missing' in entity:
+        if "missing" in entity:
             raise NoWikibaseEntityError(
-                prop if isinstance(prop, pywikibot.page.WikibaseEntity)
+                prop
+                if isinstance(prop, pywikibot.page.WikibaseEntity)
                 else pywikibot.page.WikibaseEntity(self, prop.getID())
             )
 
-        return entity['datatype']
+        return entity["datatype"]
 
-    @deprecated('get_property_type', since='9.5.0')
+    @deprecated("get_property_type", since="9.5.0")
     def getPropertyType(self, prop):
         """Obtain the type of a property.
 
@@ -283,14 +284,16 @@ class DataSite(APISite):
         try:
             return self.get_property_type(prop)
         except NoWikibaseEntityError as exc:
-            raise KeyError(f'{exc.entity.id} does not exist') from None
+            raise KeyError(f"{exc.entity.id} does not exist") from None
 
-    @need_right('edit')
-    def editEntity(self,
-                   entity: pywikibot.page.WikibaseEntity | dict,
-                   data: dict,
-                   bot: bool = True,
-                   **kwargs) -> dict:
+    @need_right("edit")
+    def editEntity(
+        self,
+        entity: pywikibot.page.WikibaseEntity | dict,
+        data: dict,
+        bot: bool = True,
+        **kwargs,
+    ) -> dict:
         """Edit entity.
 
         .. note:: This method is unable to create entities other than
@@ -323,44 +326,45 @@ class DataSite(APISite):
         data = dict(data)
         if isinstance(entity, pywikibot.page.WikibaseEntity):
             params = entity._defined_by(singular=True)
-            if 'id' in params and params['id'] == '-1':
-                del params['id']
+            if "id" in params and params["id"] == "-1":
+                del params["id"]
             if not params:
-                params['new'] = entity.entity_type
+                params["new"] = entity.entity_type
                 data_for_new_entity = entity.get_data_for_new_entity()
                 data.update(data_for_new_entity)
         else:
-            if 'id' in entity and entity['id'] == '-1':
-                del entity['id']
+            if "id" in entity and entity["id"] == "-1":
+                del entity["id"]
             params = dict(entity)
             if not params:  # If no identification was provided
-                params['new'] = 'item'
+                params["new"] = "item"
 
-        params.update(action='wbeditentity', bot=bot)
+        params.update(action="wbeditentity", bot=bot)
 
-        if kwargs.get('baserevid'):
-            params['baserevid'] = kwargs['baserevid']
+        if kwargs.get("baserevid"):
+            params["baserevid"] = kwargs["baserevid"]
 
-        params['token'] = self.tokens['csrf']
+        params["token"] = self.tokens["csrf"]
 
         for arg, param in kwargs.items():
-            if arg in ['clear', 'summary', 'tags']:
+            if arg in ["clear", "summary", "tags"]:
                 params[arg] = param
-            elif arg != 'baserevid':
-                warn(f'Unknown wbeditentity parameter {arg} ignored',
-                     UserWarning, 2)
+            elif arg != "baserevid":
+                warn(f"Unknown wbeditentity parameter {arg} ignored", UserWarning, 2)
 
-        params['data'] = json.dumps(data)
+        params["data"] = json.dumps(data)
         req = self.simple_request(**params)
         return req.submit()
 
-    @need_right('edit')
-    def addClaim(self,
-                 entity: pywikibot.page.WikibaseEntity,
-                 claim: pywikibot.page.Claim,
-                 bot: bool = True,
-                 summary: str | None = None,
-                 tags: str | None = None) -> None:
+    @need_right("edit")
+    def addClaim(
+        self,
+        entity: pywikibot.page.WikibaseEntity,
+        claim: pywikibot.page.Claim,
+        bot: bool = True,
+        summary: str | None = None,
+        tags: str | None = None,
+    ) -> None:
         """Add a claim.
 
         .. versionchanged:: 9.4
@@ -372,15 +376,15 @@ class DataSite(APISite):
         :param summary: Edit summary
         :param tags: Change tags to apply to the revision
         """
-        claim.snak = entity.getID() + '$' + str(uuid.uuid4())
+        claim.snak = entity.getID() + "$" + str(uuid.uuid4())
         params = {
-            'action': 'wbsetclaim',
-            'claim': json.dumps(claim.toJSON()),
-            'baserevid': entity.latest_revision_id,
-            'summary': summary,
-            'tags': tags,
-            'bot': bot,
-            'token': self.tokens['csrf'],
+            "action": "wbsetclaim",
+            "claim": json.dumps(claim.toJSON()),
+            "baserevid": entity.latest_revision_id,
+            "summary": summary,
+            "tags": tags,
+            "bot": bot,
+            "token": self.tokens["csrf"],
         }
         req = self.simple_request(**params)
         data = req.submit()
@@ -389,15 +393,17 @@ class DataSite(APISite):
             entity.claims[claim.getID()].append(claim)
         else:
             entity.claims[claim.getID()] = [claim]
-        entity.latest_revision_id = data['pageinfo']['lastrevid']
+        entity.latest_revision_id = data["pageinfo"]["lastrevid"]
 
-    @need_right('edit')
-    def changeClaimTarget(self,
-                          claim: pywikibot.Claim,
-                          snaktype: str = 'value',
-                          bot: bool = True,
-                          summary: str | None = None,
-                          tags: str | None = None):
+    @need_right("edit")
+    def changeClaimTarget(
+        self,
+        claim: pywikibot.Claim,
+        snaktype: str = "value",
+        bot: bool = True,
+        summary: str | None = None,
+        tags: str | None = None,
+    ):
         """Set the claim target to the value of the provided claim target.
 
         .. versionchanged:: 9.4
@@ -418,28 +424,30 @@ class DataSite(APISite):
             raise NoPageError(claim)
 
         params = {
-            'action': 'wbsetclaimvalue',
-            'claim': claim.snak,
-            'snaktype': snaktype,
-            'summary': summary,
-            'tags': tags,
-            'bot': bot,
-            'token': self.tokens['csrf'],
+            "action": "wbsetclaimvalue",
+            "claim": claim.snak,
+            "snaktype": snaktype,
+            "summary": summary,
+            "tags": tags,
+            "bot": bot,
+            "token": self.tokens["csrf"],
         }
 
-        if snaktype == 'value':
-            params['value'] = json.dumps(claim._formatValue())
+        if snaktype == "value":
+            params["value"] = json.dumps(claim._formatValue())
 
-        params['baserevid'] = claim.on_item.latest_revision_id
+        params["baserevid"] = claim.on_item.latest_revision_id
         req = self.simple_request(**params)
         return req.submit()
 
-    @need_right('edit')
-    def save_claim(self,
-                   claim: pywikibot.page.Claim,
-                   summary: str | None = None,
-                   bot: bool = True,
-                   tags: str | None = None):
+    @need_right("edit")
+    def save_claim(
+        self,
+        claim: pywikibot.page.Claim,
+        summary: str | None = None,
+        bot: bool = True,
+        tags: str | None = None,
+    ):
         """Save the whole claim to the wikibase site.
 
         .. versionchanged:: 9.4
@@ -461,28 +469,30 @@ class DataSite(APISite):
             raise NoPageError(claim)
 
         params = {
-            'action': 'wbsetclaim',
-            'claim': json.dumps(claim.toJSON()),
-            'baserevid': claim.on_item.latest_revision_id,
-            'summary': summary,
-            'tags': tags,
-            'bot': bot,
-            'token': self.tokens['csrf'],
+            "action": "wbsetclaim",
+            "claim": json.dumps(claim.toJSON()),
+            "baserevid": claim.on_item.latest_revision_id,
+            "summary": summary,
+            "tags": tags,
+            "bot": bot,
+            "token": self.tokens["csrf"],
         }
 
         req = self.simple_request(**params)
         data = req.submit()
-        claim.on_item.latest_revision_id = data['pageinfo']['lastrevid']
+        claim.on_item.latest_revision_id = data["pageinfo"]["lastrevid"]
         return data
 
-    @need_right('edit')
-    def editSource(self,
-                   claim: pywikibot.Claim,
-                   source: pywikibot.Claim,
-                   new: bool = False,
-                   bot: bool = True,
-                   summary: str | None = None,
-                   tags: str | None = None):
+    @need_right("edit")
+    def editSource(
+        self,
+        claim: pywikibot.Claim,
+        source: pywikibot.Claim,
+        new: bool = False,
+        bot: bool = True,
+        summary: str | None = None,
+        tags: str | None = None,
+    ):
         """Create/Edit a source.
 
         .. versionchanged:: 9.4
@@ -500,16 +510,16 @@ class DataSite(APISite):
         :raises ValueError: The claim cannot have a source.
         """
         if claim.isReference or claim.isQualifier:
-            raise ValueError('The claim cannot have a source.')
+            raise ValueError("The claim cannot have a source.")
 
         params = {
-            'action': 'wbsetreference',
-            'statement': claim.snak,
-            'baserevid': claim.on_item.latest_revision_id,
-            'summary': summary,
-            'tags': tags,
-            'bot': bot,
-            'token': self.tokens['csrf'],
+            "action": "wbsetreference",
+            "statement": claim.snak,
+            "baserevid": claim.on_item.latest_revision_id,
+            "summary": summary,
+            "tags": tags,
+            "bot": bot,
+            "token": self.tokens["csrf"],
         }
 
         # build up the snak
@@ -519,30 +529,34 @@ class DataSite(APISite):
         for sourceclaim in sources:
             datavalue = sourceclaim._formatDataValue()
             valuesnaks = snak.get(sourceclaim.getID(), [])
-            valuesnaks.append({
-                'snaktype': 'value',
-                'property': sourceclaim.getID(),
-                'datavalue': datavalue,
-            })
+            valuesnaks.append(
+                {
+                    "snaktype": "value",
+                    "property": sourceclaim.getID(),
+                    "datavalue": datavalue,
+                }
+            )
 
             snak[sourceclaim.getID()] = valuesnaks
             # set the hash if the source should be changed.
             # if present, all claims of one source have the same hash
-            if not new and hasattr(sourceclaim, 'hash'):
-                params['reference'] = sourceclaim.hash
-        params['snaks'] = json.dumps(snak)
+            if not new and hasattr(sourceclaim, "hash"):
+                params["reference"] = sourceclaim.hash
+        params["snaks"] = json.dumps(snak)
 
         req = self.simple_request(**params)
         return req.submit()
 
-    @need_right('edit')
-    def editQualifier(self,
-                      claim: pywikibot.Claim,
-                      qualifier: pywikibot.Claim,
-                      new: bool = False,
-                      bot: bool = True,
-                      summary: str | None = None,
-                      tags: str | None = None):
+    @need_right("edit")
+    def editQualifier(
+        self,
+        claim: pywikibot.Claim,
+        qualifier: pywikibot.Claim,
+        new: bool = False,
+        bot: bool = True,
+        summary: str | None = None,
+        tags: str | None = None,
+    ):
         """Create/Edit a qualifier.
 
         .. versionchanged:: 9.4
@@ -560,38 +574,39 @@ class DataSite(APISite):
         :raises ValueError: The claim cannot have a qualifier.
         """
         if claim.isReference or claim.isQualifier:
-            raise ValueError('The claim cannot have a qualifier.')
+            raise ValueError("The claim cannot have a qualifier.")
 
         params = {
-            'action': 'wbsetqualifier',
-            'claim': claim.snak,
-            'baserevid': claim.on_item.latest_revision_id,
-            'summary': summary,
-            'tags': tags,
-            'bot': bot,
-            'token': self.tokens['csrf'],
+            "action": "wbsetqualifier",
+            "claim": claim.snak,
+            "baserevid": claim.on_item.latest_revision_id,
+            "summary": summary,
+            "tags": tags,
+            "bot": bot,
+            "token": self.tokens["csrf"],
         }
 
-        if (not new and hasattr(qualifier, 'hash')
-                and qualifier.hash is not None):
-            params['snakhash'] = qualifier.hash
+        if not new and hasattr(qualifier, "hash") and qualifier.hash is not None:
+            params["snakhash"] = qualifier.hash
 
         # build up the snak
-        if qualifier.getSnakType() == 'value':
-            params['value'] = json.dumps(qualifier._formatValue())
+        if qualifier.getSnakType() == "value":
+            params["value"] = json.dumps(qualifier._formatValue())
 
-        params['snaktype'] = qualifier.getSnakType()
-        params['property'] = qualifier.getID()
+        params["snaktype"] = qualifier.getSnakType()
+        params["property"] = qualifier.getID()
 
         req = self.simple_request(**params)
         return req.submit()
 
-    @need_right('edit')
-    def removeClaims(self,
-                     claims: list[pywikibot.Claim],
-                     bot: bool = True,
-                     summary: str | None = None,
-                     tags: str | None = None):
+    @need_right("edit")
+    def removeClaims(
+        self,
+        claims: list[pywikibot.Claim],
+        bot: bool = True,
+        summary: str | None = None,
+        tags: str | None = None,
+    ):
         """Remove claims.
 
         .. versionchanged:: 9.4
@@ -610,25 +625,27 @@ class DataSite(APISite):
         baserevid = items.pop().latest_revision_id
 
         params = {
-            'action': 'wbremoveclaims',
-            'claim': '|'.join(claim.snak for claim in claims),
-            'baserevid': baserevid,
-            'summary': summary,
-            'tags': tags,
-            'bot': bot,
-            'token': self.tokens['csrf'],
+            "action": "wbremoveclaims",
+            "claim": "|".join(claim.snak for claim in claims),
+            "baserevid": baserevid,
+            "summary": summary,
+            "tags": tags,
+            "bot": bot,
+            "token": self.tokens["csrf"],
         }
 
         req = self.simple_request(**params)
         return req.submit()
 
-    @need_right('edit')
-    def removeSources(self,
-                      claim: pywikibot.Claim,
-                      sources: list[pywikibot.Claim],
-                      bot: bool = True,
-                      summary: str | None = None,
-                      tags: str | None = None):
+    @need_right("edit")
+    def removeSources(
+        self,
+        claim: pywikibot.Claim,
+        sources: list[pywikibot.Claim],
+        bot: bool = True,
+        summary: str | None = None,
+        tags: str | None = None,
+    ):
         """Remove sources.
 
         .. versionchanged:: 9.4
@@ -643,26 +660,28 @@ class DataSite(APISite):
         :param tags: Change tags to apply to the revision
         """
         params = {
-            'action': 'wbremovereferences',
-            'statement': claim.snak,
-            'references': '|'.join(source.hash for source in sources),
-            'baserevid': claim.on_item.latest_revision_id,
-            'summary': summary,
-            'tags': tags,
-            'bot': bot,
-            'token': self.tokens['csrf'],
+            "action": "wbremovereferences",
+            "statement": claim.snak,
+            "references": "|".join(source.hash for source in sources),
+            "baserevid": claim.on_item.latest_revision_id,
+            "summary": summary,
+            "tags": tags,
+            "bot": bot,
+            "token": self.tokens["csrf"],
         }
 
         req = self.simple_request(**params)
         return req.submit()
 
-    @need_right('edit')
-    def remove_qualifiers(self,
-                          claim: pywikibot.Claim,
-                          qualifiers: list[pywikibot.Claim],
-                          bot: bool = True,
-                          summary: str | None = None,
-                          tags: str | None = None):
+    @need_right("edit")
+    def remove_qualifiers(
+        self,
+        claim: pywikibot.Claim,
+        qualifiers: list[pywikibot.Claim],
+        bot: bool = True,
+        summary: str | None = None,
+        tags: str | None = None,
+    ):
         """Remove qualifiers.
 
         .. versionchanged:: 9.4
@@ -677,24 +696,23 @@ class DataSite(APISite):
         :param tags: Change tags to apply to the revision
         """
         params = {
-            'action': 'wbremovequalifiers',
-            'claim': claim.snak,
-            'qualifiers': [qualifier.hash for qualifier in qualifiers],
-            'baserevid': claim.on_item.latest_revision_id,
-            'summary': summary,
-            'tags': tags,
-            'bot': bot,
-            'token': self.tokens['csrf'],
+            "action": "wbremovequalifiers",
+            "claim": claim.snak,
+            "qualifiers": [qualifier.hash for qualifier in qualifiers],
+            "baserevid": claim.on_item.latest_revision_id,
+            "summary": summary,
+            "tags": tags,
+            "bot": bot,
+            "token": self.tokens["csrf"],
         }
 
         req = self.simple_request(**params)
         return req.submit()
 
-    @need_right('edit')
-    def linkTitles(self,
-                   page1: pywikibot.Page,
-                   page2: pywikibot.Page,
-                   bot: bool = True) -> dict:
+    @need_right("edit")
+    def linkTitles(
+        self, page1: pywikibot.Page, page2: pywikibot.Page, bot: bool = True
+    ) -> dict:
         """Link two pages together.
 
         .. versionchanged:: 9.4
@@ -706,26 +724,28 @@ class DataSite(APISite):
         :return: dict API output
         """
         params = {
-            'action': 'wblinktitles',
-            'tosite': page1.site.dbName(),
-            'totitle': page1.title(),
-            'fromsite': page2.site.dbName(),
-            'fromtitle': page2.title(),
-            'bot': bot,
-            'token': self.tokens['csrf']
+            "action": "wblinktitles",
+            "tosite": page1.site.dbName(),
+            "totitle": page1.title(),
+            "fromsite": page2.site.dbName(),
+            "fromtitle": page2.title(),
+            "bot": bot,
+            "token": self.tokens["csrf"],
         }
 
         req = self.simple_request(**params)
         return req.submit()
 
-    @need_right('item-merge')
-    def mergeItems(self,
-                   from_item: pywikibot.ItemPage,
-                   to_item: pywikibot.ItemPage,
-                   ignore_conflicts: list[str] | None = None,
-                   summary: str | None = None,
-                   bot: bool = True,
-                   tags: str | None = None) -> dict:
+    @need_right("item-merge")
+    def mergeItems(
+        self,
+        from_item: pywikibot.ItemPage,
+        to_item: pywikibot.ItemPage,
+        ignore_conflicts: list[str] | None = None,
+        summary: str | None = None,
+        bot: bool = True,
+        tags: str | None = None,
+    ) -> dict:
         """Merge two items together.
 
         .. versionchanged:: 9.4
@@ -742,23 +762,24 @@ class DataSite(APISite):
         :return: dict API output
         """
         params = {
-            'action': 'wbmergeitems',
-            'fromid': from_item.getID(),
-            'toid': to_item.getID(),
-            'ignoreconflicts': ignore_conflicts,
-            'summary': summary,
-            'tags': tags,
-            'bot': bot,
-            'token': self.tokens['csrf'],
+            "action": "wbmergeitems",
+            "fromid": from_item.getID(),
+            "toid": to_item.getID(),
+            "ignoreconflicts": ignore_conflicts,
+            "summary": summary,
+            "tags": tags,
+            "bot": bot,
+            "token": self.tokens["csrf"],
         }
 
         req = self.simple_request(**params)
         return req.submit()
 
-    @need_right('item-merge')
-    @need_extension('WikibaseLexeme')
-    def mergeLexemes(self, from_lexeme, to_lexeme, summary=None, *,
-                     bot: bool = True) -> dict:
+    @need_right("item-merge")
+    @need_extension("WikibaseLexeme")
+    def mergeLexemes(
+        self, from_lexeme, to_lexeme, summary=None, *, bot: bool = True
+    ) -> dict:
         """Merge two lexemes together.
 
         :param from_lexeme: Lexeme to merge from
@@ -771,18 +792,18 @@ class DataSite(APISite):
         :return: dict API output
         """
         params = {
-            'action': 'wblmergelexemes',
-            'source': from_lexeme.getID(),
-            'target': to_lexeme.getID(),
-            'token': self.tokens['csrf'],
-            'summary': summary,
-            'bot': bot,
+            "action": "wblmergelexemes",
+            "source": from_lexeme.getID(),
+            "target": to_lexeme.getID(),
+            "token": self.tokens["csrf"],
+            "summary": summary,
+            "bot": bot,
         }
 
         req = self.simple_request(**params)
         return req.submit()
 
-    @need_right('item-redirect')
+    @need_right("item-redirect")
     def set_redirect_target(self, from_item, to_item, bot: bool = True):
         """Make a redirect to another item.
 
@@ -793,17 +814,18 @@ class DataSite(APISite):
         :param bot: Whether to mark the edit as a bot edit
         """
         params = {
-            'action': 'wbcreateredirect',
-            'from': from_item.getID(),
-            'to': to_item.getID(),
-            'token': self.tokens['csrf'],
-            'bot': bot,
+            "action": "wbcreateredirect",
+            "from": from_item.getID(),
+            "to": to_item.getID(),
+            "token": self.tokens["csrf"],
+            "bot": bot,
         }
         req = self.simple_request(**params)
         return req.submit()
 
-    def search_entities(self, search: str, language: str,
-                        total: int | None = None, **kwargs):
+    def search_entities(
+        self, search: str, language: str, total: int | None = None, **kwargs
+    ):
         """Search for pages or properties that contain the given text.
 
         :param search: Text to find.
@@ -813,31 +835,35 @@ class DataSite(APISite):
         :return: 'search' list from API output.
         :rtype: Generator
         """
-        lang_codes = self._paraminfo.parameter('wbsearchentities',
-                                               'language')['type']
+        lang_codes = self._paraminfo.parameter("wbsearchentities", "language")["type"]
         if language not in lang_codes:
-            raise ValueError('Data site used does not support provided '
-                             'language.')
+            raise ValueError("Data site used does not support provided language.")
 
-        if 'site' in kwargs:
-            if kwargs['site'].sitename != self.sitename:
-                raise ValueError('The site given in the kwargs is different.')
+        if "site" in kwargs:
+            if kwargs["site"].sitename != self.sitename:
+                raise ValueError("The site given in the kwargs is different.")
 
-            warn('search_entities should not get a site via kwargs.',
-                 UserWarning, 2)
-            del kwargs['site']
+            warn("search_entities should not get a site via kwargs.", UserWarning, 2)
+            del kwargs["site"]
 
         parameters = dict(search=search, language=language, **kwargs)
-        gen = self._generator(api.APIGenerator,
-                              type_arg='wbsearchentities',
-                              data_name='search',
-                              total=total, parameters=parameters)
+        gen = self._generator(
+            api.APIGenerator,
+            type_arg="wbsearchentities",
+            data_name="search",
+            total=total,
+            parameters=parameters,
+        )
         return gen
 
-    def parsevalue(self, datatype: str, values: list[str],
-                   options: dict[str, Any] | None = None,
-                   language: str | None = None,
-                   validate: bool = False) -> list[Any]:
+    def parsevalue(
+        self,
+        datatype: str,
+        values: list[str],
+        options: dict[str, Any] | None = None,
+        language: str | None = None,
+        validate: bool = False,
+    ) -> list[Any]:
         """Send data values to the wikibase parser for interpretation.
 
         .. versionadded:: 7.5
@@ -856,42 +882,42 @@ class DataSite(APISite):
         :raises ValueError: parsing failed due to some invalid input values
         """
         params = {
-            'action': 'wbparsevalue',
-            'datatype': datatype,
-            'values': values,
-            'options': json.dumps(options or {}),
-            'validate': validate,
-            'uselang': language or 'en',
+            "action": "wbparsevalue",
+            "datatype": datatype,
+            "values": values,
+            "options": json.dumps(options or {}),
+            "validate": validate,
+            "uselang": language or "en",
         }
         req = self.simple_request(**params)
         try:
             data = req.submit()
         except APIError as e:
-            if e.code.startswith('wikibase-parse-error'):
-                for err in e.other['results']:
-                    if 'error' in err:
-                        pywikibot.error('{error-info} for value {raw!r}, '
-                                        '{expected-format!r} format expected'
-                                        .format_map(err))
+            if e.code.startswith("wikibase-parse-error"):
+                for err in e.other["results"]:
+                    if "error" in err:
+                        pywikibot.error(
+                            "{error-info} for value {raw!r}, "
+                            "{expected-format!r} format expected".format_map(err)
+                        )
                 raise ValueError(e) from None
             raise
 
-        if 'results' not in data:
-            raise RuntimeError(
-                f"Unexpected missing 'results' in query data\n{data}")
+        if "results" not in data:
+            raise RuntimeError(f"Unexpected missing 'results' in query data\n{data}")
 
         results = []
-        for result_hash in data['results']:
-            if 'value' not in result_hash:
+        for result_hash in data["results"]:
+            if "value" not in result_hash:
                 # There should be an APIError occurred already
-                raise RuntimeError("Unexpected missing 'value' in query data:"
-                                   f'\n{result_hash}')
-            results.append(result_hash['value'])
+                raise RuntimeError(
+                    f"Unexpected missing 'value' in query data:\n{result_hash}"
+                )
+            results.append(result_hash["value"])
         return results
 
-    @need_right('edit')
-    def _wbset_action(self, itemdef, action: str, action_data,
-                      **kwargs) -> dict:
+    @need_right("edit")
+    def _wbset_action(self, itemdef, action: str, action_data, **kwargs) -> dict:
         """Execute wbset{action} on a Wikibase entity.
 
         Supported actions are:
@@ -931,13 +957,14 @@ class DataSite(APISite):
         :return: query result
         :raises: AssertionError, TypeError
         """
+
         def format_sitelink(sitelink):
             """Convert SiteLink to a dict accepted by wbsetsitelink API."""
             if isinstance(sitelink, pywikibot.page.SiteLink):
                 _dict = {
-                    'linksite': sitelink._sitekey,
-                    'linktitle': sitelink._rawtitle,
-                    'badges': '|'.join([b.title() for b in sitelink.badges]),
+                    "linksite": sitelink._sitekey,
+                    "linktitle": sitelink._rawtitle,
+                    "badges": "|".join([b.title() for b in sitelink.badges]),
                 }
             else:
                 _dict = sitelink
@@ -946,32 +973,35 @@ class DataSite(APISite):
 
         def prepare_data(action, data):
             """Prepare data as expected by API."""
-            if action == 'wbsetaliases':
+            if action == "wbsetaliases":
                 res = data
                 keys = set(res)
-                assert keys < {'language', 'add', 'remove', 'set'}
-                assert 'language' in keys
-                assert ({'add', 'remove', 'set'} & keys)
-                assert ({'add', 'set'} >= keys)
-                assert ({'remove', 'set'} >= keys)
-            elif action in ('wbsetlabel', 'wbsetdescription'):
+                assert keys < {"language", "add", "remove", "set"}
+                assert "language" in keys
+                assert {"add", "remove", "set"} & keys
+                assert {"add", "set"} >= keys
+                assert {"remove", "set"} >= keys
+            elif action in ("wbsetlabel", "wbsetdescription"):
                 res = data
                 keys = set(res)
-                assert keys == {'language', 'value'}
-            elif action == 'wbsetsitelink':
+                assert keys == {"language", "value"}
+            elif action == "wbsetsitelink":
                 res = format_sitelink(data)
                 keys = set(res)
-                assert keys >= {'linksite'}
-                assert keys <= {'linksite', 'linktitle', 'badges'}
+                assert keys >= {"linksite"}
+                assert keys <= {"linksite", "linktitle", "badges"}
             else:
-                raise ValueError('Something has gone wrong ...')
+                raise ValueError("Something has gone wrong ...")
 
             return res
 
         # Supported actions
-        assert action in ('wbsetaliases', 'wbsetdescription',
-                          'wbsetlabel', 'wbsetsitelink'), \
-            f'action {action} not supported.'
+        assert action in (
+            "wbsetaliases",
+            "wbsetdescription",
+            "wbsetlabel",
+            "wbsetsitelink",
+        ), f"action {action} not supported."
 
         # prefer ID over (site, title)
         if isinstance(itemdef, str):
@@ -979,28 +1009,32 @@ class DataSite(APISite):
         elif isinstance(itemdef, pywikibot.Page):
             itemdef = pywikibot.ItemPage.fromPage(itemdef, lazy_load=True)
         elif not isinstance(itemdef, pywikibot.page.WikibaseEntity):
-            raise TypeError('itemdef shall be str, WikibaseEntity or Page')
+            raise TypeError("itemdef shall be str, WikibaseEntity or Page")
 
         params = itemdef._defined_by(singular=True)
         # TODO: support 'new'
         baserevid = kwargs.pop(
-            'baserevid',
-            itemdef.latest_revision_id if 'id' in params else 0
+            "baserevid", itemdef.latest_revision_id if "id" in params else 0
         )
         params.update(
-            {'baserevid': baserevid,
-             'action': action,
-             'token': self.tokens['csrf'],
-             'bot': kwargs.pop('bot', True),
-             })
+            {
+                "baserevid": baserevid,
+                "action": action,
+                "token": self.tokens["csrf"],
+                "bot": kwargs.pop("bot", True),
+            }
+        )
         params.update(prepare_data(action, action_data))
 
         for arg, param in kwargs.items():
-            if arg in ['summary', 'tags']:
+            if arg in ["summary", "tags"]:
                 params[arg] = param
             else:
-                warn(f'Unknown parameter {arg} for action {action}, ignored',
-                     UserWarning, 2)
+                warn(
+                    f"Unknown parameter {arg} for action {action}, ignored",
+                    UserWarning,
+                    2,
+                )
 
         req = self.simple_request(**params)
         return req.submit()
@@ -1010,34 +1044,32 @@ class DataSite(APISite):
 
         See self._wbset_action() for parameters
         """
-        return self._wbset_action(itemdef, 'wbsetaliases', aliases, **kwargs)
+        return self._wbset_action(itemdef, "wbsetaliases", aliases, **kwargs)
 
     def wbsetdescription(self, itemdef, description, **kwargs):
         """Set description for a single Wikibase entity.
 
         See self._wbset_action()
         """
-        return self._wbset_action(itemdef, 'wbsetdescription', description,
-                                  **kwargs)
+        return self._wbset_action(itemdef, "wbsetdescription", description, **kwargs)
 
     def wbsetlabel(self, itemdef, label, **kwargs):
         """Set label for a single Wikibase entity.
 
         See self._wbset_action() for parameters
         """
-        return self._wbset_action(itemdef, 'wbsetlabel', label, **kwargs)
+        return self._wbset_action(itemdef, "wbsetlabel", label, **kwargs)
 
     def wbsetsitelink(self, itemdef, sitelink, **kwargs):
         """Set, remove or modify a sitelink on a Wikibase item.
 
         See self._wbset_action() for parameters
         """
-        return self._wbset_action(itemdef, 'wbsetsitelink', sitelink, **kwargs)
+        return self._wbset_action(itemdef, "wbsetsitelink", sitelink, **kwargs)
 
-    @need_right('edit')
-    @need_extension('WikibaseLexeme')
-    def add_form(self, lexeme, form, *, bot: bool = True,
-                 baserevid=None) -> dict:
+    @need_right("edit")
+    @need_extension("WikibaseLexeme")
+    def add_form(self, lexeme, form, *, bot: bool = True, baserevid=None) -> dict:
         """Add a form.
 
         :param lexeme: Lexeme to modify
@@ -1050,19 +1082,19 @@ class DataSite(APISite):
         :type baserevid: long
         """
         params = {
-            'action': 'wbladdform',
-            'lexemeId': lexeme.getID(),
-            'data': json.dumps(form.toJSON()),
-            'bot': bot,
-            'token': self.tokens['csrf'],
+            "action": "wbladdform",
+            "lexemeId": lexeme.getID(),
+            "data": json.dumps(form.toJSON()),
+            "bot": bot,
+            "token": self.tokens["csrf"],
         }
         if baserevid:
-            params['baserevid'] = baserevid
+            params["baserevid"] = baserevid
         req = self.simple_request(**params)
         return req.submit()
 
-    @need_right('edit')
-    @need_extension('WikibaseLexeme')
+    @need_right("edit")
+    @need_extension("WikibaseLexeme")
     def remove_form(self, form, *, bot: bool = True, baserevid=None) -> dict:
         """Remove a form.
 
@@ -1074,20 +1106,21 @@ class DataSite(APISite):
         :type baserevid: long
         """
         params = {
-            'action': 'wblremoveform',
-            'id': form.getID(),
-            'bot': bot,
-            'token': self.tokens['csrf'],
+            "action": "wblremoveform",
+            "id": form.getID(),
+            "bot": bot,
+            "token": self.tokens["csrf"],
         }
         if baserevid:
-            params['baserevid'] = baserevid
+            params["baserevid"] = baserevid
         req = self.simple_request(**params)
         return req.submit()
 
-    @need_right('edit')
-    @need_extension('WikibaseLexeme')
-    def edit_form_elements(self, form, data, *, bot: bool = True,
-                           baserevid=None) -> dict:
+    @need_right("edit")
+    @need_extension("WikibaseLexeme")
+    def edit_form_elements(
+        self, form, data, *, bot: bool = True, baserevid=None
+    ) -> dict:
         """Edit lexeme form elements.
 
         :param form: Form
@@ -1101,13 +1134,13 @@ class DataSite(APISite):
         :return: New form data
         """
         params = {
-            'action': 'wbleditformelements',
-            'formId': form.getID(),
-            'data': json.dumps(data),
-            'bot': bot,
-            'token': self.tokens['csrf'],
+            "action": "wbleditformelements",
+            "formId": form.getID(),
+            "data": json.dumps(data),
+            "bot": bot,
+            "token": self.tokens["csrf"],
         }
         if baserevid:
-            params['baserevid'] = baserevid
+            params["baserevid"] = baserevid
         req = self.simple_request(**params)
         return req.submit()

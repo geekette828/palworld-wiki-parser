@@ -1,4 +1,5 @@
 """Objects representing Namespaces of MediaWiki site."""
+
 #
 # (C) Pywikibot team, 2008-2024
 #
@@ -15,7 +16,7 @@ from pywikibot.backports import Iterable as IterableType
 from pywikibot.tools import ComparableMixin, classproperty
 
 
-SingleNamespaceType = Union[int, str, 'Namespace']
+SingleNamespaceType = Union[int, str, "Namespace"]
 NamespaceArgType = Union[
     SingleNamespaceType,
     IterableType[SingleNamespaceType],
@@ -24,7 +25,6 @@ NamespaceArgType = Union[
 
 
 class BuiltinNamespace(IntEnum):
-
     """Builtin namespace enum."""
 
     MEDIA = -2
@@ -52,12 +52,11 @@ class BuiltinNamespace(IntEnum):
 
         .. versionadded:: 7.1
         """
-        name = '' if self == 0 else self.name.capitalize().replace('_', ' ')
-        return name.replace('Mediawiki', 'MediaWiki')
+        name = "" if self == 0 else self.name.capitalize().replace("_", " ")
+        return name.replace("Mediawiki", "MediaWiki")
 
 
 class MetaNamespace(ABCMeta):
-
     """Metaclass for Namespace attribute settings.
 
     .. versionadded:: 9.0
@@ -70,7 +69,6 @@ class MetaNamespace(ABCMeta):
 
 
 class Namespace(Iterable, ComparableMixin, metaclass=MetaNamespace):
-
     """Namespace site data object.
 
     This is backwards compatible with the structure of entries
@@ -91,11 +89,14 @@ class Namespace(Iterable, ComparableMixin, metaclass=MetaNamespace):
        metaclass from :class:`MetaNamespace`
     """
 
-    def __init__(self, id,
-                 canonical_name: str | None = None,
-                 custom_name: str | None = None,
-                 aliases: list[str] | None = None,
-                 **kwargs) -> None:
+    def __init__(
+        self,
+        id,
+        canonical_name: str | None = None,
+        custom_name: str | None = None,
+        aliases: list[str] | None = None,
+        **kwargs,
+    ) -> None:
         """Initializer.
 
         :param canonical_name: Canonical name
@@ -105,20 +106,21 @@ class Namespace(Iterable, ComparableMixin, metaclass=MetaNamespace):
         self.id = id
         canonical_name = canonical_name or BuiltinNamespace(self.id).canonical
 
-        assert custom_name is not None or canonical_name is not None, \
-            'Namespace needs to have at least one name'
+        assert custom_name is not None or canonical_name is not None, (
+            "Namespace needs to have at least one name"
+        )
 
-        self.custom_name = custom_name \
-            if custom_name is not None else canonical_name
-        self.canonical_name = canonical_name \
-            if canonical_name is not None else custom_name
+        self.custom_name = custom_name if custom_name is not None else canonical_name
+        self.canonical_name = (
+            canonical_name if canonical_name is not None else custom_name
+        )
 
         if aliases:
             self.aliases = aliases
         elif id in (BuiltinNamespace.FILE, BuiltinNamespace.FILE_TALK):
-            alias = 'Image'
+            alias = "Image"
             if id == BuiltinNamespace.FILE_TALK:
-                alias += ' talk'
+                alias += " talk"
             self.aliases = [alias]
         else:
             self.aliases = []
@@ -155,7 +157,7 @@ class Namespace(Iterable, ComparableMixin, metaclass=MetaNamespace):
 
         :param item: name to check
         """
-        if item == '' and self.id == BuiltinNamespace.MAIN:
+        if item == "" and self.id == BuiltinNamespace.MAIN:
             return True
 
         name = Namespace.normalize_name(item)
@@ -196,12 +198,12 @@ class Namespace(Iterable, ComparableMixin, metaclass=MetaNamespace):
     def _colons(id, name):
         """Return the name with required colons, depending on the ID."""
         if id == BuiltinNamespace.MAIN:
-            return ':'
+            return ":"
 
         if id in (BuiltinNamespace.FILE, BuiltinNamespace.CATEGORY):
-            return ':' + name + ':'
+            return ":" + name + ":"
 
-        return name + ':'
+        return name + ":"
 
     def __str__(self) -> str:
         """Return the canonical string representation."""
@@ -262,39 +264,47 @@ class Namespace(Iterable, ComparableMixin, metaclass=MetaNamespace):
 
     def __repr__(self) -> str:
         """Return a reconstructable representation."""
-        standard_attr = ['id', 'custom_name', 'canonical_name', 'aliases']
-        extra = [(key, self.__dict__[key])
-                 for key in sorted(self.__dict__)
-                 if key not in standard_attr]
+        standard_attr = ["id", "custom_name", "canonical_name", "aliases"]
+        extra = [
+            (key, self.__dict__[key])
+            for key in sorted(self.__dict__)
+            if key not in standard_attr
+        ]
 
         if extra:
-            kwargs = ', ' + ', '.join(
-                key + f'={value!r}' for key, value in extra)
+            kwargs = ", " + ", ".join(key + f"={value!r}" for key, value in extra)
         else:
-            kwargs = ''
+            kwargs = ""
 
-        return (f'{self.__class__.__name__}(id={self.id}, '
-                f'custom_name={self.custom_name!r}, '
-                f'canonical_name={self.canonical_name!r}, '
-                f'aliases={self.aliases!r}{kwargs})')
+        return (
+            f"{self.__class__.__name__}(id={self.id}, "
+            f"custom_name={self.custom_name!r}, "
+            f"canonical_name={self.canonical_name!r}, "
+            f"aliases={self.aliases!r}{kwargs})"
+        )
 
     @staticmethod
     def default_case(id, default_case=None):
         """Return the default fixed case value for the namespace ID."""
         # https://www.mediawiki.org/wiki/Manual:$wgCapitalLinkOverrides#Warning
-        if id in (BuiltinNamespace.SPECIAL,
-                  BuiltinNamespace.USER, BuiltinNamespace.USER_TALK,
-                  BuiltinNamespace.MEDIAWIKI, BuiltinNamespace.MEDIAWIKI_TALK,
-                  ):
-            return 'first-letter'
+        if id in (
+            BuiltinNamespace.SPECIAL,
+            BuiltinNamespace.USER,
+            BuiltinNamespace.USER_TALK,
+            BuiltinNamespace.MEDIAWIKI,
+            BuiltinNamespace.MEDIAWIKI_TALK,
+        ):
+            return "first-letter"
 
         return default_case
 
     @classmethod
-    def builtin_namespaces(cls, case: str = 'first-letter'):
+    def builtin_namespaces(cls, case: str = "first-letter"):
         """Return a dict of the builtin namespaces."""
-        return {e.value: cls(e.value, case=cls.default_case(e.value, case))
-                for e in BuiltinNamespace}
+        return {
+            e.value: cls(e.value, case=cls.default_case(e.value, case))
+            for e in BuiltinNamespace
+        }
 
     @staticmethod
     def normalize_name(name):
@@ -302,11 +312,11 @@ class Namespace(Iterable, ComparableMixin, metaclass=MetaNamespace):
 
         TODO: reject illegal characters.
         """
-        if name == '':
-            return ''
+        if name == "":
+            return ""
 
-        name = name.replace('_', ' ')
-        parts = name.split(':', 4)
+        name = name.replace("_", " ")
+        parts = name.split(":", 4)
         count = len(parts)
         if count > 3 or (count == 3 and parts[2]):
             return False
@@ -322,7 +332,6 @@ class Namespace(Iterable, ComparableMixin, metaclass=MetaNamespace):
 
 
 class NamespacesDict(Mapping):
-
     """An immutable dictionary containing the Namespace instances.
 
     It adds a deprecation message when called as the 'namespaces' property of
@@ -351,8 +360,10 @@ class NamespacesDict(Mapping):
             try:
                 return self._namespaces[key]
             except KeyError:
-                raise KeyError(f'{key} is not a known namespace. Maybe you'
-                               ' should clear the api cache.')
+                raise KeyError(
+                    f"{key} is not a known namespace. Maybe you"
+                    " should clear the api cache."
+                )
 
         namespace = self.lookup_name(key)
         if namespace:
@@ -367,7 +378,7 @@ class NamespacesDict(Mapping):
         """
         # lookup_name access _namespaces
         if attr.isupper():
-            if attr == 'MAIN':
+            if attr == "MAIN":
                 return self[0]
 
             namespace = self.lookup_name(attr)
@@ -427,24 +438,31 @@ class NamespacesDict(Mapping):
         # lookup namespace names, and assume anything else is a key.
         # int(None) raises TypeError; however, bool needs special handling.
         namespaces = self._namespaces
-        result = [NotImplemented if isinstance(ns, bool)
-                  else self._lookup_name(ns)
-                  if isinstance(ns, str) and not ns.lstrip('-').isdigit()
-                  else namespaces.get(int(ns))
-                  for ns in identifiers]
+        result = [
+            NotImplemented
+            if isinstance(ns, bool)
+            else self._lookup_name(ns)
+            if isinstance(ns, str) and not ns.lstrip("-").isdigit()
+            else namespaces.get(int(ns))
+            for ns in identifiers
+        ]
 
         if NotImplemented in result:
             raise TypeError(
-                f'identifiers contains inappropriate types: {identifiers!r}'
+                f"identifiers contains inappropriate types: {identifiers!r}"
             )
 
         # Namespace.lookup_name returns None if the name is not recognised
         if None in result:
             raise KeyError(
-                'Namespace identifier(s) not recognised: {}'
-                .format(','.join(str(identifier)
-                                 for identifier, ns in zip(identifiers, result)
-                                 if ns is None)))
+                "Namespace identifier(s) not recognised: {}".format(
+                    ",".join(
+                        str(identifier)
+                        for identifier, ns in zip(identifiers, result)
+                        if ns is None
+                    )
+                )
+            )
 
         return result
 

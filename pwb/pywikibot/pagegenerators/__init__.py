@@ -11,6 +11,7 @@ These parameters are supported to specify which pages titles to be used:
 
 &params;
 """
+
 #
 # (C) Pywikibot team, 2008-2024
 #
@@ -93,77 +94,77 @@ from pywikibot.tools.collections import DequeGenerator
 
 __all__ = (
     # factory
-    'GeneratorFactory',
+    "GeneratorFactory",
     # filter
-    'CategoryFilterPageGenerator',
-    'EdittimeFilterPageGenerator',
-    'ItemClaimFilterPageGenerator',
-    'NamespaceFilterPageGenerator',
-    'PageTitleFilterPageGenerator',
-    'QualityFilterPageGenerator',
-    'RedirectFilterPageGenerator',
-    'RegexBodyFilterPageGenerator',
-    'RegexFilterPageGenerator',
-    'SubpageFilterGenerator',
-    'UserEditFilterGenerator',
-    'WikibaseItemFilterPageGenerator',
+    "CategoryFilterPageGenerator",
+    "EdittimeFilterPageGenerator",
+    "ItemClaimFilterPageGenerator",
+    "NamespaceFilterPageGenerator",
+    "PageTitleFilterPageGenerator",
+    "QualityFilterPageGenerator",
+    "RedirectFilterPageGenerator",
+    "RegexBodyFilterPageGenerator",
+    "RegexFilterPageGenerator",
+    "SubpageFilterGenerator",
+    "UserEditFilterGenerator",
+    "WikibaseItemFilterPageGenerator",
     # page generators
-    'AllpagesPageGenerator',
-    'AncientPagesPageGenerator',
-    'CategorizedPageGenerator',
-    'DayPageGenerator',
-    'DeadendPagesPageGenerator',
-    'FileLinksGenerator',
-    'GoogleSearchPageGenerator',
-    'ImagesPageGenerator',
-    'InterwikiPageGenerator',
-    'LanguageLinksPageGenerator',
-    'LinkedPageGenerator',
-    'LinksearchPageGenerator',
-    'LiveRCPageGenerator',
-    'LogeventsPageGenerator',
-    'LonelyPagesPageGenerator',
-    'LongPagesPageGenerator',
-    'MySQLPageGenerator',
-    'NewimagesPageGenerator',
-    'NewpagesPageGenerator',
-    'page_with_property_generator',
-    'PagesFromPageidGenerator',
-    'PagesFromTitlesGenerator',
-    'PagePilePageGenerator',
-    'PetScanPageGenerator',
-    'PrefixingPageGenerator',
-    'RandomPageGenerator',
-    'RandomRedirectPageGenerator',
-    'RecentChangesPageGenerator',
-    'SearchPageGenerator',
-    'ShortPagesPageGenerator',
-    'SubCategoriesPageGenerator',
-    'SupersetPageGenerator',
-    'TextIOPageGenerator',
-    'UnCategorizedCategoryGenerator',
-    'UnCategorizedImageGenerator',
-    'UnCategorizedPageGenerator',
-    'UnCategorizedTemplateGenerator',
-    'UnconnectedPageGenerator',
-    'UnusedFilesGenerator',
-    'UnwatchedPagesPageGenerator',
-    'UserContributionsGenerator',
-    'WantedPagesPageGenerator',
-    'WikibaseItemGenerator',
-    'WikibaseSearchItemPageGenerator',
-    'WikidataPageFromItemGenerator',
-    'WikidataSPARQLPageGenerator',
-    'WithoutInterwikiPageGenerator',
-    'XMLDumpPageGenerator',
-    'YearPageGenerator',
+    "AllpagesPageGenerator",
+    "AncientPagesPageGenerator",
+    "CategorizedPageGenerator",
+    "DayPageGenerator",
+    "DeadendPagesPageGenerator",
+    "FileLinksGenerator",
+    "GoogleSearchPageGenerator",
+    "ImagesPageGenerator",
+    "InterwikiPageGenerator",
+    "LanguageLinksPageGenerator",
+    "LinkedPageGenerator",
+    "LinksearchPageGenerator",
+    "LiveRCPageGenerator",
+    "LogeventsPageGenerator",
+    "LonelyPagesPageGenerator",
+    "LongPagesPageGenerator",
+    "MySQLPageGenerator",
+    "NewimagesPageGenerator",
+    "NewpagesPageGenerator",
+    "page_with_property_generator",
+    "PagesFromPageidGenerator",
+    "PagesFromTitlesGenerator",
+    "PagePilePageGenerator",
+    "PetScanPageGenerator",
+    "PrefixingPageGenerator",
+    "RandomPageGenerator",
+    "RandomRedirectPageGenerator",
+    "RecentChangesPageGenerator",
+    "SearchPageGenerator",
+    "ShortPagesPageGenerator",
+    "SubCategoriesPageGenerator",
+    "SupersetPageGenerator",
+    "TextIOPageGenerator",
+    "UnCategorizedCategoryGenerator",
+    "UnCategorizedImageGenerator",
+    "UnCategorizedPageGenerator",
+    "UnCategorizedTemplateGenerator",
+    "UnconnectedPageGenerator",
+    "UnusedFilesGenerator",
+    "UnwatchedPagesPageGenerator",
+    "UserContributionsGenerator",
+    "WantedPagesPageGenerator",
+    "WikibaseItemGenerator",
+    "WikibaseSearchItemPageGenerator",
+    "WikidataPageFromItemGenerator",
+    "WikidataSPARQLPageGenerator",
+    "WithoutInterwikiPageGenerator",
+    "XMLDumpPageGenerator",
+    "YearPageGenerator",
     # other generators
-    'DequePreloadingGenerator',
-    'PageClassGenerator',
-    'PageWithTalkPageGenerator',
-    'PreloadingEntityGenerator',
-    'PreloadingGenerator',
-    'RepeatingGenerator',
+    "DequePreloadingGenerator",
+    "PageClassGenerator",
+    "PageWithTalkPageGenerator",
+    "PreloadingEntityGenerator",
+    "PreloadingGenerator",
+    "RepeatingGenerator",
 )
 
 
@@ -547,11 +548,10 @@ FILTER OPTIONS
                     expression does not match.
 """  # noqa: N816
 
-docuReplacements = {'&params;': parameterHelp}  # noqa: N816
+docuReplacements = {"&params;": parameterHelp}  # noqa: N816
 
 if TYPE_CHECKING:
-    PRELOAD_SITE_TYPE = dict[pywikibot.site.BaseSite,
-                             list[pywikibot.page.Page]]
+    PRELOAD_SITE_TYPE = dict[pywikibot.site.BaseSite, list[pywikibot.page.Page]]
 
 # if a bot uses GeneratorFactory, the module should include the line
 #   docuReplacements = {'&params;': pywikibot.pagegenerators.parameterHelp}
@@ -560,11 +560,12 @@ if TYPE_CHECKING:
 # We manually include it so the parameters show up in the auto-generated
 # module documentation:
 
-__doc__ = __doc__.replace('&params;', parameterHelp)
+__doc__ = __doc__.replace("&params;", parameterHelp)
 
 
-def PageClassGenerator(generator: Iterable[pywikibot.page.Page]
-                       ) -> Generator[pywikibot.page.Page, None, None]:
+def PageClassGenerator(
+    generator: Iterable[pywikibot.page.Page],
+) -> Generator[pywikibot.page.Page, None, None]:
     """Yield pages from another generator as Page subclass objects.
 
     The page class type depends on the page namespace.
@@ -631,14 +632,14 @@ def RepeatingGenerator(
         number of items in total. Otherwise, iterate forever
     :return: a generator yielding items in ascending order by time
     """
-    kwargs.pop('reverse', None)  # always get newest item first
-    kwargs.pop('start', None)  # don't set start time
-    kwargs.pop('end', None)  # don't set stop time
+    kwargs.pop("reverse", None)  # always get newest item first
+    kwargs.pop("start", None)  # don't set start time
+    kwargs.pop("end", None)  # don't set stop time
 
     seen: set[Any] = set()
     while total is None or len(seen) < total:
-        def filtered_generator() -> Generator[pywikibot.page.BasePage,
-                                              None, None]:
+
+        def filtered_generator() -> Generator[pywikibot.page.BasePage, None, None]:
             for item in generator(total=None if seen else 1, **kwargs):
                 key = key_func(item)
                 if key not in seen:
@@ -653,10 +654,9 @@ def RepeatingGenerator(
         yield from reversed(list(filtered_generator()))
 
 
-def PreloadingGenerator(generator: Iterable[pywikibot.page.Page],
-                        groupsize: int = 50,
-                        quiet: bool = False
-                        ) -> Generator[pywikibot.page.Page, None, None]:
+def PreloadingGenerator(
+    generator: Iterable[pywikibot.page.Page], groupsize: int = 50, quiet: bool = False
+) -> Generator[pywikibot.page.Page, None, None]:
     """Yield preloaded pages taken from another generator.
 
     :param generator: pages to iterate over
@@ -676,8 +676,7 @@ def PreloadingGenerator(generator: Iterable[pywikibot.page.Page],
         if len(sites[site]) >= groupsize:
             # if this site is at the groupsize, process it
             group = sites.pop(site)
-            yield from site.preloadpages(group, groupsize=groupsize,
-                                         quiet=quiet)
+            yield from site.preloadpages(group, groupsize=groupsize, quiet=quiet)
 
     for site, pages in sites.items():
         # process any leftover sites that never reached the groupsize
@@ -696,8 +695,9 @@ def DequePreloadingGenerator(
     :param quiet: If False (default), show the "Retrieving pages"
         message
     """
-    assert isinstance(generator, DequeGenerator), \
-        'generator must be a DequeGenerator object'
+    assert isinstance(generator, DequeGenerator), (
+        "generator must be a DequeGenerator object"
+    )
 
     while True:
         page_count = min(len(generator), groupsize)
@@ -718,8 +718,7 @@ def PreloadingEntityGenerator(
     :param generator: pages to iterate over
     :param groupsize: how many pages to preload at once
     """
-    sites: dict[pywikibot.site.BaseSite,
-                list[pywikibot.page.WikibaseEntity]] = {}
+    sites: dict[pywikibot.site.BaseSite, list[pywikibot.page.WikibaseEntity]] = {}
     for page in generator:
         site = page.site
         sites.setdefault(site, []).append(page)

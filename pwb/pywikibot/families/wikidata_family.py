@@ -1,4 +1,5 @@
 """Family module for Wikidata."""
+
 #
 # (C) Pywikibot team, 2012-2023
 #
@@ -10,34 +11,29 @@ from pywikibot import config, family
 
 
 class Family(family.WikimediaFamily, family.DefaultWikibaseFamily):
-
     """Family class for Wikidata."""
 
-    name = 'wikidata'
+    name = "wikidata"
 
     langs = {
-        'wikidata': 'www.wikidata.org',
-        'test': 'test.wikidata.org',
-        'beta': 'wikidata.beta.wmflabs.org',
+        "wikidata": "www.wikidata.org",
+        "test": "test.wikidata.org",
+        "beta": "wikidata.beta.wmflabs.org",
     }
 
     # Sites we want to edit but not count as real languages
-    test_codes = ['test', 'beta']
+    test_codes = ["test", "beta"]
 
-    interwiki_forward = 'wikipedia'
+    interwiki_forward = "wikipedia"
 
     category_redirect_templates = {
-        'wikidata': (
-            'Category redirect',
-        ),
+        "wikidata": ("Category redirect",),
     }
 
     # Subpages for documentation.
     doc_subpages = {
-        '_default': (('/doc', ), ['wikidata']),
+        "_default": (("/doc",), ["wikidata"]),
     }
 
     # Disable cosmetic changes
-    config.cosmetic_changes_disable.update({
-        'wikidata': ('wikidata', 'test', 'beta')
-    })
+    config.cosmetic_changes_disable.update({"wikidata": ("wikidata", "test", "beta")})

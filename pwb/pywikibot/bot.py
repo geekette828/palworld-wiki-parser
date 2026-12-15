@@ -79,6 +79,7 @@ when :meth:`put_current` is used.
    :class:`NoRedirectPageBot` are deprecated. Use
    :attr:`use_redirects<BaseBot.use_redirects>` attribute instead.
 """
+
 #
 # (C) Pywikibot team, 2008-2025
 #
@@ -88,24 +89,52 @@ from __future__ import annotations
 
 
 __all__ = (
-    'LoggingFormatter',
-    'set_interface', 'init_handlers', 'writelogheader',
-    'input', 'input_choice', 'input_yn', 'input_list_choice', 'ui',
-    'Option', 'StandardOption', 'NestedOption', 'IntegerOption',
-    'ContextOption', 'ListOption', 'ShowingListOption', 'MultipleChoiceList',
-    'ShowingMultipleChoiceList', 'OutputProxyOption',
-    'HighlightContextOption', 'ChoiceException', 'UnhandledAnswer',
-    'Choice', 'StaticChoice', 'LinkChoice', 'AlwaysChoice',
-    'QuitKeyboardInterrupt',
-    'InteractiveReplace',
-    'calledModuleName', 'handle_args',
-    'show_help', 'suggest_help',
-    'writeToCommandLogFile', 'open_webbrowser',
-    'OptionHandler',
-    'BaseBot', 'Bot', 'ConfigParserBot', 'SingleSiteBot', 'MultipleSitesBot',
-    'CurrentPageBot', 'AutomaticTWSummaryBot',
-    'ExistingPageBot', 'FollowRedirectPageBot', 'CreatingPageBot',
-    'WikidataBot',
+    "LoggingFormatter",
+    "set_interface",
+    "init_handlers",
+    "writelogheader",
+    "input",
+    "input_choice",
+    "input_yn",
+    "input_list_choice",
+    "ui",
+    "Option",
+    "StandardOption",
+    "NestedOption",
+    "IntegerOption",
+    "ContextOption",
+    "ListOption",
+    "ShowingListOption",
+    "MultipleChoiceList",
+    "ShowingMultipleChoiceList",
+    "OutputProxyOption",
+    "HighlightContextOption",
+    "ChoiceException",
+    "UnhandledAnswer",
+    "Choice",
+    "StaticChoice",
+    "LinkChoice",
+    "AlwaysChoice",
+    "QuitKeyboardInterrupt",
+    "InteractiveReplace",
+    "calledModuleName",
+    "handle_args",
+    "show_help",
+    "suggest_help",
+    "writeToCommandLogFile",
+    "open_webbrowser",
+    "OptionHandler",
+    "BaseBot",
+    "Bot",
+    "ConfigParserBot",
+    "SingleSiteBot",
+    "MultipleSitesBot",
+    "CurrentPageBot",
+    "AutomaticTWSummaryBot",
+    "ExistingPageBot",
+    "FollowRedirectPageBot",
+    "CreatingPageBot",
+    "WikidataBot",
 )
 
 import atexit
@@ -294,8 +323,9 @@ def set_interface(module_name: str) -> None:
     """
     global ui
 
-    ui_module = __import__(f'pywikibot.userinterfaces.{module_name}_interface',
-                           fromlist=['UI'])
+    ui_module = __import__(
+        f"pywikibot.userinterfaces.{module_name}_interface", fromlist=["UI"]
+    )
     ui = ui_module.UI()
     assert ui is not None
     atexit.register(ui.flush)
@@ -323,9 +353,9 @@ def handler_namer(name: str) -> str:
 
     .. versionadded:: 6.5
     """
-    path, qualifier = name.rsplit('.', 1)
+    path, qualifier = name.rsplit(".", 1)
     root, ext = os.path.splitext(path)
-    return f'{root}.{qualifier}{ext}'
+    return f"{root}.{qualifier}{ext}"
 
 
 def init_handlers() -> None:
@@ -374,35 +404,35 @@ def init_handlers() -> None:
     """
     module_name = calledModuleName()
     if not module_name:
-        module_name = 'terminal-interface'
+        module_name = "terminal-interface"
 
-    logging.addLevelName(VERBOSE, 'VERBOSE')
+    logging.addLevelName(VERBOSE, "VERBOSE")
     # for messages to be displayed on terminal at "verbose" setting
     # use INFO for messages to be displayed even on non-verbose setting
 
-    logging.addLevelName(STDOUT, 'STDOUT')
+    logging.addLevelName(STDOUT, "STDOUT")
     # for messages to be displayed to stdout
 
-    logging.addLevelName(INPUT, 'INPUT')
+    logging.addLevelName(INPUT, "INPUT")
     # for prompts requiring user response
 
-    root_logger = logging.getLogger('pywiki')
+    root_logger = logging.getLogger("pywiki")
     if root_logger.hasHandlers() and module_name in _handlers_initialized:
         return
     root_logger.setLevel(DEBUG + 1)  # all records except DEBUG go to logger
 
-    warnings_logger = logging.getLogger('py.warnings')
+    warnings_logger = logging.getLogger("py.warnings")
     warnings_logger.setLevel(DEBUG)
 
     # If there are command line warnings options, do not override them
     if not sys.warnoptions:
         logging.captureWarnings(True)
 
-        if config.debug_log or 'deprecation' in config.log:
-            warnings.filterwarnings('always')
+        if config.debug_log or "deprecation" in config.log:
+            warnings.filterwarnings("always")
         elif config.verbose_output:
-            warnings.filterwarnings('module')
-        warnings.filterwarnings('once', category=FutureWarning)
+            warnings.filterwarnings("module")
+        warnings.filterwarnings("once", category=FutureWarning)
 
     for handler in root_logger.handlers:
         handler.close()
@@ -414,34 +444,33 @@ def init_handlers() -> None:
     ui.init_handlers(root_logger, **config.userinterface_init_kwargs)
 
     # if user has enabled file logging, configure file handler
-    if module_name in config.log or '*' in config.log:
+    if module_name in config.log or "*" in config.log:
         # Use a dummy Throttle to get a PID.
         # This is necessary because tests may have site disabled.
-        throttle = Throttle('')
+        throttle = Throttle("")
         pid_int = throttle.get_pid(module_name)  # get the global PID
-        pid = str(pid_int) + '-' if pid_int > 1 else ''
+        pid = str(pid_int) + "-" if pid_int > 1 else ""
 
         if config.logfilename:
             # keep config.logfilename unchanged
-            logfile = config.datafilepath('logs', config.logfilename)
+            logfile = config.datafilepath("logs", config.logfilename)
         else:
             # add PID to logfle name
-            logfile = config.datafilepath('logs',
-                                          f'{module_name}-{pid}bot.log')
+            logfile = config.datafilepath("logs", f"{module_name}-{pid}bot.log")
 
         file_handler = logging.handlers.RotatingFileHandler(
             filename=logfile,
             maxBytes=config.logfilesize << 10,
             backupCount=config.logfilecount,
-            encoding='utf-8'
+            encoding="utf-8",
         )
         file_handler.namer = handler_namer
 
         file_handler.setLevel(DEBUG)
         form = LoggingFormatter(
-            fmt='%(asctime)s %(caller_file)18s, %(caller_line)4s '
-                'in %(caller_name)18s: %(levelname)-8s %(message)s',
-            datefmt='%Y-%m-%d %H:%M:%S'
+            fmt="%(asctime)s %(caller_file)18s, %(caller_line)4s "
+            "in %(caller_name)18s: %(levelname)-8s %(message)s",
+            datefmt="%Y-%m-%d %H:%M:%S",
         )
         file_handler.setFormatter(form)
         root_logger.addHandler(file_handler)
@@ -449,9 +478,9 @@ def init_handlers() -> None:
         # or for all components if nothing was specified
         for component in config.debug_log:
             if component:
-                debuglogger = logging.getLogger('pywiki.' + component)
+                debuglogger = logging.getLogger("pywiki." + component)
             else:
-                debuglogger = logging.getLogger('pywiki')
+                debuglogger = logging.getLogger("pywiki")
             debuglogger.setLevel(DEBUG)
             debuglogger.addHandler(file_handler)
 
@@ -470,66 +499,66 @@ def writelogheader() -> None:
     .. versionchanged:: 9.0
        ignore milliseconds with timestamp.
     """
-    _log(f'\n=== Pywikibot framework v{pywikibot.__version__} --'
-         ' Logging header ===')
+    _log(f"\n=== Pywikibot framework v{pywikibot.__version__} -- Logging header ===")
 
     # script call
-    _log(f'COMMAND: {sys.argv}')
+    _log(f"COMMAND: {sys.argv}")
 
     # script call time stamp
-    _log(f'DATE: {pywikibot.Timestamp.nowutc()} UTC')
+    _log(f"DATE: {pywikibot.Timestamp.nowutc()} UTC")
 
     # new framework release/revision? (handle_args needs to be called first)
     try:
-        _log('VERSION: {}'.format(version.getversion(
-            online=config.log_pywiki_repo_version).strip()))
+        _log(
+            "VERSION: {}".format(
+                version.getversion(online=config.log_pywiki_repo_version).strip()
+            )
+        )
     except VersionParseError:
         _exception()
 
     # system
-    if hasattr(os, 'uname'):
-        _log(f'SYSTEM: {os.uname()}')
+    if hasattr(os, "uname"):
+        _log(f"SYSTEM: {os.uname()}")
 
     # config file dir
-    _log(f'CONFIG FILE DIR: {pywikibot.config.base_dir}')
+    _log(f"CONFIG FILE DIR: {pywikibot.config.base_dir}")
 
     # These are the main dependencies of pywikibot.
     check_package_list = [
-        'requests',
-        'mwparserfromhell',
+        "requests",
+        "mwparserfromhell",
     ]
 
     # report all imported packages
     if config.verbose_output:
         check_package_list += sys.modules
 
-    _log('PACKAGES:')
+    _log("PACKAGES:")
     packages = version.package_versions(check_package_list)
     for name in sorted(packages.keys()):
         info = packages[name]
-        info.setdefault('path',
-                        f"[{info.get('type', 'path unknown')}]")
-        info.setdefault('ver', '??')
-        if 'err' in info:
-            _log('  {name}: {err}'.format_map(info))
+        info.setdefault("path", f"[{info.get('type', 'path unknown')}]")
+        info.setdefault("ver", "??")
+        if "err" in info:
+            _log("  {name}: {err}".format_map(info))
         else:
-            _log('  {name} ({path}) = {ver}'.format_map(info))
+            _log("  {name} ({path}) = {ver}".format_map(info))
 
     # imported modules
-    _log('MODULES:')
+    _log("MODULES:")
     for module in sys.modules.copy().values():
         filename = version.get_module_filename(module)
         if not filename:
             continue
 
-        mtime = version.get_module_mtime(module).isoformat(sep=' ',
-                                                           timespec='seconds')
-        _log(f'  {mtime} {filename}')
+        mtime = version.get_module_mtime(module).isoformat(sep=" ", timespec="seconds")
+        _log(f"  {mtime} {filename}")
 
     if config.log_pywiki_repo_version:
-        _log(f'PYWIKI REPO VERSION: {version.getversion_onlinerepo()}')
+        _log(f"PYWIKI REPO VERSION: {version.getversion_onlinerepo()}")
 
-    _log('=' * 57)
+    _log("=" * 57)
 
 
 add_init_routine(init_handlers)
@@ -537,23 +566,25 @@ add_init_routine(init_handlers)
 
 # User input functions
 
+
 def initialize_handlers(function):
     """Make sure logging system has been initialized.
 
     .. versionadded:: 7.0
     """
+
     @wraps(function)
     def wrapper(*args, **kwargs):
         init_handlers()
         return function(*args, **kwargs)
+
     return wrapper
 
 
 @initialize_handlers
-def input(question: str,
-          password: bool = False,
-          default: str | None = '',
-          force: bool = False) -> str:
+def input(
+    question: str, password: bool = False, default: str | None = "", force: bool = False
+) -> str:
     """Ask the user a question, return the user's answer.
 
     :param question: a string that will be shown to the user. Don't add a
@@ -568,12 +599,14 @@ def input(question: str,
 
 
 @initialize_handlers
-def input_choice(question: str,
-                 answers: AnswerType,
-                 default: str | None = None,
-                 return_shortcut: bool = True,
-                 automatic_quit: bool = True,
-                 force: bool = False) -> Any:
+def input_choice(
+    question: str,
+    answers: AnswerType,
+    default: str | None = None,
+    return_shortcut: bool = True,
+    automatic_quit: bool = True,
+    force: bool = False,
+) -> Any:
     """Ask the user the question and return one of the valid answers.
 
     .. seealso::
@@ -597,14 +630,22 @@ def input_choice(question: str,
         valid shortcut.
     """
     assert ui is not None
-    return ui.input_choice(question, answers, default, return_shortcut,
-                           automatic_quit=automatic_quit, force=force)
+    return ui.input_choice(
+        question,
+        answers,
+        default,
+        return_shortcut,
+        automatic_quit=automatic_quit,
+        force=force,
+    )
 
 
-def input_yn(question: str,
-             default: bool | str | None = None,
-             automatic_quit: bool = True,
-             force: bool = False) -> bool:
+def input_yn(
+    question: str,
+    default: bool | str | None = None,
+    automatic_quit: bool = True,
+    force: bool = False,
+) -> bool:
     """Ask the user a yes/no question and return the answer as a bool.
 
     **Example:**
@@ -632,18 +673,27 @@ def input_yn(question: str,
         is True or 'y' and False if default is False or 'n'.
     """
     if isinstance(default, bool):
-        default = 'ny'[default]
+        default = "ny"[default]
 
-    return input_choice(question, [('Yes', 'y'), ('No', 'n')],
-                        default,
-                        automatic_quit=automatic_quit, force=force) == 'y'
+    return (
+        input_choice(
+            question,
+            [("Yes", "y"), ("No", "n")],
+            default,
+            automatic_quit=automatic_quit,
+            force=force,
+        )
+        == "y"
+    )
 
 
 @initialize_handlers
-def input_list_choice(question: str,
-                      answers: AnswerType,
-                      default: int | str | None = None,
-                      force: bool = False) -> str:
+def input_list_choice(
+    question: str,
+    answers: AnswerType,
+    default: int | str | None = None,
+    force: bool = False,
+) -> str:
     """Ask the user the question and return one of the valid answers.
 
     :param question: The question asked without trailing spaces.
@@ -654,8 +704,7 @@ def input_list_choice(question: str,
     :return: The selected answer.
     """
     assert ui is not None
-    return ui.input_list_choice(question, answers, default=default,
-                                force=force)
+    return ui.input_list_choice(question, answers, default=default, force=force)
 
 
 # Command line parsing and help
@@ -671,17 +720,16 @@ def calledModuleName() -> str:
     """
     mod = pywikibot.argvu[0]
 
-    if 'pytest' in mod:
-        return 'pytest'
+    if "pytest" in mod:
+        return "pytest"
 
-    if mod.endswith('unittest'):
-        return 'unittest'
+    if mod.endswith("unittest"):
+        return "unittest"
 
     return Path(mod).stem
 
 
-def handle_args(args: Iterable[str] | None = None,
-                do_help: bool = True) -> list[str]:
+def handle_args(args: Iterable[str] | None = None, do_help: bool = True) -> list[str]:
     """Handle global command line arguments and return the rest as a list.
 
     Takes the command line arguments as strings, processes all
@@ -740,8 +788,9 @@ def handle_args(args: Iterable[str] | None = None,
     :return: list of arguments not recognised globally
     """
     if pywikibot._sites:
-        warnings.warn('Site objects have been created before arguments were '
-                      'handled', UserWarning)
+        warnings.warn(
+            "Site objects have been created before arguments were handled", UserWarning
+        )
 
     # get commandline arguments if necessary
     if not args:
@@ -752,46 +801,48 @@ def handle_args(args: Iterable[str] | None = None,
     # get the name of the module calling this function. This is
     # required because the -help option loads the module's docstring and
     # because the module name will be used for the filename of the log.
-    module_name = calledModuleName() or 'terminal-interface'
+    module_name = calledModuleName() or "terminal-interface"
     non_global_args = []
     username = None
     commandlog = True
     do_help_val: bool | str | None = None if do_help else False
     assert args is not None
     for arg in args:
-        option, _, value = arg.partition(':')
-        if do_help_val is not False and option == '-help':
+        option, _, value = arg.partition(":")
+        if do_help_val is not False and option == "-help":
             do_help_val = value or True
         # these are handled by config.py
-        elif option in ('-config', '-dir'):
+        elif option in ("-config", "-dir"):
             pass
-        elif option == '-site':
-            if ':' in value:
-                config.family, config.mylang = value.split(':')
+        elif option == "-site":
+            if ":" in value:
+                config.family, config.mylang = value.split(":")
             else:
                 config.family = config.mylang = value
-        elif option == '-family':
+        elif option == "-family":
             config.family = value
-        elif option == '-lang':
+        elif option == "-lang":
             config.mylang = value
-        elif option == '-user':
+        elif option == "-user":
             username = value
-        elif option in ('-putthrottle', '-pt'):
+        elif option in ("-putthrottle", "-pt"):
             config.put_throttle = float(value)
-        elif option == '-log':
+        elif option == "-log":
             if module_name not in config.log:
                 config.log.append(module_name)
             if value:
                 config.logfilename = value
-        elif option == '-nolog':
+        elif option == "-nolog":
             commandlog = False
             config.log = []
-        elif option in ('-cosmeticchanges', '-cc'):
-            config.cosmetic_changes = (strtobool(value) if value
-                                       else not config.cosmetic_changes)
-            pywikibot.info(f'NOTE: option cosmetic_changes is '
-                           f'{config.cosmetic_changes}\n')
-        elif option == '-simulate':
+        elif option in ("-cosmeticchanges", "-cc"):
+            config.cosmetic_changes = (
+                strtobool(value) if value else not config.cosmetic_changes
+            )
+            pywikibot.info(
+                f"NOTE: option cosmetic_changes is {config.cosmetic_changes}\n"
+            )
+        elif option == "-simulate":
             config.simulate = value or True
         #
         #  DEBUG control:
@@ -818,14 +869,14 @@ def handle_args(args: Iterable[str] | None = None,
         #    If used, "-debug" turns on file logging, regardless of any
         #    other settings.
         #
-        elif option == '-debug':
+        elif option == "-debug":
             if module_name not in config.log:
                 config.log.append(module_name)
             if value not in config.debug_log:
                 config.debug_log.append(value)  # may be empty string
-        elif option in ('-verbose', '-v'):
+        elif option in ("-verbose", "-v"):
             config.verbose_output += 1
-        elif option == '-daemonize':
+        elif option == "-daemonize":
             redirect_std = value or None
             daemonize.daemonize(redirect_std=redirect_std)
         else:
@@ -849,27 +900,26 @@ def handle_args(args: Iterable[str] | None = None,
         writeToCommandLogFile()
 
     if config.verbose_output:
-        pywikibot.info('Python ' + sys.version)
+        pywikibot.info("Python " + sys.version)
 
     if do_help_val:
-        show_help(show_global=do_help_val == 'global')
+        show_help(show_global=do_help_val == "global")
         sys.exit(0)
 
-    if calledModuleName() != 'generate_user_files':  # T261771
+    if calledModuleName() != "generate_user_files":  # T261771
         try:
             pywikibot.Site()
         except (UnknownFamilyError, UnknownSiteError):
             _exception(exc_info=False)
             sys.exit(1)
-        if calledModuleName() == 'wrapper':
+        if calledModuleName() == "wrapper":
             pywikibot._sites.clear()
 
-    _debug('handle_args() completed.')
+    _debug("handle_args() completed.")
     return non_global_args
 
 
-def show_help(module_name: str | None = None,
-              show_global: bool = False) -> None:
+def show_help(module_name: str | None = None, show_global: bool = False) -> None:
     """Show help for the Bot.
 
     .. versionchanged:: 4.0
@@ -881,40 +931,46 @@ def show_help(module_name: str | None = None,
         module_name = calledModuleName()
     if not module_name:
         try:
-            main = sys.modules['__main__'].main  # type: ignore[attr-defined]
+            main = sys.modules["__main__"].main  # type: ignore[attr-defined]
             module_name = main.__module__
             assert module_name is not None
         except NameError:
-            module_name = 'no_module'
+            module_name = "no_module"
 
     try:
         module = import_module(module_name)
     except ModuleNotFoundError:
         if module_name:
-            _stdout('Sorry, no help available for ' + module_name)
-        _log('show_help:', exc_info=True)
+            _stdout("Sorry, no help available for " + module_name)
+        _log("show_help:", exc_info=True)
     else:
         assert module.__doc__ is not None
-        help_text = re.sub(r'^\.\. version(added|changed)::.+', '',
-                           module.__doc__, flags=re.MULTILINE | re.DOTALL)
-        if hasattr(module, 'docuReplacements'):
+        help_text = re.sub(
+            r"^\.\. version(added|changed)::.+",
+            "",
+            module.__doc__,
+            flags=re.MULTILINE | re.DOTALL,
+        )
+        if hasattr(module, "docuReplacements"):
             for key, value in module.docuReplacements.items():
                 help_text = help_text.replace(key, value.strip())
         _stdout(help_text)
 
-    if show_global or module_name == 'pwb':
+    if show_global or module_name == "pwb":
         _stdout(_GLOBAL_HELP.format(module_name))
     else:
         _stdout(_GLOBAL_HELP_NOTE)
 
 
-def suggest_help(missing_parameters: Sequence[str] | None = None,
-                 missing_generator: bool = False,
-                 unknown_parameters: Sequence[str] | None = None,
-                 exception: Exception | None = None,
-                 missing_action: bool = False,
-                 additional_text: str = '',
-                 missing_dependencies: Sequence[str] | None = None) -> bool:
+def suggest_help(
+    missing_parameters: Sequence[str] | None = None,
+    missing_generator: bool = False,
+    unknown_parameters: Sequence[str] | None = None,
+    exception: Exception | None = None,
+    missing_action: bool = False,
+    additional_text: str = "",
+    missing_dependencies: Sequence[str] | None = None,
+) -> bool:
     """Output error message to use -help with additional text before it.
 
     :param missing_parameters: A list of parameters which are missing.
@@ -931,28 +987,35 @@ def suggest_help(missing_parameters: Sequence[str] | None = None,
     if exception:
         messages.append(f'An error occurred: "{exception}".')
     if missing_generator:
-        messages.append(
-            'Unable to execute script because no generator was defined.')
+        messages.append("Unable to execute script because no generator was defined.")
     if missing_parameters:
-        messages.append('Missing parameter{s} "{params}".'
-                        .format(s='s' if len(missing_parameters) > 1 else '',
-                                params='", "'.join(missing_parameters)))
+        messages.append(
+            'Missing parameter{s} "{params}".'.format(
+                s="s" if len(missing_parameters) > 1 else "",
+                params='", "'.join(missing_parameters),
+            )
+        )
     if missing_action:
-        messages.append('No action defined.')
+        messages.append("No action defined.")
     if unknown_parameters:
-        messages.append('Unknown parameter{s} "{params}".'
-                        .format(s='s' if len(unknown_parameters) > 1 else '',
-                                params='", "'.join(unknown_parameters)))
+        messages.append(
+            'Unknown parameter{s} "{params}".'.format(
+                s="s" if len(unknown_parameters) > 1 else "",
+                params='", "'.join(unknown_parameters),
+            )
+        )
     if missing_dependencies:
-        messages.append('Missing dependenc{s} "{deps}".'
-                        .format(
-                            s='ies' if len(missing_dependencies) > 1 else 'y',
-                            deps='", "'.join(missing_dependencies)))
+        messages.append(
+            'Missing dependenc{s} "{deps}".'.format(
+                s="ies" if len(missing_dependencies) > 1 else "y",
+                deps='", "'.join(missing_dependencies),
+            )
+        )
     if additional_text:
         messages.append(additional_text.strip())
     if messages:
-        messages.append('Use -help for further information.')
-        _error('\n'.join(messages))
+        messages.append("Use -help for further information.")
+        _error("\n".join(messages))
         return True
     return False
 
@@ -965,20 +1028,21 @@ def writeToCommandLogFile() -> None:
     modname = calledModuleName()
     # put quotation marks around all parameters
     args = [modname] + [f'"{s}"' for s in pywikibot.argvu[1:]]
-    command_log_filename = config.datafilepath('logs', 'commands.log')
+    command_log_filename = config.datafilepath("logs", "commands.log")
     try:
-        command_log_file = codecs.open(command_log_filename, 'a', 'utf-8')
+        command_log_file = codecs.open(command_log_filename, "a", "utf-8")
     except OSError:
-        command_log_file = codecs.open(command_log_filename, 'w', 'utf-8')
+        command_log_file = codecs.open(command_log_filename, "w", "utf-8")
 
     with closing(command_log_file):
         # add a timestamp in ISO 8601 formulation
-        iso_date = time.strftime('%Y-%m-%d %H:%M:%S', time.localtime())
-        command_log_file.write('{} r{} Python {} '
-                               .format(iso_date,
-                                       version.getversiondict()['rev'],
-                                       sys.version.split()[0]))
-        command_log_file.write(' '.join(args) + os.linesep)
+        iso_date = time.strftime("%Y-%m-%d %H:%M:%S", time.localtime())
+        command_log_file.write(
+            "{} r{} Python {} ".format(
+                iso_date, version.getversiondict()["rev"], sys.version.split()[0]
+            )
+        )
+        command_log_file.write(" ".join(args) + os.linesep)
 
 
 def open_webbrowser(page: pywikibot.page.BasePage) -> None:
@@ -987,12 +1051,11 @@ def open_webbrowser(page: pywikibot.page.BasePage) -> None:
     .. versionchanged:: 10.1
        No longer follow a redirect.
     """
-    webbrowser.open(f'{page.full_url()}?redirect=no')
-    i18n.input('pywikibot-enter-finished-browser')
+    webbrowser.open(f"{page.full_url()}?redirect=no")
+    i18n.input("pywikibot-enter-finished-browser")
 
 
 class _OptionDict(Dict[str, Any]):
-
     """The option dict which holds the options of OptionHandler.
 
     .. versionadded:: 4.1
@@ -1011,14 +1074,13 @@ class _OptionDict(Dict[str, Any]):
 
     def __setattr__(self, name: str, value: Any) -> None:
         """Set item or attribute."""
-        if name != '_classname':
+        if name != "_classname":
             self.__setitem__(name, value)
         else:
             super().__setattr__(name, value)
 
 
 class OptionHandler:
-
     """Class to get and set options.
 
     How to use options of OptionHandler and its BaseBot subclasses:
@@ -1083,14 +1145,12 @@ class OptionHandler:
         # self.opt contains all available options including defaults
         self.opt = _OptionDict(self.__class__.__name__, self.available_options)
         # update the options overridden from defaults
-        self.opt.update((opt, options[opt])
-                        for opt in received_options & valid_options)
+        self.opt.update((opt, options[opt]) for opt in received_options & valid_options)
         for opt in received_options - valid_options:
-            _warning(f'{opt} is not a valid option. It was ignored.')
+            _warning(f"{opt} is not a valid option. It was ignored.")
 
 
 class BaseBot(OptionHandler):
-
     """Generic Bot to be subclassed.
 
     Only accepts `generator` and options defined in
@@ -1144,7 +1204,7 @@ class BaseBot(OptionHandler):
     """
 
     available_options = {
-        'always': False,  # By default ask for confirmation when putting a page
+        "always": False,  # By default ask for confirmation when putting a page
     }
 
     update_options: dict[str, Any] = {}
@@ -1164,12 +1224,13 @@ class BaseBot(OptionHandler):
         :keyword generator: a :attr:`generator` processed by :meth:`run`
             method
         """
-        if 'generator' in kwargs:
-            if hasattr(self, 'generator'):
-                warnings.warn(f'{type(self).__name__} has a generator'
-                              ' already. Ignoring argument.')
+        if "generator" in kwargs:
+            if hasattr(self, "generator"):
+                warnings.warn(
+                    f"{type(self).__name__} has a generator already. Ignoring argument."
+                )
             else:
-                self.generator: Iterable = kwargs.pop('generator')
+                self.generator: Iterable = kwargs.pop("generator")
 
         self.available_options.update(self.update_options)
         super().__init__(**kwargs)
@@ -1232,11 +1293,10 @@ class BaseBot(OptionHandler):
         """
         if page != self._current_page:
             self._current_page = page
-            msg = f'Working on {page.title()!r}'
+            msg = f"Working on {page.title()!r}"
             if config.colorized_output:
                 _log(msg)
-                _stdout(
-                    f'\n\n>>> <<lightpurple>>{page.title()}<<default>> <<<')
+                _stdout(f"\n\n>>> <<lightpurple>>{page.title()}<<default>> <<<")
             else:
                 _stdout(msg)
 
@@ -1245,28 +1305,28 @@ class BaseBot(OptionHandler):
         if self.opt.always:
             return True
 
-        choice = pywikibot.input_choice(question,
-                                        [('Yes', 'y'),
-                                         ('No', 'N'),
-                                         ('All', 'a'),
-                                         ('Quit', 'q')],
-                                        default='N',
-                                        automatic_quit=False)
+        choice = pywikibot.input_choice(
+            question,
+            [("Yes", "y"), ("No", "N"), ("All", "a"), ("Quit", "q")],
+            default="N",
+            automatic_quit=False,
+        )
 
-        if choice == 'n':
+        if choice == "n":
             return False
 
-        if choice == 'q':
+        if choice == "q":
             self.quit()
 
-        if choice == 'a':
+        if choice == "a":
             # Remember the choice
             self.opt.always = True
 
         return True
 
-    def userPut(self, page: pywikibot.page.BasePage, oldtext: str,
-                newtext: str, **kwargs: Any) -> bool:
+    def userPut(
+        self, page: pywikibot.page.BasePage, oldtext: str, newtext: str, **kwargs: Any
+    ) -> bool:
         """Save a new revision of a page, with user confirmation as required.
 
         Print differences, ask user for confirmation, and puts the page
@@ -1284,24 +1344,28 @@ class BaseBot(OptionHandler):
         :return: whether the page was saved successfully
         """
         if oldtext.rstrip() == newtext.rstrip():
-            pywikibot.info(f'No changes were needed on {page}')
+            pywikibot.info(f"No changes were needed on {page}")
             return False
 
         self.current_page = page
 
-        show_diff = kwargs.pop('show_diff', True)
+        show_diff = kwargs.pop("show_diff", True)
         if show_diff:
             pywikibot.showDiff(oldtext, newtext)
 
-        if 'summary' in kwargs:
+        if "summary" in kwargs:
             pywikibot.info(f"Edit summary: {kwargs['summary']}")
 
         page.text = newtext
         return self._save_page(page, page.save, **kwargs)
 
-    def _save_page(self, page: pywikibot.page.BasePage,
-                   func: Callable[..., Any], *args: Any,
-                   **kwargs: Any) -> bool:
+    def _save_page(
+        self,
+        page: pywikibot.page.BasePage,
+        func: Callable[..., Any],
+        *args: Any,
+        **kwargs: Any,
+    ) -> bool:
         """Helper function to handle page save-related option error handling.
 
         .. note:: Do no use it directly. Use :meth:`userPut` instead.
@@ -1320,37 +1384,35 @@ class BaseBot(OptionHandler):
 
         :meta public:
         """
-        if not self.user_confirm('Do you want to accept these changes?'):
+        if not self.user_confirm("Do you want to accept these changes?"):
             return False
 
-        if 'asynchronous' not in kwargs and self.opt.always:
-            kwargs['asynchronous'] = True
+        if "asynchronous" not in kwargs and self.opt.always:
+            kwargs["asynchronous"] = True
 
-        ignore_save_related_errors = kwargs.pop('ignore_save_related_errors',
-                                                False)
-        ignore_server_errors = kwargs.pop('ignore_server_errors', False)
+        ignore_save_related_errors = kwargs.pop("ignore_save_related_errors", False)
+        ignore_server_errors = kwargs.pop("ignore_server_errors", False)
 
         try:
             func(*args, **kwargs)
-            self.counter['write'] += 1
+            self.counter["write"] += 1
         except PageSaveRelatedError as e:
             if not ignore_save_related_errors:
                 raise
             if isinstance(e, EditConflictError):
-                pywikibot.info(
-                    f'Skipping {page.title()} because of edit conflict')
+                pywikibot.info(f"Skipping {page.title()} because of edit conflict")
             elif isinstance(e, SpamblacklistError):
-                pywikibot.info(f'Cannot change {page.title()} because of '
-                               f'blacklist entry {e.url}')
+                pywikibot.info(
+                    f"Cannot change {page.title()} because of blacklist entry {e.url}"
+                )
             elif isinstance(e, LockedPageError):
-                pywikibot.info(f'Skipping {page.title()} (locked page)')
+                pywikibot.info(f"Skipping {page.title()} (locked page)")
             else:
-                _error(f'Skipping {page} because of a save related error: {e}')
+                _error(f"Skipping {page} because of a save related error: {e}")
         except ServerError as e:
             if not ignore_server_errors:
                 raise
-            _error(
-                f'Server Error while processing {page.title()}: {e}')
+            _error(f"Server Error while processing {page.title()}: {e}")
         else:
             return True
         return False
@@ -1375,7 +1437,7 @@ class BaseBot(OptionHandler):
            Print execution time with days, hours, minutes and seconds.
         """
         self.teardown()
-        if hasattr(self, '_start_ts'):
+        if hasattr(self, "_start_ts"):
             read_delta = pywikibot.Timestamp.now() - self._start_ts
             read_seconds = int(read_delta.total_seconds())
 
@@ -1386,33 +1448,39 @@ class BaseBot(OptionHandler):
         for op, count in self.counter.items():
             pywikibot.info(f"{count} {op} operation{'s' if count > 1 else ''}")
 
-        if hasattr(self, '_start_ts'):
+        if hasattr(self, "_start_ts"):
             write_delta = pywikibot.Timestamp.now() - self._start_ts
             write_seconds = int(write_delta.total_seconds())
             hours, remainder = divmod(write_delta.seconds, 3600)
             parts = write_delta.days, hours, *divmod(remainder, 60)
-            units = ('days', 'hours', 'minutes', 'seconds')
-            used = ', '.join(f'{value} {unit}'
-                             for value, unit in zip(parts, units) if value)
-            pywikibot.info('Execution time: ' + used)
+            units = ("days", "hours", "minutes", "seconds")
+            used = ", ".join(
+                f"{value} {unit}" for value, unit in zip(parts, units) if value
+            )
+            pywikibot.info("Execution time: " + used)
 
-            if self.counter['read']:
-                pywikibot.info('Read operation time: {:.1f} seconds'
-                               .format(read_seconds / self.counter['read']))
+            if self.counter["read"]:
+                pywikibot.info(
+                    "Read operation time: {:.1f} seconds".format(
+                        read_seconds / self.counter["read"]
+                    )
+                )
 
             for op, count in self.counter.items():
-                if not count or op == 'read':
+                if not count or op == "read":
                     continue
-                pywikibot.info(f'{op.capitalize()} operation time: '
-                               f'{write_seconds / count:.1f} seconds')
+                pywikibot.info(
+                    f"{op.capitalize()} operation time: "
+                    f"{write_seconds / count:.1f} seconds"
+                )
 
         # exc_info contains exception from self.run() while terminating
         exc_info = sys.exc_info()
-        pywikibot.info('Script terminated ', newline=False)
+        pywikibot.info("Script terminated ", newline=False)
         if exc_info[0] is None or exc_info[0] is KeyboardInterrupt:
-            pywikibot.info('successfully.')
+            pywikibot.info("successfully.")
         else:
-            pywikibot.info('by exception:\n')
+            pywikibot.info("by exception:\n")
             _exception(exc_info=False)
 
     def init_page(self, item: Any) -> pywikibot.page.BasePage:
@@ -1442,20 +1510,28 @@ class BaseBot(OptionHandler):
 
         :param page: Page object to be processed
         """
-        if isinstance(self.use_redirects, bool) \
-           and page.isRedirectPage() is not self.use_redirects:
+        if (
+            isinstance(self.use_redirects, bool)
+            and page.isRedirectPage() is not self.use_redirects
+        ):
             _warning(
-                'Page {page} on {page.site} is skipped because it is {not_}'
-                'a redirect'
-                .format(page=page, not_='not ' if self.use_redirects else ''))
+                "Page {page} on {page.site} is skipped because it is {not_}"
+                "a redirect".format(
+                    page=page, not_="not " if self.use_redirects else ""
+                )
+            )
             return True
 
-        if isinstance(self.use_disambigs, bool) \
-           and page.isDisambig() is not self.use_disambigs:
+        if (
+            isinstance(self.use_disambigs, bool)
+            and page.isDisambig() is not self.use_disambigs
+        ):
             _warning(
-                'Page {page} on {page.site} is skipped because it is {not_}'
-                'a disambig'
-                .format(page=page, not_='not ' if self.use_disambigs else ''))
+                "Page {page} on {page.site} is skipped because it is {not_}"
+                "a disambig".format(
+                    page=page, not_="not " if self.use_disambigs else ""
+                )
+            )
             return True
 
         return False
@@ -1468,7 +1544,8 @@ class BaseBot(OptionHandler):
             :attr:`treat_page_type` must be set.
         """
         raise NotImplementedError(
-            f'Method {type(self).__name__}.treat() not implemented.')
+            f"Method {type(self).__name__}.treat() not implemented."
+        )
 
     def setup(self) -> None:
         """Some initial setup before :meth:`run` operation starts.
@@ -1554,21 +1631,22 @@ class BaseBot(OptionHandler):
         self._start_ts = pywikibot.Timestamp.now()
         self.setup()
 
-        if not hasattr(self, 'generator'):
+        if not hasattr(self, "generator"):
             raise NotImplementedError(
-                f'Variable {type(self).__name__}.generator not set.')
+                f"Variable {type(self).__name__}.generator not set."
+            )
 
         if suggest_help(missing_generator=self.generator is None):
             return
 
         if not isinstance(self.generator, Generator):
             gen_type = type(self.generator).__name__
-            _debug(f'wrapping {gen_type} type to a Generator type')
+            _debug(f"wrapping {gen_type} type to a Generator type")
             try:
                 # to provide generator.close() method
                 self.generator = (item for item in self.generator)
             except TypeError:
-                raise TypeError(f'Invalid type {gen_type} for generator')
+                raise TypeError(f"Invalid type {gen_type} for generator")
 
         try:
             for item in self.generator:
@@ -1577,26 +1655,29 @@ class BaseBot(OptionHandler):
 
                 # validate page type
                 if not isinstance(page, self.treat_page_type):
-                    raise TypeError(f'"page" is not a {self.treat_page_type!r}'
-                                    f' object but {type(page).__name__}.')
+                    raise TypeError(
+                        f'"page" is not a {self.treat_page_type!r}'
+                        f" object but {type(page).__name__}."
+                    )
 
                 if self.skip_page(page):
-                    self.counter['skip'] += 1
+                    self.counter["skip"] += 1
                     continue
 
                 # Process the page
-                self.counter['read'] += 1
+                self.counter["read"] += 1
                 self.treat(page)
 
             self.generator_completed = True
         except QuitKeyboardInterrupt:
-            pywikibot.info(f'\nUser quit {type(self).__name__} bot run...')
+            pywikibot.info(f"\nUser quit {type(self).__name__} bot run...")
         except KeyboardInterrupt:
             if config.verbose_output:
                 raise
 
             pywikibot.info(
-                f'\nKeyboardInterrupt during {type(self).__name__} bot run...')
+                f"\nKeyboardInterrupt during {type(self).__name__} bot run..."
+            )
         finally:
             self.exit()
 
@@ -1604,15 +1685,13 @@ class BaseBot(OptionHandler):
 # TODO: Deprecate Bot class as self.site may be the site of the page or may be
 # a site previously defined
 class Bot(BaseBot):
-
     """Generic bot subclass for multiple sites.
 
     If possible the MultipleSitesBot or SingleSiteBot classes should be used
     instead which specifically handle multiple or single sites.
     """
 
-    def __init__(self, site: BaseSite | None = None,
-                 **kwargs: Any) -> None:
+    def __init__(self, site: BaseSite | None = None, **kwargs: Any) -> None:
         """Create a Bot instance and initialize cached sites."""
         # TODO: add warning if site is specified and generator
         # contains pages from a different site.
@@ -1625,9 +1704,9 @@ class Bot(BaseBot):
     def site(self) -> BaseSite | None:
         """Get the current site."""
         if not self._site:
-            _warning('Bot.site was not set before being retrieved.')
+            _warning("Bot.site was not set before being retrieved.")
             self.site = pywikibot.Site()
-            _warning(f'Using the default site: {self.site}')
+            _warning(f"Using the default site: {self.site}")
         assert self._site is not None
         return self._site
 
@@ -1643,15 +1722,14 @@ class Bot(BaseBot):
             return
 
         if site not in self._sites:
-            _log(f'LOADING SITE {site} VERSION: {site.mw_version}')
+            _log(f"LOADING SITE {site} VERSION: {site.mw_version}")
 
             self._sites.add(site)
             if len(self._sites) == 2:
-                _log(f'{self.__class__.__name__} uses multiple sites')
+                _log(f"{self.__class__.__name__} uses multiple sites")
 
         if self._site and self._site != site:
-            _log(f'{type(self).__name__}: changing site from {self._site} '
-                 f'to {site}')
+            _log(f"{type(self).__name__}: changing site from {self._site} to {site}")
 
         self._site = site
 
@@ -1666,12 +1744,11 @@ class Bot(BaseBot):
         self._auto_update_site = not self._site
         if not self._auto_update_site:
             _warning(
-                f'{type(self).__name__}.__init__ set the Bot.site property;'
-                ' this is only needed when the Bot accesses many sites.'
+                f"{type(self).__name__}.__init__ set the Bot.site property;"
+                " this is only needed when the Bot accesses many sites."
             )
         else:
-            _log(f'Bot is managing the {type(self).__name__}.site property in'
-                 ' run()')
+            _log(f"Bot is managing the {type(self).__name__}.site property in run()")
         super().run()
 
     def init_page(self, item: Any) -> pywikibot.page.BasePage:
@@ -1679,14 +1756,12 @@ class Bot(BaseBot):
         # When in auto update mode, set the site when it changes,
         # so subclasses can hook onto changes to site.
         page = super().init_page(item)
-        if (self._auto_update_site
-                and (not self._site or page.site != self.site)):
+        if self._auto_update_site and (not self._site or page.site != self.site):
             self.site = page.site
         return page
 
 
 class SingleSiteBot(BaseBot):
-
     """A bot only working on one site and ignoring the others.
 
     If no site is given from the start it'll use the first page's site. Any
@@ -1694,9 +1769,7 @@ class SingleSiteBot(BaseBot):
     ignored.
     """
 
-    def __init__(self,
-                 site: BaseSite | bool | None = True,
-                 **kwargs: Any) -> None:
+    def __init__(self, site: BaseSite | bool | None = True, **kwargs: Any) -> None:
         """Create a SingleSiteBot instance.
 
         :param site: If True it'll be set to the configured site using
@@ -1714,7 +1787,7 @@ class SingleSiteBot(BaseBot):
     def site(self) -> BaseSite:
         """Site that the bot is using."""
         if not self._site:
-            raise ValueError('The site has not been defined yet.')
+            raise ValueError("The site has not been defined yet.")
         return self._site
 
     @site.setter
@@ -1725,7 +1798,7 @@ class SingleSiteBot(BaseBot):
             # setting it the first time. The appropriate variant is not to use
             # self.site at all or define it once and never change it again
             if self._site == value:
-                _warning('Defined site without changing it.')
+                _warning("Defined site without changing it.")
             else:
                 _warning(f'Changed the site from "{self._site}" to "{value}"')
         self._site = value
@@ -1740,15 +1813,18 @@ class SingleSiteBot(BaseBot):
     def skip_page(self, page: pywikibot.page.BasePage) -> bool:
         """Skip page if it is not on the defined site."""
         if page.site != self.site:
-            _warning(fill(f'Skipped {page} due to: '
-                          f'The bot is on site "{self.site}" but the page on '
-                          f'site "{page.site}"'))
+            _warning(
+                fill(
+                    f"Skipped {page} due to: "
+                    f'The bot is on site "{self.site}" but the page on '
+                    f'site "{page.site}"'
+                )
+            )
             return True
         return super().skip_page(page)
 
 
 class MultipleSitesBot(BaseBot):
-
     """A bot class working on multiple sites.
 
     The bot should accommodate for that case and not store site specific
@@ -1760,7 +1836,6 @@ class MultipleSitesBot(BaseBot):
 
 
 class ConfigParserBot(BaseBot):
-
     """A bot class that can read options from scripts.ini file.
 
     All options must be predefined in available_options dictionary. The type
@@ -1784,15 +1859,15 @@ class ConfigParserBot(BaseBot):
     .. versionadded:: 3.0
     """
 
-    INI = 'scripts.ini'
+    INI = "scripts.ini"
 
     def set_options(self, **kwargs: Any) -> None:
         """Read settings from scripts.ini file."""
-        conf = configparser.ConfigParser(inline_comment_prefixes=[';'])
+        conf = configparser.ConfigParser(inline_comment_prefixes=[";"])
         section = calledModuleName()
 
-        if (conf.read(self.INI) == [self.INI] and conf.has_section(section)):
-            pywikibot.info(f'Reading settings from {self.INI} file.')
+        if conf.read(self.INI) == [self.INI] and conf.has_section(section):
+            pywikibot.info(f"Reading settings from {self.INI} file.")
             options = {}
             for option, value in self.available_options.items():
                 if not conf.has_option(section, option):
@@ -1800,10 +1875,10 @@ class ConfigParserBot(BaseBot):
                 # use a convenience parser method, default to get()
                 default = conf.get
                 value_type = type(value).__name__
-                if value_type == 'bool':
+                if value_type == "bool":
                     method = conf.getboolean
                 else:
-                    method = getattr(conf, 'get' + value_type, default)
+                    method = getattr(conf, "get" + value_type, default)
                 options[option] = method(section, option)
             for opt in set(conf.options(section)) - set(options):
                 _warning(f'"{opt}" is not a valid option. It was ignored.')
@@ -1815,7 +1890,6 @@ class ConfigParserBot(BaseBot):
 
 
 class CurrentPageBot(BaseBot):
-
     """A bot which automatically sets 'current_page' on each treat().
 
     This class should be always used together with either the MultipleSitesBot
@@ -1828,17 +1902,21 @@ class CurrentPageBot(BaseBot):
     def treat_page(self) -> None:
         """Process one page (Abstract method)."""
         raise NotImplementedError(
-            f'Method {type(self).__name__}.treat_page() not implemented.')
+            f"Method {type(self).__name__}.treat_page() not implemented."
+        )
 
     def treat(self, page: pywikibot.page.BasePage) -> None:
         """Set page to current page and treat that page."""
         self.current_page = page
         self.treat_page()
 
-    def put_current(self, new_text: str,
-                    ignore_save_related_errors: bool | None = None,
-                    ignore_server_errors: bool | None = None,
-                    **kwargs: Any) -> bool:
+    def put_current(
+        self,
+        new_text: str,
+        ignore_save_related_errors: bool | None = None,
+        ignore_server_errors: bool | None = None,
+        **kwargs: Any,
+    ) -> bool:
         """Call :py:obj:`Bot.userPut` but use the current page.
 
         It compares the new_text to the current page text.
@@ -1857,14 +1935,16 @@ class CurrentPageBot(BaseBot):
         if ignore_server_errors is None:
             ignore_server_errors = self.ignore_server_errors
         return self.userPut(
-            self.current_page, self.current_page.text, new_text,
+            self.current_page,
+            self.current_page.text,
+            new_text,
             ignore_save_related_errors=ignore_save_related_errors,
             ignore_server_errors=ignore_server_errors,
-            **kwargs)
+            **kwargs,
+        )
 
 
 class AutomaticTWSummaryBot(CurrentPageBot):
-
     """A class which automatically defines ``summary`` for ``put_current``.
 
     The class must defined a ``summary_key`` string which contains the
@@ -1879,7 +1959,7 @@ class AutomaticTWSummaryBot(CurrentPageBot):
     @property
     def summary_parameters(self) -> dict[str, str]:
         """A dictionary of all parameters for i18n."""
-        if hasattr(self, '_summary_parameters'):
+        if hasattr(self, "_summary_parameters"):
             return self._summary_parameters
         return {}
 
@@ -1899,19 +1979,18 @@ class AutomaticTWSummaryBot(CurrentPageBot):
 
     def put_current(self, *args: Any, **kwargs: Any) -> None:
         """Defining a summary if not already defined and then call original."""
-        if not kwargs.get('summary'):
+        if not kwargs.get("summary"):
             if self.summary_key is None:
-                raise ValueError('The summary_key must be set.')
-            summary = i18n.twtranslate(self.current_page.site,
-                                       self.summary_key,
-                                       self.summary_parameters)
+                raise ValueError("The summary_key must be set.")
+            summary = i18n.twtranslate(
+                self.current_page.site, self.summary_key, self.summary_parameters
+            )
             _log(f'Use automatic summary message "{summary}"')
-            kwargs['summary'] = summary
+            kwargs["summary"] = summary
         super().put_current(*args, **kwargs)
 
 
 class ExistingPageBot(CurrentPageBot):
-
     """A CurrentPageBot class which only treats existing pages."""
 
     def skip_page(self, page: pywikibot.page.BasePage) -> bool:
@@ -1922,13 +2001,12 @@ class ExistingPageBot(CurrentPageBot):
            calls are made
         """
         if not page.exists():
-            _warning(f'Page {page} does not exist on {page.site}.')
+            _warning(f"Page {page} does not exist on {page.site}.")
             return True
         return super().skip_page(page)
 
 
 class FollowRedirectPageBot(CurrentPageBot):
-
     """A CurrentPageBot class which follows the redirect."""
 
     def treat(self, page: pywikibot.page.BasePage) -> None:
@@ -1939,19 +2017,17 @@ class FollowRedirectPageBot(CurrentPageBot):
 
 
 class CreatingPageBot(CurrentPageBot):
-
     """A CurrentPageBot class which only treats nonexistent pages."""
 
     def skip_page(self, page: pywikibot.page.BasePage) -> bool:
         """Treat page if doesn't exist."""
         if page.exists():
-            _warning(f'Page {page} does already exist on {page.site}.')
+            _warning(f"Page {page} does already exist on {page.site}.")
             return True
         return super().skip_page(page)
 
 
 class WikidataBot(Bot, ExistingPageBot):
-
     """Generic Wikidata Bot to be subclassed.
 
     Source claims (P143) can be created for specific sites
@@ -1986,21 +2062,20 @@ class WikidataBot(Bot, ExistingPageBot):
         self.site = pywikibot.Site()
         self.repo = self.site.data_repository()
         if self.repo is None:
-            raise WikiBaseError(
-                f'{self.site} is not connected to a data repository')
+            raise WikiBaseError(f"{self.site} is not connected to a data repository")
 
     def cacheSources(self) -> None:
         """Fetch the sources from the list on Wikidata.
 
         It is stored internally and reused by getSource()
         """
-        page = pywikibot.Page(self.repo, 'List of wikis/python', ns=4)
+        page = pywikibot.Page(self.repo, "List of wikis/python", ns=4)
         self.source_values = json.loads(page.get())
         for family_code, family in self.source_values.items():
             for source_lang in family:
-                self.source_values[
-                    family_code][source_lang] = pywikibot.ItemPage(
-                        self.repo, family[source_lang])
+                self.source_values[family_code][source_lang] = pywikibot.ItemPage(
+                    self.repo, family[source_lang]
+                )
 
     def get_property_by_name(self, property_name: str) -> str:
         """Find given property and return its ID.
@@ -2013,19 +2088,22 @@ class WikidataBot(Bot, ExistingPageBot):
         ns = self.repo.property_namespace
         for page in self.repo.search(property_name, total=1, namespaces=ns):
             prop = pywikibot.PropertyPage(self.repo, page.title())
-            pywikibot.info(
-                f'Assuming that {property_name} property is {prop.id}.')
+            pywikibot.info(f"Assuming that {property_name} property is {prop.id}.")
             return prop.id
 
         return pywikibot.input(
-            f'Property {property_name} was not found. Please enter the '
-            f'property ID (e.g. P123) of it:').upper()
+            f"Property {property_name} was not found. Please enter the "
+            f"property ID (e.g. P123) of it:"
+        ).upper()
 
-    def user_edit_entity(self, entity: pywikibot.page.WikibasePage,
-                         data: dict[str, str] | None = None,
-                         ignore_save_related_errors: bool | None = None,
-                         ignore_server_errors: bool | None = None,
-                         **kwargs: Any) -> bool:
+    def user_edit_entity(
+        self,
+        entity: pywikibot.page.WikibasePage,
+        data: dict[str, str] | None = None,
+        ignore_save_related_errors: bool | None = None,
+        ignore_server_errors: bool | None = None,
+        **kwargs: Any,
+    ) -> bool:
         """Edit entity with data provided, with user confirmation as required.
 
         :param entity: page to be edited
@@ -2044,28 +2122,36 @@ class WikidataBot(Bot, ExistingPageBot):
             ignore_save_related_errors = self.ignore_save_related_errors
         if ignore_server_errors is None:
             ignore_server_errors = self.ignore_server_errors
-        show_diff = kwargs.pop('show_diff', True)
+        show_diff = kwargs.pop("show_diff", True)
         if show_diff:
             if data is None:
-                diff = entity.toJSON(diffto=getattr(entity, '_content', None))
+                diff = entity.toJSON(diffto=getattr(entity, "_content", None))
             else:
                 diff = entity._normalizeData(data)
             pywikibot.info(json.dumps(diff, indent=4, sort_keys=True))
 
-        if 'summary' in kwargs:
+        if "summary" in kwargs:
             pywikibot.info(f"Change summary: {kwargs['summary']}")
 
         # TODO PageSaveRelatedErrors should be actually raised in editEntity
         # (bug T86083)
         return self._save_page(
-            entity, entity.editEntity, data,
+            entity,
+            entity.editEntity,
+            data,
             ignore_save_related_errors=ignore_save_related_errors,
-            ignore_server_errors=ignore_server_errors, **kwargs)
+            ignore_server_errors=ignore_server_errors,
+            **kwargs,
+        )
 
-    def user_add_claim(self, item: pywikibot.page.ItemPage,
-                       claim: pywikibot.page.Claim,
-                       source: BaseSite | None = None,
-                       bot: bool = True, **kwargs: Any) -> bool:
+    def user_add_claim(
+        self,
+        item: pywikibot.page.ItemPage,
+        claim: pywikibot.page.Claim,
+        source: BaseSite | None = None,
+        bot: bool = True,
+        **kwargs: Any,
+    ) -> bool:
         """Add a claim to an item, with user confirmation as required.
 
         :param item: page to be edited
@@ -2091,7 +2177,7 @@ class WikidataBot(Bot, ExistingPageBot):
             if sourceclaim:
                 claim.addSource(sourceclaim)
 
-        pywikibot.info(f'Adding {claim.getID()} --> {claim.getTarget()}')
+        pywikibot.info(f"Adding {claim.getID()} --> {claim.getTarget()}")
         return self._save_page(item, item.addClaim, claim, bot=bot, **kwargs)
 
     def getSource(self, site: BaseSite) -> pywikibot.page.Claim | None:
@@ -2104,17 +2190,19 @@ class WikidataBot(Bot, ExistingPageBot):
         source = None
         item = i18n.translate(site, self.source_values)
         if item:
-            source = pywikibot.Claim(self.repo, 'P143')
+            source = pywikibot.Claim(self.repo, "P143")
             source.setTarget(item)
         return source
 
     def user_add_claim_unless_exists(
-            self, item: pywikibot.page.ItemPage,
-            claim: pywikibot.page.Claim,
-            exists_arg: Container = '',
-            source: BaseSite | None = None,
-            logger_callback: Callable[[str], Any] = pwb_logging.log,
-            **kwargs: Any) -> bool:
+        self,
+        item: pywikibot.page.ItemPage,
+        claim: pywikibot.page.Claim,
+        exists_arg: Container = "",
+        source: BaseSite | None = None,
+        logger_callback: Callable[[str], Any] = pwb_logging.log,
+        **kwargs: Any,
+    ) -> bool:
         """Decorator of :py:obj:`user_add_claim`.
 
         Before adding a new claim, it checks if we can add it, using provided
@@ -2137,17 +2225,18 @@ class WikidataBot(Bot, ExistingPageBot):
         sourceclaim = self.getSource(source) if source else None
 
         # Existing claims on page of same property
-        claims = item.get().get('claims')
+        claims = item.get().get("claims")
         assert claims is not None
 
         claim_id = claim.getID()
         for existing in claims.get(claim_id, []):
             # If claim with same property already exists...
-            if 'p' not in exists_arg:
+            if "p" not in exists_arg:
                 logger_callback(
-                    f'Skipping {claim_id} because claim with same property'
-                    ' already exists')
-                _log('Use -exists:p option to override this behavior')
+                    f"Skipping {claim_id} because claim with same property"
+                    " already exists"
+                )
+                _log("Use -exists:p option to override this behavior")
                 break
 
             if not existing.target_equals(claim.getTarget()):
@@ -2157,54 +2246,60 @@ class WikidataBot(Bot, ExistingPageBot):
             # matches some attribute in an existing claim of
             # the same property, skip the claim, unless the
             # 'exists' argument overrides it.
-            if 't' not in exists_arg:
+            if "t" not in exists_arg:
                 logger_callback(
-                    f'Skipping {claim_id} because claim with same target'
-                    ' already exists')
-                _log("Append 't' to -exists argument to override this "
-                     'behavior')
+                    f"Skipping {claim_id} because claim with same target already exists"
+                )
+                _log("Append 't' to -exists argument to override this behavior")
                 break
 
-            if 'q' not in exists_arg and not existing.qualifiers:
+            if "q" not in exists_arg and not existing.qualifiers:
                 logger_callback(
-                    f'Skipping {claim_id} because claim without qualifiers'
-                    ' already exists')
-                _log("Append 'q' to -exists argument to override this "
-                     'behavior')
+                    f"Skipping {claim_id} because claim without qualifiers"
+                    " already exists"
+                )
+                _log("Append 'q' to -exists argument to override this behavior")
                 break
 
-            if ('s' not in exists_arg or not sourceclaim) \
-               and not existing.sources:
+            if ("s" not in exists_arg or not sourceclaim) and not existing.sources:
                 logger_callback(
-                    f'Skipping {claim_id} because claim without source already'
-                    ' exists')
-                _log("Append 's' to -exists argument to override this "
-                     'behavior')
+                    f"Skipping {claim_id} because claim without source already exists"
+                )
+                _log("Append 's' to -exists argument to override this behavior")
                 break
 
             # FIXME: the user may provide a better source, but we only
             # assume it's the default one
-            if ('s' not in exists_arg and sourceclaim
-                and any(sourceclaim.getID() in ref
-                        and all(snak.target_equals(sourceclaim.getTarget())
-                                for snak in ref[sourceclaim.getID()])
-                        for ref in existing.sources)):
+            if (
+                "s" not in exists_arg
+                and sourceclaim
+                and any(
+                    sourceclaim.getID() in ref
+                    and all(
+                        snak.target_equals(sourceclaim.getTarget())
+                        for snak in ref[sourceclaim.getID()]
+                    )
+                    for ref in existing.sources
+                )
+            ):
                 logger_callback(
-                    f'Skipping {claim_id} because claim with the same source'
-                    ' already exists')
-                _log("Append 's' to -exists argument to override this "
-                     'behavior')
+                    f"Skipping {claim_id} because claim with the same source"
+                    " already exists"
+                )
+                _log("Append 's' to -exists argument to override this behavior")
                 break
         else:
             return self.user_add_claim(item, claim, source, **kwargs)
 
         return False
 
-    def create_item_for_page(self, page: pywikibot.page.BasePage,
-                             data: dict[str, Any] | None = None,
-                             summary: str | None = None,
-                             **kwargs: Any
-                             ) -> pywikibot.page.ItemPage | None:
+    def create_item_for_page(
+        self,
+        page: pywikibot.page.BasePage,
+        data: dict[str, Any] | None = None,
+        summary: str | None = None,
+        **kwargs: Any,
+    ) -> pywikibot.page.ItemPage | None:
         """Create an ItemPage with the provided page as the sitelink.
 
         :param page: the page for which the item will be created
@@ -2215,26 +2310,27 @@ class WikidataBot(Bot, ExistingPageBot):
         :return: pywikibot.ItemPage or None
         """
         if not summary:
-            summary = ('Bot: New item with sitelink from '
-                       f'{page.title(as_link=True, insite=self.repo)}')
+            summary = (
+                "Bot: New item with sitelink from "
+                f"{page.title(as_link=True, insite=self.repo)}"
+            )
 
         if data is None:
             data = {}
-        data.setdefault('sitelinks', {}).update({
-            page.site.dbName(): {
-                'site': page.site.dbName(),
-                'title': page.title()
+        data.setdefault("sitelinks", {}).update(
+            {page.site.dbName(): {"site": page.site.dbName(), "title": page.title()}}
+        )
+        data.setdefault("labels", {}).update(
+            {
+                page.site.lang: {
+                    "language": page.site.lang,
+                    "value": page.title(without_brackets=page.namespace() == 0),
+                }
             }
-        })
-        data.setdefault('labels', {}).update({
-            page.site.lang: {
-                'language': page.site.lang,
-                'value': page.title(without_brackets=page.namespace() == 0)
-            }
-        })
-        pywikibot.info(f'Creating item for {page}...')
+        )
+        pywikibot.info(f"Creating item for {page}...")
         item = pywikibot.ItemPage(page.site.data_repository())
-        kwargs.setdefault('show_diff', False)
+        kwargs.setdefault("show_diff", False)
         result = self.user_edit_entity(item, data, summary=summary, **kwargs)
         if result:
             return item
@@ -2256,8 +2352,10 @@ class WikidataBot(Bot, ExistingPageBot):
             #        site is the APISite. See T85483
             assert page is not None
             data_site = page.site.data_repository()
-            if (data_site.family == page.site.family
-                    and data_site.code == page.site.code):
+            if (
+                data_site.family == page.site.family
+                and data_site.code == page.site.code
+            ):
                 is_item = page.namespace() == data_site.item_namespace.id
             else:
                 is_item = False
@@ -2270,8 +2368,7 @@ class WikidataBot(Bot, ExistingPageBot):
                 except NoPageError:
                     item = None
                 if self.use_from_page is False:
-                    _error(f'{page} is not in the item namespace but must'
-                           ' be an item.')
+                    _error(f"{page} is not in the item namespace but must be an item.")
                     return
 
         assert not (page is None and item is None)
@@ -2285,42 +2382,28 @@ class WikidataBot(Bot, ExistingPageBot):
 
         self.treat_page_and_item(page, item)
 
-    def treat_page_and_item(self, page: pywikibot.page.BasePage,
-                            item: pywikibot.page.ItemPage) -> None:
+    def treat_page_and_item(
+        self, page: pywikibot.page.BasePage, item: pywikibot.page.ItemPage
+    ) -> None:
         """Treat page together with its item (if it exists).
 
         Must be implemented in subclasses.
         """
-        raise NotImplementedError(f'Method {type(self).__name__}.'
-                                  'treat_page_and_item() not implemented.')
+        raise NotImplementedError(
+            f"Method {type(self).__name__}.treat_page_and_item() not implemented."
+        )
 
 
 set_interface(config.userinterface)
 
-critical = redirect_func(pwb_logging.critical,
-                         target_module='pywikibot',
-                         since='9.2.0')
-debug = redirect_func(_debug,
-                      target_module='pywikibot',
-                      since='9.2.0')
-error = redirect_func(_error,
-                      target_module='pywikibot',
-                      since='9.2.0')
-exception = redirect_func(_exception,
-                          target_module='pywikibot',
-                          since='9.2.0')
-log = redirect_func(_log,
-                    target_module='pywikibot',
-                    since='9.2.0')
-output = redirect_func(pwb_logging.output,
-                       target_module='pywikibot',
-                       since='9.2.0')
-stdout = redirect_func(_stdout,
-                       target_module='pywikibot',
-                       since='9.2.0')
-warning = redirect_func(_warning,
-                        target_module='pywikibot',
-                        since='9.2.0')
+critical = redirect_func(pwb_logging.critical, target_module="pywikibot", since="9.2.0")
+debug = redirect_func(_debug, target_module="pywikibot", since="9.2.0")
+error = redirect_func(_error, target_module="pywikibot", since="9.2.0")
+exception = redirect_func(_exception, target_module="pywikibot", since="9.2.0")
+log = redirect_func(_log, target_module="pywikibot", since="9.2.0")
+output = redirect_func(pwb_logging.output, target_module="pywikibot", since="9.2.0")
+stdout = redirect_func(_stdout, target_module="pywikibot", since="9.2.0")
+warning = redirect_func(_warning, target_module="pywikibot", since="9.2.0")
 
 # NOTE: (T286348)
 # Do not use ModuleDeprecationWrapper with this module.

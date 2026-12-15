@@ -44,6 +44,7 @@ For example:
    <library/configparser.html#supported-ini-file-structure>`
 
 """
+
 #
 # (C) Pywikibot team, 2006-2025
 #
@@ -62,142 +63,135 @@ from pywikibot.exceptions import EditConflictError
 
 
 content = {
-    'commons': '{{Sandbox}}\n<!-- Please edit only below this line. -->',
-    'meta': '{{Meta:Sandbox/Please do not edit this line}}'
-            '<!-- Please edit below this line -->',
-    'species': '{{Sandbox}}\n'
-               '<!-- PLEASE ADD YOUR EDITS BELOW THIS LINE. THANK YOU. -->',
-    'test': '<noinclude>{{Sandbox}}</noinclude>\n'
-            '== Please start your testing below this line ==',
-    'wikidata': '{{sandbox heading}}\n'
-                '<!--Test your edits below this line-->',
-    'wikibooks': {
-        'es': '{{ZDP}}\n== Haz tus pruebas bajo esta sección  ==',
-        'ru': '{{/Шапка}}\n'
-              '<!-- Не удаляйте, пожалуйста, эту строку, '
-              'тестируйте ниже -->',
+    "commons": "{{Sandbox}}\n<!-- Please edit only below this line. -->",
+    "meta": "{{Meta:Sandbox/Please do not edit this line}}"
+    "<!-- Please edit below this line -->",
+    "species": "{{Sandbox}}\n"
+    "<!-- PLEASE ADD YOUR EDITS BELOW THIS LINE. THANK YOU. -->",
+    "test": "<noinclude>{{Sandbox}}</noinclude>\n"
+    "== Please start your testing below this line ==",
+    "wikidata": "{{sandbox heading}}\n<!--Test your edits below this line-->",
+    "wikibooks": {
+        "es": "{{ZDP}}\n== Haz tus pruebas bajo esta sección  ==",
+        "ru": "{{/Шапка}}\n"
+        "<!-- Не удаляйте, пожалуйста, эту строку, "
+        "тестируйте ниже -->",
     },
-    'wikinews': {
-        'es': '{{ZDP}}\n== Haz tus pruebas bajo esta sección  ==',
+    "wikinews": {
+        "es": "{{ZDP}}\n== Haz tus pruebas bajo esta sección  ==",
     },
-    'wikiquote': {
-        'es': '{{ZDP}}\n== Haz tus pruebas bajo esta sección  ==',
+    "wikiquote": {
+        "es": "{{ZDP}}\n== Haz tus pruebas bajo esta sección  ==",
     },
-    'wikisource': {
-        'es': '<!--No borres este mensaje-->'
-              '{{Zona de pruebas}}'
-              '<!--Haz las pruebas debajo. Gracias-->\n',
+    "wikisource": {
+        "es": "<!--No borres este mensaje-->"
+        "{{Zona de pruebas}}"
+        "<!--Haz las pruebas debajo. Gracias-->\n",
     },
-    'wikiversity': {
-        'es': '{{/encabezado}}\n'
-              '== Haz tus pruebas bajo esta sección  ==',
+    "wikiversity": {
+        "es": "{{/encabezado}}\n== Haz tus pruebas bajo esta sección  ==",
     },
-    'wikivoyage': {
-        'es': '<!--No borres este mensaje-->{{Zona de pruebas}}'
-              '<!--Haz las pruebas debajo. Gracias-->\n'
-              '== Haz tus pruebas bajo esta sección ==',
+    "wikivoyage": {
+        "es": "<!--No borres este mensaje-->{{Zona de pruebas}}"
+        "<!--Haz las pruebas debajo. Gracias-->\n"
+        "== Haz tus pruebas bajo esta sección ==",
     },
-    'wiktionary': {
-        'es': '<!--No borres este mensaje-->{{Titular-zdp}}'
-              '<!--Haz las pruebas debajo. Gracias-->',
+    "wiktionary": {
+        "es": "<!--No borres este mensaje-->{{Titular-zdp}}"
+        "<!--Haz las pruebas debajo. Gracias-->",
     },
-    'als': '{{subst:/Vorlage}}',
-    'ar': '{{عنوان الملعب}}\n<!-- مرحبا! خذ راحتك في تجربة مهارتك في التنسيق '
-          'والتحرير أسفل هذا السطر. هذه الصفحة لتجارب التعديل ، سيتم تفريغ '
-          'هذه الصفحة كل 12 ساعة. -->',
-    'ary': '{{راس تيران}}<!--'
-           '\n*               مرحبا بيك ف تّيران د رّملة!              *'
-           '\n*            عافاك خلي هاد لپارتية ف بلاصتها            *'
-           '\n*        هاد لپاج كيتّمحا لمحتوى ديالها بشكل معاود      *'
-           '\n*    تريني هنا ؤ تعلم معا راسك كيفاش تكتب ف ويكيپيديا  *'
-           '\n■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■-->'
-           '\n\n[[تصنيف:معاونة ف لكتابة على ويكيپيديا]]',
-    'arz': '{{عنوان السبوره}}\n<!-- مرحبا! خد راحتك فى تجريب مهاراتك فى'
-           'التحرير تحت الخط ده. بما إن الصفحه دى لتجارب التعديل، فالصفحه دى '
-           'حيتم تنضيفها اوتوماتيكيا كل 12 ساعه. -->',
-    'az': '<!--- LÜTFƏN, BU SƏTRƏ TOXUNMAYIN --->\n{{Qaralama dəftəri}}\n'
-          '<!-- AŞAĞIDAKI XƏTTİN ALTINDAN YAZA BİLƏRSİNİZ --->',
-    'bar': '{{Bitte erst NACH dieser Zeile schreiben! (Begrüßungskasten)}}\n',
-    'bn': '{{খেলাঘর}}<!-- অনুগ্রহপূর্বক এই লাইনটি অপসারণ করবেন না -->',
-    'ckb': '{{subst:تکایە دەستکاریی سەری خۆڵەپەتانێ مەکە}}',
-    'cs': '{{Tento řádek neměňte}}\n<!-- ************  Prosíme, '
-          'NEMĚŇTE nic nad tímto řádkem.  Díky.  ************ -->\n\n'
-          "== Bábovičky ==\n#'''první'''\n#''druhá''\n*třetí\n"
-          "*'''''čtvrtá'''''\n pátá\n;šestá\n:sedmá",
-    'da': '{{subst:Sandkasse tekst}}',
-    'de': '{{subst:Wikipedia:Spielwiese/Vorlage}}',
-    'en': '{{Sandbox heading}}\n<!-- Hello! Feel free to try your formatting '
-          'and editing skills below this line. As this page is for editing '
-          'experiments, this page will automatically be cleaned every 12 '
-          'hours. -->',
-    'es': '<!--No borres este mensaje-->{{Titular-zdp}}'
-          '<!--Haz las pruebas debajo. Gracias-->\n'
-          '== Las pruebas en esta sección ==\n',
-    'eo': '{{Bonvolu ne forigi tiun ĉi linion (Provejo)}}',
-    'fa': '{{subst:Wikipedia:ربات/sandbox}}',
-    'fi': '{{subst:Hiekka}}',
-    'fr': '{{subst:Préchargement pour Bac à sable}}',
-    'he': '{{ארגז חול}}\n<!-- נא לערוך מתחת לשורה זו בלבד, תודה. -->',
-    'hi': '{{User sandbox}}\n<!-- कृप्या इस लाइन के नीचे सम्पादन करे। -->',
-    'id': '{{Bakpasir}}\n<!-- Uji coba dilakukan di baris di bawah ini -->',
-    'it': '{{sandbox}}'
-          '<!-- Scrivi SOTTO questa riga senza cancellarla. Grazie. -->',
-    'ja': '{{subst:サンドボックス}}',
-    'ko': '{{연습장 안내문}}',
-    'ksh': '{{subst:/Schablon}}',
-    'mzn': '{{ویکی‌پدیا:چنگ‌مویی صفحه/پیغوم}}\n<!-- سلام!اگه '
-           'خواننی شه دچی‌ین مهارتون وسه تمرین هاکنین بتوننی اینتا صفحه جا '
-           'ایستفاده هاکنین، اته لطف هاکنین اینتا پیغوم ره شه بقیه رفقون وسه '
-           'بیلین. اینتا صفحه هرچند ساعت ربوت جا پاک بونه.-->',
-    'my': '{{subst:Sandbox reset}}',
-    'nds': '{{subst:/Vörlaag}}',
-    'ne': '{{User sandbox}}\n'
-          '<!-- कृप्या! यो लाइनको तल सम्पादन गर्नुहोला। -->',
-    'nl': '{{subst:Wikipedia:Zandbak/schoon zand}}',
-    'nn': '{{sandkasse}}\n<!-- Ver snill og IKKJE FJERN DENNE LINA OG LINA '
-          'OVER ({{sandkasse}}) Nedanføre kan du derimot ha det artig og '
-          'prøve deg fram! Lykke til! :-)  -->',
-    'no': '{{Sandkasse}}\n<!-- VENNLIGST EKSPERIMENTER NEDENFOR DENNE '
-          'SKJULTE TEKSTLINJEN! SANDKASSEMALEN {{Sandkasse}} SKAL IKKE '
-          'FJERNES! -->}}',
-    'pl': '{{Prosimy - NIE ZMIENIAJ, NIE KASUJ, NIE PRZENOŚ tej linijki '
-          '- pisz niżej}}',
-    'pt': '<!--não apague esta linha-->'
-          '{{página de testes}}<!--não apagar-->\n',
-    'ru': '{{тестируйте ниже}}\n',
-    'simple': '{{subst:/Text}}',
-    'sco': '{{subst:Saundbox}}',
-    'shn': '{{subst:Sandbox reset}}',
-    'sr': '{{песак}}<!--\n'
-          '*               Добро дошли на песак!               *\n'
-          '*             Молимо вас да испробавате             *\n'
-          '*             испод црне линије. Хвала!             *\n'
-          '■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■-->',
-    'sv': '{{subst:Sandlådan}}',
-    'th': '{{กระบะทราย}}\n<!-- กรุณาอย่าแก้ไขบรรทัดนี้ ขอบคุณครับ/ค่ะ -- '
-          'Please leave this line as they are. Thank you! -->',
-    'tr': '{{/Bu satırı değiştirmeden bırakın}}',
-    'zh': '{{subst:User:Sz-iwbot/sandbox}}\n',
+    "als": "{{subst:/Vorlage}}",
+    "ar": "{{عنوان الملعب}}\n<!-- مرحبا! خذ راحتك في تجربة مهارتك في التنسيق "
+    "والتحرير أسفل هذا السطر. هذه الصفحة لتجارب التعديل ، سيتم تفريغ "
+    "هذه الصفحة كل 12 ساعة. -->",
+    "ary": "{{راس تيران}}<!--"
+    "\n*               مرحبا بيك ف تّيران د رّملة!              *"
+    "\n*            عافاك خلي هاد لپارتية ف بلاصتها            *"
+    "\n*        هاد لپاج كيتّمحا لمحتوى ديالها بشكل معاود      *"
+    "\n*    تريني هنا ؤ تعلم معا راسك كيفاش تكتب ف ويكيپيديا  *"
+    "\n■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■-->"
+    "\n\n[[تصنيف:معاونة ف لكتابة على ويكيپيديا]]",
+    "arz": "{{عنوان السبوره}}\n<!-- مرحبا! خد راحتك فى تجريب مهاراتك فى"
+    "التحرير تحت الخط ده. بما إن الصفحه دى لتجارب التعديل، فالصفحه دى "
+    "حيتم تنضيفها اوتوماتيكيا كل 12 ساعه. -->",
+    "az": "<!--- LÜTFƏN, BU SƏTRƏ TOXUNMAYIN --->\n{{Qaralama dəftəri}}\n"
+    "<!-- AŞAĞIDAKI XƏTTİN ALTINDAN YAZA BİLƏRSİNİZ --->",
+    "bar": "{{Bitte erst NACH dieser Zeile schreiben! (Begrüßungskasten)}}\n",
+    "bn": "{{খেলাঘর}}<!-- অনুগ্রহপূর্বক এই লাইনটি অপসারণ করবেন না -->",
+    "ckb": "{{subst:تکایە دەستکاریی سەری خۆڵەپەتانێ مەکە}}",
+    "cs": "{{Tento řádek neměňte}}\n<!-- ************  Prosíme, "
+    "NEMĚŇTE nic nad tímto řádkem.  Díky.  ************ -->\n\n"
+    "== Bábovičky ==\n#'''první'''\n#''druhá''\n*třetí\n"
+    "*'''''čtvrtá'''''\n pátá\n;šestá\n:sedmá",
+    "da": "{{subst:Sandkasse tekst}}",
+    "de": "{{subst:Wikipedia:Spielwiese/Vorlage}}",
+    "en": "{{Sandbox heading}}\n<!-- Hello! Feel free to try your formatting "
+    "and editing skills below this line. As this page is for editing "
+    "experiments, this page will automatically be cleaned every 12 "
+    "hours. -->",
+    "es": "<!--No borres este mensaje-->{{Titular-zdp}}"
+    "<!--Haz las pruebas debajo. Gracias-->\n"
+    "== Las pruebas en esta sección ==\n",
+    "eo": "{{Bonvolu ne forigi tiun ĉi linion (Provejo)}}",
+    "fa": "{{subst:Wikipedia:ربات/sandbox}}",
+    "fi": "{{subst:Hiekka}}",
+    "fr": "{{subst:Préchargement pour Bac à sable}}",
+    "he": "{{ארגז חול}}\n<!-- נא לערוך מתחת לשורה זו בלבד, תודה. -->",
+    "hi": "{{User sandbox}}\n<!-- कृप्या इस लाइन के नीचे सम्पादन करे। -->",
+    "id": "{{Bakpasir}}\n<!-- Uji coba dilakukan di baris di bawah ini -->",
+    "it": "{{sandbox}}<!-- Scrivi SOTTO questa riga senza cancellarla. Grazie. -->",
+    "ja": "{{subst:サンドボックス}}",
+    "ko": "{{연습장 안내문}}",
+    "ksh": "{{subst:/Schablon}}",
+    "mzn": "{{ویکی‌پدیا:چنگ‌مویی صفحه/پیغوم}}\n<!-- سلام!اگه "
+    "خواننی شه دچی‌ین مهارتون وسه تمرین هاکنین بتوننی اینتا صفحه جا "
+    "ایستفاده هاکنین، اته لطف هاکنین اینتا پیغوم ره شه بقیه رفقون وسه "
+    "بیلین. اینتا صفحه هرچند ساعت ربوت جا پاک بونه.-->",
+    "my": "{{subst:Sandbox reset}}",
+    "nds": "{{subst:/Vörlaag}}",
+    "ne": "{{User sandbox}}\n<!-- कृप्या! यो लाइनको तल सम्पादन गर्नुहोला। -->",
+    "nl": "{{subst:Wikipedia:Zandbak/schoon zand}}",
+    "nn": "{{sandkasse}}\n<!-- Ver snill og IKKJE FJERN DENNE LINA OG LINA "
+    "OVER ({{sandkasse}}) Nedanføre kan du derimot ha det artig og "
+    "prøve deg fram! Lykke til! :-)  -->",
+    "no": "{{Sandkasse}}\n<!-- VENNLIGST EKSPERIMENTER NEDENFOR DENNE "
+    "SKJULTE TEKSTLINJEN! SANDKASSEMALEN {{Sandkasse}} SKAL IKKE "
+    "FJERNES! -->}}",
+    "pl": "{{Prosimy - NIE ZMIENIAJ, NIE KASUJ, NIE PRZENOŚ tej linijki - pisz niżej}}",
+    "pt": "<!--não apague esta linha-->{{página de testes}}<!--não apagar-->\n",
+    "ru": "{{тестируйте ниже}}\n",
+    "simple": "{{subst:/Text}}",
+    "sco": "{{subst:Saundbox}}",
+    "shn": "{{subst:Sandbox reset}}",
+    "sr": "{{песак}}<!--\n"
+    "*               Добро дошли на песак!               *\n"
+    "*             Молимо вас да испробавате             *\n"
+    "*             испод црне линије. Хвала!             *\n"
+    "■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■■-->",
+    "sv": "{{subst:Sandlådan}}",
+    "th": "{{กระบะทราย}}\n<!-- กรุณาอย่าแก้ไขบรรทัดนี้ ขอบคุณครับ/ค่ะ -- "
+    "Please leave this line as they are. Thank you! -->",
+    "tr": "{{/Bu satırı değiştirmeden bırakın}}",
+    "zh": "{{subst:User:Sz-iwbot/sandbox}}\n",
 }
 
-sandbox_titles = ('Q3938', 'Q28939665')
+sandbox_titles = ("Q3938", "Q28939665")
 
 # This is required for the text that is shown when you run this script
 # with the parameter -help.
 docuReplacements = {
-    '&params;': pagegenerators.parameterHelp,
+    "&params;": pagegenerators.parameterHelp,
 }
 
 
 class SandboxBot(Bot, ConfigParserBot):
-
     """Sandbox reset bot."""
 
     available_options = {
-        'hours': -1.0,  # do not repeat if hours < 0
-        'delay': -1,
-        'text': '',
-        'summary': '',
+        "hours": -1.0,  # do not repeat if hours < 0
+        "delay": -1,
+        "text": "",
+        "summary": "",
     }
 
     def __init__(self, **kwargs) -> None:
@@ -211,11 +205,9 @@ class SandboxBot(Bot, ConfigParserBot):
             self.delay_td = datetime.timedelta(minutes=d)
 
         self.site = pywikibot.Site()
-        self.translated_content = self.opt.text or i18n.translate(
-            self.site, content)
+        self.translated_content = self.opt.text or i18n.translate(self.site, content)
         if not self.translated_content:
-            raise RuntimeError(
-                'No content is given for sandbox pages, exiting.')
+            raise RuntimeError("No content is given for sandbox pages, exiting.")
 
         if not self.generator:
             pages = []
@@ -232,78 +224,73 @@ class SandboxBot(Bot, ConfigParserBot):
     def treat(self, page):
         """Treat a single page."""
         if not page.exists():
-            pywikibot.info('*** The sandbox is not existent, skipping.')
+            pywikibot.info("*** The sandbox is not existent, skipping.")
             return
 
-        pywikibot.info(f'Preparing to process sandbox page {page}')
+        pywikibot.info(f"Preparing to process sandbox page {page}")
         if page.isRedirectPage():
-            pywikibot.warning(f'{page.title(as_link=True)} is a redirect'
-                              ' page, cleaning it anyway')
+            pywikibot.warning(
+                f"{page.title(as_link=True)} is a redirect page, cleaning it anyway"
+            )
         text = page.text
         if self.opt.summary:
             translated_msg = self.opt.summary
         else:
-            translated_msg = i18n.twtranslate(
-                self.site, 'clean_sandbox-cleaned')
+            translated_msg = i18n.twtranslate(self.site, "clean_sandbox-cleaned")
 
-        subst = 'subst:' in self.translated_content
+        subst = "subst:" in self.translated_content
         pos = text.find(self.translated_content.strip())
         latest_user = page.latest_revision.user
 
         try:
             if text.strip() == self.translated_content.strip():
-                pywikibot.info(
-                    'The sandbox is still clean, no change necessary.')
+                pywikibot.info("The sandbox is still clean, no change necessary.")
             elif subst and latest_user == self.site.user():
-                pywikibot.info(
-                    'The sandbox might be clean, no change necessary.')
+                pywikibot.info("The sandbox might be clean, no change necessary.")
             elif pos != 0 and not subst:
                 page.put(self.translated_content, translated_msg)
                 pywikibot.showDiff(text, self.translated_content)
-                pywikibot.info(
-                    'Standard content was changed, sandbox cleaned.')
+                pywikibot.info("Standard content was changed, sandbox cleaned.")
             else:
-                edit_delta = (pywikibot.Timestamp.utcnow()
-                              - page.latest_revision.timestamp)
+                edit_delta = (
+                    pywikibot.Timestamp.utcnow() - page.latest_revision.timestamp
+                )
                 delta = self.delay_td - edit_delta
                 # Is the last edit more than 'delay' minutes ago?
                 if delta <= datetime.timedelta(0):
                     page.put(self.translated_content, translated_msg)
                     pywikibot.showDiff(text, self.translated_content)
-                    pywikibot.info('Standard content was changed, '
-                                   'sandbox cleaned.')
+                    pywikibot.info("Standard content was changed, sandbox cleaned.")
                 else:  # wait for the rest
                     pywikibot.info(
-                        'Sandbox edited '
-                        f'{edit_delta.seconds / 60.0:.1f} minutes ago...'
+                        f"Sandbox edited {edit_delta.seconds / 60.0:.1f} minutes ago..."
                     )
-                    pywikibot.info(
-                        f'Sleeping for {delta.seconds // 60} minutes.')
+                    pywikibot.info(f"Sleeping for {delta.seconds // 60} minutes.")
                     pywikibot.sleep(delta.seconds)
                     self.wait = True
         except EditConflictError:
-            pywikibot.info('*** Skipping because of an edit conflict.\n')
+            pywikibot.info("*** Skipping because of an edit conflict.\n")
 
     def run(self) -> None:
         """Run bot."""
         self.site.login()
         while True:
             self.wait = False
-            now = time.strftime('%d %b %Y %H:%M:%S (UTC)', time.gmtime())
+            now = time.strftime("%d %b %Y %H:%M:%S (UTC)", time.gmtime())
             for sandbox_page in self.generator:
                 self.treat(sandbox_page)
 
             if self.opt.hours < 0:
-                pywikibot.info('\nDone.')
+                pywikibot.info("\nDone.")
                 return
 
             if not self.wait:
                 if self.opt.hours < 1.0:
                     pywikibot.info(
-                        f'\nSleeping {self.opt.hours * 60} minutes, now {now}')
+                        f"\nSleeping {self.opt.hours * 60} minutes, now {now}"
+                    )
                 else:
-                    pywikibot.info(
-                        f'\nSleeping {self.opt.hours} hours, now {now}')
+                    pywikibot.info(f"\nSleeping {self.opt.hours} hours, now {now}")
                 pywikibot.sleep(self.opt.hours * 60 * 60)
 
 
@@ -319,37 +306,37 @@ def main(*args: str) -> None:
     local_args = pywikibot.handle_args(args)
     gen_factory = pagegenerators.GeneratorFactory()
     for arg in local_args:
-        opt, _, value = arg.partition(':')
-        if not opt.startswith('-'):
+        opt, _, value = arg.partition(":")
+        if not opt.startswith("-"):
             continue
 
         opt = opt[1:]
-        if opt == 'hours':
+        if opt == "hours":
             opts[opt] = float(value)
-        elif opt == 'delay':
+        elif opt == "delay":
             opts[opt] = int(value)
-        elif opt == 'text':
-            opts[opt] = value or pywikibot.input(
-                'What text do you want to substitute?')
-        elif opt == 'textfile':
+        elif opt == "text":
+            opts[opt] = value or pywikibot.input("What text do you want to substitute?")
+        elif opt == "textfile":
             textfile_opt = value or pywikibot.input(
-                'What file contains the text you want to substitute with?')
-        elif opt == 'summary':
-            opts[opt] = value or pywikibot.input('Enter the summary:')
+                "What file contains the text you want to substitute with?"
+            )
+        elif opt == "summary":
+            opts[opt] = value or pywikibot.input("Enter the summary:")
         else:
             gen_factory.handle_arg(arg)
 
     if textfile_opt:
-        if 'text' in opts:
+        if "text" in opts:
             pywikibot.error(
-                'Arguments -text and -textfile '
-                "can't be provided at the same time")
+                "Arguments -text and -textfile can't be provided at the same time"
+            )
             return
         try:
-            with open(textfile_opt, encoding='utf-8') as textfile:
-                opts['text'] = textfile.read()
+            with open(textfile_opt, encoding="utf-8") as textfile:
+                opts["text"] = textfile.read()
         except OSError as e:
-            pywikibot.error(f'Error loading {opts["textfile"]}: {e}')
+            pywikibot.error(f"Error loading {opts['textfile']}: {e}")
             return
 
     generator = gen_factory.getCombinedGenerator()
@@ -358,5 +345,5 @@ def main(*args: str) -> None:
     bot.run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

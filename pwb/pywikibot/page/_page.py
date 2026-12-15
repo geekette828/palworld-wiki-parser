@@ -8,6 +8,7 @@ various pages for Proofread Extensions are defined in
    :class:`pywikibot.Page` objects (defined here) represent the page
    itself, including its contents.
 """
+
 #
 # (C) Pywikibot team, 2008-2024
 #
@@ -31,18 +32,18 @@ from pywikibot.site import Namespace
 from pywikibot.tools import cached, deprecated_args
 
 
-__all__ = ['Page']
+__all__ = ["Page"]
 
 
 class Page(BasePage, WikiBlameMixin):
-
     """Page: A MediaWiki page."""
 
-    def __init__(self, source, title: str = '', ns=0) -> None:
+    def __init__(self, source, title: str = "", ns=0) -> None:
         """Instantiate a Page object."""
         if isinstance(source, pywikibot.site.BaseSite) and not title:
-            raise ValueError('Title must be specified and not empty '
-                             'if source is a Site.')
+            raise ValueError(
+                "Title must be specified and not empty if source is a Site."
+            )
         super().__init__(source, title, ns)
 
     @property
@@ -77,16 +78,16 @@ class Page(BasePage, WikiBlameMixin):
         """
         # WARNING: may not return all templates used in particularly
         # intricate cases such as template substitution
-        titles = {t.title()
-                  for t in self.templates(namespaces=Namespace.TEMPLATE)}
+        titles = {t.title() for t in self.templates(namespaces=Namespace.TEMPLATE)}
         templates = self.raw_extracted_templates
         # backwards-compatibility: convert the dict returned as the second
         # element into a list in the format used by old scripts
         result = []
         for template in templates:
             try:
-                link = pywikibot.Link(template[0], self.site,
-                                      default_namespace=Namespace.TEMPLATE)
+                link = pywikibot.Link(
+                    template[0], self.site, default_namespace=Namespace.TEMPLATE
+                )
                 if link.canonical_title() not in titles:
                     continue
             except Error:
@@ -117,11 +118,11 @@ class Page(BasePage, WikiBlameMixin):
                         named[str(k)] = v
                 break
 
-            positional += [f'{key}={value}' for key, value in named.items()]
+            positional += [f"{key}={value}" for key, value in named.items()]
             result.append((pywikibot.Page(link, self.site), positional))
         return result
 
-    @deprecated_args(botflag='bot')  # since 9.3.0
+    @deprecated_args(botflag="bot")  # since 9.3.0
     def set_redirect_target(
         self,
         target_page: pywikibot.Page | str,
@@ -129,7 +130,7 @@ class Page(BasePage, WikiBlameMixin):
         force: bool = False,
         keep_section: bool = False,
         save: bool = True,
-        **kwargs
+        **kwargs,
     ):
         """Change the page's text to point to the redirect page.
 
@@ -163,21 +164,20 @@ class Page(BasePage, WikiBlameMixin):
         result = self.site.redirect_regex.search(old_text)
         if result:
             oldlink = result[1]
-            if (keep_section and '#' in oldlink
-                    and target_page.section() is None):
-                sectionlink = oldlink[oldlink.index('#'):]
+            if keep_section and "#" in oldlink and target_page.section() is None:
+                sectionlink = oldlink[oldlink.index("#") :]
                 target_page = pywikibot.Page(
-                    self.site,
-                    target_page.title() + sectionlink
+                    self.site, target_page.title() + sectionlink
                 )
-            prefix = self.text[:result.start()]
-            suffix = self.text[result.end():]
+            prefix = self.text[: result.start()]
+            suffix = self.text[result.end() :]
         else:
-            prefix = suffix = ''
+            prefix = suffix = ""
 
-        target_link = target_page.title(as_link=True, textlink=True,
-                                        allow_interwiki=False)
-        target_link = f'#{self.site.redirect()} {target_link}'
+        target_link = target_page.title(
+            as_link=True, textlink=True, allow_interwiki=False
+        )
+        target_link = f"#{self.site.redirect()} {target_link}"
         self.text = prefix + target_link + suffix
         if save:
             self.save(**kwargs)
@@ -197,21 +197,21 @@ class Page(BasePage, WikiBlameMixin):
 
         :raises UnknownExtensionError: site has no Wikibase extension
         """
+
         def find_best_claim(claims):
             """Find the first best ranked claim."""
             index = None
             for i, claim in enumerate(claims):
-                if claim.rank == 'preferred':
+                if claim.rank == "preferred":
                     return claim
-                if index is None and claim.rank == 'normal':
+                if index is None and claim.rank == "normal":
                     index = i
             if index is None:
                 index = 0
             return claims[index]
 
         if not self.site.has_data_repository:
-            raise UnknownExtensionError(
-                f'Wikibase is not implemented for {self.site}.')
+            raise UnknownExtensionError(f"Wikibase is not implemented for {self.site}.")
 
         def get_item_page(func, *args):
             try:

@@ -1,4 +1,5 @@
 """Collections datatypes."""
+
 #
 # (C) Pywikibot team, 2014-2024
 #
@@ -17,18 +18,17 @@ from pywikibot.backports import Generator as GeneratorType
 
 
 __all__ = (
-    'CombinedError',
-    'DequeGenerator',
-    'EmptyDefault',
-    'GeneratorWrapper',
-    'RateLimit',
-    'SizedKeyCollection',
-    'EMPTY_DEFAULT',
+    "CombinedError",
+    "DequeGenerator",
+    "EmptyDefault",
+    "GeneratorWrapper",
+    "RateLimit",
+    "SizedKeyCollection",
+    "EMPTY_DEFAULT",
 )
 
 
 class SizedKeyCollection(Collection):
-
     """Structure to hold values where the key is given by the value itself.
 
     A structure like a defaultdict but the key is given by the value
@@ -79,7 +79,7 @@ class SizedKeyCollection(Collection):
 
     def __getattr__(self, key):
         """Delegate Mapping methods to self.data."""
-        if key in ('keys', 'values', 'items'):
+        if key in ("keys", "values", "items"):
             return getattr(self.data, key)
         return super().__getattr__(key)
 
@@ -95,7 +95,7 @@ class SizedKeyCollection(Collection):
         return self.size
 
     def __repr__(self) -> str:
-        return str(self.data).replace('defaultdict', self.__class__.__name__)
+        return str(self.data).replace("defaultdict", self.__class__.__name__)
 
     def append(self, value) -> None:
         """Add a value to the collection."""
@@ -139,7 +139,6 @@ class SizedKeyCollection(Collection):
 
 
 class CombinedError(KeyError, IndexError):
-
     """An error that gets caught by both KeyError and IndexError.
 
     .. versionadded:: 3.0
@@ -147,7 +146,6 @@ class CombinedError(KeyError, IndexError):
 
 
 class EmptyDefault(str, Mapping):
-
     """A default for a not existing siteinfo property.
 
     It should be chosen if there is no better default known. It acts like an
@@ -180,7 +178,6 @@ EMPTY_DEFAULT = EmptyDefault()
 
 
 class DequeGenerator(Iterator, collections.deque):
-
     """A generator that allows items to be added during generating.
 
     .. versionadded:: 3.0
@@ -197,13 +194,12 @@ class DequeGenerator(Iterator, collections.deque):
     def __repr__(self) -> str:
         """Provide an object representation without clearing the content."""
         items = list(self)
-        result = f'{self.__class__.__name__}({items})'
+        result = f"{self.__class__.__name__}({items})"
         self.extend(items)
         return result
 
 
 class GeneratorWrapper(ABC, Generator):
-
     """A Generator base class which wraps the internal `generator` property.
 
     This generator iterator also has :python:`generator.close()
@@ -270,9 +266,11 @@ class GeneratorWrapper(ABC, Generator):
         :raises TypeError: generator property is not a generator
         """
         if not isinstance(self.generator, GeneratorType):
-            raise TypeError('generator property is not a generator but '
-                            f'{type(self.generator).__name__}')
-        if not hasattr(self, '_started_gen'):
+            raise TypeError(
+                "generator property is not a generator but "
+                f"{type(self.generator).__name__}"
+            )
+        if not hasattr(self, "_started_gen"):
             # start the generator
             self._started_gen = self.generator
         return next(self._started_gen)
@@ -286,8 +284,8 @@ class GeneratorWrapper(ABC, Generator):
 
         :raises RuntimeError: No generator started
         """
-        if not hasattr(self, '_started_gen'):
-            raise RuntimeError('No generator was started')
+        if not hasattr(self, "_started_gen"):
+            raise RuntimeError("No generator was started")
         self._started_gen.throw(typ, val, tb)
 
     def restart(self) -> None:
@@ -297,7 +295,6 @@ class GeneratorWrapper(ABC, Generator):
 
 
 class RateLimit(NamedTuple):
-
     """A namedtuple which can hold rate limit content.
 
     This class is used by :meth:`APISite.ratelimit()
@@ -334,7 +331,7 @@ class RateLimit(NamedTuple):
     .. versionadded:: 9.0
     """
 
-    group: str = 'unknown'
+    group: str = "unknown"
     hits: int = 50
     seconds: int = 0
 
@@ -346,4 +343,4 @@ class RateLimit(NamedTuple):
     @property
     def ratio(self) -> float:
         """Calculate a ratio how many hits can be done within one second."""
-        return self.hits / self.seconds if self.seconds != 0 else float('inf')
+        return self.hits / self.seconds if self.seconds != 0 else float("inf")

@@ -7,11 +7,11 @@ from config import constants
 from typing import Dict, List
 from utils.console_utils import force_utf8_stdout
 from builders.chest_drop import build_all_chest_drop_export_models, ChestDropGroup
+
 force_utf8_stdout()
 
-#Paths
+# Paths
 output_directory = os.path.join(constants.OUTPUT_DIRECTORY, "Wiki Formatted")
-
 
 
 def write_text(path: str, text: str) -> None:
@@ -59,7 +59,7 @@ def build_export_text(groups: List[ChestDropGroup]) -> str:
     if not groups:
         return ""
     blocks = [render_chest_drop_block(g) for g in groups]
-    return ("\n\n".join(blocks).rstrip() + "\n")
+    return "\n\n".join(blocks).rstrip() + "\n"
 
 
 def main() -> None:

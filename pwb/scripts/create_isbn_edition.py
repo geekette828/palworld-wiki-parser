@@ -360,6 +360,7 @@ references using template ``Cite_Q``.
 .. versionchanged:: 9.6
    several implementation improvements
 """  # noqa: E501, W505
+
 #
 # (C) Pywikibot team, 2022-2025
 #
@@ -392,23 +393,23 @@ except ImportError as e:
 
 # Global variables
 # Module name (using the Pywikibot package)
-pgmlic = 'MIT License'
-creator = 'User:Geertivp'
+pgmlic = "MIT License"
+creator = "User:Geertivp"
 
-MAINLANG = 'en:mul'
-MULANG = 'mul'
+MAINLANG = "en:mul"
+MULANG = "mul"
 
 # Exit on fatal error (can be disabled with -p; please take care)
 exitfatal = True
 exitstat = 0  # (default) Exit status
 
 # Wikibase properties
-INSTANCEPROP = 'P31'
-AUTHORPROP = 'P50'
-EDITORPROP = 'P98'
-PROFESSIONPROP = 'P106'
-ILLUSTRATORPROP = 'P110'
-PUBLISHERPROP = 'P123'
+INSTANCEPROP = "P31"
+AUTHORPROP = "P50"
+EDITORPROP = "P98"
+PROFESSIONPROP = "P106"
+ILLUSTRATORPROP = "P110"
+PUBLISHERPROP = "P123"
 # STYLEPROP = 'P135'
 # GENREPROP = 'P136'
 # BASEDONPROP = 'P144'
@@ -417,68 +418,68 @@ PUBLISHERPROP = 'P123'
 # PRIZEPROP = 'P166'
 # SERIALPROP = 'P179'
 # COLLIONPROP = 'P195'
-ISBNPROP = 'P212'
-ISNIIDPROP = 'P213'
+ISBNPROP = "P212"
+ISNIIDPROP = "P213"
 # BNFIDPROP = 'P268'
-PLACEPUBPROP = 'P291'
-OCLDIDPROP = 'P243'
-REFPROP = 'P248'
+PLACEPUBPROP = "P291"
+OCLDIDPROP = "P243"
+REFPROP = "P248"
 # EDITIONIDPROP = 'P393'
-EDITIONLANGPROP = 'P407'
-WIKILANGPROP = 'P424'
+EDITIONLANGPROP = "P407"
+WIKILANGPROP = "P424"
 # ORIGCOUNTRYPROP = 'P495'
-ORCIDIDPROP = 'P496'
-PUBYEARPROP = 'P577'
-WRITTENWORKPROP = 'P629'
+ORCIDIDPROP = "P496"
+PUBYEARPROP = "P577"
+WRITTENWORKPROP = "P629"
 # OPENLIBIDPROP = 'P648'
 # TRANSLATORPROP = 'P655'
 # PERSONPROP = 'P674'
-GOOGLEBOOKIDPROP = 'P675'
+GOOGLEBOOKIDPROP = "P675"
 # INTARCHIDPROP = 'P724'
-EDITIONPROP = 'P747'
+EDITIONPROP = "P747"
 # CONTRIBUTORPROP = 'P767'
-REFDATEPROP = 'P813'
+REFDATEPROP = "P813"
 # STORYLOCPROP = 'P840'
 # PRINTEDBYPROP = 'P872'
-MAINSUBPROP = 'P921'
+MAINSUBPROP = "P921"
 # INSPIREDBYPROP = 'P941'
-ISBN10PROP = 'P957'
+ISBN10PROP = "P957"
 # SUDOCIDPROP = 'P1025'
-DEWCLASIDPROP = 'P1036'
+DEWCLASIDPROP = "P1036"
 # EULIDPROP = 'P1084'
 # LIBTHINGIDPROP = 'P1085'
-NUMBEROFPAGESPROP = 'P1104'
+NUMBEROFPAGESPROP = "P1104"
 # LCOCLCCNIDPROP = 'P1144'
 # LIBCONGRESSIDPROP = 'P1149'
 # BNIDPROP = 'P1143'
 # UDCPROP = 'P1190'
 # DNBIDPROP = 'P1292'
-DESCRIBEDBYPROP = 'P1343'
-EDITIONTITLEPROP = 'P1476'
-SEQNRPROP = 'P1545'
-EDITIONSUBTITLEPROP = 'P1680'
+DESCRIBEDBYPROP = "P1343"
+EDITIONTITLEPROP = "P1476"
+SEQNRPROP = "P1545"
+EDITIONSUBTITLEPROP = "P1680"
 # ASSUMEDAUTHORPROP = 'P1779'
 # RSLBOOKIDPROP = 'P1815'
 # RSLEDIDPROP = 'P1973'
 # GUTENBERGIDPROP = 'P2034'
-FASTIDPROP = 'P2163'
+FASTIDPROP = "P2163"
 # NUMPARTSPROP = 'P2635'
-PREFACEBYPROP = 'P2679'
-AFTERWORDBYPROP = 'P2680'
-GOODREADSIDPROP = 'P2969'
+PREFACEBYPROP = "P2679"
+AFTERWORDBYPROP = "P2680"
+GOODREADSIDPROP = "P2969"
 # CZLIBIDPROP = 'P3184'
 # BABELIOIDPROP = 'P3631'
 # ESTCIDPROP = 'P3939'
-OCLCWORKIDPROP = 'P5331'
+OCLCWORKIDPROP = "P5331"
 # K10IDPROP = 'P6721'
 # CREATIVEWORKTYPE = 'P7937'
-LIBCONGEDPROP = 'P8360'
-GOODREADSWORKIDPROP = 'P8383'
+LIBCONGEDPROP = "P8360"
+GOODREADSWORKIDPROP = "P8383"
 
 # Instances
-AUTHORINSTANCE = 'Q482980'
-ILLUSTRATORINSTANCE = 'Q15296811'
-WRITERINSTANCE = 'Q36180'
+AUTHORINSTANCE = "Q482980"
+ILLUSTRATORINSTANCE = "Q15296811"
+WRITERINSTANCE = "Q36180"
 
 authorprop_list = {
     AUTHORPROP,
@@ -497,16 +498,16 @@ author_profession = {
 
 # List of digital library synonyms
 bookliblist = {
-    '-': 'wiki',
-    'dnl': 'dnb',
-    'google': 'goob',
-    'gb': 'goob',
-    'isbn': 'isbndb',
-    'kbn': 'kb',
-    'wc': 'worldcat',
-    'wcat': 'worldcat',
-    'wikipedia': 'wiki',
-    'wp': 'wiki',
+    "-": "wiki",
+    "dnl": "dnb",
+    "google": "goob",
+    "gb": "goob",
+    "isbn": "isbndb",
+    "kbn": "kb",
+    "wc": "worldcat",
+    "wcat": "worldcat",
+    "wikipedia": "wiki",
+    "wp": "wiki",
 }
 
 # List of of digital libraries
@@ -514,27 +515,27 @@ bookliblist = {
 # Content and completeness differs amongst libraryies.
 bib_source = {
     # database ID: item number, label, default language, package
-    'bnf': ('Q193563', 'Catalogue General (France)', 'fr', 'isbnlib-bnf'),
-    'bol': ('Q609913', 'Bol.Com', 'en', 'isbnlib-bol'),
-    'dnb': ('Q27302', 'Deutsche National Library', 'de', 'isbnlib-dnb'),
-    'goob': ('Q206033', 'Google Books', 'en', 'isbnlib'),  # lib
+    "bnf": ("Q193563", "Catalogue General (France)", "fr", "isbnlib-bnf"),
+    "bol": ("Q609913", "Bol.Com", "en", "isbnlib-bol"),
+    "dnb": ("Q27302", "Deutsche National Library", "de", "isbnlib-dnb"),
+    "goob": ("Q206033", "Google Books", "en", "isbnlib"),  # lib
     # A (paying) api key is needed
-    'isbndb': ('Q117793433', 'isbndb.com', 'en', 'isbnlib'),
-    'kb': ('Q1526131', 'Koninklijke Bibliotheek (Nederland)', 'nl',
-           'isbnlib-kb'),
+    "isbndb": ("Q117793433", "isbndb.com", "en", "isbnlib"),
+    "kb": ("Q1526131", "Koninklijke Bibliotheek (Nederland)", "nl", "isbnlib-kb"),
     # Not implemented in Belgium
     # 'kbr': ('Q383931', 'Koninklijke Bibliotheek (België)', 'nl', 'isbnlib'),
-    'loc': ('Q131454', 'Library of Congress (US)', 'en', 'isbnlib-loc'),
-    'mcues': ('Q750403', 'Ministerio de Cultura (Spain)', 'es',
-              'isbnlib-mcues'),
-    'openl': ('Q1201876', 'OpenLibrary.org', 'en', 'isbnlib'),  # lib
-    'porbase': ('Q51882885', 'Portugal (urn.porbase.org)', 'pt',
-                'isbnlib-porbase'),
-    'sbn': ('Q576951', 'Servizio Bibliotecario Nazionale (Italië)', 'it',
-            'isbnlib-sbn'),
-    'wiki': ('Q121093616', 'Wikipedia.org', 'en', 'isbnlib'),   # lib
-    'worldcat': ('Q76630151', 'WorldCat (worldcat2)', 'en',
-                 'isbnlib-worldcat2'),
+    "loc": ("Q131454", "Library of Congress (US)", "en", "isbnlib-loc"),
+    "mcues": ("Q750403", "Ministerio de Cultura (Spain)", "es", "isbnlib-mcues"),
+    "openl": ("Q1201876", "OpenLibrary.org", "en", "isbnlib"),  # lib
+    "porbase": ("Q51882885", "Portugal (urn.porbase.org)", "pt", "isbnlib-porbase"),
+    "sbn": (
+        "Q576951",
+        "Servizio Bibliotecario Nazionale (Italië)",
+        "it",
+        "isbnlib-sbn",
+    ),
+    "wiki": ("Q121093616", "Wikipedia.org", "en", "isbnlib"),  # lib
+    "worldcat": ("Q76630151", "WorldCat (worldcat2)", "en", "isbnlib-worldcat2"),
     # isbnlib-oclc
     # https://github.com/swissbib
     # others to be added
@@ -542,12 +543,12 @@ bib_source = {
 
 # Remap obsolete or non-standard language codes
 langcode = {
-    'dut': 'nl',
-    'eng': 'en',
-    'frans': 'fr',
-    'fre': 'fr',
-    'iw': 'he',
-    'nld': 'nl',
+    "dut": "nl",
+    "eng": "en",
+    "frans": "fr",
+    "fre": "fr",
+    "iw": "he",
+    "nld": "nl",
 }
 
 # Statement property target validation rules
@@ -558,35 +559,35 @@ propreqobjectprop = {
 
 # ISBN number: 10 or 13 digits with optional dashes (-)
 # or DOI number with 10-prefix
-ISBNRE = re.compile(r'[0-9–-]{10,17}')
-NAMEREVRE = re.compile(r',(\s*.*)*$')  # Reverse lastname, firstname
-PROPRE = re.compile(r'P[0-9]+')  # Wikidata P-number
-QSUFFRE = re.compile(r'Q[0-9]+')  # Wikidata Q-number
+ISBNRE = re.compile(r"[0-9–-]{10,17}")
+NAMEREVRE = re.compile(r",(\s*.*)*$")  # Reverse lastname, firstname
+PROPRE = re.compile(r"P[0-9]+")  # Wikidata P-number
+QSUFFRE = re.compile(r"Q[0-9]+")  # Wikidata Q-number
 # Remove trailing () suffix (keep only the base label)
-SUFFRE = re.compile(r'\s*[(].*[)]$')
+SUFFRE = re.compile(r"\s*[(].*[)]$")
 
 # Required statement for edition
 # Additional statements can be added via command line parameters
 target = {
-    INSTANCEPROP: 'Q3331189',  # Is an instance of an edition
+    INSTANCEPROP: "Q3331189",  # Is an instance of an edition
     # other statements to add
 }
 
 # Instance validation rules for properties
 propreqinst = {
-    AUTHORPROP: {'Q5'},  # Author requires human
+    AUTHORPROP: {"Q5"},  # Author requires human
     # Edition language requires at least one of (living, natural) language
-    EDITIONLANGPROP: {'Q34770', 'Q33742', 'Q1288568'},
+    EDITIONLANGPROP: {"Q34770", "Q33742", "Q1288568"},
     # Is an instance of an edition
-    INSTANCEPROP: {'Q24017414'},
+    INSTANCEPROP: {"Q24017414"},
     # Publisher requires type of publisher
-    PUBLISHERPROP: {'Q41298', 'Q479716', 'Q1114515', 'Q1320047', 'Q2085381'},
+    PUBLISHERPROP: {"Q41298", "Q479716", "Q1114515", "Q1320047", "Q2085381"},
     # Written work (requires list)
-    WRITTENWORKPROP: ['Q47461344', 'Q7725634'],
+    WRITTENWORKPROP: ["Q47461344", "Q7725634"],
 }
 
 # Wikidata transaction comment
-transcmt = '#pwb Create ISBN edition'
+transcmt = "#pwb Create ISBN edition"
 
 
 def fatal_error(errcode, errtext):
@@ -598,10 +599,10 @@ def fatal_error(errcode, errtext):
 
     exitstat = max(exitstat, errcode)
     pywikibot.critical(errtext)
-    if exitfatal:		# unless we ignore fatal errors
+    if exitfatal:  # unless we ignore fatal errors
         sys.exit(exitstat)
     else:
-        pywikibot.warning('Proceed after fatal error')
+        pywikibot.warning("Proceed after fatal error")
 
 
 def get_item_header(header: str | list[str]) -> str:
@@ -619,7 +620,7 @@ def get_item_header(header: str | list[str]) -> str:
     for lang in header:
         return header[lang]
 
-    return '-'
+    return "-"
 
 
 def get_item_header_lang(header: str | list[str], lang: str) -> str:
@@ -646,8 +647,7 @@ def get_item_page(qnumber) -> pywikibot.ItemPage:
             # Resolve a single redirect error
             item = item.getRedirectTarget()
             label = get_item_header(item.labels)
-            pywikibot.warning(
-                f'Item {label} ({qnumber}) redirects to {item.getID()}')
+            pywikibot.warning(f"Item {label} ({qnumber}) redirects to {item.getID()}")
             qnumber = item.getID()
     else:
         item = qnumber
@@ -657,8 +657,7 @@ def get_item_page(qnumber) -> pywikibot.ItemPage:
         # Should fix the sitelinks
         item = item.getRedirectTarget()
         label = get_item_header(item.labels)
-        pywikibot.warning(
-            f'Item {label} ({qnumber}) redirects to {item.getID()}')
+        pywikibot.warning(f"Item {label} ({qnumber}) redirects to {item.getID()}")
         qnumber = item.getID()
 
     return item
@@ -678,17 +677,17 @@ def get_language_preferences() -> list[str]:
     """
     # See also:
     # https://www.gnu.org/software/gettext/manual/html_node/Locale-Environment-Variables.html
-    mainlang = os.getenv('LANGUAGE',
-                         os.getenv('LC_ALL',
-                                   os.getenv('LANG', MAINLANG))).split(':')
-    main_languages = [lang.split('_')[0] for lang in mainlang]
+    mainlang = os.getenv(
+        "LANGUAGE", os.getenv("LC_ALL", os.getenv("LANG", MAINLANG))
+    ).split(":")
+    main_languages = [lang.split("_")[0] for lang in mainlang]
 
     # Cleanup language list (remove non-ISO codes)
     for lang in main_languages:
         if len(lang) > 3:
             main_languages.remove(lang)
 
-    for lang in MAINLANG.split(':'):
+    for lang in MAINLANG.split(":"):
         if lang not in main_languages:
             main_languages.append(lang)
 
@@ -750,24 +749,24 @@ def get_canon_name(baselabel: str) -> str:
     """
     suffix = SUFFRE.search(baselabel)  # Remove () suffix, if any
     if suffix:
-        baselabel = baselabel[:suffix.start()]  # Get canonical form
+        baselabel = baselabel[: suffix.start()]  # Get canonical form
 
-    colonloc = baselabel.find(':')
+    colonloc = baselabel.find(":")
     commaloc = NAMEREVRE.search(baselabel)
 
     # Reorder "lastname, firstname" and concatenate with space
     if colonloc < 0 and commaloc:
-        baselabel = (baselabel[commaloc.start() + 1:]
-                     + ' ' + baselabel[:commaloc.start()])
-        baselabel = baselabel.replace(',', ' ')  # Remove remaining ","
+        baselabel = (
+            baselabel[commaloc.start() + 1 :] + " " + baselabel[: commaloc.start()]
+        )
+        baselabel = baselabel.replace(",", " ")  # Remove remaining ","
 
     # Remove redundant spaces
-    baselabel = ' '.join(baselabel.split())
+    baselabel = " ".join(baselabel.split())
     return baselabel
 
 
-def get_item_list(item_name: str,
-                  instance_id: str | set[str] | list[str]) -> set[str]:
+def get_item_list(item_name: str, instance_id: str | set[str] | list[str]) -> set[str]:
     """Get list of items by name, belonging to an instance (list).
 
     Normally there should have one single best match. The caller should
@@ -786,11 +785,12 @@ def get_item_list(item_name: str,
     item_list = set()
     # Loop though items, total should be reasonable value
     for res in repo.search_entities(item_name, mainlang, total=20):
-        item = get_item_page(res['id'])
+        item = get_item_page(res["id"])
 
         # Matching instance
-        if INSTANCEPROP not in item.claims \
-           or not item_is_in_list(item.claims[INSTANCEPROP], instance_id):
+        if INSTANCEPROP not in item.claims or not item_is_in_list(
+            item.claims[INSTANCEPROP], instance_id
+        ):
             continue
 
         # Search all languages, ignore label case and accents
@@ -819,14 +819,14 @@ def get_item_with_prop_value(prop: str, propval: str) -> set[str]:
     :param propval: Property value
     :return: List of items (Q-numbers)
     """
-    srsearch = f'{prop}:{propval}'
-    pywikibot.debug(f'Search statement: {srsearch}')
+    srsearch = f"{prop}:{propval}"
+    pywikibot.debug(f"Search statement: {srsearch}")
     item_name_canon = unidecode(propval).casefold()
     item_list = set()
 
     # Loop though items
-    for row in repo.search(srsearch, where='text', total=50):
-        qnumber = row['title']
+    for row in repo.search(srsearch, where="text", total=50):
+        qnumber = row["title"]
         item = get_item_page(qnumber)
 
         if prop not in item.claims:
@@ -876,25 +876,24 @@ def amend_isbn_edition(isbn_number: str) -> int:
         #     'Language': 'nl',
         #  }
     except isbnlib._exceptions.NotRecognizedServiceError as error:
-        fatal_error(4, f'{error}\n    pip install isbnlib-xxx')
+        fatal_error(4, f"{error}\n    pip install isbnlib-xxx")
     except isbnlib._exceptions.NotValidISBNError as error:
         pywikibot.error(error)
         return 1
     except Exception as error:
         # When the book is unknown the function returns
-        pywikibot.error(f'{isbn_number} not found\n{error}')
+        pywikibot.error(f"{isbn_number} not found\n{error}")
         return 1
 
     # Others return an empty result
     if not isbn_data:
-        pywikibot.error(
-            f'Unknown ISBN book number {isbnlib.mask(isbn_number)}')
+        pywikibot.error(f"Unknown ISBN book number {isbnlib.mask(isbn_number)}")
         return 1
 
     # Show the raw results
     # Can be very useful in troubleshooting
     if verbose:
-        pywikibot.info('\n' + pformat(isbn_data))
+        pywikibot.info("\n" + pformat(isbn_data))
 
     return add_claims(isbn_data)
 
@@ -906,10 +905,10 @@ def add_claims(isbn_data: dict[str, Any]) -> int:  # noqa: C901
     # Set default language from book library
     # Mainlang was set to default digital library language code
     booklang = mainlang
-    if isbn_data['Language']:
+    if isbn_data["Language"]:
         # Get the book language from the ISBN book number
         # Can overwrite the default language
-        booklang = isbn_data['Language'].strip().lower()
+        booklang = isbn_data["Language"].strip().lower()
 
         # Replace obsolete or non-standard codes
         if booklang in langcode:
@@ -919,17 +918,19 @@ def add_claims(isbn_data: dict[str, Any]) -> int:  # noqa: C901
     lang_list = get_item_list(booklang, propreqinst[EDITIONLANGPROP])
 
     # Hardcoded parameter
-    lang_list -= {'Q3504110'}  # Remove duplicate "En" language
+    lang_list -= {"Q3504110"}  # Remove duplicate "En" language
 
     if not lang_list:
         # Can' t store unknown language (need to update mapping table...)
-        pywikibot.error(f'Unknown language {booklang}'.format(booklang))
+        pywikibot.error(f"Unknown language {booklang}".format(booklang))
         return 3
 
     if len(lang_list) != 1:
         # Ambiguous language
-        pywikibot.warning(f'Ambiguous language {booklang}\n'
-                          f'[lang_item.getID() for lang_item in lang_list]')
+        pywikibot.warning(
+            f"Ambiguous language {booklang}\n"
+            f"[lang_item.getID() for lang_item in lang_list]"
+        )
         return 3
 
     # Set edition language item number
@@ -942,32 +943,32 @@ def add_claims(isbn_data: dict[str, Any]) -> int:  # noqa: C901
         booklang = lang_item.claims[WIKILANGPROP][0].getTarget()
 
     # Get edition title
-    edition_title = isbn_data['Title'].strip()
+    edition_title = isbn_data["Title"].strip()
 
     # Split (sub)title with first matching delimiter
     # By priority of parsing strings:
-    for seq in ['|', '. ', ' - ', ': ', '; ', ', ']:
+    for seq in ["|", ". ", " - ", ": ", "; ", ", "]:
         titles = edition_title.split(seq)
         if len(titles) > 1:
             break
 
     if verbose:  # Print (sub)title(s)
-        pywikibot.info('\n' + pformat(titles))
+        pywikibot.info("\n" + pformat(titles))
 
     # Get formatted ISBN number
-    isbn_number = isbn_data['ISBN-13']  # Numeric format
+    isbn_number = isbn_data["ISBN-13"]  # Numeric format
     isbn_fmtd = isbnlib.mask(isbn_number)  # Canonical format
     pywikibot.info(isbn_fmtd)  # First one
 
     # Get main title and subtitle
     objectname = titles[0].strip()
-    subtitle = ''  # If there was no delimiter, there is no subtitle
+    subtitle = ""  # If there was no delimiter, there is no subtitle
     if len(titles) > 1:
         # Redundant "subtitles" are ignored
         subtitle = first_upper(titles[1].strip())
 
     # Get formatted ISBN number
-    isbn_number = isbn_data['ISBN-13']  # Numeric format
+    isbn_number = isbn_data["ISBN-13"]  # Numeric format
     isbn_fmtd = isbnlib.mask(isbn_number)  # Canonical format (with "-")
     pywikibot.log(isbn_fmtd)
 
@@ -995,31 +996,29 @@ def add_claims(isbn_data: dict[str, Any]) -> int:  # noqa: C901
     try:
         isbn_classify = isbnlib.classify(isbn_number)
     except Exception as error:
-        pywikibot.error(f'Classify error, {error}')
+        pywikibot.error(f"Classify error, {error}")
     else:
-        pywikibot.info('\n' + pformat(isbn_classify))
+        pywikibot.info("\n" + pformat(isbn_classify))
 
     # Note that only older works have an ISBN10 number
-    isbn10_number = ''
-    isbn10_fmtd = ''
+    isbn10_number = ""
+    isbn10_fmtd = ""
 
     # Take care of ISBNLibHTTPError
     # (classify is more important than obsolete ISBN-10)
     # ISBNs were not used before 1966
     # Since 2007, new ISBNs are only issued in the ISBN-13 format
-    if isbn_fmtd.startswith('978-'):
+    if isbn_fmtd.startswith("978-"):
         try:
             # Returns empty string for non-978 numbers
             isbn10_number = isbnlib.to_isbn10(isbn_number)
             if isbn10_number:
                 isbn10_fmtd = isbnlib.mask(isbn10_number)
-                pywikibot.info(f'ISBN 10: {isbn10_fmtd}')
-                qnumber_list.update(
-                    get_item_with_prop_value(ISBN10PROP, isbn10_fmtd))
-                qnumber_list.update(
-                    get_item_with_prop_value(ISBN10PROP, isbn10_number))
+                pywikibot.info(f"ISBN 10: {isbn10_fmtd}")
+                qnumber_list.update(get_item_with_prop_value(ISBN10PROP, isbn10_fmtd))
+                qnumber_list.update(get_item_with_prop_value(ISBN10PROP, isbn10_number))
         except Exception as error:
-            pywikibot.error(f'ISBN 10 error, {error}')
+            pywikibot.error(f"ISBN 10 error, {error}")
 
     # Create or amend the item
 
@@ -1029,34 +1028,37 @@ def add_claims(isbn_data: dict[str, Any]) -> int:  # noqa: C901
         item = pywikibot.ItemPage(repo)  # Create item
         item.editLabels(label, summary=transcmt, bot=wdbotflag)
         qnumber = item.getID()  # Get new item number
-        status = 'Created'
+        status = "Created"
     elif len(qnumber_list) == 1:
         item = qnumber_list.pop()
         qnumber = item.getID()
 
         # Update item only if edition, or instance is missing
-        if (INSTANCEPROP in item.claims
-                and not item_is_in_list(item.claims[INSTANCEPROP],
-                                        [target[INSTANCEPROP]])):
+        if INSTANCEPROP in item.claims and not item_is_in_list(
+            item.claims[INSTANCEPROP], [target[INSTANCEPROP]]
+        ):
             pywikibot.error(
-                f'Item {qnumber} {isbn_fmtd} is not an edition; not updated')
+                f"Item {qnumber} {isbn_fmtd} is not an edition; not updated"
+            )
             return 3
 
         # Add missing book label for book language
         if MULANG not in item.labels:
             item.labels[MULANG] = objectname
             item.editLabels(item.labels, summary=transcmt, bot=wdbotflag)
-        status = 'Found'
+        status = "Found"
     else:
         pywikibot.error(
-            f'Ambiguous ISBN number {isbn_fmtd}, '
-            f'{[item.getID() for item in qnumber_list]} not updated'
+            f"Ambiguous ISBN number {isbn_fmtd}, "
+            f"{[item.getID() for item in qnumber_list]} not updated"
         )
         return 2
 
-    pywikibot.warning(f'{status} item {qnumber}: P212: {isbn_fmtd} '
-                      f'language {booklang} ({target[EDITIONLANGPROP]}) '
-                      f'{objectname}')
+    pywikibot.warning(
+        f"{status} item {qnumber}: P212: {isbn_fmtd} "
+        f"language {booklang} ({target[EDITIONLANGPROP]}) "
+        f"{objectname}"
+    )
 
     # Register missing statements
     pywikibot.debug(target)
@@ -1072,9 +1074,9 @@ def add_claims(isbn_data: dict[str, Any]) -> int:  # noqa: C901
             claim.setTarget(targetx[propty])
             item.addClaim(claim, bot=wdbotflag, summary=transcmt)
             pywikibot.warning(
-                f'Add {get_item_header_lang(proptyx[propty].labels, booklang)}'
-                f':{get_item_header_lang(targetx[propty].labels, booklang)} '
-                f'({propty}:{title})'
+                f"Add {get_item_header_lang(proptyx[propty].labels, booklang)}"
+                f":{get_item_header_lang(targetx[propty].labels, booklang)} "
+                f"({propty}:{title})"
             )
 
             # Set source reference
@@ -1086,17 +1088,17 @@ def add_claims(isbn_data: dict[str, Any]) -> int:  # noqa: C901
                 try:
                     claim.addSources(booklib_ref, summary=transcmt)
                 except ValueError as error:
-                    pywikibot.error(f'Source reference error, {error}')
+                    pywikibot.error(f"Source reference error, {error}")
 
-    if (DESCRIBEDBYPROP not in item.claims
-        or not item_is_in_list(item.claims[DESCRIBEDBYPROP],
-                               [bib_source[booklib][0]])):
+    if DESCRIBEDBYPROP not in item.claims or not item_is_in_list(
+        item.claims[DESCRIBEDBYPROP], [bib_source[booklib][0]]
+    ):
         claim = pywikibot.Claim(repo, DESCRIBEDBYPROP)
         claim.setTarget(bib_sourcex[booklib])
         item.addClaim(claim, bot=wdbotflag, summary=transcmt)
         pywikibot.warning(
-            f'Add described by:{booklib} - {bib_source[booklib][1]} '
-            f'({DESCRIBEDBYPROP}:{bib_source[booklib][0]})'
+            f"Add described by:{booklib} - {bib_source[booklib][1]} "
+            f"({DESCRIBEDBYPROP}:{bib_source[booklib][0]})"
         )
 
     if ISBNPROP not in item.claims:
@@ -1104,14 +1106,15 @@ def add_claims(isbn_data: dict[str, Any]) -> int:  # noqa: C901
         claim = pywikibot.Claim(repo, ISBNPROP)
         claim.setTarget(isbn_fmtd)
         item.addClaim(claim, bot=wdbotflag, summary=transcmt)
-        pywikibot.warning(f'Add ISBN number ({ISBNPROP}) {isbn_fmtd}')
+        pywikibot.warning(f"Add ISBN number ({ISBNPROP}) {isbn_fmtd}")
     else:
         for seq in item.claims[ISBNPROP]:
             # Update unformatted to formatted ISBN-13
             if seq.getTarget() == isbn_number:
                 seq.changeTarget(isbn_fmtd, bot=wdbotflag, summary=transcmt)
                 pywikibot.warning(
-                    f'Set formatted ISBN number ({ISBNPROP}): {isbn_fmtd}')
+                    f"Set formatted ISBN number ({ISBNPROP}): {isbn_fmtd}"
+                )
 
     if not isbn10_fmtd:
         pass
@@ -1120,43 +1123,43 @@ def add_claims(isbn_data: dict[str, Any]) -> int:  # noqa: C901
             # Update unformatted to formatted ISBN-10
             if seq.getTarget() == isbn10_number:
                 seq.changeTarget(isbn10_fmtd, bot=wdbotflag, summary=transcmt)
-                pywikibot.warning('Set formatted ISBN-10 number '
-                                  f'({ISBN10PROP}): {isbn10_fmtd}')
+                pywikibot.warning(
+                    f"Set formatted ISBN-10 number ({ISBN10PROP}): {isbn10_fmtd}"
+                )
     else:
         # Create ISBN-10 number
         claim = pywikibot.Claim(repo, ISBN10PROP)
         claim.setTarget(isbn10_fmtd)
         item.addClaim(claim, bot=wdbotflag, summary=transcmt)
-        pywikibot.warning(f'Add ISBN-10 number ({ISBN10PROP}) {isbn10_fmtd}')
+        pywikibot.warning(f"Add ISBN-10 number ({ISBN10PROP}) {isbn10_fmtd}")
 
     # Title
     if EDITIONTITLEPROP not in item.claims:
         claim = pywikibot.Claim(repo, EDITIONTITLEPROP)
-        claim.setTarget(
-            pywikibot.WbMonolingualText(text=objectname, language=booklang))
+        claim.setTarget(pywikibot.WbMonolingualText(text=objectname, language=booklang))
         item.addClaim(claim, bot=wdbotflag, summary=transcmt)
-        pywikibot.warning(f'Add Title ({EDITIONTITLEPROP}) {objectname}')
+        pywikibot.warning(f"Add Title ({EDITIONTITLEPROP}) {objectname}")
 
     # Subtitle
     if subtitle and EDITIONSUBTITLEPROP not in item.claims:
         claim = pywikibot.Claim(repo, EDITIONSUBTITLEPROP)
-        claim.setTarget(
-            pywikibot.WbMonolingualText(text=subtitle, language=booklang))
+        claim.setTarget(pywikibot.WbMonolingualText(text=subtitle, language=booklang))
         item.addClaim(claim, bot=wdbotflag, summary=transcmt)
-        pywikibot.warning(f'Add Subtitle ({EDITIONSUBTITLEPROP}): {subtitle}')
+        pywikibot.warning(f"Add Subtitle ({EDITIONSUBTITLEPROP}): {subtitle}")
 
     # Date of publication
-    pub_year = isbn_data['Year']
+    pub_year = isbn_data["Year"]
     if pub_year and PUBYEARPROP not in item.claims:
         claim = pywikibot.Claim(repo, PUBYEARPROP)
-        claim.setTarget(pywikibot.WbTime(year=int(pub_year), precision='year'))
+        claim.setTarget(pywikibot.WbTime(year=int(pub_year), precision="year"))
         item.addClaim(claim, bot=wdbotflag, summary=transcmt)
         pywikibot.warning(
-            f'Add Year of publication ({PUBYEARPROP}): {isbn_data["Year"]}')
+            f"Add Year of publication ({PUBYEARPROP}): {isbn_data['Year']}"
+        )
 
     # Set the author list
     author_cnt = 0
-    for author_name in isbn_data['Authors']:
+    for author_name in isbn_data["Authors"]:
         author_name = author_name.strip()
         if not author_name:
             continue
@@ -1170,16 +1173,18 @@ def add_claims(isbn_data: dict[str, Any]) -> int:  # noqa: C901
             add_author = True
             author_item = author_list.pop()
 
-            if (PROFESSIONPROP not in author_item.claims
-                    or not item_is_in_list(author_item.claims[PROFESSIONPROP],
-                                           author_profession)):
+            if PROFESSIONPROP not in author_item.claims or not item_is_in_list(
+                author_item.claims[PROFESSIONPROP], author_profession
+            ):
                 # Add profession:author statement
                 claim = pywikibot.Claim(repo, PROFESSIONPROP)
                 claim.setTarget(target_author)
                 author_item.addClaim(claim, bot=wdbotflag, summary=transcmt)
-                pywikibot.warning('Add profession: author '
-                                  f'({PROFESSIONPROP}:{AUTHORINSTANCE}) to '
-                                  f'{author_name} ({author_item.getID()})')
+                pywikibot.warning(
+                    "Add profession: author "
+                    f"({PROFESSIONPROP}:{AUTHORINSTANCE}) to "
+                    f"{author_name} ({author_item.getID()})"
+                )
 
             # Possibly found as author?
             # Possibly found as editor?
@@ -1195,15 +1200,16 @@ def add_claims(isbn_data: dict[str, Any]) -> int:  # noqa: C901
                         if SEQNRPROP not in claim.qualifiers:
                             qualifier = pywikibot.Claim(repo, SEQNRPROP)
                             qualifier.setTarget(str(author_cnt))
-                            claim.addQualifier(qualifier, bot=wdbotflag,
-                                               summary=transcmt)
+                            claim.addQualifier(
+                                qualifier, bot=wdbotflag, summary=transcmt
+                            )
                         add_author = False
                         break
 
                     if item_has_label(book_author, author_name):
                         pywikibot.warning(
-                            f'Edition has conflicting author ({prop}) '
-                            f'{author_name} ({book_author.getID()})'
+                            f"Edition has conflicting author ({prop}) "
+                            f"{author_name} ({book_author.getID()})"
                         )
                         add_author = False
                         break
@@ -1212,8 +1218,10 @@ def add_claims(isbn_data: dict[str, Any]) -> int:  # noqa: C901
                 claim = pywikibot.Claim(repo, AUTHORPROP)
                 claim.setTarget(author_item)
                 item.addClaim(claim, bot=wdbotflag, summary=transcmt)
-                pywikibot.warning(f'Add author {author_cnt}:{author_name} '
-                                  f'({AUTHORPROP}:{author_item.getID()})')
+                pywikibot.warning(
+                    f"Add author {author_cnt}:{author_name} "
+                    f"({AUTHORPROP}:{author_item.getID()})"
+                )
 
                 # Add sequence number
                 qualifier = pywikibot.Claim(repo, SEQNRPROP)
@@ -1221,82 +1229,81 @@ def add_claims(isbn_data: dict[str, Any]) -> int:  # noqa: C901
                 claim.addQualifier(qualifier, bot=wdbotflag, summary=transcmt)
         elif author_list:
             pywikibot.error(
-                f'Ambiguous author: {author_name}'
-                f'({[author_item.getID() for author_item in author_list]})'
+                f"Ambiguous author: {author_name}"
+                f"({[author_item.getID() for author_item in author_list]})"
             )
         else:
-            pywikibot.error(f'Unknown author: {author_name}')
+            pywikibot.error(f"Unknown author: {author_name}")
 
     # Set the publisher
-    publisher_name = isbn_data['Publisher'].strip()
+    publisher_name = isbn_data["Publisher"].strip()
     if publisher_name:
-        publisher_list = get_item_list(publisher_name,
-                                       propreqinst[PUBLISHERPROP])
+        publisher_list = get_item_list(publisher_name, propreqinst[PUBLISHERPROP])
 
         if len(publisher_list) == 1:
             publisher_item = publisher_list.pop()
-            if (PUBLISHERPROP not in item.claims
-                    or not item_is_in_list(item.claims[PUBLISHERPROP],
-                                           [publisher_item.getID()])):
+            if PUBLISHERPROP not in item.claims or not item_is_in_list(
+                item.claims[PUBLISHERPROP], [publisher_item.getID()]
+            ):
                 claim = pywikibot.Claim(repo, PUBLISHERPROP)
                 claim.setTarget(publisher_item)
                 item.addClaim(claim, bot=wdbotflag, summary=transcmt)
                 pywikibot.warning(
-                    f'Add publisher: {publisher_name} '
-                    f'({PUBLISHERPROP}:{publisher_item.getID()})'
+                    f"Add publisher: {publisher_name} "
+                    f"({PUBLISHERPROP}:{publisher_item.getID()})"
                 )
         elif publisher_list:
             pywikibot.error(
-                f'Ambiguous publisher: {publisher_name} '
-                f'({[p_item.getID() for p_item in publisher_list]})'
+                f"Ambiguous publisher: {publisher_name} "
+                f"({[p_item.getID() for p_item in publisher_list]})"
             )
         else:
-            pywikibot.error(f'Unknown publisher: {publisher_name}')
+            pywikibot.error(f"Unknown publisher: {publisher_name}")
 
     # Amend Written work relationship (one to many relationship)
     if WRITTENWORKPROP in item.claims:
         work = item.claims[WRITTENWORKPROP][0].getTarget()
         if len(item.claims[WRITTENWORKPROP]) > 1:  # Many to many (error)
-            pywikibot.error(f'Written work {work.getID()} is not unique')
+            pywikibot.error(f"Written work {work.getID()} is not unique")
         else:
             # Enhance data quality for Written work
             if ISBNPROP in work.claims:
-                pywikibot.error(f'Written work {work.getID()} must not have'
-                                ' an ISBN number')
+                pywikibot.error(
+                    f"Written work {work.getID()} must not have an ISBN number"
+                )
 
             # Add written work instance
-            if (INSTANCEPROP not in work.claims
-                    or not item_is_in_list(work.claims[INSTANCEPROP],
-                                           propreqinst[WRITTENWORKPROP])):
+            if INSTANCEPROP not in work.claims or not item_is_in_list(
+                work.claims[INSTANCEPROP], propreqinst[WRITTENWORKPROP]
+            ):
                 claim = pywikibot.Claim(repo, INSTANCEPROP)
                 claim.setTarget(get_item_page(propreqinst[WRITTENWORKPROP][0]))
                 work.addClaim(claim, bot=wdbotflag, summary=transcmt)
                 pywikibot.warning(
-                    f'Add is a:written work instance ({INSTANCEPROP}:'
-                    f'{propreqinst[WRITTENWORKPROP][0]}) '
-                    f'to written work {work.getID()}'
+                    f"Add is a:written work instance ({INSTANCEPROP}:"
+                    f"{propreqinst[WRITTENWORKPROP][0]}) "
+                    f"to written work {work.getID()}"
                 )
 
             # Check if inverse relationship to "edition of" exists
-            if (EDITIONPROP not in work.claims
-                or not item_is_in_list(work.claims[EDITIONPROP],
-                                       [qnumber])):
+            if EDITIONPROP not in work.claims or not item_is_in_list(
+                work.claims[EDITIONPROP], [qnumber]
+            ):
                 claim = pywikibot.Claim(repo, EDITIONPROP)
                 claim.setTarget(item)
                 work.addClaim(claim, bot=wdbotflag, summary=transcmt)
                 pywikibot.warning(
-                    f'Add edition statement ({EDITIONPROP}:{qnumber}) to '
-                    f'written work {work.getID()}'
+                    f"Add edition statement ({EDITIONPROP}:{qnumber}) to "
+                    f"written work {work.getID()}"
                 )
 
     # We need to first set the OCLC ID
     # Because OCLC Work ID can be in conflict for edition
-    if 'oclc' in isbn_classify and OCLDIDPROP not in item.claims:
+    if "oclc" in isbn_classify and OCLDIDPROP not in item.claims:
         claim = pywikibot.Claim(repo, OCLDIDPROP)
-        claim.setTarget(isbn_classify['oclc'])
+        claim.setTarget(isbn_classify["oclc"])
         item.addClaim(claim, bot=wdbotflag, summary=transcmt)
-        pywikibot.warning(
-            f'Add OCLC ID ({OCLDIDPROP}) {isbn_classify["oclc"]}')
+        pywikibot.warning(f"Add OCLC ID ({OCLDIDPROP}) {isbn_classify['oclc']}")
 
     # OCLC ID and OCLC Work ID should not be both assigned
     # Move OCLC Work ID to work if possible
@@ -1308,78 +1315,83 @@ def add_claims(isbn_data: dict[str, Any]) -> int:  # noqa: C901
 
         # Keep OCLC Work ID in edition if ambiguous
         if len(item.claims[OCLCWORKIDPROP]) > 1:
-            pywikibot.error(
-                'OCLC Work ID {work.getID()} is not unique; not moving')
+            pywikibot.error("OCLC Work ID {work.getID()} is not unique; not moving")
         elif WRITTENWORKPROP in item.claims:
             # Edition should belong to only one single work
             work = item.claims[WRITTENWORKPROP][0].getTarget()
-            pywikibot.warning(
-                f'Move OCLC Work ID {oclcworkid} to work {work.getID()}')
+            pywikibot.warning(f"Move OCLC Work ID {oclcworkid} to work {work.getID()}")
 
             # Keep OCLC Work ID in edition if mismatch or ambiguity
             if len(item.claims[WRITTENWORKPROP]) > 1:
                 pywikibot.error(
-                    f'Written Work {work.getID()} is not unique; not moving')
+                    f"Written Work {work.getID()} is not unique; not moving"
+                )
             elif OCLCWORKIDPROP not in work.claims:
                 claim = pywikibot.Claim(repo, OCLCWORKIDPROP)
                 claim.setTarget(oclcworkid)
-                work.addClaim(claim, bot=wdbotflag,
-                              summary='#pwb Move OCLC Work ID')
+                work.addClaim(claim, bot=wdbotflag, summary="#pwb Move OCLC Work ID")
                 pywikibot.warning(
-                    f'Move OCLC Work ID ({OCLCWORKIDPROP}) {oclcworkid} to '
-                    f'written work {work.getID()}'
+                    f"Move OCLC Work ID ({OCLCWORKIDPROP}) {oclcworkid} to "
+                    f"written work {work.getID()}"
                 )
 
                 # OCLC Work ID does not belong to edition
-                item.removeClaims(oclcwork, bot=wdbotflag,
-                                  summary='#pwb Move OCLC Work ID')
+                item.removeClaims(
+                    oclcwork, bot=wdbotflag, summary="#pwb Move OCLC Work ID"
+                )
             elif is_in_value_list(work.claims[OCLCWORKIDPROP], oclcworkid):
                 # OCLC Work ID does not belong to edition
-                item.removeClaims(oclcwork, bot=wdbotflag,
-                                  summary='#pwb Remove redundant OCLC Work ID')
+                item.removeClaims(
+                    oclcwork,
+                    bot=wdbotflag,
+                    summary="#pwb Remove redundant OCLC Work ID",
+                )
             else:
                 pywikibot.error(
-                    f'OCLC Work ID mismatch {oclcworkid} - '
-                    f'{work.claims[OCLCWORKIDPROP][0].getTarget()}; not moving'
+                    f"OCLC Work ID mismatch {oclcworkid} - "
+                    f"{work.claims[OCLCWORKIDPROP][0].getTarget()}; not moving"
                 )
         else:
-            pywikibot.error(f'OCLC Work ID {oclcworkid} conflicts with OCLC '
-                            f'ID {item.claims[OCLDIDPROP][0].getTarget()} and'
-                            ' no work available')
+            pywikibot.error(
+                f"OCLC Work ID {oclcworkid} conflicts with OCLC "
+                f"ID {item.claims[OCLDIDPROP][0].getTarget()} and"
+                " no work available"
+            )
 
     # OCLC work ID should not be registered for editions, only for works
-    if 'owi' not in isbn_classify:
+    if "owi" not in isbn_classify:
         pass
     elif WRITTENWORKPROP in item.claims:
         # Get the work related to the edition
         # Edition should only have one single work
         # Assign the OCLC work ID if missing in work
         work = item.claims[WRITTENWORKPROP][0].getTarget()
-        if (OCLCWORKIDPROP not in work.claims
-                or not is_in_value_list(work.claims[OCLCWORKIDPROP],
-                                        isbn_classify['owi'])):
+        if OCLCWORKIDPROP not in work.claims or not is_in_value_list(
+            work.claims[OCLCWORKIDPROP], isbn_classify["owi"]
+        ):
             claim = pywikibot.Claim(repo, OCLCWORKIDPROP)
-            claim.setTarget(isbn_classify['owi'])
+            claim.setTarget(isbn_classify["owi"])
             work.addClaim(claim, bot=wdbotflag, summary=transcmt)
             pywikibot.warning(
-                f'Add OCLC work ID ({OCLCWORKIDPROP}) {isbn_classify["owi"]} '
-                f'to work {work.getID()}'
+                f"Add OCLC work ID ({OCLCWORKIDPROP}) {isbn_classify['owi']} "
+                f"to work {work.getID()}"
             )
     elif OCLDIDPROP in item.claims:
         pywikibot.warning(
-            f'OCLC Work ID {isbn_classify["owi"]} ignored because of OCLC ID'
-            f'{item.claims[OCLDIDPROP][0].getTarget()}'
+            f"OCLC Work ID {isbn_classify['owi']} ignored because of OCLC ID"
+            f"{item.claims[OCLDIDPROP][0].getTarget()}"
         )
-    elif (OCLCWORKIDPROP not in item.claims
-            or not is_in_value_list(item.claims[OCLCWORKIDPROP],
-                                    isbn_classify['owi'])):
+    elif OCLCWORKIDPROP not in item.claims or not is_in_value_list(
+        item.claims[OCLCWORKIDPROP], isbn_classify["owi"]
+    ):
         # Assign the OCLC work ID only if there is no work, and no OCLC ID for
         # edition
         claim = pywikibot.Claim(repo, OCLCWORKIDPROP)
-        claim.setTarget(isbn_classify['owi'])
+        claim.setTarget(isbn_classify["owi"])
         item.addClaim(claim, bot=wdbotflag, summary=transcmt)
-        pywikibot.warning(f'Add OCLC work ID ({OCLCWORKIDPROP}) '
-                          f'{isbn_classify["owi"]} to edition')
+        pywikibot.warning(
+            f"Add OCLC work ID ({OCLCWORKIDPROP}) {isbn_classify['owi']} to edition"
+        )
 
     # Reverse logic for moving OCLC ID and P212 (ISBN) from work to
     # edition is more difficult because of 1:M relationship...
@@ -1392,22 +1404,23 @@ def add_claims(isbn_data: dict[str, Any]) -> int:  # noqa: C901
     # registered for editions; should rather use P2969
 
     # Library of Congress Classification (works and editions)
-    if 'lcc' in isbn_classify and LIBCONGEDPROP not in item.claims:
+    if "lcc" in isbn_classify and LIBCONGEDPROP not in item.claims:
         claim = pywikibot.Claim(repo, LIBCONGEDPROP)
-        claim.setTarget(isbn_classify['lcc'])
+        claim.setTarget(isbn_classify["lcc"])
         item.addClaim(claim, bot=wdbotflag, summary=transcmt)
         pywikibot.warning(
-            'Add Library of Congress Classification for edition '
-            f'({LIBCONGEDPROP}) {isbn_classify["lcc"]}'
+            "Add Library of Congress Classification for edition "
+            f"({LIBCONGEDPROP}) {isbn_classify['lcc']}"
         )
 
     # Dewey Decimale Classificatie
-    if 'ddc' in isbn_classify and DEWCLASIDPROP not in item.claims:
+    if "ddc" in isbn_classify and DEWCLASIDPROP not in item.claims:
         claim = pywikibot.Claim(repo, DEWCLASIDPROP)
-        claim.setTarget(isbn_classify['ddc'])
+        claim.setTarget(isbn_classify["ddc"])
         item.addClaim(claim, bot=wdbotflag, summary=transcmt)
-        pywikibot.warning(f'Add Dewey Decimale Classificatie ({DEWCLASIDPROP})'
-                          f' {isbn_classify["ddc"]}')
+        pywikibot.warning(
+            f"Add Dewey Decimale Classificatie ({DEWCLASIDPROP}) {isbn_classify['ddc']}"
+        )
 
     # Register Fast ID using P921 (main subject) through P2163 (Fast ID)
     # https://www.wikidata.org/wiki/Q3294867
@@ -1418,22 +1431,22 @@ def add_claims(isbn_data: dict[str, Any]) -> int:  # noqa: C901
     # Authority control identifier from WorldCat's “FAST Linked Data”
     # authority file (external ID P2163)
     # Corresponding to P921 (Wikidata main subject)
-    if 'fast' in isbn_classify:
-        for fast_id in isbn_classify['fast']:
+    if "fast" in isbn_classify:
+        for fast_id in isbn_classify["fast"]:
             # Get the main subject item number
             qmain_subject = get_item_with_prop_value(FASTIDPROP, fast_id)
-            main_subject_label = isbn_classify['fast'][fast_id].lower()
+            main_subject_label = isbn_classify["fast"][fast_id].lower()
 
             if len(qmain_subject) == 1:
                 # Get main subject and label
                 main_subject_label = get_item_header(qmain_subject[0].labels)
 
-                if (MAINSUBPROP in item.claims
-                    and item_is_in_list(item.claims[MAINSUBPROP],
-                                        [qmain_subject[0].getID()])):
+                if MAINSUBPROP in item.claims and item_is_in_list(
+                    item.claims[MAINSUBPROP], [qmain_subject[0].getID()]
+                ):
                     pywikibot.log(
-                        f'Skipping main subject ({MAINSUBPROP}): '
-                        f'{main_subject_label} ({qmain_subject[0]})'
+                        f"Skipping main subject ({MAINSUBPROP}): "
+                        f"{main_subject_label} ({qmain_subject[0]})"
                     )
                 else:
                     claim = pywikibot.Claim(repo, MAINSUBPROP)
@@ -1441,15 +1454,19 @@ def add_claims(isbn_data: dict[str, Any]) -> int:  # noqa: C901
                     # Add main subject
                     item.addClaim(claim, bot=wdbotflag, summary=transcmt)
                     pywikibot.warning(
-                        f'Add main subject:{main_subject_label} '
-                        f'({MAINSUBPROP}:{qmain_subject[0]})'
+                        f"Add main subject:{main_subject_label} "
+                        f"({MAINSUBPROP}:{qmain_subject[0]})"
                     )
             elif qmain_subject:
-                pywikibot.error(f'Ambiguous main subject for Fast ID {fast_id}'
-                                f' - {main_subject_label}')
+                pywikibot.error(
+                    f"Ambiguous main subject for Fast ID {fast_id}"
+                    f" - {main_subject_label}"
+                )
             else:
-                pywikibot.error(f'Main subject not found for Fast ID {fast_id}'
-                                f' - {main_subject_label}')
+                pywikibot.error(
+                    f"Main subject not found for Fast ID {fast_id}"
+                    f" - {main_subject_label}"
+                )
 
     show_final_information(isbn_number)
     return 0
@@ -1479,14 +1496,14 @@ def show_final_information(isbn_number: str) -> None:
         pywikibot.info(isbn_doi)
 
     # ISBN editions
-    isbn_editions = isbnlib.editions(isbn_number, service='merge')
+    isbn_editions = isbnlib.editions(isbn_number, service="merge")
     if isbn_editions:
         pywikibot.info(isbn_editions)
 
     # Book cover images
     isbn_cover = isbnlib.cover(isbn_number)
     for seq in isbn_cover:
-        pywikibot.info(f'{seq}: {isbn_cover[seq]}')
+        pywikibot.info(f"{seq}: {isbn_cover[seq]}")
 
     # BibTex currently does not work (service not available); code was removed.
 
@@ -1548,38 +1565,40 @@ def main(*args: str) -> None:
     # Connect to databases
     # Login to Wikibase instance
     # Required for wikidata object access (item, property, statement)
-    repo = pywikibot.Site('wikidata')
+    repo = pywikibot.Site("wikidata")
     repo.login()
 
     # Get language list
     main_languages = get_language_preferences()
 
     # Get all program parameters
-    pywikibot.info(f'{pywikibot.calledModuleName()}, '
-                   f'{pywikibot.__version__}, {pgmlic}, {creator}')
+    pywikibot.info(
+        f"{pywikibot.calledModuleName()}, {pywikibot.__version__}, {pgmlic}, {creator}"
+    )
 
     # This script requires a bot flag
-    wdbotflag = 'bot' in pywikibot.User(repo, repo.user()).groups()
+    wdbotflag = "bot" in pywikibot.User(repo, repo.user()).groups()
 
     # Prebuilt targets
     target_author = pywikibot.ItemPage(repo, AUTHORINSTANCE)
 
     # Get today's date
     today = date.today()
-    date_ref = pywikibot.WbTime(year=int(today.strftime('%Y')),
-                                month=int(today.strftime('%m')),
-                                day=int(today.strftime('%d')),
-                                precision='day')
+    date_ref = pywikibot.WbTime(
+        year=int(today.strftime("%Y")),
+        month=int(today.strftime("%m")),
+        day=int(today.strftime("%d")),
+        precision="day",
+    )
 
     # Get the digital library
-    booklib = 'wiki'
+    booklib = "wiki"
     if local_args:
         booklib = local_args.pop(0)
         booklib = bookliblist.get(booklib, booklib)
 
     # Get ItemPage for digital library sources
-    bib_sourcex = {seq: get_item_page(bib_source[seq][0])
-                   for seq in bib_source}
+    bib_sourcex = {seq: get_item_page(bib_source[seq][0]) for seq in bib_source}
 
     if booklib in bib_sourcex:
         # Register source
@@ -1597,10 +1616,10 @@ def main(*args: str) -> None:
         # Unknown bib reference - show implemented codes
         for seq in bib_source:
             pywikibot.info(
-                f'{seq.ljust(10)}{bib_source[seq][2].ljust(4)}'
-                f'{bib_source[seq][3].ljust(20)}{bib_source[seq][1]}'
+                f"{seq.ljust(10)}{bib_source[seq][2].ljust(4)}"
+                f"{bib_source[seq][3].ljust(20)}{bib_source[seq][1]}"
             )
-        fatal_error(3, f'Unknown Digital library ({REFPROP}) {booklib}')
+        fatal_error(3, f"Unknown Digital library ({REFPROP}) {booklib}")
 
     # Get optional parameters (all are optional)
 
@@ -1614,8 +1633,8 @@ def main(*args: str) -> None:
         main_languages.insert(0, mainlang)
 
     pywikibot.info(
-        f'Refers to Digital library: {bib_source[booklib][1]} '
-        f'({REFPROP}:{bib_source[booklib][0]}), language {mainlang}'
+        f"Refers to Digital library: {bib_source[booklib][1]} "
+        f"({REFPROP}:{bib_source[booklib][0]}), language {mainlang}"
     )
 
     # Get additional P/Q parameters
@@ -1623,15 +1642,15 @@ def main(*args: str) -> None:
         inpar = local_args.pop(0).upper()
         inprop = PROPRE.findall(inpar)[0]
 
-        if ':-' in inpar:
-            target[inprop] = '-'
+        if ":-" in inpar:
+            target[inprop] = "-"
         else:
-            if ':Q' not in inpar:
+            if ":Q" not in inpar:
                 inpar = local_args.pop(0).upper()
             try:
                 target[inprop] = QSUFFRE.findall(inpar)[0]
             except IndexError:
-                target[inprop] = '-'
+                target[inprop] = "-"
             break
 
     # Validate P/Q list
@@ -1642,35 +1661,39 @@ def main(*args: str) -> None:
     for propty, title in target.items():
         if propty not in proptyx:
             proptyx[propty] = pywikibot.PropertyPage(repo, propty)
-        if title != '-':
+        if title != "-":
             targetx[propty] = get_item_page(title)
-        pywikibot.info(f'Add {get_item_header(proptyx[propty].labels)}:'
-                       f'{get_item_header(targetx[propty].labels)} '
-                       f'({propty}:{title})')
+        pywikibot.info(
+            f"Add {get_item_header(proptyx[propty].labels)}:"
+            f"{get_item_header(targetx[propty].labels)} "
+            f"({propty}:{title})"
+        )
 
         # Check the instance type for P/Q pairs (critical)
-        if (propty in propreqinst
-            and (INSTANCEPROP not in targetx[propty].claims
-                 or not item_is_in_list(targetx[propty].claims[INSTANCEPROP],
-                                        propreqinst[propty]))):
+        if propty in propreqinst and (
+            INSTANCEPROP not in targetx[propty].claims
+            or not item_is_in_list(
+                targetx[propty].claims[INSTANCEPROP], propreqinst[propty]
+            )
+        ):
             pywikibot.critical(
-                f'{get_item_header(targetx[propty].labels)} ({title})'
-                f' is not one of instance type {propreqinst[propty]} for '
-                f'statement {get_item_header(proptyx[propty].labels)} '
-                f'({propty})'
+                f"{get_item_header(targetx[propty].labels)} ({title})"
+                f" is not one of instance type {propreqinst[propty]} for "
+                f"statement {get_item_header(proptyx[propty].labels)} "
+                f"({propty})"
             )
             sys.exit(3)
 
         # Verify that the target of a statement has a certain property
         # (warning)
-        if (propty in propreqobjectprop
-            and not item_is_in_list(targetx[propty].claims,
-                                    propreqobjectprop[propty])):
+        if propty in propreqobjectprop and not item_is_in_list(
+            targetx[propty].claims, propreqobjectprop[propty]
+        ):
             pywikibot.error(
-                f'{get_item_header(targetx[propty].labels)} ({title})'
-                f' does not have property {propreqobjectprop[propty]} for '
-                f'statement {get_item_header(proptyx[propty].labels)} '
-                f'({propty})'
+                f"{get_item_header(targetx[propty].labels)} ({title})"
+                f" does not have property {propreqobjectprop[propty]} for "
+                f"statement {get_item_header(proptyx[propty].labels)} "
+                f"({propty})"
             )
 
     # Get list of item numbers
@@ -1690,5 +1713,5 @@ def main(*args: str) -> None:
     sys.exit(exitstat)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

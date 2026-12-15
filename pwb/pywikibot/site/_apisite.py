@@ -1,4 +1,5 @@
 """Objects representing API interface to MediaWiki site."""
+
 #
 # (C) Pywikibot team, 2008-2025
 #
@@ -86,10 +87,10 @@ if TYPE_CHECKING:
     from pywikibot.page import BasePage
 
     _CompType = int | str | pywikibot.page.Page | pywikibot.page.Revision
-    _RequestWrapperT = TypeVar('_RequestWrapperT', bound='api._RequestWrapper')
+    _RequestWrapperT = TypeVar("_RequestWrapperT", bound="api._RequestWrapper")
 
 
-__all__ = ('APISite', )
+__all__ = ("APISite",)
 
 _mw_msg_cache: DefaultDict[str, dict[str, str]] = defaultdict(dict)
 
@@ -113,7 +114,6 @@ class APISite(
     UrlShortenerMixin,
     WikibaseClientMixin,
 ):
-
     """API interface to MediaWiki site.
 
     Do not instantiate directly; use :py:obj:`pywikibot.Site` function.
@@ -123,7 +123,7 @@ class APISite(
         self,
         code: str,
         fam: str | pywikibot.family.Family | None = None,
-        user: str | None = None
+        user: str | None = None,
     ) -> None:
         """Initializer."""
         super().__init__(code, fam, user)
@@ -140,8 +140,8 @@ class APISite(
     def __getstate__(self) -> dict[str, Any]:
         """Remove TokenWallet before pickling, for security reasons."""
         state = super().__getstate__()
-        del state['_tokens']
-        del state['_interwikimap']
+        del state["_tokens"]
+        del state["_interwikimap"]
         return state
 
     def __setstate__(self, state: dict[str, Any]) -> None:
@@ -170,13 +170,12 @@ class APISite(
         :param site: The targeted site, which might be it's own.
         :raises KeyError: if there is no interwiki prefix for that site.
         """
-        assert site is not None, 'Site must not be None'
+        assert site is not None, "Site must not be None"
         prefixes = set()
         for url in site._interwiki_urls():
             prefixes.update(self._interwikimap.get_by_url(url))
         if not prefixes:
-            raise KeyError(
-                f"There is no interwiki prefix to '{site}'")
+            raise KeyError(f"There is no interwiki prefix to '{site}'")
         return sorted(prefixes, key=lambda p: (len(p), p))
 
     def local_interwiki(self, prefix: str) -> bool:
@@ -194,8 +193,7 @@ class APISite(
 
     @staticmethod
     def fromDBName(  # noqa: N802
-        dbname: str,
-        site: BaseSite | None = None
+        dbname: str, site: BaseSite | None = None
     ) -> BaseSite:
         """Create a site from a database name using the sitematrix.
 
@@ -208,34 +206,33 @@ class APISite(
         """
         # TODO this only works for some WMF sites
         if not site:
-            site = pywikibot.Site('meta')
+            site = pywikibot.Site("meta")
         param = {
-            'action': 'sitematrix',
-            'smlangprop': 'site',
-            'smsiteprop': ('code', 'dbname'),
-            'formatversion': 2,
+            "action": "sitematrix",
+            "smlangprop": "site",
+            "smsiteprop": ("code", "dbname"),
+            "formatversion": 2,
         }
-        req = site._request(expiry=datetime.timedelta(days=10),
-                            parameters=param)
+        req = site._request(expiry=datetime.timedelta(days=10), parameters=param)
         data = req.submit()
-        for key, val in data['sitematrix'].items():
-            if key == 'count':
+        for key, val in data["sitematrix"].items():
+            if key == "count":
                 continue
-            if 'site' in val:
-                for m_site in val['site']:
-                    if m_site['dbname'] == dbname:
+            if "site" in val:
+                for m_site in val["site"]:
+                    if m_site["dbname"] == dbname:
                         # extract site from dbname
-                        family = m_site['code']
-                        code = removesuffix(dbname, family).replace('_', '-')
-                        if family == 'wiki':
-                            family = 'wikipedia'
+                        family = m_site["code"]
+                        code = removesuffix(dbname, family).replace("_", "-")
+                        if family == "wiki":
+                            family = "wikipedia"
                         return pywikibot.Site(code, family)
             else:  # key == 'specials'
                 for m_site in val:
-                    if m_site['dbname'] == dbname:
-                        url = m_site['url'] + '/w/index.php'
+                    if m_site["dbname"] == dbname:
+                        url = m_site["url"] + "/w/index.php"
                         return pywikibot.Site(url=url)
-        raise ValueError(f'Cannot parse a site out of {dbname}.')
+        raise ValueError(f"Cannot parse a site out of {dbname}.")
 
     def _generator(
         self,
@@ -243,7 +240,7 @@ class APISite(
         type_arg: str | None = None,
         namespaces: NamespaceArgType = None,
         total: int | None = None,
-        **args: Any
+        **args: Any,
     ) -> _RequestWrapperT:
         """Convenience method that returns an API generator.
 
@@ -264,13 +261,13 @@ class APISite(
         :raises TypeError: a namespace identifier has an inappropriate
             type such as NoneType or bool
         """
-        req_args: dict[str, Any] = {'site': self}
-        if 'g_content' in args:
-            req_args['g_content'] = args.pop('g_content')
-        if 'parameters' in args:
+        req_args: dict[str, Any] = {"site": self}
+        if "g_content" in args:
+            req_args["g_content"] = args.pop("g_content")
+        if "parameters" in args:
             req_args.update(args)
         else:
-            req_args['parameters'] = args
+            req_args["parameters"] = args
         if type_arg is not None:
             gen = gen_class(type_arg, **req_args)
         else:
@@ -290,14 +287,14 @@ class APISite(
         # This checks expiry in kwargs and not kwargs['parameters'] so it won't
         # create a CachedRequest when there is an expiry in an API parameter
         # and kwargs here are actually in parameters mode.
-        if 'expiry' in kwargs and kwargs['expiry'] is not None:
+        if "expiry" in kwargs and kwargs["expiry"] is not None:
             return api.CachedRequest
         return api.Request
 
     def _request(self, **kwargs: Any) -> api.Request:
         """Create a request by forwarding all parameters directly."""
-        if 'expiry' in kwargs and kwargs['expiry'] is None:
-            del kwargs['expiry']
+        if "expiry" in kwargs and kwargs["expiry"] is None:
+            del kwargs["expiry"]
 
         return self._request_class(kwargs)(site=self, **kwargs)
 
@@ -307,8 +304,7 @@ class APISite(
         .. versionadded:: 7.1
            `_simple_request` becomes a public method
         """
-        return self._request_class({'parameters': kwargs}).create_simple(
-            self, **kwargs)
+        return self._request_class({"parameters": kwargs}).create_simple(self, **kwargs)
 
     def logged_in(self) -> bool:
         """Verify the bot is logged into the site as the expected user.
@@ -316,20 +312,20 @@ class APISite(
         The expected usernames are those provided as the user parameter
         at instantiation.
         """
-        if not hasattr(self, '_userinfo'):
+        if not hasattr(self, "_userinfo"):
             return False
 
-        if 'anon' in self.userinfo or not self.userinfo.get('id'):
+        if "anon" in self.userinfo or not self.userinfo.get("id"):
             return False
 
-        if not self.userinfo.get('name'):
+        if not self.userinfo.get("name"):
             return False
 
-        return self.userinfo['name'] == self.username()
+        return self.userinfo["name"] == self.username()
 
     def is_oauth_token_available(self) -> bool:
         """Check whether OAuth token is set for this site."""
-        auth_token = http.get_authentication(self.base_url(''))
+        auth_token = http.get_authentication(self.base_url(""))
         return auth_token is not None and len(auth_token) == 4
 
     def login(
@@ -337,7 +333,7 @@ class APISite(
         autocreate: bool = False,
         user: str | None = None,
         *,
-        cookie_only: bool = False
+        cookie_only: bool = False,
     ) -> None:
         """Log the user in if not already logged in.
 
@@ -367,8 +363,9 @@ class APISite(
         #       to be increased to 'warning' level once majority
         #       of issues are resolved.
         if self._loginstatus == login.LoginStatus.IN_PROGRESS:
-            pywikibot.log(f'{self!r}.login() called when a previous login was '
-                          f'in progress.')
+            pywikibot.log(
+                f"{self!r}.login() called when a previous login was in progress."
+            )
 
         # There are several ways that the site may already be
         # logged in, and we do not need to hit the server again.
@@ -389,7 +386,7 @@ class APISite(
 
         try:
             del self.userinfo  # force reload
-            if self.userinfo['name'] == self.user():
+            if self.userinfo["name"] == self.user():
                 self._loginstatus = login.LoginStatus.AS_USER
                 return
 
@@ -401,41 +398,45 @@ class APISite(
                 raise
 
         if self.is_oauth_token_available():
-            if self.userinfo['name'] == self.username():
-                error_msg = f'Logging in on {self} via OAuth failed'
+            if self.userinfo["name"] == self.username():
+                error_msg = f"Logging in on {self} via OAuth failed"
             elif self.username() is None:
-                error_msg = ('No username has been defined in your '
-                             'user config file: you have to add in this '
-                             'file the following line:\n'
-                             "usernames['{family}'][{lang!r}]= {username!r}"
-                             .format(family=self.family,
-                                     lang=self.lang,
-                                     username=self.userinfo['name']))
+                error_msg = (
+                    "No username has been defined in your "
+                    "user config file: you have to add in this "
+                    "file the following line:\n"
+                    "usernames['{family}'][{lang!r}]= {username!r}".format(
+                        family=self.family,
+                        lang=self.lang,
+                        username=self.userinfo["name"],
+                    )
+                )
             else:
-                error_msg = ('Logged in on {site} via OAuth as {wrong}, but '
-                             'expect as {right}'
-                             .format(site=self,
-                                     wrong=self.userinfo['name'],
-                                     right=self.username()))
+                error_msg = (
+                    "Logged in on {site} via OAuth as {wrong}, but "
+                    "expect as {right}".format(
+                        site=self, wrong=self.userinfo["name"], right=self.username()
+                    )
+                )
 
             raise NoUsernameError(error_msg)
 
         if not cookie_only:
-            login_manager = login.ClientLoginManager(site=self,
-                                                     user=self.username())
+            login_manager = login.ClientLoginManager(site=self, user=self.username())
             if login_manager.login(retry=True, autocreate=autocreate):
                 self._username = login_manager.username
                 del self.userinfo  # force reloading
 
                 # load userinfo
-                if self.userinfo['name'] == self.username():
+                if self.userinfo["name"] == self.username():
                     self._loginstatus = login.LoginStatus.AS_USER
                     return
 
                 pywikibot.error(
                     f"{self.userinfo['name']} != {self.username()} after "
-                    f'{type(self).__name__}.login() and successful '
-                    f'{type(login_manager).__name__}.login()')
+                    f"{type(self).__name__}.login() and successful "
+                    f"{type(login_manager).__name__}.login()"
+                )
 
         self._loginstatus = login.LoginStatus.NOT_LOGGED_IN  # failure
 
@@ -460,11 +461,11 @@ class APISite(
         :raises APIError: Logout is not available when OAuth enabled.
         """
         if self.is_oauth_token_available():
-            pywikibot.warning('Using OAuth suppresses logout function')
+            pywikibot.warning("Using OAuth suppresses logout function")
 
         # check if already logged out to avoid requiring logging in
         if self._loginstatus != login.LoginStatus.NOT_LOGGED_IN:
-            req_params = {'action': 'logout', 'token': self.tokens['csrf']}
+            req_params = {"action": "logout", "token": self.tokens["csrf"]}
             uirequest = self.simple_request(**req_params)
             uirequest.submit()
             self._loginstatus = login.LoginStatus.NOT_LOGGED_IN
@@ -485,10 +486,10 @@ class APISite(
         .. versionchanged:: 9.2
            also include extensions from the image repository
         """
-        ext = self.siteinfo.get('fileextensions')
+        ext = self.siteinfo.get("fileextensions")
         if self.has_image_repository:
-            ext.extend(self.image_repository().siteinfo.get('fileextensions'))
-        return sorted({e['ext'] for e in ext})
+            ext.extend(self.image_repository().siteinfo.get("fileextensions"))
+        return sorted({e["ext"] for e in ext})
 
     @property
     def maxlimit(self) -> int:
@@ -496,12 +497,12 @@ class APISite(
 
         .. versionadded:: 7.0
         """
-        parameter = self._paraminfo.parameter('query+info', 'prop')
+        parameter = self._paraminfo.parameter("query+info", "prop")
         assert parameter is not None
-        if self.logged_in() and self.has_right('apihighlimits'):
-            return int(parameter['highlimit'])
+        if self.logged_in() and self.has_right("apihighlimits"):
+            return int(parameter["highlimit"])
 
-        return int(parameter['limit'])  # T78333, T161783
+        return int(parameter["limit"])  # T78333, T161783
 
     def ratelimit(self, action: str) -> RateLimit:
         """Get the rate limit for a given action.
@@ -588,20 +589,20 @@ class APISite(
             fields and properties for ``delay`` and ``ratio``.
         """
         ratio = 0
-        for key, value in self.userinfo['ratelimits'].get(action, {}).items():
-            h, s = value['hits'], value['seconds']
+        for key, value in self.userinfo["ratelimits"].get(action, {}).items():
+            h, s = value["hits"], value["seconds"]
             # find the highest ratio hits per seconds
             if h / s > ratio:
                 limit = value
-                limit['group'] = key
+                limit["group"] = key
                 ratio = h / s
 
         if not ratio:  # no limits found
-            limit = {'hits': self.maxlimit}
-            if self.has_right('noratelimit'):
-                limit['group'] = 'noratelimit'
+            limit = {"hits": self.maxlimit}
+            if self.has_right("noratelimit"):
+                limit["group"] = "noratelimit"
             else:
-                limit['seconds'] = pywikibot.config.put_throttle
+                limit["seconds"] = pywikibot.config.put_throttle
 
         return RateLimit(**limit)
 
@@ -656,22 +657,23 @@ class APISite(
           - blockinfo: present if user is blocked (dict)
 
         """
-        if not hasattr(self, '_userinfo'):
+        if not hasattr(self, "_userinfo"):
             uirequest = self.simple_request(
-                action='query',
-                meta='userinfo',
-                uiprop='blockinfo|hasmsg|groups|rights|ratelimits',
+                action="query",
+                meta="userinfo",
+                uiprop="blockinfo|hasmsg|groups|rights|ratelimits",
                 formatversion=2,
             )
             uidata = uirequest.submit()
-            assert 'query' in uidata, \
-                   "API userinfo response lacks 'query' key"
-            assert 'userinfo' in uidata['query'], \
-                   "API userinfo response lacks 'userinfo' key"
-            self._userinfo = uidata['query']['userinfo']
-            if self._loginstatus != login.LoginStatus.IN_PROGRESS \
-               and ('anon' in self._userinfo or not self._userinfo.get('id')):
-                pywikibot.warning(f'No user is logged in on site {self}')
+            assert "query" in uidata, "API userinfo response lacks 'query' key"
+            assert "userinfo" in uidata["query"], (
+                "API userinfo response lacks 'userinfo' key"
+            )
+            self._userinfo = uidata["query"]["userinfo"]
+            if self._loginstatus != login.LoginStatus.IN_PROGRESS and (
+                "anon" in self._userinfo or not self._userinfo.get("id")
+            ):
+                pywikibot.warning(f"No user is logged in on site {self}")
         return self._userinfo
 
     @userinfo.deleter
@@ -680,12 +682,12 @@ class APISite(
 
         .. versionadded:: 5.5
         """
-        if hasattr(self, '_userinfo'):
+        if hasattr(self, "_userinfo"):
             del self._userinfo
 
-    def get_globaluserinfo(self,
-                           user: str | int | None = None,
-                           force: bool = False) -> dict[str, Any]:
+    def get_globaluserinfo(
+        self, user: str | int | None = None, force: bool = False
+    ) -> dict[str, Any]:
         """Retrieve globaluserinfo from site and cache it.
 
         .. versionadded:: 7.0
@@ -709,29 +711,30 @@ class APISite(
             user = self.username()
             assert isinstance(user, str)
         elif isinstance(user, str):
-            param = {'guiuser': user}
+            param = {"guiuser": user}
         elif isinstance(user, int):
-            param = {'guiid': user}
+            param = {"guiid": user}
         else:
-            raise TypeError("Inappropriate argument type of 'user' "
-                            f'({type(user).__name__})')
+            raise TypeError(
+                f"Inappropriate argument type of 'user' ({type(user).__name__})"
+            )
 
         if force or user not in self._globaluserinfo:
             param.update(
-                action='query',
-                meta='globaluserinfo',
-                guiprop='groups|rights|editcount',
+                action="query",
+                meta="globaluserinfo",
+                guiprop="groups|rights|editcount",
             )
             uirequest = self.simple_request(**param)
             uidata = uirequest.submit()
-            assert 'query' in uidata, \
-                   "API userinfo response lacks 'query' key"
-            assert 'globaluserinfo' in uidata['query'], \
-                   "API userinfo response lacks 'globaluserinfo' key"
-            data = uidata['query']['globaluserinfo']
-            if 'missing' not in data:
-                ts = data['registration']
-                data['registration'] = pywikibot.Timestamp.fromISOformat(ts)
+            assert "query" in uidata, "API userinfo response lacks 'query' key"
+            assert "globaluserinfo" in uidata["query"], (
+                "API userinfo response lacks 'globaluserinfo' key"
+            )
+            data = uidata["query"]["globaluserinfo"]
+            if "missing" not in data:
+                ts = data["registration"]
+                data["registration"] = pywikibot.Timestamp.fromISOformat(ts)
             self._globaluserinfo[user] = data
         return self._globaluserinfo[user]
 
@@ -772,11 +775,9 @@ class APISite(
         """
         if force:
             del self.userinfo
-        return 'blockinfo' in self.userinfo
+        return "blockinfo" in self.userinfo
 
-    def is_locked(self,
-                  user: str | int | None = None,
-                  force: bool = False) -> bool:
+    def is_locked(self, user: str | int | None = None, force: bool = False) -> bool:
         """Return True when given user is locked globally.
 
         .. versionadded:: 7.0
@@ -785,7 +786,7 @@ class APISite(
             user.
         :param force: Whether the cache should be discarded.
         """
-        return 'locked' in self.get_globaluserinfo(user, force)
+        return "locked" in self.get_globaluserinfo(user, force)
 
     def get_searched_namespaces(self, force: bool = False) -> set[Namespace]:
         """Retrieve the default searched namespaces for the user.
@@ -798,26 +799,31 @@ class APISite(
         :return: The namespaces which are searched by default.
         """
         # TODO: Integrate into _userinfo
-        if (force or not hasattr(self, '_useroptions')
-                or self.user() != self._useroptions['_name']):
+        if (
+            force
+            or not hasattr(self, "_useroptions")
+            or self.user() != self._useroptions["_name"]
+        ):
             uirequest = self.simple_request(
-                action='query',
-                meta='userinfo',
-                uiprop='options'
+                action="query", meta="userinfo", uiprop="options"
             )
             uidata = uirequest.submit()
-            assert 'query' in uidata, \
-                   "API userinfo response lacks 'query' key"
-            assert 'userinfo' in uidata['query'], \
-                   "API userinfo response lacks 'userinfo' key"
-            self._useroptions: dict[str, Any] = uidata['query']['userinfo']['options']  # noqa: E501
+            assert "query" in uidata, "API userinfo response lacks 'query' key"
+            assert "userinfo" in uidata["query"], (
+                "API userinfo response lacks 'userinfo' key"
+            )
+            self._useroptions: dict[str, Any] = uidata["query"]["userinfo"]["options"]  # noqa: E501
             # To determine if user name has changed
-            self._useroptions['_name'] = (
-                None if 'anon' in uidata['query']['userinfo'] else
-                uidata['query']['userinfo']['name'])
-        return {ns for ns in self.namespaces.values() if ns.id >= 0
-                and self._useroptions[f'searchNs{ns.id}']
-                in ['1', True]}
+            self._useroptions["_name"] = (
+                None
+                if "anon" in uidata["query"]["userinfo"]
+                else uidata["query"]["userinfo"]["name"]
+            )
+        return {
+            ns
+            for ns in self.namespaces.values()
+            if ns.id >= 0 and self._useroptions[f"searchNs{ns.id}"] in ["1", True]
+        }
 
     @property
     def articlepath(self) -> str:
@@ -825,10 +831,10 @@ class APISite(
 
         .. versionadded:: 7.0
         """
-        path = self.siteinfo['general']['articlepath']
+        path = self.siteinfo["general"]["articlepath"]
         # Assert $1 placeholder is present
-        assert '$1' in path, 'articlepath must contain "$1" placeholder'
-        return path.replace('$1', '{}')
+        assert "$1" in path, 'articlepath must contain "$1" placeholder'
+        return path.replace("$1", "{}")
 
     @cached
     def linktrail(self) -> str:
@@ -842,36 +848,39 @@ class APISite(
         :return: The linktrail regex.
         """
         unresolved_linktrails = {
-            'br': '(?:[a-zA-ZàâçéèêîôûäëïöüùñÇÉÂÊÎÔÛÄËÏÖÜÀÈÙÑ]'
-                  "|[cC]['’]h|C['’]H)*",
-            'ca': "(?:[a-zàèéíòóúç·ïü]|'(?!'))*",
-            'kaa': "(?:[a-zıʼ’“»]|'(?!'))*",
+            "br": "(?:[a-zA-ZàâçéèêîôûäëïöüùñÇÉÂÊÎÔÛÄËÏÖÜÀÈÙÑ]|[cC]['’]h|C['’]H)*",
+            "ca": "(?:[a-zàèéíòóúç·ïü]|'(?!'))*",
+            "kaa": "(?:[a-zıʼ’“»]|'(?!'))*",
         }
-        linktrail = self.siteinfo['general']['linktrail']
-        if linktrail == '/^()(.*)$/sD':  # empty linktrail
-            return ''
+        linktrail = self.siteinfo["general"]["linktrail"]
+        if linktrail == "/^()(.*)$/sD":  # empty linktrail
+            return ""
 
         # T378787
-        linktrail = linktrail.replace(r'\p{L}', r'[^\W\d_]')
+        linktrail = linktrail.replace(r"\p{L}", r"[^\W\d_]")
 
-        match = re.search(r'\((?:\:\?|\?\:)?\[(?P<pattern>.+?)\]'
-                          r'(?P<letters>(\|.)*)\)?\+\)', linktrail)
+        match = re.search(
+            r"\((?:\:\?|\?\:)?\[(?P<pattern>.+?)\]"
+            r"(?P<letters>(\|.)*)\)?\+\)",
+            linktrail,
+        )
         if not match:
             with suppress(KeyError):
                 return unresolved_linktrails[self.code]
-            raise KeyError(f'"{self.code}": No linktrail pattern extracted '
-                           f'from "{linktrail}"')
+            raise KeyError(
+                f'"{self.code}": No linktrail pattern extracted from "{linktrail}"'
+            )
 
-        pattern = match['pattern']
-        letters = match['letters']
+        pattern = match["pattern"]
+        letters = match["letters"]
 
-        if r'x{' in pattern:
-            pattern = re.sub(r'\\x\{([A-F0-9]{4})\}',
-                             lambda match: chr(int(match[1], 16)),
-                             pattern)
+        if r"x{" in pattern:
+            pattern = re.sub(
+                r"\\x\{([A-F0-9]{4})\}", lambda match: chr(int(match[1], 16)), pattern
+            )
         if letters:
-            pattern += ''.join(letters.split('|'))
-        return f'[{pattern}]*'
+            pattern += "".join(letters.split("|"))
+        return f"[{pattern}]*"
 
     @staticmethod
     def assert_valid_iter_params(
@@ -879,7 +888,7 @@ class APISite(
         start: datetime.datetime | int | str,
         end: datetime.datetime | int | str,
         reverse: bool,
-        is_ts: bool = True
+        is_ts: bool = True,
     ) -> None:
         """Validate iterating API parameters.
 
@@ -893,24 +902,28 @@ class APISite(
             are in the wrong order
         """
         if not (isinstance(end, type(start)) or isinstance(start, type(end))):
-            raise TypeError(
-                f'start ({start!r}) and end ({end!r}) must be comparable')
+            raise TypeError(f"start ({start!r}) and end ({end!r}) must be comparable")
         if reverse ^ is_ts:
             low, high = end, start
-            order = 'follow'
+            order = "follow"
         else:
             low, high = start, end
-            order = 'precede'
-        msg = ('{method}: "start" must {order} "end" '
-               'with reverse={reverse} and is_ts={is_ts} '
-               'but "start" is "{start}" and "end" is "{end}".')
-        assert low < high, fill(msg.format(  # type: ignore[operator]
-            method=msg_prefix,
-            order=order,
-            start=start,
-            end=end,
-            reverse=reverse,
-            is_ts=is_ts))
+            order = "precede"
+        msg = (
+            '{method}: "start" must {order} "end" '
+            "with reverse={reverse} and is_ts={is_ts} "
+            'but "start" is "{start}" and "end" is "{end}".'
+        )
+        assert low < high, fill(
+            msg.format(  # type: ignore[operator]
+                method=msg_prefix,
+                order=order,
+                start=start,
+                end=end,
+                reverse=reverse,
+                is_ts=is_ts,
+            )
+        )
 
     def has_right(self, right: str) -> bool:
         """Return true if and only if the user has a specific right.
@@ -921,7 +934,7 @@ class APISite(
 
         :param right: a specific right to be validated
         """
-        return right.lower() in self.userinfo['rights']
+        return right.lower() in self.userinfo["rights"]
 
     def has_group(self, group: str) -> bool:
         """Return true if and only if the user is a member of specified group.
@@ -931,21 +944,19 @@ class APISite(
 
         .. seealso:: :api:`Userinfo`
         """
-        return group.lower() in self.userinfo['groups']
+        return group.lower() in self.userinfo["groups"]
 
-    @deprecated("userinfo['messages']", since='8.0.0')
+    @deprecated("userinfo['messages']", since="8.0.0")
     def messages(self) -> bool:
         """Return true if the user has new messages, and false otherwise.
 
         .. deprecated:: 8.0
            Replaced by :attr:`userinfo['messages']<userinfo>`.
         """
-        return self.userinfo['messages']
+        return self.userinfo["messages"]
 
     def mediawiki_messages(
-        self,
-        keys: Iterable[str],
-        lang: str | None = None
+        self, keys: Iterable[str], lang: str | None = None
     ) -> OrderedDictType[str, str]:
         """Fetch the text of a set of MediaWiki messages.
 
@@ -957,17 +968,19 @@ class APISite(
         :param lang: a language code, default is self.lang
         """
         amlang = lang or self.lang
-        if not all(amlang in _mw_msg_cache
-                   and _key in _mw_msg_cache[amlang] for _key in keys):
-            parameters = {'meta': 'allmessages',
-                          'ammessages': keys,
-                          'amlang': amlang,
-                          }
+        if not all(
+            amlang in _mw_msg_cache and _key in _mw_msg_cache[amlang] for _key in keys
+        ):
+            parameters = {
+                "meta": "allmessages",
+                "ammessages": keys,
+                "amlang": amlang,
+            }
             msg_query = api.QueryGenerator(site=self, parameters=parameters)
 
             for msg in msg_query:
-                if 'missing' not in msg:
-                    _mw_msg_cache[amlang][msg['name']] = msg['*']
+                if "missing" not in msg:
+                    _mw_msg_cache[amlang][msg["name"]] = msg["*"]
 
             # Check requested keys
             result = OrderedDict()
@@ -975,18 +988,13 @@ class APISite(
                 try:
                     result[key] = _mw_msg_cache[amlang][key]
                 except KeyError:
-                    raise KeyError(
-                        f"No message '{key}' found for lang '{amlang}'")
+                    raise KeyError(f"No message '{key}' found for lang '{amlang}'")
 
             return result
 
         return OrderedDict((key, _mw_msg_cache[amlang][key]) for key in keys)
 
-    def mediawiki_message(
-        self,
-        key: str,
-        lang: str | None = None
-    ) -> str:
+    def mediawiki_message(self, key: str, lang: str | None = None) -> str:
         """Fetch the text for a MediaWiki message.
 
         :param key: name of MediaWiki message
@@ -994,11 +1002,7 @@ class APISite(
         """
         return self.mediawiki_messages([key], lang=lang)[key]
 
-    def has_mediawiki_message(
-        self,
-        key: str,
-        lang: str | None = None
-    ) -> bool:
+    def has_mediawiki_message(self, key: str, lang: str | None = None) -> bool:
         """Determine if the site defines a MediaWiki message.
 
         :param key: name of MediaWiki message
@@ -1007,9 +1011,7 @@ class APISite(
         return self.has_all_mediawiki_messages([key], lang=lang)
 
     def has_all_mediawiki_messages(
-        self,
-        keys: Iterable[str],
-        lang: str | None = None
+        self, keys: Iterable[str], lang: str | None = None
     ) -> bool:
         """Confirm that the site defines a set of MediaWiki messages.
 
@@ -1031,15 +1033,37 @@ class APISite(
 
         :return: list of tuples (month name, abbreviation)
         """
-        if hasattr(self, '_months_names'):
+        if hasattr(self, "_months_names"):
             return self._months_names
 
-        months_long = ['january', 'february', 'march',
-                       'april', 'may_long', 'june',
-                       'july', 'august', 'september',
-                       'october', 'november', 'december']
-        months_short = ['jan', 'feb', 'mar', 'apr', 'may', 'jun',
-                        'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+        months_long = [
+            "january",
+            "february",
+            "march",
+            "april",
+            "may_long",
+            "june",
+            "july",
+            "august",
+            "september",
+            "october",
+            "november",
+            "december",
+        ]
+        months_short = [
+            "jan",
+            "feb",
+            "mar",
+            "apr",
+            "may",
+            "jun",
+            "jul",
+            "aug",
+            "sep",
+            "oct",
+            "nov",
+            "dec",
+        ]
 
         months = self.mediawiki_messages(months_long + months_short)
 
@@ -1059,26 +1083,23 @@ class APISite(
 
         :param args: text to be expanded
         """
-        needed_mw_messages = ('and', 'comma-separator', 'word-separator')
+        needed_mw_messages = ("and", "comma-separator", "word-separator")
         if not args:
-            return ''
+            return ""
 
         try:
             msgs = self.mediawiki_messages(needed_mw_messages)
         except KeyError:
             raise NotImplementedError(
-                f'MediaWiki messages missing: {needed_mw_messages}')
+                f"MediaWiki messages missing: {needed_mw_messages}"
+            )
 
         args = list(args)
-        concat = msgs['and'] + msgs['word-separator']
-        return msgs['comma-separator'].join(
-            args[:-2] + [concat.join(args[-2:])])
+        concat = msgs["and"] + msgs["word-separator"]
+        return msgs["comma-separator"].join(args[:-2] + [concat.join(args[-2:])])
 
     def expand_text(
-        self,
-        text: str,
-        title: str | None = None,
-        includecomments: bool | None = None
+        self, text: str, title: str | None = None, includecomments: bool | None = None
     ) -> str:
         """Parse the given text for preprocessing and rendering.
 
@@ -1092,19 +1113,18 @@ class APISite(
         :param includecomments: if True do not strip comments
         """
         if not isinstance(text, str):
-            raise ValueError('text must be a string')
+            raise ValueError("text must be a string")
 
         if not text:
-            return ''
+            return ""
 
-        req = self.simple_request(action='expandtemplates',
-                                  text=text, prop='wikitext')
+        req = self.simple_request(action="expandtemplates", text=text, prop="wikitext")
         if title is not None:
-            req['title'] = title
+            req["title"] = title
         if includecomments is True:
-            req['includecomments'] = ''
+            req["includecomments"] = ""
 
-        return req.submit()['expandtemplates']['wikitext']
+        return req.submit()["expandtemplates"]["wikitext"]
 
     def getcurrenttimestamp(self) -> str:
         """Return the server time as a MediaWiki timestamp string.
@@ -1124,15 +1144,13 @@ class APISite(
 
         :return: the current server time
         """
-        return pywikibot.Timestamp.fromISOformat(
-            self.siteinfo.get('time', expiry=True))
+        return pywikibot.Timestamp.fromISOformat(self.siteinfo.get("time", expiry=True))
 
     def getmagicwords(self, word: str) -> list[str]:
         """Return list of localized "word" magic words for the site."""
-        if not hasattr(self, '_magicwords'):
-            magicwords = self.siteinfo.get('magicwords', cache=False)
-            self._magicwords = {item['name']: item['aliases']
-                                for item in magicwords}
+        if not hasattr(self, "_magicwords"):
+            magicwords = self.siteinfo.get("magicwords", cache=False)
+            self._magicwords = {item["name"]: item["aliases"] for item in magicwords}
 
         if word in self._magicwords:
             return self._magicwords[word]
@@ -1149,48 +1167,50 @@ class APISite(
 
         .. versionadded:: 8.4
         """
-        return [s.lstrip('#') for s in self.getmagicwords('redirect')]
+        return [s.lstrip("#") for s in self.getmagicwords("redirect")]
 
     def pagenamecodes(self) -> list[str]:
         """Return list of localized PAGENAME tags for the site."""
-        return self.getmagicwords('pagename')
+        return self.getmagicwords("pagename")
 
     def pagename2codes(self) -> list[str]:
         """Return list of localized PAGENAMEE tags for the site."""
-        return self.getmagicwords('pagenamee')
+        return self.getmagicwords("pagenamee")
 
     def _build_namespaces(self) -> dict[int, Namespace]:
         _namespaces = {}
 
-        for nsdata in self.siteinfo.get('namespaces', cache=False).values():
-            ns = nsdata.pop('id')
+        for nsdata in self.siteinfo.get("namespaces", cache=False).values():
+            ns = nsdata.pop("id")
             if ns == 0:
-                canonical_name = nsdata.pop('*')
+                canonical_name = nsdata.pop("*")
                 custom_name = canonical_name
             else:
-                custom_name = nsdata.pop('*')
-                canonical_name = nsdata.pop('canonical')
+                custom_name = nsdata.pop("*")
+                canonical_name = nsdata.pop("canonical")
 
             default_case = Namespace.default_case(ns)
-            if 'case' not in nsdata:
-                nsdata['case'] = default_case or self.siteinfo['case']
+            if "case" not in nsdata:
+                nsdata["case"] = default_case or self.siteinfo["case"]
             elif default_case is not None:
-                assert default_case == nsdata['case'], \
-                    'Default case is not consistent'
+                assert default_case == nsdata["case"], "Default case is not consistent"
 
             namespace = Namespace(ns, canonical_name, custom_name, **nsdata)
             _namespaces[ns] = namespace
 
-        for item in self.siteinfo.get('namespacealiases'):
-            ns = int(item['id'])
+        for item in self.siteinfo.get("namespacealiases"):
+            ns = int(item["id"])
             try:
                 namespace = _namespaces[ns]
             except KeyError:
-                pywikibot.warning('Broken namespace alias "{}" (id: {}) on {}'
-                                  .format(item['*'], ns, self))
+                pywikibot.warning(
+                    'Broken namespace alias "{}" (id: {}) on {}'.format(
+                        item["*"], ns, self
+                    )
+                )
             else:
-                if item['*'] not in namespace:
-                    namespace.aliases.append(item['*'])
+                if item["*"] not in namespace:
+                    namespace.aliases.append(item["*"])
 
         return _namespaces
 
@@ -1200,8 +1220,9 @@ class APISite(
         :param name: The extension to check for, case sensitive
         :return: If the extension is loaded
         """
-        return any('name' in ext and ext['name'] == name
-                   for ext in self.siteinfo['extensions'])
+        return any(
+            "name" in ext and ext["name"] == name for ext in self.siteinfo["extensions"]
+        )
 
     @property
     def siteinfo(self) -> Siteinfo:
@@ -1210,12 +1231,12 @@ class APISite(
 
     def dbName(self) -> str:  # noqa: N802
         """Return this site's internal id."""
-        return self.siteinfo['wikiid']
+        return self.siteinfo["wikiid"]
 
     @property
     def lang(self) -> str:
         """Return the code for the language of this Site."""
-        return self.siteinfo['lang']
+        return self.siteinfo["lang"]
 
     def version(self) -> str:
         """Return live project version number as a string.
@@ -1223,18 +1244,20 @@ class APISite(
         Use :attr:`mw_version` to compare MediaWiki versions.
         """
         try:
-            version = self.siteinfo.get('generator', expiry=1).split(' ')[1]
+            version = self.siteinfo.get("generator", expiry=1).split(" ")[1]
         except APIError:
-            msg = 'You have no API read permissions.'
+            msg = "You have no API read permissions."
             if not self.logged_in():
-                msg += ' Seems you are not logged in.'
+                msg += " Seems you are not logged in."
             pywikibot.error(msg)
             raise
 
-        if MediaWikiVersion(version) < '1.31':
-            raise RuntimeError(f'Pywikibot "{pywikibot.__version__}" does not '
-                               f'support MediaWiki "{version}".\nUse '
-                               f'Pywikibot prior to "10.0" branch instead.')
+        if MediaWikiVersion(version) < "1.31":
+            raise RuntimeError(
+                f'Pywikibot "{pywikibot.__version__}" does not '
+                f'support MediaWiki "{version}".\nUse '
+                f'Pywikibot prior to "10.0" branch instead.'
+            )
         return version
 
     @property
@@ -1244,7 +1267,7 @@ class APISite(
 
         Cache the result for 24 hours.
         """  # noqa: D205, D400
-        mw_ver, cache_time = getattr(self, '_mw_version_time', (None, None))
+        mw_ver, cache_time = getattr(self, "_mw_version_time", (None, None))
         if (
             mw_ver is None
             or cache_time is None
@@ -1277,30 +1300,32 @@ class APISite(
 
         :return: The data repository if one is connected or None otherwise.
         """
-        def handle_warning(
-            mod: str,
-            warning: str
-        ) -> Match[str] | bool | None:
-            return (mod == 'query' and re.match(
-                r'Unrecognized value for parameter [\'"]meta[\'"]: wikibase',
-                warning))
+
+        def handle_warning(mod: str, warning: str) -> Match[str] | bool | None:
+            return mod == "query" and re.match(
+                r'Unrecognized value for parameter [\'"]meta[\'"]: wikibase', warning
+            )
 
         req = self._request(
-            expiry=7, parameters={'action': 'query', 'meta': 'wikibase'})
+            expiry=7, parameters={"action": "query", "meta": "wikibase"}
+        )
         req._warning_handler = handle_warning
         data = req.submit()
-        if 'query' in data and 'wikibase' in data['query']:
-            data = data['query']['wikibase']['repo']['url']
-            url = data['base'] + data['scriptpath'] + '/index.php'
+        if "query" in data and "wikibase" in data["query"]:
+            data = data["query"]["wikibase"]["repo"]["url"]
+            url = data["base"] + data["scriptpath"] + "/index.php"
             try:
-                return pywikibot.Site(url=url, user=self.username(),
-                                      interface='DataSite')
+                return pywikibot.Site(
+                    url=url, user=self.username(), interface="DataSite"
+                )
             except SiteDefinitionError as e:
-                pywikibot.warning(f'Site "{self}" supports wikibase at '
-                                  f'"{url}", but creation failed: {e}.')
+                pywikibot.warning(
+                    f'Site "{self}" supports wikibase at '
+                    f'"{url}", but creation failed: {e}.'
+                )
                 return None
         else:
-            assert 'warnings' in data
+            assert "warnings" in data
             return None
 
     def is_image_repository(self) -> bool:
@@ -1312,10 +1337,7 @@ class APISite(
         # fixme: this was an identity check
         return self == self.data_repository()
 
-    def page_from_repository(
-        self,
-        item: str
-    ) -> pywikibot.page.Page | None:
+    def page_from_repository(self, item: str) -> pywikibot.page.Page | None:
         """Return a Page for this site object specified by Wikibase item.
 
         Usage:
@@ -1360,8 +1382,7 @@ class APISite(
             Wikibase extension
         """
         if not self.has_data_repository:
-            raise UnknownExtensionError(
-                f'Wikibase is not implemented for {self}.')
+            raise UnknownExtensionError(f"Wikibase is not implemented for {self}.")
 
         repo = self.data_repository()
         dp = pywikibot.ItemPage(repo, item)
@@ -1377,9 +1398,9 @@ class APISite(
     def nice_get_address(self, title: str) -> str:
         """Return shorter URL path to retrieve page titled 'title'."""
         # 'title' is expected to be URL-encoded already
-        return self.siteinfo['articlepath'].replace('$1', title)
+        return self.siteinfo["articlepath"].replace("$1", title)
 
-    @deprecate_arg('all', 'all_ns')  # since 9.0
+    @deprecate_arg("all", "all_ns")  # since 9.0
     def namespace(self, num: int, all_ns: bool = False) -> str | Namespace:
         """Return string containing local name of namespace 'num'.
 
@@ -1402,7 +1423,7 @@ class APISite(
         self,
         page: BasePage,
         query: api.PropertyGenerator,
-        verify_imageinfo: bool = False
+        verify_imageinfo: bool = False,
     ) -> None:
         """Update page attributes.
 
@@ -1416,47 +1437,46 @@ class APISite(
         :raises PageRelatedError: 'imageinfo' is missing in pageitem
         """
         for pageitem in query:
-            if not self.sametitle(pageitem['title'],
-                                  page.title(with_section=False)):
-                raise InconsistentTitleError(page, pageitem['title'])
+            if not self.sametitle(pageitem["title"], page.title(with_section=False)):
+                raise InconsistentTitleError(page, pageitem["title"])
             api.update_page(page, pageitem, query.props)
 
-            if verify_imageinfo and 'imageinfo' not in pageitem:
-                if 'missing' in pageitem:
+            if verify_imageinfo and "imageinfo" not in pageitem:
+                if "missing" in pageitem:
                     raise NoPageError(page)
                 raise PageRelatedError(
-                    page, 'loadimageinfo: Query on {} returned no imageinfo')
+                    page, "loadimageinfo: Query on {} returned no imageinfo"
+                )
 
-    def loadpageinfo(
-        self,
-        page: BasePage,
-        preload: bool = False
-    ) -> None:
+    def loadpageinfo(self, page: BasePage, preload: bool = False) -> None:
         """Load page info from api and store in page attributes.
 
         .. seealso:: :api:`Info`
         """
         title = page.title(with_section=False)
-        inprop = 'protection'
+        inprop = "protection"
         if preload:
-            if self.mw_version >= MediaWikiVersion('1.41'):
-                inprop += '|preloadcontent'
+            if self.mw_version >= MediaWikiVersion("1.41"):
+                inprop += "|preloadcontent"
             else:
-                inprop += '|preload'
+                inprop += "|preload"
 
-        query = self._generator(api.PropertyGenerator,
-                                type_arg='info',
-                                titles=title.encode(self.encoding()),
-                                inprop=inprop)
+        query = self._generator(
+            api.PropertyGenerator,
+            type_arg="info",
+            titles=title.encode(self.encoding()),
+            inprop=inprop,
+        )
         self._update_page(page, query)
 
     def loadpageprops(self, page: BasePage) -> None:
         """Load page props for the given page."""
         title = page.title(with_section=False)
-        query = self._generator(api.PropertyGenerator,
-                                type_arg='pageprops',
-                                titles=title.encode(self.encoding()),
-                                )
+        query = self._generator(
+            api.PropertyGenerator,
+            type_arg="pageprops",
+            titles=title.encode(self.encoding()),
+        )
         self._update_page(page, query)
 
     def loadimageinfo(
@@ -1466,7 +1486,7 @@ class APISite(
         url_width: int | None = None,
         url_height: int | None = None,
         url_param: str | None = None,
-        timestamp: pywikibot.Timestamp | None = None
+        timestamp: pywikibot.Timestamp | None = None,
     ) -> None:
         """Load image info from api and save in page attributes.
 
@@ -1495,27 +1515,22 @@ class APISite(
             If omitted, the latest version will be fetched.
         """
         args = {
-            'titles': page.title(with_section=False),
-            'iiurlwidth': url_width,
-            'iiurlheight': url_height,
-            'iiurlparam': url_param,
-            'iiprop': pywikibot.site._IIPROP
+            "titles": page.title(with_section=False),
+            "iiurlwidth": url_width,
+            "iiurlheight": url_height,
+            "iiurlparam": url_param,
+            "iiprop": pywikibot.site._IIPROP,
         }
         if not history:
-            args['total'] = 1
-            args['iiprop'] += ('metadata', )
+            args["total"] = 1
+            args["iiprop"] += ("metadata",)
             if timestamp:
-                args['iistart'] = args['iiend'] = timestamp.isoformat()
+                args["iistart"] = args["iiend"] = timestamp.isoformat()
 
-        query = self._generator(api.PropertyGenerator,
-                                type_arg='imageinfo',
-                                **args)
+        query = self._generator(api.PropertyGenerator, type_arg="imageinfo", **args)
         self._update_page(page, query, verify_imageinfo=True)
 
-    def page_restrictions(
-        self,
-        page: BasePage
-    ) -> dict[str, tuple[str, str]]:
+    def page_restrictions(self, page: BasePage) -> dict[str, tuple[str, str]]:
         """Return a dictionary reflecting page protections.
 
         **Example:**
@@ -1527,15 +1542,11 @@ class APISite(
 
         .. seealso:: :meth:`page.BasePage.protection` (should be preferred)
         """
-        if not hasattr(page, '_protection'):
+        if not hasattr(page, "_protection"):
             self.loadpageinfo(page)
         return page._protection
 
-    def page_can_be_edited(
-        self,
-        page: BasePage,
-        action: str = 'edit'
-    ) -> bool:
+    def page_can_be_edited(self, page: BasePage, action: str = "edit") -> bool:
         """Determine if the page can be modified.
 
         Return True if the bot has the permission of needed restriction level
@@ -1548,32 +1559,29 @@ class APISite(
 
         :raises ValueError: invalid action parameter
         """
-        if action not in self.siteinfo.get('restrictions')['types']:
+        if action not in self.siteinfo.get("restrictions")["types"]:
             raise ValueError(
-                f'{type(self).__name__}.page_can_be_edited(): '
+                f"{type(self).__name__}.page_can_be_edited(): "
                 f'Invalid value "{action}" for "action" parameter'
             )
         prot_rights = {
-            '': action,
-            'autoconfirmed': 'editsemiprotected',
-            'sysop': 'editprotected',
-            'steward': 'editprotected'
+            "": action,
+            "autoconfirmed": "editsemiprotected",
+            "sysop": "editprotected",
+            "steward": "editprotected",
         }
-        restriction = self.page_restrictions(page).get(action, ('', None))[0]
+        restriction = self.page_restrictions(page).get(action, ("", None))[0]
         return self.has_right(prot_rights.get(restriction, restriction))
 
     def page_isredirect(self, page: BasePage) -> bool:
         """Return True if and only if page is a redirect."""
-        if not hasattr(page, '_isredir'):
+        if not hasattr(page, "_isredir"):
             page._isredir = False  # bug T56684
             self.loadpageinfo(page)
         return page._isredir
 
     def getredirtarget(
-        self,
-        page: BasePage,
-        *,
-        ignore_section: bool = True
+        self, page: BasePage, *, ignore_section: bool = True
     ) -> pywikibot.page.Page:
         """Return page object for the redirect target of page.
 
@@ -1597,49 +1605,47 @@ class APISite(
         """
         if not self.page_isredirect(page):
             raise IsNotRedirectPageError(page)
-        if hasattr(page, '_redirtarget'):
+        if hasattr(page, "_redirtarget"):
             return page._redirtarget
 
         title = page.title(with_section=False)
         query = self.simple_request(
-            action='query',
-            prop='info',
-            titles=title,
-            redirects=True
+            action="query", prop="info", titles=title, redirects=True
         )
         result = query.submit()
-        if 'query' not in result or 'redirects' not in result['query']:
+        if "query" not in result or "redirects" not in result["query"]:
             raise RuntimeError(
-                f"getredirtarget: No 'redirects' found for page {title}.")
+                f"getredirtarget: No 'redirects' found for page {title}."
+            )
 
         redirmap = {
-            item['from']: {
-                'title': item['to'],
-                'section': '#' + item['tofragment']
-                if item.get('tofragment') else ''
+            item["from"]: {
+                "title": item["to"],
+                "section": "#" + item["tofragment"] if item.get("tofragment") else "",
             }
-            for item in result['query']['redirects']
+            for item in result["query"]["redirects"]
         }
 
         # Normalize title
-        for item in result['query'].get('normalized', []):
-            if item['from'] == title:
-                title = item['to']
+        for item in result["query"].get("normalized", []):
+            if item["from"] == title:
+                title = item["to"]
                 break
 
         if title not in redirmap:
-            raise RuntimeError(f"getredirtarget: 'redirects' contains no key "
-                               f'for page {title}.')
-        target_title = '{title}{section}'.format_map(redirmap[title])
+            raise RuntimeError(
+                f"getredirtarget: 'redirects' contains no key for page {title}."
+            )
+        target_title = "{title}{section}".format_map(redirmap[title])
 
         if self.sametitle(title, target_title):
             raise CircularRedirectError(page)
 
-        if 'pages' not in result['query']:
+        if "pages" not in result["query"]:
             # No "pages" element might indicate a circular redirect
             # Check that a "to" link is also a "from" link in redirmap
             for _to in redirmap.values():
-                if _to['title'] in redirmap:
+                if _to["title"] in redirmap:
                     raise CircularRedirectError(page)
 
             target = pywikibot.Page(source=page.site, title=target_title)
@@ -1651,13 +1657,13 @@ class APISite(
             page._redirtarget = target
             return page._redirtarget
 
-        pagedata = list(result['query']['pages'].values())[0]
+        pagedata = list(result["query"]["pages"].values())[0]
         # There should be only one value in 'pages' (the ultimate
         # target, also in case of double redirects).
-        if self.sametitle(pagedata['title'], target_title):
+        if self.sametitle(pagedata["title"], target_title):
             # target_title is the ultimate target
-            target = pywikibot.Page(self, pagedata['title'], pagedata['ns'])
-            api.update_page(target, pagedata, ['info'])
+            target = pywikibot.Page(self, pagedata["title"], pagedata["ns"])
+            api.update_page(target, pagedata, ["info"])
         else:
             # Target is an intermediate redirect -> double redirect.
             # Do not bypass double-redirects and return the ultimate target;
@@ -1682,7 +1688,7 @@ class APISite(
         page._redirtarget = target
         return page._redirtarget
 
-    @deprecated(since='8.0.0')
+    @deprecated(since="8.0.0")
     def validate_tokens(self, types: list[str]) -> list[str]:
         """Validate if requested tokens are acceptable.
 
@@ -1690,9 +1696,9 @@ class APISite(
 
         .. deprecated:: 8.0
         """
-        data = self._paraminfo.parameter('query+tokens', 'type')
+        data = self._paraminfo.parameter("query+tokens", "type")
         assert data is not None
-        return [token for token in types if token in data['type']]
+        return [token for token in types if token in data["type"]]
 
     def get_tokens(self, types: list[str], *args, **kwargs) -> dict[str, str]:
         r"""Preload one or multiple tokens.
@@ -1734,29 +1740,32 @@ class APISite(
         """
         # deprecate 'all' parameter
         if args or kwargs:
-            issue_deprecation_warning("'all' parameter",
-                                      "empty list for 'types' parameter",
-                                      since='8.0.0')
-            load_all = kwargs.get('all', args[0] if args else False)
+            issue_deprecation_warning(
+                "'all' parameter", "empty list for 'types' parameter", since="8.0.0"
+            )
+            load_all = kwargs.get("all", args[0] if args else False)
         else:
             load_all = False
 
         if not types or load_all is not False:
-            pdata = self._paraminfo.parameter('query+tokens', 'type')
+            pdata = self._paraminfo.parameter("query+tokens", "type")
             assert pdata is not None
-            types = pdata['type']
+            types = pdata["type"]
 
-        req = self.simple_request(action='query', meta='tokens',
-                                  type=types, formatversion=2)
+        req = self.simple_request(
+            action="query", meta="tokens", type=types, formatversion=2
+        )
 
         data = req.submit()
-        data = data.get('query', data)
+        data = data.get("query", data)
 
         user_tokens = {}
-        if data.get('tokens'):
-            user_tokens = {removesuffix(key, 'token'): val
-                           for key, val in data['tokens'].items()
-                           if val != '+\\'}
+        if data.get("tokens"):
+            user_tokens = {
+                removesuffix(key, "token"): val
+                for key, val in data["tokens"].items()
+                if val != "+\\"
+            }
 
         return user_tokens
 
@@ -1814,12 +1823,12 @@ class APISite(
            - :api:`Parse`
            - :meth:`page.BasePage.get_parsed_page`.
         """
-        req = self.simple_request(action='parse', page=page)
+        req = self.simple_request(action="parse", page=page)
         data = req.submit()
         try:
-            parsed_text = data['parse']['text']['*']
+            parsed_text = data["parse"]["text"]["*"]
         except KeyError as e:
-            raise KeyError(f'API parse response lacks {e} key')
+            raise KeyError(f"API parse response lacks {e} key")
         return parsed_text
 
     def getcategoryinfo(self, category: pywikibot.page.Category) -> None:
@@ -1828,36 +1837,34 @@ class APISite(
         .. seealso:: :api:`Categoryinfo`
         """
         cititle = category.title(with_section=False)
-        ciquery = self._generator(api.PropertyGenerator,
-                                  type_arg='categoryinfo',
-                                  titles=cititle.encode(self.encoding()))
+        ciquery = self._generator(
+            api.PropertyGenerator,
+            type_arg="categoryinfo",
+            titles=cititle.encode(self.encoding()),
+        )
         self._update_page(category, ciquery)
 
-    def categoryinfo(
-        self,
-        category: pywikibot.page.Category
-    ) -> dict[str, int]:
+    def categoryinfo(self, category: pywikibot.page.Category) -> dict[str, int]:
         """Retrieve data on contents of category."""
-        if not hasattr(category, '_catinfo'):
+        if not hasattr(category, "_catinfo"):
             self.getcategoryinfo(category)
-        if not hasattr(category, '_catinfo'):
+        if not hasattr(category, "_catinfo"):
             # a category that exists but has no contents returns no API result
-            category._catinfo = {'size': 0, 'pages': 0, 'files': 0,
-                                 'subcats': 0}
+            category._catinfo = {"size": 0, "pages": 0, "files": 0, "subcats": 0}
         return category._catinfo
 
     def isBot(self, username: str) -> bool:  # noqa: N802
         """Return True is username is a bot user."""
-        return username in (userdata['name'] for userdata in self.botusers())
+        return username in (userdata["name"] for userdata in self.botusers())
 
     @property
     def logtypes(self) -> set[str]:
         """Return a set of log types available on current site."""
-        data = self._paraminfo.parameter('query+logevents', 'type')
+        data = self._paraminfo.parameter("query+logevents", "type")
         assert data is not None
-        return set(filter(None, data['type']))
+        return set(filter(None, data["type"]))
 
-    @need_right('deleterevision')
+    @need_right("deleterevision")
     def deleterevs(
         self,
         targettype: str,
@@ -1865,8 +1872,8 @@ class APISite(
         *,
         hide: str | list[str] | None = None,
         show: str | list[str] | None = None,
-        reason: str = '',
-        target: pywikibot.page.Page | str | None = None
+        reason: str = "",
+        target: pywikibot.page.Page | str | None = None,
     ) -> None:
         """Delete or undelete specified page revisions, file versions or logs.
 
@@ -1893,16 +1900,17 @@ class APISite(
         elif target:
             page = pywikibot.Page(self, target)
 
-        token = self.tokens['csrf']
+        token = self.tokens["csrf"]
         params = {
-            'action': 'revisiondelete',
-            'token': token,
-            'type': targettype,
-            'ids': ids,
-            'hide': hide,
-            'show': show,
-            'target': target,
-            'reason': reason}
+            "action": "revisiondelete",
+            "token": token,
+            "type": targettype,
+            "ids": ids,
+            "hide": hide,
+            "show": show,
+            "target": target,
+            "reason": reason,
+        }
 
         req = self.simple_request(**params)
 
@@ -1913,16 +1921,13 @@ class APISite(
             req.submit()
         except APIError as err:
             errdata = {
-                'site': self,
-                'title': target,
-                'user': self.user(),
+                "site": self,
+                "title": target,
+                "user": self.user(),
             }
             if err.code in self._dl_errors:
-                raise Error(
-                    self._dl_errors[err.code].format_map(errdata)
-                ) from None
-            pywikibot.debug(
-                f"revdelete: Unexpected error code '{err.code}' received.")
+                raise Error(self._dl_errors[err.code].format_map(errdata)) from None
+            pywikibot.debug(f"revdelete: Unexpected error code '{err.code}' received.")
             raise
         else:
             if target:
@@ -1934,39 +1939,33 @@ class APISite(
     # Catalog of editpage error codes, for use in generating messages.
     # The block at the bottom are page related errors.
     _ep_errors: dict[str, str | type[PageSaveRelatedError]] = {
-        'noapiwrite': 'API editing not enabled on {site} wiki',
-        'writeapidenied':
-            'User {user} is not authorized to edit on {site} wiki',
-        'cantcreate':
-            'User {user} not authorized to create new pages on {site} '
-            'wiki',
-        'cantcreate-anon':
-            'Bot is not logged in, and anon users are not authorized to '
-            'create new pages on {site} wiki',
-        'noimageredirect-anon':
-            'Bot is not logged in, and anon users are not authorized to '
-            'create image redirects on {site} wiki',
-        'noimageredirect': 'User {user} not authorized to create image '
-                           'redirects on {site} wiki',
-        'filtered': '{info}',
-        'contenttoobig': '{info}',
-        'noedit-anon': 'Bot is not logged in, and anon users are not '
-                       'authorized to edit on {site} wiki',
-        'noedit':
-            'User {user} not authorized to edit pages on {site} wiki',
-        'missingtitle': NoCreateError,
-        'editconflict': EditConflictError,
-        'articleexists': PageCreatedConflictError,
-        'pagedeleted': PageDeletedConflictError,
-        'protectedpage': LockedPageError,
-        'protectedtitle': LockedNoPageError,
-        'cascadeprotected': CascadeLockedPageError,
-        'titleblacklist-forbidden': TitleblacklistError,
-        'spamblacklist': SpamblacklistError,
-        'abusefilter-disallowed': AbuseFilterDisallowedError,
+        "noapiwrite": "API editing not enabled on {site} wiki",
+        "writeapidenied": "User {user} is not authorized to edit on {site} wiki",
+        "cantcreate": "User {user} not authorized to create new pages on {site} wiki",
+        "cantcreate-anon": "Bot is not logged in, and anon users are not authorized to "
+        "create new pages on {site} wiki",
+        "noimageredirect-anon": "Bot is not logged in, and anon users are not authorized to "
+        "create image redirects on {site} wiki",
+        "noimageredirect": "User {user} not authorized to create image "
+        "redirects on {site} wiki",
+        "filtered": "{info}",
+        "contenttoobig": "{info}",
+        "noedit-anon": "Bot is not logged in, and anon users are not "
+        "authorized to edit on {site} wiki",
+        "noedit": "User {user} not authorized to edit pages on {site} wiki",
+        "missingtitle": NoCreateError,
+        "editconflict": EditConflictError,
+        "articleexists": PageCreatedConflictError,
+        "pagedeleted": PageDeletedConflictError,
+        "protectedpage": LockedPageError,
+        "protectedtitle": LockedNoPageError,
+        "cascadeprotected": CascadeLockedPageError,
+        "titleblacklist-forbidden": TitleblacklistError,
+        "spamblacklist": SpamblacklistError,
+        "abusefilter-disallowed": AbuseFilterDisallowedError,
     }
 
-    @need_right('edit')
+    @need_right("edit")
     def editpage(
         self,
         page: BasePage,
@@ -1978,7 +1977,7 @@ class APISite(
         createonly: bool = False,
         nocreate: bool = False,
         watch: str | None = None,
-        **kwargs: Any
+        **kwargs: Any,
     ) -> bool:
         """Submit an edit to be saved to the wiki.
 
@@ -2057,27 +2056,31 @@ class APISite(
             keyword is used together with *section* keyword.
         """
         basetimestamp = True
-        text_overrides = {'appendtext', 'prependtext', 'undo'} & kwargs.keys()
+        text_overrides = {"appendtext", "prependtext", "undo"} & kwargs.keys()
 
         if text_overrides:
-            if 'text' in kwargs:
-                raise ValueError('text cannot be used with any of {}'
-                                 .format(', '.join(text_overrides)))
+            if "text" in kwargs:
+                raise ValueError(
+                    "text cannot be used with any of {}".format(
+                        ", ".join(text_overrides)
+                    )
+                )
             if len(text_overrides) > 1:
-                raise ValueError('Multiple text overrides used: {}'
-                                 .format(', '.join(text_overrides)))
+                raise ValueError(
+                    "Multiple text overrides used: {}".format(", ".join(text_overrides))
+                )
             text = None
             basetimestamp = False
-        elif 'text' in kwargs:
-            text = kwargs.pop('text')
-            if 'section' in kwargs and kwargs['section'] == 'new':
+        elif "text" in kwargs:
+            text = kwargs.pop("text")
+            if "section" in kwargs and kwargs["section"] == "new":
                 basetimestamp = False
-        elif 'section' in kwargs:
-            raise ValueError('text must be used with section')
+        elif "section" in kwargs:
+            raise ValueError("text must be used with section")
         else:
             text = page.text
             if text is None:
-                raise Error('editpage: no text to be saved')
+                raise Error("editpage: no text to be saved")
 
         if basetimestamp or not recreate:
             try:
@@ -2088,24 +2091,25 @@ class APISite(
                 if not recreate:
                     raise
 
-        token = self.tokens['csrf']
+        token = self.tokens["csrf"]
         if bot is None:
-            issue_deprecation_warning("'None' argument for 'bot' parameter",
-                                      "'True' value", since='9.4.0')
+            issue_deprecation_warning(
+                "'None' argument for 'bot' parameter", "'True' value", since="9.4.0"
+            )
             bot = True
 
         if bot:
-            bot = self.has_right('bot')
+            bot = self.has_right("bot")
             # show a warning if user is a bot member but hasn't bot right
-            if not bot and 'bot' in self.userinfo['groups']:
-                msg = '\n' + fill(
+            if not bot and "bot" in self.userinfo["groups"]:
+                msg = "\n" + fill(
                     f"{self.user()} is within 'bot' group but 'bot' right"
                     " wasn't activated with OAuth or BotPassword settings"
                 )
                 warn(msg)
 
         params = dict(
-            action='edit',
+            action="edit",
             title=page,
             text=text,
             token=token,
@@ -2116,18 +2120,17 @@ class APISite(
             nocreate=nocreate,
             minor=minor,
             notminor=not minor and notminor,
-            **kwargs
+            **kwargs,
         )
 
-        if basetimestamp and 'basetimestamp' not in kwargs:
-            params['basetimestamp'] = basetimestamp
+        if basetimestamp and "basetimestamp" not in kwargs:
+            params["basetimestamp"] = basetimestamp
 
-        watch_items = {'watch', 'unwatch', 'preferences', 'nochange'}
+        watch_items = {"watch", "unwatch", "preferences", "nochange"}
         if watch in watch_items:
-            params['watchlist'] = watch
+            params["watchlist"] = watch
         elif watch:
-            pywikibot.warning(
-                f"editpage: Invalid watch value '{watch}' ignored.")
+            pywikibot.warning(f"editpage: Invalid watch value '{watch}' ignored.")
         req = self.simple_request(**params)
 
         self.lock_page(page)
@@ -2135,105 +2138,108 @@ class APISite(
             while True:
                 try:
                     response = req.submit()
-                    pywikibot.debug(f'editpage response: {response}')
+                    pywikibot.debug(f"editpage response: {response}")
                 except APIError as err:
-                    if err.code.endswith('anon') and self.logged_in():
-                        pywikibot.debug(f"editpage: received '{err.code}' "
-                                        f'even though bot is logged in')
+                    if err.code.endswith("anon") and self.logged_in():
+                        pywikibot.debug(
+                            f"editpage: received '{err.code}' "
+                            f"even though bot is logged in"
+                        )
 
-                    if err.code == 'abusefilter-warning':
-                        pywikibot.warning(f'{err.info}\nRetrying.')
+                    if err.code == "abusefilter-warning":
+                        pywikibot.warning(f"{err.info}\nRetrying.")
                         continue
 
                     if err.code in self._ep_errors:
                         exception = self._ep_errors[err.code]
                         if isinstance(exception, str):
                             errdata = {
-                                'site': self,
-                                'title': page.title(with_section=False),
-                                'user': self.user(),
-                                'info': err.info
+                                "site": self,
+                                "title": page.title(with_section=False),
+                                "user": self.user(),
+                                "info": err.info,
                             }
-                            raise Error(
-                                exception.format_map(errdata)
-                            ) from None
+                            raise Error(exception.format_map(errdata)) from None
 
                         if issubclass(exception, AbuseFilterDisallowedError):
                             raise exception(page, info=err.info) from None
 
                         if issubclass(exception, SpamblacklistError):
-                            urls = ', '.join(err.other[err.code]['matches'])
+                            urls = ", ".join(err.other[err.code]["matches"])
                             raise exception(page, url=urls) from None
 
                         raise exception(page) from None
 
-                    pywikibot.debug(f'editpage: Unexpected error code '
-                                    f'{err.code!r} received.')
+                    pywikibot.debug(
+                        f"editpage: Unexpected error code {err.code!r} received."
+                    )
                     raise
 
                 try:
-                    result = response['edit']['result']
+                    result = response["edit"]["result"]
                 except KeyError:
-                    raise KeyError(
-                        f"No 'result' key found in response\n{response}")
+                    raise KeyError(f"No 'result' key found in response\n{response}")
 
-                if result == 'Success':
-                    if 'nochange' in response['edit']:
+                if result == "Success":
+                    if "nochange" in response["edit"]:
                         # null edit, page not changed
-                        pywikibot.log(
-                            f'Page {page} saved without any changes.')
+                        pywikibot.log(f"Page {page} saved without any changes.")
                         return True
 
-                    page.latest_revision_id = response['edit']['newrevid']
+                    page.latest_revision_id = response["edit"]["newrevid"]
                     # See:
                     # https://www.mediawiki.org/wiki/API:Wikimania_2006_API_discussion#Notes
                     # not safe to assume that saved text is the same as sent
                     del page.text
                     return True
 
-                if result == 'Failure':
-                    captcha = response['edit'].get('captcha')
+                if result == "Failure":
+                    captcha = response["edit"].get("captcha")
                     if captcha is not None:
                         if not pywikibot.config.solve_captcha:
-                            raise CaptchaError('captcha encountered while '
-                                               'config.solve_captcha is False')
+                            raise CaptchaError(
+                                "captcha encountered while "
+                                "config.solve_captcha is False"
+                            )
 
-                        req['captchaid'] = captcha['id']
+                        req["captchaid"] = captcha["id"]
 
-                        if captcha['type'] in ['math', 'simple']:
-                            req['captchaword'] = input(captcha['question'])
+                        if captcha["type"] in ["math", "simple"]:
+                            req["captchaword"] = input(captcha["question"])
                             continue
 
-                        if 'url' in captcha:
+                        if "url" in captcha:
                             webbrowser.open(
-                                f'{self.protocol()}://{self.hostname()}'
-                                f"{captcha['url']}"
+                                f"{self.protocol()}://{self.hostname()}{captcha['url']}"
                             )
-                            req['captchaword'] = pywikibot.input(
-                                'Please view CAPTCHA in your browser, '
-                                'then type answer here:'
+                            req["captchaword"] = pywikibot.input(
+                                "Please view CAPTCHA in your browser, "
+                                "then type answer here:"
                             )
                             continue
 
-                        pywikibot.error(f'editpage: unknown CAPTCHA response '
-                                        f'{captcha}, page not saved')
+                        pywikibot.error(
+                            f"editpage: unknown CAPTCHA response "
+                            f"{captcha}, page not saved"
+                        )
                         break
 
-                    if 'spamblacklist' in response['edit']:
+                    if "spamblacklist" in response["edit"]:
                         raise SpamblacklistError(
-                            page, response['edit']['spamblacklist']) from None
-                    code = response['edit'].get('code')
-                    info = response['edit'].get('info')
+                            page, response["edit"]["spamblacklist"]
+                        ) from None
+                    code = response["edit"].get("code")
+                    info = response["edit"].get("info")
                     if code is not None and info is not None:
-                        pywikibot.error(f'editpage: {code}\n{info}')
+                        pywikibot.error(f"editpage: {code}\n{info}")
                         break
 
-                    pywikibot.error(
-                        f'editpage: unknown failure reason {response}')
+                    pywikibot.error(f"editpage: unknown failure reason {response}")
                     break
 
-                pywikibot.error(f'editpage: Unknown result code {result!r}'
-                                ' received; page not saved')
+                pywikibot.error(
+                    f"editpage: Unknown result code {result!r} received; page not saved"
+                )
                 pywikibot.log(str(response))
                 break
 
@@ -2244,24 +2250,20 @@ class APISite(
 
     # catalog of merge history errors for use in error messages
     _mh_errors = {
-        'noapiwrite': 'API editing not enabled on {site} wiki',
-        'writeapidenied':
-            'User {user} is not authorized to edit on {site} wiki',
-        'mergehistory-fail-invalid-source': 'Source {source} is invalid '
-            '(this may be caused by an invalid page ID in the database)',
-        'mergehistory-fail-invalid-dest': 'Destination {dest} is invalid '
-            '(this may be caused by an invalid page ID in the database)',
-        'mergehistory-fail-no-change':
-            'History merge did not merge any revisions; '
-            'please recheck the page and timestamp parameters',
-        'mergehistory-fail-permission':
-            'User {user} has insufficient permissions to merge history',
-        'mergehistory-fail-timestamps-overlap':
-            'Source revisions from {source} overlap or come after '
-            'destination revisions of {dest}'
+        "noapiwrite": "API editing not enabled on {site} wiki",
+        "writeapidenied": "User {user} is not authorized to edit on {site} wiki",
+        "mergehistory-fail-invalid-source": "Source {source} is invalid "
+        "(this may be caused by an invalid page ID in the database)",
+        "mergehistory-fail-invalid-dest": "Destination {dest} is invalid "
+        "(this may be caused by an invalid page ID in the database)",
+        "mergehistory-fail-no-change": "History merge did not merge any revisions; "
+        "please recheck the page and timestamp parameters",
+        "mergehistory-fail-permission": "User {user} has insufficient permissions to merge history",
+        "mergehistory-fail-timestamps-overlap": "Source revisions from {source} overlap or come after "
+        "destination revisions of {dest}",
     }
 
-    @need_right('mergehistory')
+    @need_right("mergehistory")
     def merge_history(
         self,
         source: BasePage,
@@ -2294,94 +2296,88 @@ class APISite(
         """
         # Data for error messages
         errdata = {
-            'site': self,
-            'source': source,
-            'dest': dest,
-            'user': self.user(),
+            "site": self,
+            "source": source,
+            "dest": dest,
+            "user": self.user(),
         }
 
         # Check if pages exist before continuing
         if not source.exists():
-            raise NoPageError(source,
-                              'Cannot merge revisions from source {source} '
-                              'because it does not exist on {site}'
-                              .format_map(errdata))
+            raise NoPageError(
+                source,
+                "Cannot merge revisions from source {source} "
+                "because it does not exist on {site}".format_map(errdata),
+            )
         if not dest.exists():
-            raise NoPageError(dest,
-                              'Cannot merge revisions to destination {dest} '
-                              'because it does not exist on {site}'
-                              .format_map(errdata))
+            raise NoPageError(
+                dest,
+                "Cannot merge revisions to destination {dest} "
+                "because it does not exist on {site}".format_map(errdata),
+            )
 
         if source == dest:  # Same pages
             raise PageSaveRelatedError(
-                page=source,
-                message='Cannot merge revisions of {page} to itself'
+                page=source, message="Cannot merge revisions of {page} to itself"
             )
 
         # Send the merge API request
-        token = self.tokens['csrf']
-        req = self.simple_request(action='mergehistory', token=token)
-        req['from'] = source
-        req['to'] = dest
+        token = self.tokens["csrf"]
+        req = self.simple_request(action="mergehistory", token=token)
+        req["from"] = source
+        req["to"] = dest
         if reason:
-            req['reason'] = reason
+            req["reason"] = reason
         if timestamp:
-            req['timestamp'] = timestamp
+            req["timestamp"] = timestamp
 
         self.lock_page(source)
         self.lock_page(dest)
         try:
             result = req.submit()
-            pywikibot.debug(f'mergehistory response: {result}')
+            pywikibot.debug(f"mergehistory response: {result}")
         except APIError as err:
             if err.code in self._mh_errors:
                 on_error = self._mh_errors[err.code]
                 raise Error(on_error.format_map(errdata)) from None
 
             pywikibot.debug(
-                f"mergehistory: Unexpected error code '{err.code}' received")
+                f"mergehistory: Unexpected error code '{err.code}' received"
+            )
             raise
         finally:
             self.unlock_page(source)
             self.unlock_page(dest)
 
-        if 'mergehistory' not in result:
-            pywikibot.error(f'mergehistory: {result}')
-            raise Error('mergehistory: unexpected response')
+        if "mergehistory" not in result:
+            pywikibot.error(f"mergehistory: {result}")
+            raise Error("mergehistory: unexpected response")
 
     # catalog of move errors for use in error messages
     _mv_errors: dict[str, str | _OnErrorExc] = {
-        'noapiwrite': 'API editing not enabled on {site} wiki',
-        'writeapidenied':
-            'User {user} is not authorized to edit on {site} wiki',
-        'nosuppress':
-            'User {user} is not authorized to move pages without '
-            'creating redirects',
-        'cantmove-anon':
-            'Bot is not logged in, and anon users are not authorized to '
-            'move pages on {site} wiki',
-        'cantmove':
-            'User {user} is not authorized to move pages on {site} wiki',
-        'immobilenamespace':
-            'Pages in {oldnamespace} namespace cannot be moved on {site} '
-            'wiki',
-        'articleexists': _OnErrorExc(exception=ArticleExistsConflictError,
-                                     on_new_page=True),
+        "noapiwrite": "API editing not enabled on {site} wiki",
+        "writeapidenied": "User {user} is not authorized to edit on {site} wiki",
+        "nosuppress": "User {user} is not authorized to move pages without "
+        "creating redirects",
+        "cantmove-anon": "Bot is not logged in, and anon users are not authorized to "
+        "move pages on {site} wiki",
+        "cantmove": "User {user} is not authorized to move pages on {site} wiki",
+        "immobilenamespace": "Pages in {oldnamespace} namespace cannot be moved on {site} "
+        "wiki",
+        "articleexists": _OnErrorExc(
+            exception=ArticleExistsConflictError, on_new_page=True
+        ),
         # "protectedpage" can happen in both directions.
-        'protectedpage': _OnErrorExc(exception=LockedPageError,
-                                     on_new_page=None),
-        'protectedtitle': _OnErrorExc(exception=LockedNoPageError,
-                                      on_new_page=True),
-        'nonfilenamespace':
-            'Cannot move a file to {newnamespace} namespace on {site} '
-            'wiki',
-        'filetypemismatch':
-            '[[{newtitle}]] file extension does not match content of '
-            '[[{oldtitle}]]',
-        'missingtitle': "{oldtitle} doesn't exist",
+        "protectedpage": _OnErrorExc(exception=LockedPageError, on_new_page=None),
+        "protectedtitle": _OnErrorExc(exception=LockedNoPageError, on_new_page=True),
+        "nonfilenamespace": "Cannot move a file to {newnamespace} namespace on {site} "
+        "wiki",
+        "filetypemismatch": "[[{newtitle}]] file extension does not match content of "
+        "[[{oldtitle}]]",
+        "missingtitle": "{oldtitle} doesn't exist",
     }
 
-    @need_right('move')
+    @need_right("move")
     def movepage(
         self,
         page: BasePage,
@@ -2389,7 +2385,7 @@ class APISite(
         summary: str,
         movetalk: bool = True,
         noredirect: bool = False,
-        movesubpages: bool = True
+        movesubpages: bool = True,
     ) -> pywikibot.page.Page:
         """Move a Page to a new title.
 
@@ -2411,32 +2407,35 @@ class APISite(
         newlink = pywikibot.Link(newtitle, self)
         newpage = pywikibot.Page(newlink)
         if newlink.namespace:
-            newtitle = self.namespace(newlink.namespace) + ':' + newlink.title
+            newtitle = self.namespace(newlink.namespace) + ":" + newlink.title
         else:
             newtitle = newlink.title
         if oldtitle == newtitle:
-            raise Error(f'Cannot move page {oldtitle} to its own title.')
+            raise Error(f"Cannot move page {oldtitle} to its own title.")
         if not page.exists():
-            raise NoPageError(page,
-                              'Cannot move page {page} because it '
-                              'does not exist on {site}.')
-        token = self.tokens['csrf']
+            raise NoPageError(
+                page, "Cannot move page {page} because it does not exist on {site}."
+            )
+        token = self.tokens["csrf"]
         self.lock_page(page)
-        req = self.simple_request(action='move',
-                                  noredirect=noredirect,
-                                  reason=summary,
-                                  movetalk=movetalk,
-                                  movesubpages=movesubpages,
-                                  token=token,
-                                  to=newtitle)
-        req['from'] = oldtitle  # "from" is a python keyword
+        req = self.simple_request(
+            action="move",
+            noredirect=noredirect,
+            reason=summary,
+            movetalk=movetalk,
+            movesubpages=movesubpages,
+            token=token,
+            to=newtitle,
+        )
+        req["from"] = oldtitle  # "from" is a python keyword
         try:
             result = req.submit()
-            pywikibot.debug(f'movepage response: {result}')
+            pywikibot.debug(f"movepage response: {result}")
         except APIError as err:
-            if err.code.endswith('anon') and self.logged_in():
-                pywikibot.debug(f"movepage: received '{err.code}' even though "
-                                f'bot is logged in')
+            if err.code.endswith("anon") and self.logged_in():
+                pywikibot.debug(
+                    f"movepage: received '{err.code}' even though bot is logged in"
+                )
 
             if err.code in self._mv_errors:
                 on_error = self._mv_errors[err.code]
@@ -2449,8 +2448,7 @@ class APISite(
                         # we assume "from" is locked unless proven otherwise
                         failed_page = page
                         if newpage.exists():
-                            for prot in self.page_restrictions(
-                                    newpage).values():
+                            for prot in self.page_restrictions(newpage).values():
                                 if not self.has_group(prot[0]):
                                     failed_page = newpage
                                     break
@@ -2459,46 +2457,40 @@ class APISite(
                     raise on_error.exception(failed_page) from None
 
                 errdata = {
-                    'site': self,
-                    'oldtitle': oldtitle,
-                    'oldnamespace': self.namespace(page.namespace()),
-                    'newtitle': newtitle,
-                    'newnamespace': self.namespace(newlink.namespace),
-                    'user': self.user(),
+                    "site": self,
+                    "oldtitle": oldtitle,
+                    "oldnamespace": self.namespace(page.namespace()),
+                    "newtitle": newtitle,
+                    "newnamespace": self.namespace(newlink.namespace),
+                    "user": self.user(),
                 }
 
                 raise Error(on_error.format_map(errdata)) from None
 
-            pywikibot.debug(
-                f"movepage: Unexpected error code '{err.code}' received.")
+            pywikibot.debug(f"movepage: Unexpected error code '{err.code}' received.")
             raise
         finally:
             self.unlock_page(page)
-        if 'move' not in result:
-            pywikibot.error(f'movepage: {result}')
-            raise Error('movepage: unexpected response')
+        if "move" not in result:
+            pywikibot.error(f"movepage: {result}")
+            raise Error("movepage: unexpected response")
         # TODO: Check for talkmove-error messages
-        if 'talkmove-error-code' in result['move']:
+        if "talkmove-error-code" in result["move"]:
             pywikibot.warning(
-                'movepage: Talk page '
-                f'{page.toggleTalkPage().title(as_link=True)} not moved'
+                "movepage: Talk page "
+                f"{page.toggleTalkPage().title(as_link=True)} not moved"
             )
         return pywikibot.Page(page, newtitle)
 
     # catalog of rollback errors for use in error messages
     _rb_errors = {
-        'noapiwrite': 'API editing not enabled on {site} wiki',
-        'writeapidenied': 'User {user} not allowed to edit through the API',
-        'alreadyrolled':
-            'Page [[{title}]] already rolled back; action aborted.',
+        "noapiwrite": "API editing not enabled on {site} wiki",
+        "writeapidenied": "User {user} not allowed to edit through the API",
+        "alreadyrolled": "Page [[{title}]] already rolled back; action aborted.",
     }  # other errors shouldn't arise because we check for those errors
 
-    @need_right('rollback')
-    def rollbackpage(
-        self,
-        page: BasePage,
-        **kwargs: Any
-    ) -> None:
+    @need_right("rollback")
+    def rollbackpage(self, page: BasePage, **kwargs: Any) -> None:
         """Roll back page to version before last user's edits.
 
         .. seealso:: :api:`Rollback`
@@ -2514,65 +2506,64 @@ class APISite(
             default is page.latest_revision.user
         """
         if len(page._revisions) < 2:
-            raise Error(
-                f'Rollback of {page} aborted; load revision history first.')
+            raise Error(f"Rollback of {page} aborted; load revision history first.")
 
-        user = kwargs.pop('user', page.latest_revision.user)
-        for rev in sorted(page._revisions.values(), reverse=True,
-                          key=lambda r: r.timestamp):
+        user = kwargs.pop("user", page.latest_revision.user)
+        for rev in sorted(
+            page._revisions.values(), reverse=True, key=lambda r: r.timestamp
+        ):
             # start with most recent revision first
             if rev.user != user:
                 break
         else:
-            raise Error(f'Rollback of {page} aborted; only one user in '
-                        f'revision history.')
+            raise Error(
+                f"Rollback of {page} aborted; only one user in revision history."
+            )
 
-        parameters = merge_unique_dicts(kwargs,
-                                        action='rollback',
-                                        title=page,
-                                        token=self.tokens['rollback'],
-                                        user=user)
+        parameters = merge_unique_dicts(
+            kwargs,
+            action="rollback",
+            title=page,
+            token=self.tokens["rollback"],
+            user=user,
+        )
         self.lock_page(page)
         req = self.simple_request(**parameters)
         try:
             req.submit()
         except APIError as err:
             errdata = {
-                'site': self,
-                'title': page.title(with_section=False),
-                'user': self.user(),
+                "site": self,
+                "title": page.title(with_section=False),
+                "user": self.user(),
             }
             if err.code in self._rb_errors:
-                raise Error(
-                    self._rb_errors[err.code].format_map(errdata)
-                ) from None
-            pywikibot.debug(
-                f"rollback: Unexpected error code '{err.code}' received.")
+                raise Error(self._rb_errors[err.code].format_map(errdata)) from None
+            pywikibot.debug(f"rollback: Unexpected error code '{err.code}' received.")
             raise
         finally:
             self.unlock_page(page)
 
     # catalog of delete errors for use in error messages
     _dl_errors = {
-        'noapiwrite': 'API editing not enabled on {site} wiki',
-        'writeapidenied': 'User {user} not allowed to edit through the API',
-        'permissiondenied': 'User {user} not authorized to (un)delete '
-                            'pages on {site} wiki.',
-        'cantdelete':
-            'Could not delete [[{title}]]. Maybe it was deleted already.',
-        'cantundelete': 'Could not undelete [[{title}]]. '
-                        'Revision may not exist or was already undeleted.',
-        'nodeleteablefile': 'No such old version of file',
+        "noapiwrite": "API editing not enabled on {site} wiki",
+        "writeapidenied": "User {user} not allowed to edit through the API",
+        "permissiondenied": "User {user} not authorized to (un)delete "
+        "pages on {site} wiki.",
+        "cantdelete": "Could not delete [[{title}]]. Maybe it was deleted already.",
+        "cantundelete": "Could not undelete [[{title}]]. "
+        "Revision may not exist or was already undeleted.",
+        "nodeleteablefile": "No such old version of file",
     }  # other errors shouldn't occur because of pre-submission checks
 
-    @need_right('delete')
+    @need_right("delete")
     def delete(
         self,
         page: BasePage | int | str,
         reason: str,
         *,
         deletetalk: bool = False,
-        oldimage: str | None = None
+        oldimage: str | None = None,
     ) -> None:
         """Delete a page or a specific old version of a file from the wiki.
 
@@ -2604,55 +2595,53 @@ class APISite(
             be a FilePage.
         :raises TypeError, ValueError: page has wrong type/value.
         """
-        if oldimage and isinstance(page, pywikibot.page.BasePage) \
-           and not isinstance(page, pywikibot.FilePage):
+        if (
+            oldimage
+            and isinstance(page, pywikibot.page.BasePage)
+            and not isinstance(page, pywikibot.FilePage)
+        ):
             raise TypeError(
                 f"'page' must be a FilePage not a '{page.__class__.__name__}'"
             )
 
-        token = self.tokens['csrf']
+        token = self.tokens["csrf"]
         params = {
-            'action': 'delete',
-            'token': token,
-            'reason': reason,
-            'oldimage': oldimage,
+            "action": "delete",
+            "token": token,
+            "reason": reason,
+            "oldimage": oldimage,
         }
 
         if isinstance(page, pywikibot.page.BasePage):
-            params['title'] = page
+            params["title"] = page
             title = page.title(with_section=False)
         else:
-            params['pageid'] = int(page)
+            params["pageid"] = int(page)
             title = str(page)
 
         if deletetalk:
-            if self.mw_version < '1.38wmf24':
-                pywikibot.warning(
-                    f'deletetalk is not available on {self.mw_version}'
-                )
+            if self.mw_version < "1.38wmf24":
+                pywikibot.warning(f"deletetalk is not available on {self.mw_version}")
             else:
-                params['deletetalk'] = deletetalk
+                params["deletetalk"] = deletetalk
 
         req = self.simple_request(**params)
         self.lock_page(page)
         try:
             req.submit()
         except APIError as err:
-            if err.code == 'missingtitle':
+            if err.code == "missingtitle":
                 raise NoPageError(page) from None
 
             errdata = {
-                'site': self,
-                'title': title,
-                'user': self.user(),
+                "site": self,
+                "title": title,
+                "user": self.user(),
             }
 
             if err.code in self._dl_errors:
-                raise Error(
-                    self._dl_errors[err.code].format_map(errdata)
-                ) from None
-            pywikibot.debug(
-                f'delete: Unexpected error code {err.code!r} received.')
+                raise Error(self._dl_errors[err.code].format_map(errdata)) from None
+            pywikibot.debug(f"delete: Unexpected error code {err.code!r} received.")
             raise
         else:
             if isinstance(page, pywikibot.page.BasePage):
@@ -2660,14 +2649,14 @@ class APISite(
         finally:
             self.unlock_page(page)
 
-    @need_right('undelete')
+    @need_right("undelete")
     def undelete(
         self,
         page: BasePage,
         reason: str,
         *,
         revisions: list[str] | None = None,
-        fileids: list[int | str] | None = None
+        fileids: list[int | str] | None = None,
     ) -> None:
         """Undelete page from the wiki. Requires appropriate privilege level.
 
@@ -2686,14 +2675,14 @@ class APISite(
             If None, restores all revisions.
         :param fileids: List of fileids to restore.
         """
-        token = self.tokens['csrf']
+        token = self.tokens["csrf"]
         params = {
-            'action': 'undelete',
-            'title': page,
-            'reason': reason,
-            'token': token,
-            'timestamps': revisions,
-            'fileids': fileids,
+            "action": "undelete",
+            "title": page,
+            "reason": reason,
+            "token": token,
+            "timestamps": revisions,
+            "fileids": fileids,
         }
 
         req = self.simple_request(**params)
@@ -2702,29 +2691,24 @@ class APISite(
             req.submit()
         except APIError as err:
             errdata = {
-                'site': self,
-                'title': page.title(with_section=False),
-                'user': self.user(),
+                "site": self,
+                "title": page.title(with_section=False),
+                "user": self.user(),
             }
             if err.code in self._dl_errors:
-                raise Error(
-                    self._dl_errors[err.code].format_map(errdata)
-                ) from None
-            pywikibot.debug(
-                f'undelete: Unexpected error code {err.code!r} received.')
+                raise Error(self._dl_errors[err.code].format_map(errdata)) from None
+            pywikibot.debug(f"undelete: Unexpected error code {err.code!r} received.")
             raise
         finally:
             self.unlock_page(page)
 
     _protect_errors = {
-        'noapiwrite': 'API editing not enabled on {site} wiki',
-        'writeapidenied': 'User {user} not allowed to edit through the API',
-        'permissiondenied':
-            'User {user} not authorized to protect pages on {site} wiki.',
-        'cantedit':
-            "User {user} can't protect this page because user {user} "
-            "can't edit it.",
-        'protect-invalidlevel': 'Invalid protection level'
+        "noapiwrite": "API editing not enabled on {site} wiki",
+        "writeapidenied": "User {user} not allowed to edit through the API",
+        "permissiondenied": "User {user} not authorized to protect pages on {site} wiki.",
+        "cantedit": "User {user} can't protect this page because user {user} "
+        "can't edit it.",
+        "protect-invalidlevel": "Invalid protection level",
     }
 
     def protection_types(self) -> set[str]:
@@ -2740,7 +2724,7 @@ class APISite(
 
         :return: protection types available
         """
-        return set(self.siteinfo.get('restrictions')['types'])
+        return set(self.siteinfo.get("restrictions")["types"])
 
     def protection_levels(self) -> set[str]:
         """Return the protection levels available on this site.
@@ -2755,16 +2739,16 @@ class APISite(
 
         :return: protection types available
         """
-        return set(self.siteinfo.get('restrictions')['levels'])
+        return set(self.siteinfo.get("restrictions")["levels"])
 
-    @need_right('protect')
+    @need_right("protect")
     def protect(
         self,
         page: BasePage,
         protections: dict[str, str | None],
         reason: str,
         expiry: datetime.datetime | str | None = None,
-        **kwargs: Any
+        **kwargs: Any,
     ) -> None:
         """(Un)protect a wiki page. Requires *protect* right.
 
@@ -2785,15 +2769,17 @@ class APISite(
             ``'indefinite'``, ``'never'``, or ``''`` is given, there is
             no expiry.
         """
-        token = self.tokens['csrf']
+        token = self.tokens["csrf"]
         self.lock_page(page)
 
-        protections_list = [ptype + '=' + level
-                            for ptype, level in protections.items()
-                            if level is not None]
+        protections_list = [
+            ptype + "=" + level
+            for ptype, level in protections.items()
+            if level is not None
+        ]
         parameters = merge_unique_dicts(
             kwargs,
-            action='protect',
+            action="protect",
             title=page,
             token=token,
             protections=protections_list,
@@ -2806,20 +2792,19 @@ class APISite(
             result = req.submit()
         except APIError as err:
             errdata = {
-                'site': self,
-                'user': self.user(),
+                "site": self,
+                "user": self.user(),
             }
             if err.code in self._protect_errors:
                 raise Error(
                     self._protect_errors[err.code].format_map(errdata)
                 ) from None
-            pywikibot.debug(
-                f"protect: Unexpected error code '{err.code}' received.")
+            pywikibot.debug(f"protect: Unexpected error code '{err.code}' received.")
             raise
         else:
             protection = {}
-            for d in result['protect']['protections']:
-                expiry = d.pop('expiry')
+            for d in result["protect"]["protections"]:
+                expiry = d.pop("expiry")
                 ptype, level = d.popitem()
                 if level:
                     protection[ptype] = (level, expiry)
@@ -2827,7 +2812,7 @@ class APISite(
         finally:
             self.unlock_page(page)
 
-    @need_right('block')
+    @need_right("block")
     def blockuser(
         self,
         user: pywikibot.page.User,
@@ -2838,7 +2823,7 @@ class APISite(
         autoblock: bool = True,
         noemail: bool = False,
         reblock: bool = False,
-        allowusertalk: bool = False
+        allowusertalk: bool = False,
     ) -> dict[str, Any]:
         """Block a user for certain amount of time and for a certain reason.
 
@@ -2869,21 +2854,27 @@ class APISite(
             blocked.
         :return: The data retrieved from the API request.
         """
-        token = self.tokens['csrf']
+        token = self.tokens["csrf"]
         if expiry is False:
-            expiry = 'never'
-        req = self.simple_request(action='block', user=user.username,
-                                  expiry=expiry, reason=reason, token=token,
-                                  anononly=anononly, nocreate=nocreate,
-                                  autoblock=autoblock, noemail=noemail,
-                                  reblock=reblock, allowusertalk=allowusertalk)
+            expiry = "never"
+        req = self.simple_request(
+            action="block",
+            user=user.username,
+            expiry=expiry,
+            reason=reason,
+            token=token,
+            anononly=anononly,
+            nocreate=nocreate,
+            autoblock=autoblock,
+            noemail=noemail,
+            reblock=reblock,
+            allowusertalk=allowusertalk,
+        )
         return req.submit()
 
-    @need_right('unblock')
+    @need_right("unblock")
     def unblockuser(
-        self,
-        user: pywikibot.page.User,
-        reason: str | None = None
+        self, user: pywikibot.page.User, reason: str | None = None
     ) -> dict[str, Any]:
         """Remove the block for the user.
 
@@ -2892,17 +2883,17 @@ class APISite(
         :param user: The username/IP without a namespace.
         :param reason: Reason for the unblock.
         """
-        req = self.simple_request(action='unblock',
-                                  user=user.username,
-                                  token=self.tokens['csrf'],
-                                  reason=reason)
+        req = self.simple_request(
+            action="unblock",
+            user=user.username,
+            token=self.tokens["csrf"],
+            reason=reason,
+        )
         return req.submit()
 
-    @need_right('editmywatchlist')
+    @need_right("editmywatchlist")
     def watch(
-        self,
-        pages: BasePage | str | list[BasePage | str],
-        unwatch: bool = False
+        self, pages: BasePage | str | list[BasePage | str], unwatch: bool = False
     ) -> bool:
         """Add or remove pages from watchlist.
 
@@ -2915,15 +2906,15 @@ class APISite(
         :raises KeyError: 'watch' isn't in API response
         """
         parameters = {
-            'action': 'watch',
-            'titles': pages,
-            'token': self.tokens['watch'],
-            'unwatch': unwatch,
+            "action": "watch",
+            "titles": pages,
+            "token": self.tokens["watch"],
+            "unwatch": unwatch,
         }
         req = self.simple_request(**parameters)
         results = req.submit()
-        unwatch_s = 'unwatched' if unwatch else 'watched'
-        return all(unwatch_s in r for r in results['watch'])
+        unwatch_s = "unwatched" if unwatch else "watched"
+        return all(unwatch_s in r for r in results["watch"])
 
     def purgepages(
         self,
@@ -2931,7 +2922,7 @@ class APISite(
         forcelinkupdate: bool = False,
         forcerecursivelinkupdate: bool = False,
         converttitles: bool = False,
-        redirects: bool = False
+        redirects: bool = False,
     ) -> bool:
         """Purge the server's cache for one or multiple pages.
 
@@ -2945,29 +2936,28 @@ class APISite(
             links tables for any page that uses this page as a template.
         :return: True if API returned expected response; False otherwise
         """
-        req = self.simple_request(action='purge', titles=list(set(pages)))
+        req = self.simple_request(action="purge", titles=list(set(pages)))
         if converttitles:
-            req['converttitles'] = True
+            req["converttitles"] = True
         if redirects:
-            req['redirects'] = True
+            req["redirects"] = True
         if forcelinkupdate:
-            req['forcelinkupdate'] = True
+            req["forcelinkupdate"] = True
         if forcerecursivelinkupdate:
-            req['forcerecursivelinkupdate'] = True
+            req["forcerecursivelinkupdate"] = True
         result = req.submit()
         try:
-            result = result['purge']
+            result = result["purge"]
         except KeyError:
-            pywikibot.error(
-                f'purgepages: Unexpected API response:\n{result}')
+            pywikibot.error(f"purgepages: Unexpected API response:\n{result}")
             return False
-        if not all('purged' in page for page in result):
+        if not all("purged" in page for page in result):
             return False
         if forcelinkupdate or forcerecursivelinkupdate:
-            return all('linkupdate' in page for page in result)
+            return all("linkupdate" in page for page in result)
         return True
 
-    @need_right('edit')
+    @need_right("edit")
     def is_uploaddisabled(self) -> bool:
         """Return True if upload is disabled on site.
 
@@ -2980,28 +2970,23 @@ class APISite(
         >>> site.is_uploaddisabled()
         True
         """
-        return not self.siteinfo.get('general')['uploadsenabled']
+        return not self.siteinfo.get("general")["uploadsenabled"]
 
     def stash_info(
-        self,
-        file_key: str,
-        props: list[str] | None = None
+        self, file_key: str, props: list[str] | None = None
     ) -> dict[str, Any]:
         """Get the stash info for a given file key.
 
         .. seealso:: :api:`Stashimageinfo`
         """
         props = props or None
-        req = self.simple_request(action='query', prop='stashimageinfo',
-                                  siifilekey=file_key, siiprop=props)
-        return req.submit()['query']['stashimageinfo'][0]
+        req = self.simple_request(
+            action="query", prop="stashimageinfo", siifilekey=file_key, siiprop=props
+        )
+        return req.submit()["query"]["stashimageinfo"][0]
 
-    @need_right('upload')
-    def upload(
-        self,
-        filepage: pywikibot.page.FilePage,
-        **kwargs: Any
-    ) -> bool:
+    @need_right("upload")
+    def upload(self, filepage: pywikibot.page.FilePage, **kwargs: Any) -> bool:
         """Upload a file to the wiki.
 
         .. seealso:: :api:`Upload`
@@ -3022,8 +3007,7 @@ class APISite(
             otherwise.
         """
         if self.is_uploaddisabled():
-            pywikibot.error(
-                f'Upload error: Local file uploads are disabled on {self}.')
+            pywikibot.error(f"Upload error: Local file uploads are disabled on {self}.")
             return False
 
         return Uploader(self, filepage, **kwargs).upload()
@@ -3035,17 +3019,12 @@ class APISite(
 
         :param force: force to retrieve userinfo ignoring cache
         """
-        if force or not hasattr(self, '_property_names'):
-            ppngen = self._generator(api.ListGenerator, 'pagepropnames')
-            self._property_names = [pn['propname'] for pn in ppngen]
+        if force or not hasattr(self, "_property_names"):
+            ppngen = self._generator(api.ListGenerator, "pagepropnames")
+            self._property_names = [pn["propname"] for pn in ppngen]
         return self._property_names
 
-    def compare(
-        self,
-        old: _CompType,
-        diff: _CompType,
-        difftype: str = 'table'
-    ) -> str:
+    def compare(self, old: _CompType, diff: _CompType, difftype: str = "table") -> str:
         """Corresponding method to the 'action=compare' API action.
 
         .. hint:: Use :func:`diff.html_comparator` function to parse
@@ -3057,31 +3036,34 @@ class APISite(
         :param difftype: type of diff. One of 'table' or 'inline'.
         :return: Returns an HTML string of a diff between two revisions.
         """
+
         # check old and diff types
         def get_param(item: object) -> tuple[str, str | int] | None:
             param = None
             if isinstance(item, str):
-                param = 'title', item
+                param = "title", item
             elif isinstance(item, pywikibot.Page):
-                param = 'title', item.title()
+                param = "title", item.title()
             elif isinstance(item, int):
-                param = 'rev', item
+                param = "rev", item
             elif isinstance(item, pywikibot.page.Revision):
-                param = 'rev', item.revid
+                param = "rev", item.revid
             return param
 
         old_t = get_param(old)
         if not old_t:
-            raise TypeError('old parameter is of invalid type')
+            raise TypeError("old parameter is of invalid type")
         diff_t = get_param(diff)
         if not diff_t:
-            raise TypeError('diff parameter is of invalid type')
+            raise TypeError("diff parameter is of invalid type")
 
-        params = {'action': 'compare',
-                  f'from{old_t[0]}': old_t[1],
-                  f'to{diff_t[0]}': diff_t[1],
-                  'difftype': difftype}
+        params = {
+            "action": "compare",
+            f"from{old_t[0]}": old_t[1],
+            f"to{diff_t[0]}": diff_t[1],
+            "difftype": difftype,
+        }
 
         req = self.simple_request(**params)
         data = req.submit()
-        return data['compare']['*']
+        return data["compare"]["*"]

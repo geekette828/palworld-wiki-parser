@@ -51,6 +51,7 @@ Delete everything in the category "To delete" without prompting:
 
     python pwb.py delete -cat:"To delete" -always
 """
+
 #
 # (C) Pywikibot team, 2013-2024
 #
@@ -71,23 +72,22 @@ from pywikibot.tools.itertools import islice_with_ellipsis
 
 # This is required for the text that is shown when you run this script
 # with the parameter -help.
-docuReplacements = {'&params;': pagegenerators.parameterHelp}  # noqa: N816
+docuReplacements = {"&params;": pagegenerators.parameterHelp}  # noqa: N816
 
 RefTable = DefaultDict[Namespace, Page]
 
 
 class PageWithRefs(Page):
-
     """A subclass of Page with convenience methods for reference checking.
 
     Supports the same interface as Page, with some added methods.
     """
 
-    def __init__(self, source, title: str = '', ns=0) -> None:
+    def __init__(self, source, title: str = "", ns=0) -> None:
         """Initializer."""
         super().__init__(source, title, ns)
         _cache_attrs = list(super()._cache_attrs)
-        _cache_attrs = tuple(_cache_attrs + ['_ref_table'])
+        _cache_attrs = tuple(_cache_attrs + ["_ref_table"])
 
     def get_ref_table(self, *args, **kwargs) -> RefTable:
         """Build mapping table with pages which links the current page."""
@@ -104,7 +104,7 @@ class PageWithRefs(Page):
         getReferences(), whereas self.get_ref_table() is able to accept
         parameters.
         """
-        if not hasattr(self, '_ref_table'):
+        if not hasattr(self, "_ref_table"):
             self._ref_table = self.get_ref_table()
         return self._ref_table
 
@@ -124,13 +124,12 @@ class PageWithRefs(Page):
 
 
 class DeletionRobot(CurrentPageBot):
-
     """This robot allows deletion of pages en masse."""
 
     update_options = {
-        'undelete': False,
-        'isorphan': 0,
-        'orphansonly': [],
+        "undelete": False,
+        "isorphan": 0,
+        "orphansonly": [],
     }
 
     def __init__(self, summary: str, **kwargs) -> None:
@@ -157,32 +156,34 @@ class DeletionRobot(CurrentPageBot):
         total = sum(len(v) for v in refs.values())
         if total > 1:
             pywikibot.warning(
-                f'There are {total} pages that link to {self.current_page}.')
+                f"There are {total} pages that link to {self.current_page}."
+            )
         else:
-            pywikibot.warning(
-                f'There is a page that links to {self.current_page}.')
+            pywikibot.warning(f"There is a page that links to {self.current_page}.")
 
         show_n_pages = self.opt.isorphan
         width = len(max((ns.canonical_prefix() for ns in refs), key=len))
         for ns in sorted(refs):
             n_pages_in_ns = len(refs[ns])
-            plural = '' if n_pages_in_ns == 1 else 's'
-            ns_name = ns.canonical_prefix() if ns != ns.MAIN else 'Main:'
-            ns_id = f'[{ns.id}]'
+            plural = "" if n_pages_in_ns == 1 else "s"
+            ns_name = ns.canonical_prefix() if ns != ns.MAIN else "Main:"
+            ns_id = f"[{ns.id}]"
             pywikibot.info(
-                '    {0!s:<{width}} {1:>6} {2:>10} page{pl}'.format(
-                    ns_name, ns_id, n_pages_in_ns, width=width, pl=plural))
+                "    {0!s:<{width}} {1:>6} {2:>10} page{pl}".format(
+                    ns_name, ns_id, n_pages_in_ns, width=width, pl=plural
+                )
+            )
             if show_n_pages:  # do not show marker if 0 pages are requested.
                 for page in islice_with_ellipsis(refs[ns], show_n_pages):
-                    pywikibot.info(f'      {page.title()!s}')
+                    pywikibot.info(f"      {page.title()!s}")
 
     def skip_page(self, page) -> bool:
         """Skip the page under some conditions."""
         if self.opt.undelete and page.exists():
-            pywikibot.info(f'Skipping: {page} already exists.')
+            pywikibot.info(f"Skipping: {page} already exists.")
             return True
         if not self.opt.undelete and not page.exists():
-            pywikibot.info(f'Skipping: {page} does not exist.')
+            pywikibot.info(f"Skipping: {page} does not exist.")
             return True
         return super().skip_page(page)
 
@@ -190,35 +191,34 @@ class DeletionRobot(CurrentPageBot):
         """Process one page from the generator."""
         if self.opt.undelete:
             self.current_page.undelete(self.summary)
-            self.counter['undelete'] += 1
+            self.counter["undelete"] += 1
         else:
-            if (self.opt.isorphan is not False
-                    and not self.opt.always):
+            if self.opt.isorphan is not False and not self.opt.always:
                 self.display_references()
 
             if self.opt.orphansonly:
                 namespaces = self.opt.orphansonly
-                ns_with_ref = self.current_page.namespaces_with_ref_to_page(
-                    namespaces)
+                ns_with_ref = self.current_page.namespaces_with_ref_to_page(namespaces)
                 ns_with_ref = sorted(ns_with_ref)
                 if ns_with_ref:
-                    ns_names = ', '.join(str(ns.id) for ns in ns_with_ref)
-                    pywikibot.info(f'Skipping: {self.current_page} is not '
-                                   f'orphan in ns: {ns_names}.')
+                    ns_names = ", ".join(str(ns.id) for ns in ns_with_ref)
+                    pywikibot.info(
+                        f"Skipping: {self.current_page} is not "
+                        f"orphan in ns: {ns_names}."
+                    )
                     return  # Not an orphan, do not delete.
 
             if self.current_page.site.user() is None:
                 self.current_page.site.login()
-            res = self.current_page.delete(self.summary,
-                                           not self.opt.always,
-                                           self.opt.always,
-                                           automatic_quit=True)
+            res = self.current_page.delete(
+                self.summary, not self.opt.always, self.opt.always, automatic_quit=True
+            )
             if res > 0:
-                self.counter['delete'] += 1
+                self.counter["delete"] += 1
             elif res < 0:
-                self.counter['marked-for-deletion'] += 1
+                self.counter["marked-for-deletion"] += 1
             else:
-                self.counter['no-action'] += 1
+                self.counter["no-action"] += 1
 
 
 def main(*args: str) -> None:
@@ -228,7 +228,7 @@ def main(*args: str) -> None:
 
     :param args: command line arguments
     """
-    page_name = ''
+    page_name = ""
     summary = None
     options = {}
     pg_args = []
@@ -239,54 +239,56 @@ def main(*args: str) -> None:
     mysite = pywikibot.Site()
 
     for arg in local_args:
-        opt, _, value = arg.partition(':')
-        if opt in ('-always', '-undelete'):
+        opt, _, value = arg.partition(":")
+        if opt in ("-always", "-undelete"):
             options[opt[1:]] = True
-        elif opt == '-summary':
-            summary = value or pywikibot.input(
-                'Enter a reason for the deletion:')
-        elif opt == '-isorphan':
+        elif opt == "-summary":
+            summary = value or pywikibot.input("Enter a reason for the deletion:")
+        elif opt == "-isorphan":
             value = int(value or 0)
             options[opt[1:]] = value if value >= 0 else False
-        elif opt == '-orphansonly':
+        elif opt == "-orphansonly":
             if value:
-                namespaces = mysite.namespaces.resolve(value.split(','))
+                namespaces = mysite.namespaces.resolve(value.split(","))
             else:
                 namespaces = mysite.namespaces
             options[opt[1:]] = namespaces
         else:
             pg_args.append(arg)
 
-    un = 'un' if 'undelete' in options else ''
+    un = "un" if "undelete" in options else ""
     for arg in pg_args:
-        *_, page_name = arg.partition(':')
+        *_, page_name = arg.partition(":")
         if gen_factory.handle_arg(arg) and not summary:
-            if arg.startswith('-file'):
-                summary = i18n.twtranslate(mysite, un + 'delete-from-file')
+            if arg.startswith("-file"):
+                summary = i18n.twtranslate(mysite, un + "delete-from-file")
             elif page_name:
-                if arg.startswith(('-cat', '-subcats')):
-                    summary = i18n.twtranslate(mysite, 'delete-from-category',
-                                               {'page': page_name})
-                elif arg.startswith('-links'):
-                    summary = i18n.twtranslate(mysite,
-                                               un + 'delete-linked-pages',
-                                               {'page': page_name})
-                elif arg.startswith('-ref'):
+                if arg.startswith(("-cat", "-subcats")):
                     summary = i18n.twtranslate(
-                        mysite, 'delete-referring-pages', {'page': page_name})
-                elif arg.startswith('-imageused'):
-                    summary = i18n.twtranslate(mysite, un + 'delete-images',
-                                               {'page': page_name})
+                        mysite, "delete-from-category", {"page": page_name}
+                    )
+                elif arg.startswith("-links"):
+                    summary = i18n.twtranslate(
+                        mysite, un + "delete-linked-pages", {"page": page_name}
+                    )
+                elif arg.startswith("-ref"):
+                    summary = i18n.twtranslate(
+                        mysite, "delete-referring-pages", {"page": page_name}
+                    )
+                elif arg.startswith("-imageused"):
+                    summary = i18n.twtranslate(
+                        mysite, un + "delete-images", {"page": page_name}
+                    )
 
     # We are just deleting pages, so we have no need of using a preloading
     # page generator to actually get the text of those pages.
     generator = gen_factory.getCombinedGenerator()
     if not pywikibot.bot.suggest_help(missing_generator=not generator):
         if summary is None:
-            summary = pywikibot.input(f'Enter a reason for the {un}deletion:')
+            summary = pywikibot.input(f"Enter a reason for the {un}deletion:")
         bot = DeletionRobot(summary, generator=generator, **options)
         bot.run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

@@ -152,6 +152,7 @@ are also in 'Pneumatics' category.
 .. versionchanged:: 8.0
    :mod:`pagegenerators` are supported with "move" and "remove" action.
 """
+
 #
 # (C) Pywikibot team, 2004-2025
 #
@@ -193,33 +194,36 @@ from pywikibot.tools.itertools import intersect_generators
 
 # This is required for the text that is shown when you run this script
 # with the parameter -help.
-docuReplacements = {'&params;': pagegenerators.parameterHelp}  # noqa: N816
+docuReplacements = {"&params;": pagegenerators.parameterHelp}  # noqa: N816
 
-CFD_TEMPLATE_REGEX = re.compile(r'<!--\s*BEGIN CFD TEMPLATE\s*-->.*?'
-                                r'<!--\s*END CFD TEMPLATE\s*-->\n?',
-                                flags=re.IGNORECASE | re.MULTILINE | re.DOTALL)
+CFD_TEMPLATE_REGEX = re.compile(
+    r"<!--\s*BEGIN CFD TEMPLATE\s*-->.*?"
+    r"<!--\s*END CFD TEMPLATE\s*-->\n?",
+    flags=re.IGNORECASE | re.MULTILINE | re.DOTALL,
+)
 
 cfd_templates = {
-    'wikipedia': {
-        'cs': ['přesunout', 'přejmenovat', 'přejmenovat kategorii',
-               'přesunout kategorii', 'přejmenování kategorie'],
-        'en': ['cfd', 'cfr', 'cfru', 'cfr-speedy', 'cfm', 'cfdu'],
-        'fi': ['roskaa', 'poistettava', 'korjattava/nimi',
-               'yhdistettäväLuokka'],
-        'fr': ['renommage de catégorie demandé'],
-        'he': ['הצבעת מחיקה', 'למחוק'],
-        'nl': ['categorieweg', 'catweg', 'wegcat', 'weg2'],
+    "wikipedia": {
+        "cs": [
+            "přesunout",
+            "přejmenovat",
+            "přejmenovat kategorii",
+            "přesunout kategorii",
+            "přejmenování kategorie",
+        ],
+        "en": ["cfd", "cfr", "cfru", "cfr-speedy", "cfm", "cfdu"],
+        "fi": ["roskaa", "poistettava", "korjattava/nimi", "yhdistettäväLuokka"],
+        "fr": ["renommage de catégorie demandé"],
+        "he": ["הצבעת מחיקה", "למחוק"],
+        "nl": ["categorieweg", "catweg", "wegcat", "weg2"],
         # For testing purposes
-        'test': ['delete']
+        "test": ["delete"],
     },
-    'commons': {
-        'commons': ['cfd', 'move']
-    }
+    "commons": {"commons": ["cfd", "move"]},
 }
 
 
 class CategoryPreprocess(BaseBot):
-
     """A class to prepare a list of pages for robots."""
 
     def __init__(
@@ -227,7 +231,7 @@ class CategoryPreprocess(BaseBot):
         follow_redirects: bool = False,
         edit_redirects: bool = False,
         create: bool = False,
-        **kwargs
+        **kwargs,
     ) -> None:
         """Initializer."""
         super().__init__(**kwargs)
@@ -235,10 +239,7 @@ class CategoryPreprocess(BaseBot):
         self.edit_redirects = edit_redirects
         self.create = create
 
-    def determine_type_target(
-        self,
-        page: pywikibot.Page
-    ) -> pywikibot.Page | None:
+    def determine_type_target(self, page: pywikibot.Page) -> pywikibot.Page | None:
         """Return page to be categorized by type.
 
         :param page: Existing, missing or redirect page to be processed.
@@ -255,31 +256,32 @@ class CategoryPreprocess(BaseBot):
                     return redir_target
 
                 if self.create:
-                    redir_target.text = ''
-                    pywikibot.info(f'Redirect target {redir_target} does not '
-                                   f'exist yet; creating.')
+                    redir_target.text = ""
+                    pywikibot.info(
+                        f"Redirect target {redir_target} does not exist yet; creating."
+                    )
                     return redir_target
 
                 if self.edit_redirects:
                     return page
 
-                pywikibot.warning(f'Redirect target {redir_target} cannot be '
-                                  f'modified; skipping.')
+                pywikibot.warning(
+                    f"Redirect target {redir_target} cannot be modified; skipping."
+                )
                 return None
 
             if self.edit_redirects:
                 return page
 
-            pywikibot.warning(
-                f'Page {page} is a redirect to {redir_target}; skipping.')
+            pywikibot.warning(f"Page {page} is a redirect to {redir_target}; skipping.")
             return None
 
         if self.create:
-            page.text = ''
-            pywikibot.info(f'Page {page} does not exist yet; creating.')
+            page.text = ""
+            pywikibot.info(f"Page {page} does not exist yet; creating.")
             return page
 
-        pywikibot.warning(f'Page {page} does not exist; skipping.')
+        pywikibot.warning(f"Page {page} does not exist; skipping.")
         return None
 
     def determine_template_target(self, page) -> pywikibot.Page:
@@ -315,7 +317,7 @@ class CategoryPreprocess(BaseBot):
                     doc_page = pywikibot.Page(page.site, params[0])
                     if doc_page.exists():
                         page = doc_page
-                        includeonly = ['includeonly']
+                        includeonly = ["includeonly"]
                         break
 
         if not includeonly:
@@ -324,7 +326,7 @@ class CategoryPreprocess(BaseBot):
                 doc_page = pywikibot.Page(page.site, page.title() + doc)
                 if doc_page.exists():
                     page = doc_page
-                    includeonly = ['includeonly']
+                    includeonly = ["includeonly"]
                     break
 
         self.includeonly = includeonly
@@ -332,16 +334,13 @@ class CategoryPreprocess(BaseBot):
 
 
 class CategoryDatabase:
-
     """Temporary database saving pages and subcategories for each category.
 
     This prevents loading the category pages over and over again.
     """
 
     def __init__(
-        self,
-        rebuild: bool = False,
-        filename: str = 'category.dump.bz2'
+        self, rebuild: bool = False, filename: str = "category.dump.bz2"
     ) -> None:
         """Initializer."""
         if not os.path.isabs(filename):
@@ -353,22 +352,22 @@ class CategoryDatabase:
     @property
     def is_loaded(self) -> bool:
         """Return whether the contents have been loaded."""
-        return (hasattr(self, 'cat_content_db')
-                and hasattr(self, 'superclass_db'))
+        return hasattr(self, "cat_content_db") and hasattr(self, "superclass_db")
 
     def _load(self) -> None:
         if not self.is_loaded:
             try:
                 if config.verbose_output:
-                    pywikibot.info('Reading dump from '
-                                   + config.shortpath(self.filename))
-                with open_archive(self.filename, 'rb') as f:
+                    pywikibot.info(
+                        "Reading dump from " + config.shortpath(self.filename)
+                    )
+                with open_archive(self.filename, "rb") as f:
                     databases = pickle.load(f)
                 # keys are categories, values are 2-tuples with lists as
                 # entries.
-                self.cat_content_db = databases['cat_content_db']
+                self.cat_content_db = databases["cat_content_db"]
                 # like the above, but for supercategories
-                self.superclass_db = databases['superclass_db']
+                self.superclass_db = databases["superclass_db"]
                 del databases
             except Exception:
                 # If something goes wrong, just rebuild the database
@@ -436,37 +435,40 @@ class CategoryDatabase:
         elif not os.path.isabs(filename):
             filename = config.datafilepath(filename)
         if self.is_loaded and (self.cat_content_db or self.superclass_db):
-            pywikibot.info(
-                f'Dumping to {config.shortpath(filename)}, please wait...')
+            pywikibot.info(f"Dumping to {config.shortpath(filename)}, please wait...")
             databases = {
-                'cat_content_db': self.cat_content_db,
-                'superclass_db': self.superclass_db
+                "cat_content_db": self.cat_content_db,
+                "superclass_db": self.superclass_db,
             }
             # store dump to disk in binary format
-            with open_archive(filename, 'wb') as f, \
-                    suppress(pickle.PicklingError):
+            with open_archive(filename, "wb") as f, suppress(pickle.PicklingError):
                 pickle.dump(databases, f, protocol=config.pickle_protocol)
         else:
             with suppress(EnvironmentError):
                 os.remove(filename)
                 pywikibot.info(
-                    f'Database is empty. {config.shortpath(filename)} removed')
+                    f"Database is empty. {config.shortpath(filename)} removed"
+                )
 
 
 class CategoryAddBot(CategoryPreprocess):
-
     """A robot to mass-add a category to a list of pages."""
 
-    def __init__(self, generator, newcat=None,
-                 sort_by_last_name: bool = False,
-                 create: bool = False,
-                 comment: str = '',
-                 follow_redirects: bool = False) -> None:
+    def __init__(
+        self,
+        generator,
+        newcat=None,
+        sort_by_last_name: bool = False,
+        create: bool = False,
+        comment: str = "",
+        follow_redirects: bool = False,
+    ) -> None:
         """Initializer."""
         super().__init__()
         self.generator = generator
         self.newcat = newcat or pywikibot.input(
-            'Category to add (do not give namespace):')
+            "Category to add (do not give namespace):"
+        )
         self.sort = sort_by_last_name
         self.create = create
         self.follow_redirects = follow_redirects
@@ -488,18 +490,18 @@ class CategoryAddBot(CategoryPreprocess):
         site = pagelink.site
         # regular expression that matches a name followed by a space and
         # disambiguation brackets. Group 1 is the name without the rest.
-        brackets_regex = re.compile(r'(.*) \(.+?\)')
+        brackets_regex = re.compile(r"(.*) \(.+?\)")
         match_object = brackets_regex.match(page_name)
         if match_object:
             page_name = match_object[1]
-        split_string = page_name.rsplit(' ', 1)
+        split_string = page_name.rsplit(" ", 1)
         if len(split_string) > 1:
             # pull last part of the name to the beginning, and append the
             # rest after a comma; e.g., "John von Neumann" becomes
             # "Neumann, John von"
-            sorted_key = split_string[1] + ', ' + split_string[0]
+            sorted_key = split_string[1] + ", " + split_string[0]
             # give explicit sort key
-            return pywikibot.Page(site, catlink.title() + '|' + sorted_key)
+            return pywikibot.Page(site, catlink.title() + "|" + sorted_key)
         return pywikibot.Page(site, catlink.title())
 
     def treat(self, page) -> None:
@@ -514,59 +516,62 @@ class CategoryAddBot(CategoryPreprocess):
         # store old text, so we don't have reload it every time
         old_text = text
         cats = textlib.getCategoryLinks(
-            text, self.current_page.site, include=self.includeonly)
-        pywikibot.info('Current categories:')
+            text, self.current_page.site, include=self.includeonly
+        )
+        pywikibot.info("Current categories:")
         for cat in cats:
-            pywikibot.info('* ' + cat.title())
+            pywikibot.info("* " + cat.title())
         catpl = pywikibot.Category(self.current_page.site, self.newcat)
         if catpl in cats:
             pywikibot.info(
-                f'{self.current_page.title()} is already in {catpl.title()}.')
+                f"{self.current_page.title()} is already in {catpl.title()}."
+            )
         else:
             if self.sort:
                 catpl = self.sorted_by_last_name(catpl, self.current_page)
-            pywikibot.info(f'Adding {catpl.title(as_link=True)}')
+            pywikibot.info(f"Adding {catpl.title(as_link=True)}")
             if page.namespace() == page.site.namespaces.TEMPLATE:
-                tagname = 'noinclude'
-                if self.includeonly == ['includeonly']:
-                    tagname = 'includeonly'
-                tagnameregexp = re.compile(fr'(.*)(<\/{tagname}>)',
-                                           re.IGNORECASE | re.DOTALL)
-                categorytitle = catpl.title(
-                    as_link=True, allow_interwiki=False)
+                tagname = "noinclude"
+                if self.includeonly == ["includeonly"]:
+                    tagname = "includeonly"
+                tagnameregexp = re.compile(
+                    rf"(.*)(<\/{tagname}>)", re.IGNORECASE | re.DOTALL
+                )
+                categorytitle = catpl.title(as_link=True, allow_interwiki=False)
                 if tagnameregexp.search(text):
                     # add category into the <includeonly> tag in the
                     # template document page or the <noinclude> tag
                     # in the template page
                     text = textlib.replaceExcept(
-                        text, tagnameregexp,
-                        fr'\1{categorytitle}\n\2',
-                        ['comment', 'math', 'nowiki', 'pre',
-                         'syntaxhighlight'],
-                        site=self.current_page.site)
+                        text,
+                        tagnameregexp,
+                        rf"\1{categorytitle}\n\2",
+                        ["comment", "math", "nowiki", "pre", "syntaxhighlight"],
+                        site=self.current_page.site,
+                    )
                 else:
-                    if self.includeonly == ['includeonly']:
-                        text += '\n\n'
-                    text += f'<{tagname}>\n{categorytitle}\n</{tagname}>'
+                    if self.includeonly == ["includeonly"]:
+                        text += "\n\n"
+                    text += f"<{tagname}>\n{categorytitle}\n</{tagname}>"
             else:
                 cats.append(catpl)
                 text = textlib.replaceCategoryLinks(
-                    text, cats, site=self.current_page.site)
+                    text, cats, site=self.current_page.site
+                )
             comment = self.comment
             if not comment:
-                comment = i18n.twtranslate(self.current_page.site,
-                                           'category-adding',
-                                           {'newcat': catpl.title(
-                                               with_ns=False)})
+                comment = i18n.twtranslate(
+                    self.current_page.site,
+                    "category-adding",
+                    {"newcat": catpl.title(with_ns=False)},
+                )
             try:
-                self.userPut(self.current_page, old_text, text,
-                             summary=comment)
+                self.userPut(self.current_page, old_text, text, summary=comment)
             except PageSaveRelatedError as error:
-                pywikibot.info(f'Page {self.current_page} not saved: {error}')
+                pywikibot.info(f"Page {self.current_page} not saved: {error}")
 
 
 class CategoryMoveRobot(CategoryPreprocess):
-
     """Change or remove the category from the pages.
 
     If the new category is given changes the category from the old to the new
@@ -582,23 +587,26 @@ class CategoryMoveRobot(CategoryPreprocess):
     DELETION_COMMENT_AUTOMATIC = 0
     DELETION_COMMENT_SAME_AS_EDIT_COMMENT = 1
 
-    def __init__(self, oldcat,
-                 newcat=None,
-                 batch: bool = False,
-                 comment: str = '',
-                 inplace: bool = False,
-                 move_oldcat: bool = True,
-                 delete_oldcat: bool = True,
-                 title_regex=None,
-                 history: bool = False,
-                 pagesonly: bool = False,
-                 deletion_comment: int | str = DELETION_COMMENT_AUTOMATIC,
-                 move_comment=None,
-                 wikibase: bool = True,
-                 allow_split: bool = False,
-                 move_together: bool = False,
-                 keep_sortkey=None,
-                 generator=None) -> None:
+    def __init__(
+        self,
+        oldcat,
+        newcat=None,
+        batch: bool = False,
+        comment: str = "",
+        inplace: bool = False,
+        move_oldcat: bool = True,
+        delete_oldcat: bool = True,
+        title_regex=None,
+        history: bool = False,
+        pagesonly: bool = False,
+        deletion_comment: int | str = DELETION_COMMENT_AUTOMATIC,
+        move_comment=None,
+        wikibase: bool = True,
+        allow_split: bool = False,
+        move_together: bool = False,
+        keep_sortkey=None,
+        generator=None,
+    ) -> None:
         """Store all given parameters in the objects attributes.
 
         :param oldcat: The move source.
@@ -636,9 +644,8 @@ class CategoryMoveRobot(CategoryPreprocess):
         """
         super().__init__()
         self.site = pywikibot.Site()
-        self.can_move_cats = self.site.has_right('move-categorypages')
-        self.noredirect = delete_oldcat \
-            and self.site.has_right('suppressredirect')
+        self.can_move_cats = self.site.has_right("move-categorypages")
+        self.noredirect = delete_oldcat and self.site.has_right("suppressredirect")
         # Create attributes for the categories and their talk pages.
         self.oldcat = self._makecat(oldcat)
         self.oldtalk = self.oldcat.toggleTalkPage()
@@ -671,28 +678,30 @@ class CategoryMoveRobot(CategoryPreprocess):
                 # The bot can't move categories nor update the Wikibase repo
                 raise NoUsernameError(
                     f"The 'wikibase' option is turned on and {repo} has no "
-                    'registered username.')
+                    "registered username."
+                )
 
-        template_vars = {'oldcat': self.oldcat.title(with_ns=False)}
+        template_vars = {"oldcat": self.oldcat.title(with_ns=False)}
         if self.newcat:
-            template_vars.update({
-                'newcat': self.newcat.title(
-                    with_ns=False,
-                    as_link=True,
-                    textlink=True
-                ),
-                'title': self.newcat.title(with_ns=False)})
+            template_vars.update(
+                {
+                    "newcat": self.newcat.title(
+                        with_ns=False, as_link=True, textlink=True
+                    ),
+                    "title": self.newcat.title(with_ns=False),
+                }
+            )
         # Set edit summary for changed pages.
         if comment:
             self.comment = comment
         elif self.newcat:
-            self.comment = i18n.twtranslate(self.site,
-                                            'category-replacing',
-                                            template_vars)
+            self.comment = i18n.twtranslate(
+                self.site, "category-replacing", template_vars
+            )
         else:
-            self.comment = i18n.twtranslate(self.site,
-                                            'category-removing',
-                                            template_vars)
+            self.comment = i18n.twtranslate(
+                self.site, "category-removing", template_vars
+            )
         # Set deletion reason for category page and talkpage.
         if isinstance(deletion_comment, str):
             # Deletion comment is set to given string.
@@ -703,13 +712,14 @@ class CategoryMoveRobot(CategoryPreprocess):
         # Deletion comment is set to internationalized default.
         elif self.newcat:
             # Category is moved.
-            self.deletion_comment = i18n.twtranslate(self.site,
-                                                     'category-was-moved',
-                                                     template_vars)
+            self.deletion_comment = i18n.twtranslate(
+                self.site, "category-was-moved", template_vars
+            )
         else:
             # Category is deleted.
             self.deletion_comment = i18n.twtranslate(
-                self.site, 'category-was-disbanded')
+                self.site, "category-was-disbanded"
+            )
         self.move_comment = move_comment or self.comment
 
     def run(self) -> None:
@@ -733,9 +743,11 @@ class CategoryMoveRobot(CategoryPreprocess):
         # items (pages/subcategories) of the category could be moved into
         # a new (non existent) category.
         can_move_page = CategoryMoveRobot.check_move(
-            'category page', self.oldcat, self.newcat)
+            "category page", self.oldcat, self.newcat
+        )
         can_move_talk = CategoryMoveRobot.check_move(
-            'category talk page', self.oldtalk, self.newtalk)
+            "category talk page", self.oldtalk, self.newtalk
+        )
 
         if not self.newcat:  # delete
             move_items = True
@@ -750,17 +762,18 @@ class CategoryMoveRobot(CategoryPreprocess):
                 if can_move_page:
                     old_cat_title = self.oldcat.title()
                     old_cat_text = self.oldcat.text
-                    self.newcat = self.oldcat.move(self.newcat.title(),
-                                                   reason=self.move_comment,
-                                                   movetalk=can_move_talk,
-                                                   noredirect=self.noredirect)
+                    self.newcat = self.oldcat.move(
+                        self.newcat.title(),
+                        reason=self.move_comment,
+                        movetalk=can_move_talk,
+                        noredirect=self.noredirect,
+                    )
                     # Copy over the article text so it can be stripped of
                     # CFD templates and re-saved. This is faster than
                     # reloading the article in place.
                     self.newcat.text = old_cat_text
                     self._strip_cfd_templates()
-                    self.oldcat = pywikibot.Category(self.oldcat.site,
-                                                     old_cat_title)
+                    self.oldcat = pywikibot.Category(self.oldcat.site, old_cat_title)
             else:
                 if can_move_page:
                     self._movecat()
@@ -775,25 +788,30 @@ class CategoryMoveRobot(CategoryPreprocess):
         if move_items:
             gens = [pagegenerators.CategorizedPageGenerator(self.oldcat)]
             if not self.pagesonly:
-                gens.append(
-                    pagegenerators.SubCategoriesPageGenerator(self.oldcat))
+                gens.append(pagegenerators.SubCategoriesPageGenerator(self.oldcat))
             gen = chain(*gens)
 
             if self.generator:
-                pywikibot.info('Retrieving intersection of generators.')
+                pywikibot.info("Retrieving intersection of generators.")
                 # Allow duplicates if no subcategories are loaded to reduce
                 # memory usage. We can assume that there are no duplicates
                 # retrieved from CategorizedPageGenerator.
-                gen = intersect_generators(gen, self.generator,
-                                           allow_duplicates=self.pagesonly)
+                gen = intersect_generators(
+                    gen, self.generator, allow_duplicates=self.pagesonly
+                )
             self._change(gen)
 
         else:
-            pywikibot.log("Didn't move pages/subcategories, because the "
-                          "category page hasn't been moved.")
+            pywikibot.log(
+                "Didn't move pages/subcategories, because the "
+                "category page hasn't been moved."
+            )
 
-        if self.oldcat.isEmptyCategory() and self.delete_oldcat \
-           and (self.newcat and self.move_oldcat or not self.newcat):
+        if (
+            self.oldcat.isEmptyCategory()
+            and self.delete_oldcat
+            and (self.newcat and self.move_oldcat or not self.newcat)
+        ):
             self._delete(can_move_page, can_move_talk)
 
         self.exit()
@@ -811,13 +829,11 @@ class CategoryMoveRobot(CategoryPreprocess):
 
         """
         if moved_page and self.oldcat.exists():
-            self.oldcat.delete(self.deletion_comment, not self.batch,
-                               mark=True)
-        self.counter['delete'] += 1
+            self.oldcat.delete(self.deletion_comment, not self.batch, mark=True)
+        self.counter["delete"] += 1
         if moved_talk and self.oldtalk.exists():
-            self.oldtalk.delete(self.deletion_comment, not self.batch,
-                                mark=True)
-        self.counter['delete talk'] += 1
+            self.oldtalk.delete(self.deletion_comment, not self.batch, mark=True)
+        self.counter["delete talk"] += 1
 
     def _change(self, gen) -> None:
         """Private function to move category contents.
@@ -827,28 +843,33 @@ class CategoryMoveRobot(CategoryPreprocess):
         :param gen: Generator containing pages or categories.
         """
         for page in pagegenerators.PreloadingGenerator(gen):
-            self.counter['read'] += 1
-            count_key = 'move' if self.newcat else 'remove'
+            self.counter["read"] += 1
+            count_key = "move" if self.newcat else "remove"
 
-            if not self.title_regex or re.search(self.title_regex,
-                                                 page.title()):
-
-                page.change_category(self.oldcat, self.newcat,
-                                     summary=self.comment,
-                                     in_place=self.inplace,
-                                     sort_key=self.keep_sortkey)
+            if not self.title_regex or re.search(self.title_regex, page.title()):
+                page.change_category(
+                    self.oldcat,
+                    self.newcat,
+                    summary=self.comment,
+                    in_place=self.inplace,
+                    sort_key=self.keep_sortkey,
+                )
                 self.counter[count_key] += 1
 
                 doc_page = self.determine_template_target(page)
-                if doc_page != page and (not self.title_regex
-                                         or re.search(self.title_regex,
-                                                      doc_page.title())):
-                    doc_page.change_category(self.oldcat, self.newcat,
-                                             summary=self.comment,
-                                             in_place=self.inplace,
-                                             include=self.includeonly,
-                                             sort_key=self.keep_sortkey)
-                    self.counter[count_key + ' talk'] += 1
+                if doc_page != page and (
+                    not self.title_regex
+                    or re.search(self.title_regex, doc_page.title())
+                ):
+                    doc_page.change_category(
+                        self.oldcat,
+                        self.newcat,
+                        summary=self.comment,
+                        in_place=self.inplace,
+                        include=self.includeonly,
+                        sort_key=self.keep_sortkey,
+                    )
+                    self.counter[count_key + " talk"] += 1
 
     @staticmethod
     def check_move(name: str, old_page, new_page) -> bool:
@@ -864,15 +885,15 @@ class CategoryMoveRobot(CategoryPreprocess):
         """
         move_possible = True
         if new_page and new_page.exists():
-            pywikibot.warning(
-                f"The {name} target '{new_page.title()}' already exists.")
+            pywikibot.warning(f"The {name} target '{new_page.title()}' already exists.")
             move_possible = False
         if not old_page.exists():
             # only warn if not a talk page
-            log = (pywikibot.log if old_page.namespace() % 2 else
-                   pywikibot.warning)
-            log(f"Moving {name} '{old_page.title()}' requested, but the page"
-                " doesn't exist.")
+            log = pywikibot.log if old_page.namespace() % 2 else pywikibot.warning
+            log(
+                f"Moving {name} '{old_page.title()}' requested, but the page"
+                " doesn't exist."
+            )
             move_possible = False
         return move_possible
 
@@ -887,13 +908,13 @@ class CategoryMoveRobot(CategoryPreprocess):
         Do not use this function from outside the class.
         """
         # Some preparing
-        pywikibot.info(f'Moving text from {self.oldcat.title()} to '
-                       f'{self.newcat.title()}.')
-        comma = self.site.mediawiki_message('comma-separator')
+        pywikibot.info(
+            f"Moving text from {self.oldcat.title()} to {self.newcat.title()}."
+        )
+        comma = self.site.mediawiki_message("comma-separator")
         authors = comma.join(self.oldcat.contributors().keys())
-        template_vars = {'oldcat': self.oldcat.title(), 'authors': authors}
-        summary = i18n.twtranslate(self.site, 'category-renamed',
-                                   template_vars)
+        template_vars = {"oldcat": self.oldcat.title(), "authors": authors}
+        summary = i18n.twtranslate(self.site, "category-renamed", template_vars)
         self.newcat.text = self.oldcat.text
         self._strip_cfd_templates(summary)
 
@@ -905,17 +926,16 @@ class CategoryMoveRobot(CategoryPreprocess):
         Do not use this function from outside the class.
         """
         # Remove all substed CFD templates
-        self.newcat.text = CFD_TEMPLATE_REGEX.sub('', self.newcat.text)
+        self.newcat.text = CFD_TEMPLATE_REGEX.sub("", self.newcat.text)
         # Remove all language-specified, non substed CFD templates
         site_templates = i18n.translate(self.site, cfd_templates) or ()
         for template_name in site_templates:
-            match = re.compile(r'{{%s.*?}}' % template_name, re.IGNORECASE)
-            self.newcat.text = match.sub('', self.newcat.text)
+            match = re.compile(r"{{%s.*?}}" % template_name, re.IGNORECASE)
+            self.newcat.text = match.sub("", self.newcat.text)
         # Remove leading whitespace
         self.newcat.text = self.newcat.text.lstrip()
         if not summary:
-            summary = i18n.twtranslate(self.site,
-                                       'category-strip-cfd-templates')
+            summary = i18n.twtranslate(self.site, "category-strip-cfd-templates")
         if commit:
             self.newcat.save(summary=summary)
 
@@ -925,9 +945,11 @@ class CategoryMoveRobot(CategoryPreprocess):
         Do not use this function from outside the class.
         """
         cat_name_only = self.newcat.title(with_ns=False)
-        comment = i18n.twtranslate(self.site, 'category-was-moved',
-                                   {'newcat': cat_name_only,
-                                    'title': cat_name_only})
+        comment = i18n.twtranslate(
+            self.site,
+            "category-was-moved",
+            {"newcat": cat_name_only, "title": cat_name_only},
+        )
         self.oldtalk.move(self.newtalk.title(), comment)
 
     def _update_wikibase_item(self) -> None:
@@ -942,9 +964,11 @@ class CategoryMoveRobot(CategoryPreprocess):
                 item = None
             if item and item.exists():
                 cat_name_only = self.newcat.title(with_ns=False)
-                comment = i18n.twtranslate(self.site, 'category-was-moved',
-                                           {'newcat': cat_name_only,
-                                            'title': cat_name_only})
+                comment = i18n.twtranslate(
+                    self.site,
+                    "category-was-moved",
+                    {"newcat": cat_name_only, "title": cat_name_only},
+                )
                 item.setSitelink(self.newcat, summary=comment)
 
     def _hist(self) -> None:
@@ -954,11 +978,13 @@ class CategoryMoveRobot(CategoryPreprocess):
         the history of the old category on the new talk page.
         """
         history = self.oldcat.getVersionHistoryTable()
-        title = i18n.twtranslate(self.site, 'category-section-title',
-                                 {'oldcat': self.oldcat.title()})
-        self.newtalk.text = f'{self.newtalk.text}\n== {title} ==\n{history}'
-        comment = i18n.twtranslate(self.site, 'category-version-history',
-                                   {'oldcat': self.oldcat.title()})
+        title = i18n.twtranslate(
+            self.site, "category-section-title", {"oldcat": self.oldcat.title()}
+        )
+        self.newtalk.text = f"{self.newtalk.text}\n== {title} ==\n{history}"
+        comment = i18n.twtranslate(
+            self.site, "category-version-history", {"oldcat": self.oldcat.title()}
+        )
         self.newtalk.save(comment)
 
     def _makecat(self, var) -> pywikibot.Category:
@@ -975,18 +1001,22 @@ class CategoryMoveRobot(CategoryPreprocess):
 
 
 class CategoryListifyRobot:
-
     """Create a list containing all of the members in a category."""
 
-    def __init__(self, cat_title: str | None, list_title: str | None,
-                 edit_summary: str,
-                 append: bool = False,
-                 overwrite: bool = False,
-                 show_images: bool = False, *,
-                 talk_pages: bool = False,
-                 recurse: int | bool = False,
-                 namespaces=None,
-                 **kwargs) -> None:
+    def __init__(
+        self,
+        cat_title: str | None,
+        list_title: str | None,
+        edit_summary: str,
+        append: bool = False,
+        overwrite: bool = False,
+        show_images: bool = False,
+        *,
+        talk_pages: bool = False,
+        recurse: int | bool = False,
+        namespaces=None,
+        **kwargs,
+    ) -> None:
         """Initializer."""
         self.edit_summary = edit_summary
         self.append = append
@@ -995,59 +1025,61 @@ class CategoryListifyRobot:
         self.site = pywikibot.Site()
         if not cat_title:
             cat_title = pywikibot.input(
-                'Please enter the name of the category to listify:')
+                "Please enter the name of the category to listify:"
+            )
         self.cat = pywikibot.Category(self.site, cat_title)
         if not list_title:
-            list_title = pywikibot.input(
-                'Please enter the name of the list to create:')
+            list_title = pywikibot.input("Please enter the name of the list to create:")
         self.list = pywikibot.Page(self.site, list_title)
         self.talk_pages = talk_pages
         self.recurse = recurse
-        self.prefix = kwargs.pop('prefix', '*')
+        self.prefix = kwargs.pop("prefix", "*")
         self.namespaces = self.site.namespaces.resolve(namespaces or [])
-        self.subcats = not self.namespaces or 'Category' in self.namespaces
+        self.subcats = not self.namespaces or "Category" in self.namespaces
 
     def run(self) -> None:
         """Start bot."""
         if self.list.exists() and not (self.append or self.overwrite):
+            pywikibot.info(f"Page {self.list.title()} already exists, aborting.\n")
             pywikibot.info(
-                f'Page {self.list.title()} already exists, aborting.\n')
-            pywikibot.info(fill(
-                'Use -append option to append the list to the output page or '
-                '-overwrite option to overwrite the output page.'))
+                fill(
+                    "Use -append option to append the list to the output page or "
+                    "-overwrite option to overwrite the output page."
+                )
+            )
             return
 
-        set_of_articles = set(self.cat.articles(recurse=self.recurse,
-                                                namespaces=self.namespaces))
+        set_of_articles = set(
+            self.cat.articles(recurse=self.recurse, namespaces=self.namespaces)
+        )
         if self.subcats:
             set_of_articles |= set(self.cat.subcategories())
 
-        list_string = ''
+        list_string = ""
         for article in sorted(set_of_articles):
             textlink = not (article.is_filepage() and self.show_images)
             list_string += (
-                f'{self.prefix} '
-                f'{article.title(as_link=True, textlink=textlink)}'
+                f"{self.prefix} {article.title(as_link=True, textlink=textlink)}"
             )
             if self.talk_pages and not article.isTalkPage():
-                list_string += (
-                    f' -- [[{article.toggleTalkPage().title()}|talk]]')
-            list_string += '\n'
+                list_string += f" -- [[{article.toggleTalkPage().title()}|talk]]"
+            list_string += "\n"
 
         if self.list.text and self.append:
             # append content by default at the bottom
-            list_string = self.list.text + '\n' + list_string
-            pywikibot.info('Category list appending...')
+            list_string = self.list.text + "\n" + list_string
+            pywikibot.info("Category list appending...")
 
         if not self.edit_summary:
             self.edit_summary = i18n.twtranslate(
-                self.site, 'category-listifying',
-                {'fromcat': self.cat.title(), 'num': len(set_of_articles)})
+                self.site,
+                "category-listifying",
+                {"fromcat": self.cat.title(), "num": len(set_of_articles)},
+            )
         self.list.put(list_string, summary=self.edit_summary)
 
 
 class CategoryTidyRobot(Bot, CategoryPreprocess):
-
     """Robot to move members of a category into sub- or super-categories.
 
     Specify the category title on the command line. The robot will
@@ -1074,25 +1106,32 @@ class CategoryTidyRobot(Bot, CategoryPreprocess):
     :param comment: a custom summary for edits.
     """
 
-    def __init__(self, cat_title: str | None, cat_db, namespaces=None,
-                 comment: str | None = None) -> None:
+    def __init__(
+        self, cat_title: str | None, cat_db, namespaces=None, comment: str | None = None
+    ) -> None:
         """Initializer."""
         self.cat_title = cat_title or pywikibot.input(
-            'Which category do you want to tidy up?')
+            "Which category do you want to tidy up?"
+        )
         self.cat_db = cat_db
         self.edit_summary = comment
         if not comment:
-            self.template_vars = {'oldcat': self.cat_title}
+            self.template_vars = {"oldcat": self.cat_title}
 
         site = pywikibot.Site()
         self.cat = pywikibot.Category(site, self.cat_title)
-        super().__init__(generator=pagegenerators.PreloadingGenerator(
-            self.cat.articles(namespaces=namespaces)))
+        super().__init__(
+            generator=pagegenerators.PreloadingGenerator(
+                self.cat.articles(namespaces=namespaces)
+            )
+        )
 
-    def move_to_category(self,
-                         member: pywikibot.Page,
-                         original_cat: pywikibot.Category,
-                         current_cat: pywikibot.Category) -> None:
+    def move_to_category(
+        self,
+        member: pywikibot.Page,
+        original_cat: pywikibot.Category,
+        current_cat: pywikibot.Category,
+    ) -> None:
         """Ask whether to move it to one of the sub- or super-categories.
 
         Given a page in the original_cat category, ask the user whether
@@ -1106,8 +1145,8 @@ class CategoryTidyRobot(Bot, CategoryPreprocess):
         :param original_cat: original category to replace.
         :param current_cat: a category which is questioned.
         """
-        class CatContextOption(ContextOption):
 
+        class CatContextOption(ContextOption):
             """An option to show more and more context and categories."""
 
             @property
@@ -1115,7 +1154,7 @@ class CategoryTidyRobot(Bot, CategoryPreprocess):
                 """Create a section and categories from the text."""
                 start = max(0, self.start - self.context)
                 end = min(len(self.text), self.end + self.context)
-                text = self.text[start:end] + '...'
+                text = self.text[start:end] + "..."
 
                 # if categories weren't visible, show them additionally
                 if len(self.text) > end:
@@ -1124,19 +1163,18 @@ class CategoryTidyRobot(Bot, CategoryPreprocess):
                             text += cat.title(as_link=True)
                         else:
                             text += (
-                                '<<lightpurple>>'
-                                f'{current_cat.title(as_link=True)}'
-                                '<<default>>'
+                                "<<lightpurple>>"
+                                f"{current_cat.title(as_link=True)}"
+                                "<<default>>"
                             )
-                        text += '\n'
+                        text += "\n"
                 return text
 
         class CatIntegerOption(IntegerOption):
-
             """An option allowing a range of integers."""
 
             @staticmethod
-            def list_categories(cat_list, prefix: str = '') -> None:
+            def list_categories(cat_list, prefix: str = "") -> None:
                 """Output categories in one or two columns.
 
                 Determine whether the list contains long or short
@@ -1155,7 +1193,7 @@ class CategoryTidyRobot(Bot, CategoryPreprocess):
                     new_column = 0
 
                 # determine number format
-                index = '%2d' if count > 9 else '%d'
+                index = "%2d" if count > 9 else "%d"
 
                 lines = []
                 for i, cat in enumerate(cat_list):
@@ -1166,70 +1204,70 @@ class CategoryTidyRobot(Bot, CategoryPreprocess):
                         i2 = i + new_column
                         if i2 < count:
                             lines.append(
-                                f'[{prefix}{index % i}] '
-                                f'{cat:35}[{prefix}{index % i2}] '
-                                f'{cat_list[i2]}'
+                                f"[{prefix}{index % i}] "
+                                f"{cat:35}[{prefix}{index % i2}] "
+                                f"{cat_list[i2]}"
                             )
                         else:
-                            lines.append(f'[{prefix}{index % i}] {cat}')
+                            lines.append(f"[{prefix}{index % i}] {cat}")
                     else:
-                        lines.append(f'[{prefix}{index % i}] {cat}')
+                        lines.append(f"[{prefix}{index % i}] {cat}")
 
                 # output the result
                 for line in lines:
                     pywikibot.info(line)
 
         # show the title of the page where the link was found.
-        pywikibot.info(f'\n>>> <<lightpurple>>{member.title()}<<default>> <<<')
+        pywikibot.info(f"\n>>> <<lightpurple>>{member.title()}<<default>> <<<")
 
         # determine a reasonable amount of context.
         try:
             full_text = member.get()
         except NoPageError:
-            pywikibot.info(f'Page {member.title()} not found.')
+            pywikibot.info(f"Page {member.title()} not found.")
             return
 
         # skip initial templates, images and comments for articles.
         if member.namespace() == member.site.namespaces.MAIN:
-            excludes = ('template', 'file', 'comment')
+            excludes = ("template", "file", "comment")
             regexes = textlib.get_regexes(excludes, member.site)
             i = 0
             while i < 3:
                 i = 0
                 for reg in regexes:
                     if reg.match(full_text):
-                        full_text = reg.sub(r'', full_text, count=1).lstrip()
+                        full_text = reg.sub(r"", full_text, count=1).lstrip()
                     else:
                         i += 1
 
         # output context
-        context_option = CatContextOption('show more context', 'm', full_text,
-                                          500, 500)
+        context_option = CatContextOption("show more context", "m", full_text, 500, 500)
         context_option.output()
 
         # get super- and sub-categories
         # sort them to assign expectable numbers
-        supercatlist = sorted(self.cat_db.get_supercats(current_cat),
-                              key=methodcaller('title'))
-        subcatlist = sorted(self.cat_db.get_subcats(current_cat),
-                            key=methodcaller('title'))
+        supercatlist = sorted(
+            self.cat_db.get_supercats(current_cat), key=methodcaller("title")
+        )
+        subcatlist = sorted(
+            self.cat_db.get_subcats(current_cat), key=methodcaller("title")
+        )
 
         # show categories as possible choices with numbers
         pywikibot.info()
-        supercat_option = CatIntegerOption(0, len(supercatlist), 'u')
+        supercat_option = CatIntegerOption(0, len(supercatlist), "u")
         if not supercatlist:
-            pywikibot.info('This category has no supercategories.')
+            pywikibot.info("This category has no supercategories.")
         else:
-            pywikibot.info('Move up to category:')
-            cat_list = [cat.title(
-                with_ns=False) for cat in supercatlist]
-            supercat_option.list_categories(cat_list, 'u')
+            pywikibot.info("Move up to category:")
+            cat_list = [cat.title(with_ns=False) for cat in supercatlist]
+            supercat_option.list_categories(cat_list, "u")
 
         subcat_option = CatIntegerOption(0, len(subcatlist))
         if not subcatlist:
-            pywikibot.info('This category has no subcategories.')
+            pywikibot.info("This category has no subcategories.")
         else:
-            pywikibot.info('Move down to category:')
+            pywikibot.info("Move down to category:")
             cat_list = [cat.title(with_ns=False) for cat in subcatlist]
             subcat_option.list_categories(cat_list)
 
@@ -1238,80 +1276,83 @@ class CategoryTidyRobot(Bot, CategoryPreprocess):
         options = (
             supercat_option,
             subcat_option,
-            StandardOption('save page to category <<lightpurple>>'
-                           f'{current_cat.title(with_ns=False)}<<default>>',
-                           'c'),
-            StandardOption('remove the category from page', 'r'),
-            StandardOption('skip page', 's'),
+            StandardOption(
+                "save page to category <<lightpurple>>"
+                f"{current_cat.title(with_ns=False)}<<default>>",
+                "c",
+            ),
+            StandardOption("remove the category from page", "r"),
+            StandardOption("skip page", "s"),
             context_option,
-            StandardOption('jump to custom category', 'j')
+            StandardOption("jump to custom category", "j"),
         )
         choice = pywikibot.input_choice(
-            f'Choice for page <<lightpurple>>{member.title()}<<default>>:',
+            f"Choice for page <<lightpurple>>{member.title()}<<default>>:",
             options,
-            default='c'
+            default="c",
         )
 
-        if choice == 'c':
-            pywikibot.info(f'Saving page to {current_cat.title()}')
+        if choice == "c":
+            pywikibot.info(f"Saving page to {current_cat.title()}")
             if current_cat == original_cat:
-                pywikibot.info('No changes necessary.')
+                pywikibot.info("No changes necessary.")
             else:
                 if not self.edit_summary:
-                    self.template_vars.update({
-                        'newcat': current_cat.title(
-                            as_link=True, textlink=True)
-                    })
-                    self.edit_summary = i18n.twtranslate(self.site,
-                                                         'category-replacing',
-                                                         self.template_vars)
+                    self.template_vars.update(
+                        {"newcat": current_cat.title(as_link=True, textlink=True)}
+                    )
+                    self.edit_summary = i18n.twtranslate(
+                        self.site, "category-replacing", self.template_vars
+                    )
                 # change the category tag
-                member.change_category(original_cat, current_cat,
-                                       summary=self.edit_summary)
+                member.change_category(
+                    original_cat, current_cat, summary=self.edit_summary
+                )
                 doc_page = self.determine_template_target(member)
                 if doc_page != member:
-                    doc_page.change_category(original_cat, current_cat,
-                                             include=self.includeonly,
-                                             summary=self.edit_summary)
+                    doc_page.change_category(
+                        original_cat,
+                        current_cat,
+                        include=self.includeonly,
+                        summary=self.edit_summary,
+                    )
 
-        elif choice == 'j':
-            new_cat_title = pywikibot.input('Please enter the category '
-                                            'the page should be moved to:',
-                                            default=None)  # require an answer
-            new_cat = pywikibot.Category(pywikibot.Link('Category:'
-                                                        + new_cat_title))
+        elif choice == "j":
+            new_cat_title = pywikibot.input(
+                "Please enter the category the page should be moved to:", default=None
+            )  # require an answer
+            new_cat = pywikibot.Category(pywikibot.Link("Category:" + new_cat_title))
             # recurse into chosen category
             self.move_to_category(member, original_cat, new_cat)
 
-        elif choice == 'r':
+        elif choice == "r":
             if not self.edit_summary:
-                self.edit_summary = i18n.twtranslate(self.site,
-                                                     'category-removing',
-                                                     self.template_vars)
+                self.edit_summary = i18n.twtranslate(
+                    self.site, "category-removing", self.template_vars
+                )
             # remove the category tag
-            member.change_category(original_cat, None,
-                                   summary=self.edit_summary)
+            member.change_category(original_cat, None, summary=self.edit_summary)
             doc_page = self.determine_template_target(member)
             if doc_page != member:
-                doc_page.change_category(original_cat, None,
-                                         include=self.includeonly,
-                                         summary=self.edit_summary)
+                doc_page.change_category(
+                    original_cat,
+                    None,
+                    include=self.includeonly,
+                    summary=self.edit_summary,
+                )
 
-        elif choice != 's':
-            if choice[0] == 'u':
+        elif choice != "s":
+            if choice[0] == "u":
                 # recurse into supercategory
-                self.move_to_category(member, original_cat,
-                                      supercatlist[choice[1]])
-            elif choice[0] == '':
+                self.move_to_category(member, original_cat, supercatlist[choice[1]])
+            elif choice[0] == "":
                 # recurse into subcategory
-                self.move_to_category(member, original_cat,
-                                      subcatlist[choice[1]])
+                self.move_to_category(member, original_cat, subcatlist[choice[1]])
 
     def teardown(self) -> None:
         """Cleanups after run operation."""
-        if self.generator_completed and not self.counter['read']:
-            pywikibot.info(
-                f'There are no pages or files in category {self.cat_title}.')
+        if self.generator_completed and not self.counter["read"]:
+            pywikibot.info(f"There are no pages or files in category {self.cat_title}.")
 
     def treat(self, page) -> None:
         """Process page."""
@@ -1320,7 +1361,6 @@ class CategoryTidyRobot(Bot, CategoryPreprocess):
 
 
 class CategoryTreeRobot:
-
     """Robot to create tree overviews of the category structure.
 
     Parameters:
@@ -1333,23 +1373,18 @@ class CategoryTreeRobot:
                      the tree to stdout.
     """
 
-    def __init__(
-        self,
-        cat_title,
-        cat_db,
-        filename=None,
-        max_depth: int = 10
-    ) -> None:
+    def __init__(self, cat_title, cat_db, filename=None, max_depth: int = 10) -> None:
         """Initializer."""
-        self.cat_title = cat_title or \
-            pywikibot.input(
-                'For which category do you want to create a tree view?')
+        self.cat_title = cat_title or pywikibot.input(
+            "For which category do you want to create a tree view?"
+        )
         self.cat_db = cat_db
         if filename is None:
             filename = pywikibot.input(
-                'Please enter the name of the file '
-                'where the tree should be saved,\n'
-                'or press enter to simply show the tree:')
+                "Please enter the name of the file "
+                "where the tree should be saved,\n"
+                "or press enter to simply show the tree:"
+            )
         if filename and not os.path.isabs(filename):
             filename = config.datafilepath(filename)
         self.filename = filename
@@ -1368,37 +1403,37 @@ class CategoryTreeRobot:
             * parent - the Category of the category we're coming from.
 
         """
-        result = '#' * current_depth
+        result = "#" * current_depth
         if current_depth > 0:
-            result += ' '
+            result += " "
         result += cat.title(as_link=True, textlink=True, with_ns=False)
         result += f" ({int(cat.categoryinfo['pages'])})"
         if current_depth < self.max_depth // 2:
             # noisy dots
-            pywikibot.info('.', newline=False)
+            pywikibot.info(".", newline=False)
         # Create a list of other cats which are supercats of the current cat
-        supercat_names = [super_cat.title(as_link=True,
-                                          textlink=True,
-                                          with_ns=False)
-                          for super_cat in self.cat_db.get_supercats(cat)
-                          if super_cat != parent]
+        supercat_names = [
+            super_cat.title(as_link=True, textlink=True, with_ns=False)
+            for super_cat in self.cat_db.get_supercats(cat)
+            if super_cat != parent
+        ]
 
         if supercat_names:
             # print this list, separated with commas, using translations
             # given in 'category-also-in'
-            comma = self.site.mediawiki_message('comma-separator')
-            result += ' ' + i18n.twtranslate(self.site, 'category-also-in',
-                                             {'alsocat': comma.join(
-                                                 supercat_names)})
+            comma = self.site.mediawiki_message("comma-separator")
+            result += " " + i18n.twtranslate(
+                self.site, "category-also-in", {"alsocat": comma.join(supercat_names)}
+            )
         del supercat_names
-        result += '\n'
+        result += "\n"
         if current_depth < self.max_depth:
             for subcat in self.cat_db.get_subcats(cat):
                 # recurse into subdirectories
                 result += self.treeview(subcat, current_depth + 1, parent=cat)
         elif self.cat_db.get_subcats(cat):
             # show that there are more categories beyond the depth limit
-            result += '#' * (current_depth + 1) + ' [...]\n'
+            result += "#" * (current_depth + 1) + " [...]\n"
         return result
 
     def run(self) -> None:
@@ -1408,19 +1443,18 @@ class CategoryTreeRobot:
         console or saved it to a file.
         """
         cat = pywikibot.Category(self.site, self.cat_title)
-        pywikibot.info('Generating tree...', newline=False)
+        pywikibot.info("Generating tree...", newline=False)
         tree = self.treeview(cat)
         pywikibot.info()
         if self.filename:
-            pywikibot.info('Saving results in ' + self.filename)
-            with codecs.open(self.filename, 'a', 'utf-8') as f:
+            pywikibot.info("Saving results in " + self.filename)
+            with codecs.open(self.filename, "a", "utf-8") as f:
                 f.write(tree)
         else:
             pywikibot.stdout(tree)
 
 
 class CleanBot(Bot):
-
     """Automatically cleans up specified category.
 
     Removes redundant grandchildren from specified category by
@@ -1438,27 +1472,25 @@ class CleanBot(Bot):
     .. versionadded:: 7.0
     """
 
-    update_options = {
-        'recurse': False
-    }
+    update_options = {"recurse": False}
 
     def __init__(self, **kwargs) -> None:
         """Initializer."""
         site = pywikibot.Site()
-        cat = kwargs.pop('from', None)
+        cat = kwargs.pop("from", None)
         if not cat:
-            cat = pywikibot.input(
-                'Please enter the name of the category to clean:')
+            cat = pywikibot.input("Please enter the name of the category to clean:")
         self.cat = pywikibot.Category(site, cat)
         self.subcats = set(self.cat.subcategories())
         self.children = self.subcats | set(self.cat.articles())
         # Using sorted for reproducible data sequence
-        super().__init__(generator=pagegenerators.PreloadingGenerator(
-            sorted(self.subcats)), **kwargs)
+        super().__init__(
+            generator=pagegenerators.PreloadingGenerator(sorted(self.subcats)), **kwargs
+        )
 
     def skip_page(self, cat) -> bool:
         """Check whether the category should be processed."""
-        return cat.title().endswith('stubs')
+        return cat.title().endswith("stubs")
 
     def treat(self, child) -> None:
         """Process the category."""
@@ -1472,25 +1504,28 @@ class CleanBot(Bot):
             return
 
         if config.verbose_output:
-            pywikibot.info(
-                f'Subcategory "{child.title(with_ns=False)}" is parent for:')
+            pywikibot.info(f'Subcategory "{child.title(with_ns=False)}" is parent for:')
 
             for grandchild in overcategorized:
-                pywikibot.info(f'\t{grandchild.title()}')
+                pywikibot.info(f"\t{grandchild.title()}")
 
         for grandchild in overcategorized:
-            msg = (f'Remove "<<lightpurple>>{grandchild.title(with_ns=False)}'
-                   f'<<default>>" from "{self.cat.title(with_ns=False)}"'
-                   ' because it is already under subcategory '
-                   f'"<<green>>{child.title(with_ns=False)}<<default>>"?')
+            msg = (
+                f'Remove "<<lightpurple>>{grandchild.title(with_ns=False)}'
+                f'<<default>>" from "{self.cat.title(with_ns=False)}"'
+                " because it is already under subcategory "
+                f'"<<green>>{child.title(with_ns=False)}<<default>>"?'
+            )
 
             if not self.user_confirm(msg):
                 continue
 
-            opts = {'as_link': True, 'textlink': True}
-            summary = i18n.twtranslate(grandchild.site, 'category-clean',
-                                       {'category': self.cat.title(**opts),
-                                        'child': child.title(**opts)})
+            opts = {"as_link": True, "textlink": True}
+            summary = i18n.twtranslate(
+                grandchild.site,
+                "category-clean",
+                {"category": self.cat.title(**opts), "child": child.title(**opts)},
+            )
             grandchild.change_category(self.cat, None, summary)
 
 
@@ -1504,7 +1539,7 @@ def main(*args: str) -> None:
     options = {}
     # TODO: use options instead following variables:
     batch = False
-    summary = ''
+    summary = ""
     inplace = False
     append = False
     overwrite = False
@@ -1535,72 +1570,72 @@ def main(*args: str) -> None:
     unknown = []
     pg_options = []
     for arg in local_args:
-        if arg in ('add', 'remove', 'move', 'tidy', 'tree', 'listify',
-                   'clean'):
+        if arg in ("add", "remove", "move", "tidy", "tree", "listify", "clean"):
             action = arg
             continue
 
-        if arg[0] != '-':
+        if arg[0] != "-":
             unknown.append(arg)
             continue
 
-        option, _, value = arg[1:].partition(':')
-        if option == 'nodelete':
+        option, _, value = arg[1:].partition(":")
+        if option == "nodelete":
             delete_empty_cat = False
-        elif option == 'person':
+        elif option == "person":
             sort_by_last_name = True
-        elif option == 'rebuild':
+        elif option == "rebuild":
             rebuild = True
-        elif option in ('from', 'to'):
-            options[option] = value.replace('_', ' ')
-        elif option == 'batch':
+        elif option in ("from", "to"):
+            options[option] = value.replace("_", " ")
+        elif option == "batch":
             batch = True
-        elif option == 'inplace':
+        elif option == "inplace":
             inplace = True
-        elif option == 'nodelsum':
+        elif option == "nodelsum":
             use_deletion_summary = False
-        elif option == 'append':
+        elif option == "append":
             append = True
-        elif option == 'overwrite':
+        elif option == "overwrite":
             overwrite = True
-        elif option == 'showimages':
+        elif option == "showimages":
             showimages = True
-        elif option == 'summary':
+        elif option == "summary":
             summary = value
-        elif option == 'match':
+        elif option == "match":
             title_regex = value or pywikibot.input(
-                'Which regular expression should affected objects match?')
-        elif option == 'talkpages':
+                "Which regular expression should affected objects match?"
+            )
+        elif option == "talkpages":
             talkpages = True
-        elif option == 'recurse':
-            options[option] = True if value == '' else int(value)
-        elif option == 'pagesonly':
+        elif option == "recurse":
+            options[option] = True if value == "" else int(value)
+        elif option == "pagesonly":
             pagesonly = True
-        elif option == 'nowb':
+        elif option == "nowb":
             wikibase = False
-        elif option == 'allowsplit':
+        elif option == "allowsplit":
             allow_split = True
-        elif option == 'mvtogether':
+        elif option == "mvtogether":
             move_together = True
-        elif option == 'create':
+        elif option == "create":
             create_pages = True
-        elif option == 'redirect':
+        elif option == "redirect":
             follow_redirects = True
-        elif option == 'hist':
+        elif option == "hist":
             history = True
-        elif option == 'depth':
+        elif option == "depth":
             depth = int(value)
-        elif option == 'keepsortkey':
+        elif option == "keepsortkey":
             keep_sortkey = True
-        elif option == 'prefix':
+        elif option == "prefix":
             options[option] = value
-        elif option == 'always':
+        elif option == "always":
             options[option] = True
         else:
             pg_options.append(arg)
 
-    enabled = ['namespace'] if action in ('tidy', 'listify') else None
-    if action in ('add', 'listify', 'move', 'remove', 'tidy'):
+    enabled = ["namespace"] if action in ("tidy", "listify") else None
+    if action in ("add", "listify", "move", "remove", "tidy"):
         gen_factory = pagegenerators.GeneratorFactory(enabled_options=enabled)
         unknown += gen_factory.handle_args(pg_options)
     else:
@@ -1609,89 +1644,101 @@ def main(*args: str) -> None:
 
     cat_db = CategoryDatabase(rebuild=rebuild)
 
-    if action == 'add':
+    if action == "add":
         gen = gen_factory.getCombinedGenerator(preload=True)
         if not gen:
             # default for backwards compatibility
-            gen_factory.handle_arg('-links')
+            gen_factory.handle_arg("-links")
             gen = gen_factory.getCombinedGenerator(preload=True)
-        bot = CategoryAddBot(gen,
-                             newcat=options.get('to'),
-                             sort_by_last_name=sort_by_last_name,
-                             create=create_pages,
-                             comment=summary,
-                             follow_redirects=follow_redirects)
-    elif action == 'remove':
-        if 'from' not in options:
-            options['from'] = \
-                pywikibot.input('Please enter the name of the '
-                                'category that should be removed:')
+        bot = CategoryAddBot(
+            gen,
+            newcat=options.get("to"),
+            sort_by_last_name=sort_by_last_name,
+            create=create_pages,
+            comment=summary,
+            follow_redirects=follow_redirects,
+        )
+    elif action == "remove":
+        if "from" not in options:
+            options["from"] = pywikibot.input(
+                "Please enter the name of the category that should be removed:"
+            )
         gen = gen_factory.getCombinedGenerator()
-        bot = CategoryMoveRobot(oldcat=options.get('from'),
-                                batch=batch,
-                                comment=summary,
-                                inplace=inplace,
-                                delete_oldcat=delete_empty_cat,
-                                title_regex=title_regex,
-                                history=history,
-                                pagesonly=pagesonly,
-                                deletion_comment=use_deletion_summary,
-                                generator=gen)
-    elif action == 'move':
+        bot = CategoryMoveRobot(
+            oldcat=options.get("from"),
+            batch=batch,
+            comment=summary,
+            inplace=inplace,
+            delete_oldcat=delete_empty_cat,
+            title_regex=title_regex,
+            history=history,
+            pagesonly=pagesonly,
+            deletion_comment=use_deletion_summary,
+            generator=gen,
+        )
+    elif action == "move":
         while True:
-            if 'from' not in options:
-                options['from'] = pywikibot.input(
-                    'Please enter the old name of the category:')
-                if not options['from']:
+            if "from" not in options:
+                options["from"] = pywikibot.input(
+                    "Please enter the old name of the category:"
+                )
+                if not options["from"]:
                     return
 
-            if 'to' not in options:
-                options['to'] = pywikibot.input(
-                    'Please enter the new name of the category:')
+            if "to" not in options:
+                options["to"] = pywikibot.input(
+                    "Please enter the new name of the category:"
+                )
 
-            if options['from'] != options['to']:
+            if options["from"] != options["to"]:
                 break
 
-            pywikibot.error('-from and -to arguments are equal, please retry.')
-            del options['from']
-            del options['to']
+            pywikibot.error("-from and -to arguments are equal, please retry.")
+            del options["from"]
+            del options["to"]
 
         if use_deletion_summary:
-            deletion_comment = \
-                CategoryMoveRobot.DELETION_COMMENT_SAME_AS_EDIT_COMMENT
+            deletion_comment = CategoryMoveRobot.DELETION_COMMENT_SAME_AS_EDIT_COMMENT
         else:
             deletion_comment = CategoryMoveRobot.DELETION_COMMENT_AUTOMATIC
         gen = gen_factory.getCombinedGenerator()
-        bot = CategoryMoveRobot(oldcat=options.get('from'),
-                                newcat=options.get('to'),
-                                batch=batch,
-                                comment=summary,
-                                inplace=inplace,
-                                delete_oldcat=delete_empty_cat,
-                                title_regex=title_regex,
-                                history=history,
-                                pagesonly=pagesonly,
-                                deletion_comment=deletion_comment,
-                                wikibase=wikibase,
-                                allow_split=allow_split,
-                                move_together=move_together,
-                                keep_sortkey=keep_sortkey,
-                                generator=gen)
-    elif action == 'tidy':
-        bot = CategoryTidyRobot(options.get('from'), cat_db,
-                                gen_factory.namespaces, summary)
-    elif action == 'tree':
-        bot = CategoryTreeRobot(options.get('from'), cat_db,
-                                options.get('to'), depth)
-    elif action == 'listify':
-        bot = CategoryListifyRobot(options.get('from'),
-                                   options.get('to'), summary,
-                                   append, overwrite, showimages,
-                                   talk_pages=talkpages,
-                                   recurse=options.get('recurse', False),
-                                   namespaces=gen_factory.namespaces,
-                                   **options)
-    elif action == 'clean':
+        bot = CategoryMoveRobot(
+            oldcat=options.get("from"),
+            newcat=options.get("to"),
+            batch=batch,
+            comment=summary,
+            inplace=inplace,
+            delete_oldcat=delete_empty_cat,
+            title_regex=title_regex,
+            history=history,
+            pagesonly=pagesonly,
+            deletion_comment=deletion_comment,
+            wikibase=wikibase,
+            allow_split=allow_split,
+            move_together=move_together,
+            keep_sortkey=keep_sortkey,
+            generator=gen,
+        )
+    elif action == "tidy":
+        bot = CategoryTidyRobot(
+            options.get("from"), cat_db, gen_factory.namespaces, summary
+        )
+    elif action == "tree":
+        bot = CategoryTreeRobot(options.get("from"), cat_db, options.get("to"), depth)
+    elif action == "listify":
+        bot = CategoryListifyRobot(
+            options.get("from"),
+            options.get("to"),
+            summary,
+            append,
+            overwrite,
+            showimages,
+            talk_pages=talkpages,
+            recurse=options.get("recurse", False),
+            namespaces=gen_factory.namespaces,
+            **options,
+        )
+    elif action == "clean":
         bot = CleanBot(**options)
 
     if not suggest_help(missing_action=not action):
@@ -1699,11 +1746,11 @@ def main(*args: str) -> None:
         try:
             bot.run()
         except Error:
-            pywikibot.exception('Fatal error:')
+            pywikibot.exception("Fatal error:")
         finally:
             if cat_db:
                 cat_db.dump()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

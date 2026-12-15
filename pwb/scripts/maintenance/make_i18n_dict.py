@@ -29,6 +29,7 @@ instantiating the bot. It also calls ``bot.run()`` to create the dictionaries:
 
 >>> bot.to_json()
 """
+
 #
 # (C) Pywikibot team, 2013-2024
 #
@@ -45,14 +46,13 @@ from pywikibot import config
 
 
 class i18nBot:  # noqa: N801
-
     """I18n bot."""
 
     def __init__(self, script, *args, **kwargs):
         """Initializer."""
-        modules = script.split('.')
+        modules = script.split(".")
         self.scriptname = modules[0]
-        self.script = import_module('scripts.' + self.scriptname)
+        self.script = import_module("scripts." + self.scriptname)
         for m in modules:
             self.script = getattr(self.script, m)
         self.messages = {}
@@ -61,54 +61,54 @@ class i18nBot:  # noqa: N801
             if hasattr(self.script, msg):
                 self.messages[msg] = msg
             else:
-                print(f'message {msg} not found')
+                print(f"message {msg} not found")
         for new, old in kwargs.items():
-            self.messages[old] = new.replace('_', '-')
+            self.messages[old] = new.replace("_", "-")
         self.dict = {}
 
     def print_all(self):
         """Pretty print the dict as a file content to screen."""
         if not self.dict:
-            print('No messages found, read them first.\n'
-                  'Use "run" or "to_json" methods')
+            print('No messages found, read them first.\nUse "run" or "to_json" methods')
             return
         keys = list(self.dict.keys())
-        keys.remove('qqq')
+        keys.remove("qqq")
         keys.sort()
-        keys.insert(0, 'qqq')
-        if 'en' in keys:
-            keys.remove('en')
-            keys.insert(0, 'en')
+        keys.insert(0, "qqq")
+        if "en" in keys:
+            keys.remove("en")
+            keys.insert(0, "en")
 
-        print('msg = {')
+        print("msg = {")
         for code in keys:
             print(f"    '{code}': {{")
             for msg in sorted(self.messages.values()):
-                label = f'{self.scriptname}-{msg}'
+                label = f"{self.scriptname}-{msg}"
                 if label in self.dict[code]:
                     print(f"        '{label}': '{self.dict[code][label]}',")
-            print('    },')
-        print('};')
+            print("    },")
+        print("};")
 
     def read(self, oldmsg, newmsg=None):
         """Read a single message from source script."""
         msg = getattr(self.script, oldmsg)
         keys = list(msg.keys())
-        keys.append('qqq')
+        keys.append("qqq")
         if newmsg is None:
             newmsg = oldmsg
         for code in keys:
-            label = f'{self.scriptname}-{newmsg}'
-            if code == 'qqq':
+            label = f"{self.scriptname}-{newmsg}"
+            if code == "qqq":
                 if code not in self.dict:
                     self.dict[code] = {}
-                self.dict[code][label] = (f'Edit summary for message {newmsg} '
-                                          f'of {self.scriptname} report')
-            elif code != 'commons':
+                self.dict[code][label] = (
+                    f"Edit summary for message {newmsg} of {self.scriptname} report"
+                )
+            elif code != "commons":
                 if code not in self.dict:
                     self.dict[code] = {}
                 self.dict[code][label] = msg[code]
-        if 'en' not in keys:
+        if "en" not in keys:
             print('WARNING: "en" key missing for message ' + newmsg)
 
     def run(self, quiet=False):
@@ -132,25 +132,29 @@ class i18nBot:  # noqa: N801
 
         if not self.dict:
             self.run(quiet)
-        json_dir = os.path.join(
-            config.base_dir, 'scripts/i18n', self.scriptname)
+        json_dir = os.path.join(config.base_dir, "scripts/i18n", self.scriptname)
         if not os.path.exists(json_dir):
             os.makedirs(json_dir)
         for lang in self.dict:
-            file_name = os.path.join(json_dir, f'{lang}.json')
+            file_name = os.path.join(json_dir, f"{lang}.json")
             if os.path.isfile(file_name):
-                with codecs.open(file_name, 'r', 'utf-8') as json_file:
+                with codecs.open(file_name, "r", "utf-8") as json_file:
                     new_dict = json.load(json_file)
             else:
                 new_dict = {}
-            new_dict['@metadata'] = new_dict.get('@metadata', {'authors': []})
-            with codecs.open(file_name, 'w', 'utf-8') as json_file:
+            new_dict["@metadata"] = new_dict.get("@metadata", {"authors": []})
+            with codecs.open(file_name, "w", "utf-8") as json_file:
                 new_dict.update(self.dict[lang])
-                s = json.dumps(new_dict, ensure_ascii=False, sort_keys=True,
-                               indent=indent, separators=(',', ': '))
-                s = s.replace(' ' * indent, '\t')
+                s = json.dumps(
+                    new_dict,
+                    ensure_ascii=False,
+                    sort_keys=True,
+                    indent=indent,
+                    separators=(",", ": "),
+                )
+                s = s.replace(" " * indent, "\t")
                 json_file.write(s)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     print(__doc__)

@@ -1,4 +1,5 @@
 """Objects representing site info data contents."""
+
 #
 # (C) Pywikibot team, 2008-2024
 #
@@ -19,7 +20,6 @@ from pywikibot.tools.collections import EMPTY_DEFAULT
 
 
 class Siteinfo(Container):
-
     """A 'dictionary' like container for siteinfo.
 
     This class queries the server to get the requested siteinfo property.
@@ -29,30 +29,32 @@ class Siteinfo(Container):
     All values of the siteinfo property 'general' are directly available.
     """
 
-    WARNING_REGEX = re.compile(r'Unrecognized values? for parameter '
-                               r'["\']siprop["\']: (.+?)\.?')
+    WARNING_REGEX = re.compile(
+        r"Unrecognized values? for parameter "
+        r'["\']siprop["\']: (.+?)\.?'
+    )
 
     # Until we get formatversion=2, we have to convert empty-string properties
     # into booleans so they are easier to use.
     BOOLEAN_PROPS = {
-        'general': [
-            'imagewhitelistenabled',
-            'langconversion',
-            'titleconversion',
-            'rtl',
-            'readonly',
-            'writeapi',
-            'variantarticlepath',
-            'misermode',
-            'uploadsenabled',
+        "general": [
+            "imagewhitelistenabled",
+            "langconversion",
+            "titleconversion",
+            "rtl",
+            "readonly",
+            "writeapi",
+            "variantarticlepath",
+            "misermode",
+            "uploadsenabled",
         ],
-        'namespaces': [  # for each namespace
-            'subpages',
-            'content',
-            'nonincludable',
+        "namespaces": [  # for each namespace
+            "subpages",
+            "content",
+            "nonincludable",
         ],
-        'magicwords': [  # for each magicword
-            'case-sensitive',
+        "magicwords": [  # for each magicword
+            "case-sensitive",
         ],
     }
 
@@ -78,7 +80,7 @@ class Siteinfo(Container):
         if prop in Siteinfo.BOOLEAN_PROPS:
             # siprop=namespaces and
             # magicwords has properties per item in result
-            if prop in ('namespaces', 'magicwords'):
+            if prop in ("namespaces", "magicwords"):
                 for index, value in enumerate(data):
                     # namespaces uses a dict, while magicwords uses a list
                     key = index if isinstance(data, list) else value
@@ -106,26 +108,29 @@ class Siteinfo(Container):
             the dictionary is a tuple of the value and a boolean to save if it
             is the default value.
         """
+
         def warn_handler(mod, message) -> bool:
             """Return True if the warning is handled."""
             matched = Siteinfo.WARNING_REGEX.fullmatch(message)
-            if mod == 'siteinfo' and matched:
+            if mod == "siteinfo" and matched:
                 invalid_properties.extend(
-                    prop.strip() for prop in matched[1].split(','))
+                    prop.strip() for prop in matched[1].split(",")
+                )
                 return True
             return False
 
         props = [prop] if isinstance(prop, str) else prop
         if not props:
-            raise ValueError('At least one property name must be provided.')
+            raise ValueError("At least one property name must be provided.")
 
         invalid_properties: list[str] = []
         request = self._site._request(
-            expiry=pywikibot.config.API_config_expiry
-            if expiry is False else expiry,
+            expiry=pywikibot.config.API_config_expiry if expiry is False else expiry,
             parameters={
-                'action': 'query', 'meta': 'siteinfo', 'siprop': props,
-            }
+                "action": "query",
+                "meta": "siteinfo",
+                "siprop": props,
+            },
         )
 
         # warnings are handled later
@@ -133,14 +138,15 @@ class Siteinfo(Container):
         try:
             data = request.submit()
         except APIError as e:
-            if e.code == 'siunknown_siprop':
+            if e.code == "siunknown_siprop":
                 if len(props) == 1:
                     pywikibot.log(f"Unable to get siprop '{props[0]}'")
                     return {props[0]: (EMPTY_DEFAULT, False)}
 
-                pywikibot.log('Unable to get siteinfo, because at least '
-                              "one property is unknown: '{}'"
-                              .format("', '".join(props)))
+                pywikibot.log(
+                    "Unable to get siteinfo, because at least "
+                    "one property is unknown: '{}'".format("', '".join(props))
+                )
                 results = {}
                 for p in props:
                     results.update(self._get_siteinfo(p, expiry))
@@ -151,17 +157,19 @@ class Siteinfo(Container):
         if invalid_properties:
             for invalid_prop in invalid_properties:
                 result[invalid_prop] = (EMPTY_DEFAULT, False)
-            pywikibot.log("Unable to get siprop(s) '{}'"
-                          .format("', '".join(invalid_properties)))
+            pywikibot.log(
+                "Unable to get siprop(s) '{}'".format("', '".join(invalid_properties))
+            )
 
-        if 'query' in data:
+        if "query" in data:
             # If the request is a CachedRequest, use the _cachetime attr.
-            cache_time = getattr(
-                request, '_cachetime', None) or pywikibot.Timestamp.nowutc()
+            cache_time = (
+                getattr(request, "_cachetime", None) or pywikibot.Timestamp.nowutc()
+            )
             for prop in props:
-                if prop in data['query']:
-                    self._post_process(prop, data['query'][prop])
-                    result[prop] = (data['query'][prop], cache_time)
+                if prop in data["query"]:
+                    self._post_process(prop, data["query"][prop])
+                    result[prop] = (data["query"][prop], cache_time)
         return result
 
     @staticmethod
@@ -192,27 +200,29 @@ class Siteinfo(Container):
             if the key was not in the retrieved values.
         :rtype: various (the value), bool (if the default value is used)
         """
-        if 'general' not in self._cache:
-            pywikibot.debug('general siteinfo not loaded yet.')
+        if "general" not in self._cache:
+            pywikibot.debug("general siteinfo not loaded yet.")
             force = True
-            props = ['namespaces', 'namespacealiases']
+            props = ["namespaces", "namespacealiases"]
         else:
-            force = Siteinfo._is_expired(self._cache['general'][1], expiry)
+            force = Siteinfo._is_expired(self._cache["general"][1], expiry)
             props = []
         if force:
             props = [prop for prop in props if prop not in self._cache]
             if props:
                 pywikibot.debug(
-                    "Load siteinfo properties '{}' along with 'general'"
-                    .format("', '".join(props)))
-            props.append('general')
+                    "Load siteinfo properties '{}' along with 'general'".format(
+                        "', '".join(props)
+                    )
+                )
+            props.append("general")
             default_info = self._get_siteinfo(props, expiry)
             for prop in props:
                 self._cache[prop] = default_info[prop]
             if key in default_info:
                 return default_info[key]
-        if key in self._cache['general'][0]:
-            return self._cache['general'][0][key], self._cache['general']
+        if key in self._cache["general"][0]:
+            return self._cache["general"][0][key], self._cache["general"]
         return None
 
     def __getitem__(self, key: str):
@@ -224,7 +234,7 @@ class Siteinfo(Container):
         key: str,
         get_default: bool = True,
         cache: bool = True,
-        expiry: datetime.datetime | float | bool = False
+        expiry: datetime.datetime | float | bool = False,
     ) -> Any:
         """Return a siteinfo property.
 
@@ -283,10 +293,9 @@ class Siteinfo(Container):
 
     def _get_cached(self, key: str):
         """Return the cached value or a KeyError exception if not cached."""
-        if 'general' in self._cache:
-            if key in self._cache['general'][0]:
-                return (self._cache['general'][0][key],
-                        self._cache['general'][1])
+        if "general" in self._cache:
+            if key in self._cache["general"][0]:
+                return (self._cache["general"][0][key], self._cache["general"][1])
             return self._cache[key]
         raise KeyError(key)
 

@@ -41,6 +41,7 @@ The following parameters are supported:
 
 destination_wiki        destination wiki(s)
 """
+
 #
 # (C) Pywikibot team, 2012-2024
 #
@@ -66,7 +67,6 @@ def multiple_replace(text, word_dict):
 
 
 class SyncSites:
-
     """Work is done in here."""
 
     def __init__(self, options) -> None:
@@ -78,7 +78,7 @@ class SyncSites:
         else:
             original_wiki = config.mylang
 
-        pywikibot.info('Syncing from ' + original_wiki)
+        pywikibot.info("Syncing from " + original_wiki)
 
         family = config.family
 
@@ -87,17 +87,16 @@ class SyncSites:
         self.original = pywikibot.Site(original_wiki, family)
         self.original.login()
 
-        if options.namespace and 'help' in options.namespace:
+        if options.namespace and "help" in options.namespace:
             for namespace in self.original.namespaces.values():
-                pywikibot.info(
-                    f'{namespace.id} {namespace.custom_name}')
+                pywikibot.info(f"{namespace.id} {namespace.custom_name}")
             sys.exit()
 
         self.sites = [pywikibot.Site(s, family) for s in sites]
 
         self.differences = defaultdict(list)
         self.user_diff = defaultdict(list)
-        pywikibot.info('Syncing to ', newline=False)
+        pywikibot.info("Syncing to ", newline=False)
         for s in self.sites:
             s.login()
             pywikibot.info(str(s), newline=False)
@@ -105,8 +104,9 @@ class SyncSites:
 
     def check_sysops(self) -> None:
         """Check if sysops are the same on all wikis."""
+
         def get_users(site):
-            userlist = [ul['name'] for ul in site.allusers(group='sysop')]
+            userlist = [ul["name"] for ul in site.allusers(group="sysop")]
             return set(userlist)
 
         ref_users = get_users(self.original)
@@ -119,61 +119,67 @@ class SyncSites:
     def check_namespaces(self) -> None:
         """Check all namespaces, to be ditched for clarity."""
         namespaces = [
-            0,    # Main
-            8,    # MediaWiki
+            0,  # Main
+            8,  # MediaWiki
             152,  # DPL
             102,  # Eigenschap
             104,  # Type
             106,  # Formulier
             108,  # Concept
-            10,   # Sjabloon
+            10,  # Sjabloon
         ]
 
         if self.options.namespace:
             pywikibot.info(str(self.options.namespace))
             namespaces = [int(self.options.namespace)]
-        pywikibot.info(f'Checking these namespaces: {namespaces}\n')
+        pywikibot.info(f"Checking these namespaces: {namespaces}\n")
 
         for ns in namespaces:
             self.check_namespace(ns)
 
     def check_namespace(self, namespace) -> None:
         """Check an entire namespace."""
-        pywikibot.info(f'\nCHECKING NAMESPACE {namespace}')
-        pages = (p.title() for p in self.original.allpages(
-            '!', namespace=namespace))
+        pywikibot.info(f"\nCHECKING NAMESPACE {namespace}")
+        pages = (p.title() for p in self.original.allpages("!", namespace=namespace))
         for p in pages:
-            if p not in ['MediaWiki:Sidebar', 'MediaWiki:Mainpage',
-                         'MediaWiki:Sitenotice', 'MediaWiki:MenuSidebar']:
+            if p not in [
+                "MediaWiki:Sidebar",
+                "MediaWiki:Mainpage",
+                "MediaWiki:Sitenotice",
+                "MediaWiki:MenuSidebar",
+            ]:
                 try:
                     self.check_page(p)
                 except NoPageError:
                     pywikibot.info(
-                        'Bizarre NoPageError that we are just going to ignore')
+                        "Bizarre NoPageError that we are just going to ignore"
+                    )
                 except IsRedirectPageError:
-                    pywikibot.error('Redirectpage - todo: handle gracefully')
+                    pywikibot.error("Redirectpage - todo: handle gracefully")
         pywikibot.info()
 
     def generate_overviews(self) -> None:
         """Create page on wikis with overview of bot results."""
         for site in self.sites:
-            sync_overview_page = Page(site,
-                                      f'User:{site.user()}/sync.py overview')
-            output = (
-                f"== {twtranslate(site, 'replicate_wiki-headline')} ==\n\n")
+            sync_overview_page = Page(site, f"User:{site.user()}/sync.py overview")
+            output = f"== {twtranslate(site, 'replicate_wiki-headline')} ==\n\n"
             if self.differences[site]:
-                output += ''.join(f'* [[:{page_title}]]\n'
-                                  for page_title in self.differences[site])
+                output += "".join(
+                    f"* [[:{page_title}]]\n" for page_title in self.differences[site]
+                )
             else:
-                output += twtranslate(site, 'replicate_wiki-same-pages')
+                output += twtranslate(site, "replicate_wiki-same-pages")
 
-            output += '\n\n== {} ==\n\n'.format(
-                twtranslate(site, 'replicate_wiki-missing-users'))
+            output += "\n\n== {} ==\n\n".format(
+                twtranslate(site, "replicate_wiki-missing-users")
+            )
             if self.user_diff[site]:
-                output += ''.join(f"* {user_name.replace('_', ' ')}\n"
-                                  for user_name in self.user_diff[site])
+                output += "".join(
+                    f"* {user_name.replace('_', ' ')}\n"
+                    for user_name in self.user_diff[site]
+                )
             else:
-                output += twtranslate(site, 'replicate_wiki-same-users')
+                output += twtranslate(site, "replicate_wiki-same-users")
 
             pywikibot.info(output)
             sync_overview_page.text = output
@@ -181,12 +187,13 @@ class SyncSites:
 
     def put_message(self, site) -> str:
         """Return synchronization message."""
-        return twtranslate(site, 'replicate_wiki-summary',
-                           {'source': str(self.original)})
+        return twtranslate(
+            site, "replicate_wiki-summary", {"source": str(self.original)}
+        )
 
     def check_page(self, pagename) -> None:
         """Check one page."""
-        pywikibot.info('\nChecking ' + pagename)
+        pywikibot.info("\nChecking " + pagename)
         page1 = Page(self.original, pagename)
         txt1 = page1.text
 
@@ -198,31 +205,28 @@ class SyncSites:
         for site in self.sites:
             if dest_ns is not None:
                 page2 = Page(site, page1.title(with_ns=False), dest_ns)
-                pywikibot.info('\nCross namespace, new title: '
-                               + page2.title())
+                pywikibot.info("\nCross namespace, new title: " + page2.title())
             else:
                 page2 = Page(site, pagename)
 
             txt2 = page2.text
 
             if str(site) in config.replicate_replace:
-                txt_new = multiple_replace(txt1,
-                                           config.replicate_replace[str(site)])
+                txt_new = multiple_replace(txt1, config.replicate_replace[str(site)])
                 if txt1 != txt_new:
-                    pywikibot.info(
-                        'NOTE: text replaced using config.sync_replace')
-                    pywikibot.info(f'{txt1} {txt_new} {txt2}')
+                    pywikibot.info("NOTE: text replaced using config.sync_replace")
+                    pywikibot.info(f"{txt1} {txt_new} {txt2}")
                     txt1 = txt_new
 
             if txt1 != txt2:
-                pywikibot.info(f'\n {site} DIFFERS')
+                pywikibot.info(f"\n {site} DIFFERS")
                 self.differences[site].append(pagename)
 
             if self.options.replace:
                 page2.text = txt1
                 page2.save(self.put_message(site))
             else:
-                pywikibot.stdout('.', newline=False)
+                pywikibot.stdout(".", newline=False)
 
 
 def main(*args: str) -> None:
@@ -235,17 +239,30 @@ def main(*args: str) -> None:
     my_args = pywikibot.handle_args(args)
 
     parser = ArgumentParser(add_help=False)
-    parser.add_argument('-r', '--replace', action='store_true',
-                        help='actually replace pages (without this '
-                             'option you will only get an overview page)')
-    parser.add_argument('-o', '--original', dest='original_wiki',
-                        help='original wiki')
-    parser.add_argument('destination_wiki', metavar='destination',
-                        type=str, nargs='+', help='destination wiki(s)')
-    parser.add_argument('-ns', '--namespace', dest='namespace',
-                        help='specify namespace')
-    parser.add_argument('-dns', '--dest-namespace', dest='dest_namespace',
-                        help='destination namespace (if different)')
+    parser.add_argument(
+        "-r",
+        "--replace",
+        action="store_true",
+        help="actually replace pages (without this "
+        "option you will only get an overview page)",
+    )
+    parser.add_argument("-o", "--original", dest="original_wiki", help="original wiki")
+    parser.add_argument(
+        "destination_wiki",
+        metavar="destination",
+        type=str,
+        nargs="+",
+        help="destination wiki(s)",
+    )
+    parser.add_argument(
+        "-ns", "--namespace", dest="namespace", help="specify namespace"
+    )
+    parser.add_argument(
+        "-dns",
+        "--dest-namespace",
+        dest="dest_namespace",
+        help="destination namespace (if different)",
+    )
 
     options = parser.parse_args(my_args)
 
@@ -255,5 +272,5 @@ def main(*args: str) -> None:
     sync.generate_overviews()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

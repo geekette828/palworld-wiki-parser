@@ -108,6 +108,7 @@ is already there:
 .. versionadded:: 7.5
    the -inverse option.
 """
+
 #
 # (C) Pywikibot team, 2013-2024
 #
@@ -143,29 +144,28 @@ def _signal_handler(signum, frame) -> None:
         raise KeyboardInterrupt
 
     willstop = True
-    pywikibot.info('Received ctrl-c. Finishing current item; '
-                   'press ctrl-c again to abort.')
+    pywikibot.info(
+        "Received ctrl-c. Finishing current item; press ctrl-c again to abort."
+    )
 
 
 signal.signal(signal.SIGINT, _signal_handler)
 
-docuReplacements = {'&params;': pywikibot.pagegenerators.parameterHelp}
+docuReplacements = {"&params;": pywikibot.pagegenerators.parameterHelp}
 
 
 class PropertyOptionHandler(OptionHandler):
-
     """Class holding options for a param-property pair."""
 
     available_options = {
-        'exists': '',
-        'islink': False,
-        'multi': False,
-        'inverse': None,
+        "exists": "",
+        "islink": False,
+        "multi": False,
+        "inverse": None,
     }
 
 
 class HarvestRobot(ConfigParserBot, WikidataBot):
-
     """A bot to add Wikidata claims.
 
     .. versionchanged:: 7.0
@@ -173,12 +173,12 @@ class HarvestRobot(ConfigParserBot, WikidataBot):
     """
 
     update_options = {
-        'always': True,
-        'create': False,
-        'exists': '',
-        'islink': False,
-        'multi': False,
-        'inverse': None,
+        "always": True,
+        "create": False,
+        "exists": "",
+        "islink": False,
+        "multi": False,
+        "inverse": None,
     }
 
     def __init__(self, template_title, fields, **kwargs) -> None:
@@ -209,7 +209,7 @@ class HarvestRobot(ConfigParserBot, WikidataBot):
                 self.fields[key] = value
             else:  # backwards compatibility
                 self.fields[key] = (value, PropertyOptionHandler())
-        self.template_title = template_title.replace('_', ' ')
+        self.template_title = template_title.replace("_", " ")
         self.linkR = textlib.compileLinkR()
         self.create_missing_item = self.opt.create
 
@@ -222,23 +222,25 @@ class HarvestRobot(ConfigParserBot, WikidataBot):
         """Fetch redirects of the title, so we can check against them."""
         temp = pywikibot.Page(self.site, title, ns=10)
         if not temp.exists():
-            sys.exit(f'Template {temp.title()} does not exist.')
+            sys.exit(f"Template {temp.title()} does not exist.")
 
         # Put some output here since it can take a while
-        pywikibot.info('Finding redirects...')
+        pywikibot.info("Finding redirects...")
         if temp.isRedirectPage():
             temp = temp.getRedirectTarget()
-        titles = [page.title(with_ns=False)
-                  for page in temp.getReferences(filter_redirects=True,
-                                                 namespaces=[10],
-                                                 follow_redirects=False)]
+        titles = [
+            page.title(with_ns=False)
+            for page in temp.getReferences(
+                filter_redirects=True, namespaces=[10], follow_redirects=False
+            )
+        ]
         titles.append(temp.title(with_ns=False))
         return titles
 
     @staticmethod
-    def template_link_target(item: pywikibot.ItemPage,
-                             site: pywikibot.site.BaseSite,
-                             link_text: str) -> pywikibot.ItemPage | None:
+    def template_link_target(
+        item: pywikibot.ItemPage, site: pywikibot.site.BaseSite, link_text: str
+    ) -> pywikibot.ItemPage | None:
         """Find the ItemPage target for a given link text.
 
         .. versionchanged:: 7.5
@@ -251,12 +253,14 @@ class HarvestRobot(ConfigParserBot, WikidataBot):
         except (InvalidTitleError, InvalidPageError):
             pywikibot.error(
                 f'"{link_text}" is not a valid title or the page itself is '
-                f'invalid so it cannot be linked. Skipping.')
+                f"invalid so it cannot be linked. Skipping."
+            )
             return None
 
         if not exists:
-            pywikibot.info(f'{linked_page} does not exist so it cannot be '
-                           f'linked. Skipping.')
+            pywikibot.info(
+                f"{linked_page} does not exist so it cannot be linked. Skipping."
+            )
             return None
 
         while True:
@@ -270,11 +274,12 @@ class HarvestRobot(ConfigParserBot, WikidataBot):
             break
 
         if not linked_item or not linked_item.exists():
-            pywikibot.info(f'{linked_page} does not have a wikidata item to '
-                           f'link with. Skipping.')
+            pywikibot.info(
+                f"{linked_page} does not have a wikidata item to link with. Skipping."
+            )
             linked_item = None
         elif linked_item.title() == item.title():
-            pywikibot.info(f'{linked_page} links to itself. Skipping.')
+            pywikibot.info(f"{linked_page} links to itself. Skipping.")
             linked_item = None
 
         return linked_item
@@ -286,9 +291,9 @@ class HarvestRobot(ConfigParserBot, WikidataBot):
         """
         return handler.opt[option] or self.opt[option]
 
-    def treat_page_and_item(self,
-                            page: pywikibot.page.BasePage | None,
-                            item: pywikibot.page.ItemPage | None) -> None:
+    def treat_page_and_item(
+        self, page: pywikibot.page.BasePage | None, item: pywikibot.page.ItemPage | None
+    ) -> None:
         """Process a single page/item."""
         if willstop:
             raise KeyboardInterrupt
@@ -305,8 +310,9 @@ class HarvestRobot(ConfigParserBot, WikidataBot):
                 template = pywikibot.Page(page.site, template, ns=10)
             except InvalidTitleError:
                 pywikibot.error(
-                    f'Failed parsing template; {template!r} should be '
-                    'the template name.')
+                    f"Failed parsing template; {template!r} should be "
+                    "the template name."
+                )
                 continue
 
             if template.title(with_ns=False) not in self.templateTitles:
@@ -316,10 +322,12 @@ class HarvestRobot(ConfigParserBot, WikidataBot):
             for field_item in fielddict.items():
                 self.treat_field(item, page.site, field_item)
 
-    def treat_field(self,
-                    item: pywikibot.page.ItemPage,
-                    site: pywikibot.site.BaseSite,
-                    field_item: tuple[str, str]) -> None:
+    def treat_field(
+        self,
+        item: pywikibot.page.ItemPage,
+        site: pywikibot.site.BaseSite,
+        field_item: tuple[str, str],
+    ) -> None:
         """Process a single field of template fielddict.
 
         .. versionadded:: 7.5
@@ -332,7 +340,10 @@ class HarvestRobot(ConfigParserBot, WikidataBot):
         # TODO: extend the list of tags to ignore
         value = textlib.removeDisabledParts(
             # TODO: eventually we may want to import the references
-            value, tags=['ref'], site=site).strip()
+            value,
+            tags=["ref"],
+            site=site,
+        ).strip()
 
         if not value:
             return
@@ -340,33 +351,34 @@ class HarvestRobot(ConfigParserBot, WikidataBot):
         # This field contains something useful for us
         prop, options = self.fields[field]
         ppage = pywikibot.PropertyPage(self.repo, prop)
-        handler = getattr(self, 'handle_'
-                          + ppage.type.lower().replace('-', '_'), None)
+        handler = getattr(self, "handle_" + ppage.type.lower().replace("-", "_"), None)
         if not handler:
-            pywikibot.info(f'{ppage.type} is not a supported datatype.')
+            pywikibot.info(f"{ppage.type} is not a supported datatype.")
             return
 
-        exists_arg = set(self._get_option_with_fallback(options, 'exists'))
-        do_multi = self._get_option_with_fallback(options, 'multi')
-        inverse_prop = self._get_option_with_fallback(options, 'inverse')
+        exists_arg = set(self._get_option_with_fallback(options, "exists"))
+        do_multi = self._get_option_with_fallback(options, "multi")
+        inverse_prop = self._get_option_with_fallback(options, "inverse")
 
         for target in handler(value, site, item, field):
             claim = ppage.newClaim()
             claim.setTarget(target)
             # A generator might yield pages from multiple sites
             added = self.user_add_claim_unless_exists(
-                item, claim, exists_arg, site, pywikibot.info)
+                item, claim, exists_arg, site, pywikibot.info
+            )
 
-            if (added and inverse_prop
-                    and isinstance(target, pywikibot.ItemPage)):
+            if added and inverse_prop and isinstance(target, pywikibot.ItemPage):
                 inverse_ppage = pywikibot.PropertyPage(self.repo, inverse_prop)
-                if inverse_ppage.type != 'wikibase-item':
+                if inverse_ppage.type != "wikibase-item":
                     raise ValueError(
-                        f"{inverse_ppage} does not have 'wikibase-item' type")
+                        f"{inverse_ppage} does not have 'wikibase-item' type"
+                    )
                 inverse_claim = inverse_ppage.newClaim()
                 inverse_claim.setTarget(item)
                 self.user_add_claim_unless_exists(
-                    target, inverse_claim, exists_arg, site, pywikibot.info)
+                    target, inverse_claim, exists_arg, site, pywikibot.info
+                )
 
             # Stop after the first match if not supposed to add
             # multiple values
@@ -375,7 +387,7 @@ class HarvestRobot(ConfigParserBot, WikidataBot):
 
             # Update exists_arg, so we can add more values
             if added:
-                exists_arg.add('p')
+                exists_arg.add("p")
 
     def handle_wikibase_item(
         self,
@@ -388,7 +400,7 @@ class HarvestRobot(ConfigParserBot, WikidataBot):
 
         .. versionadded:: 7.5
         """
-        value = value.replace('{{!}}', '|')
+        value = value.replace("{{!}}", "|")
         prop, options = self.fields[field]
         matched = False
 
@@ -403,38 +415,39 @@ class HarvestRobot(ConfigParserBot, WikidataBot):
         if matched:
             return
 
-        if not self._get_option_with_fallback(options, 'islink'):
-            pywikibot.info(f'{prop} field {field} value "{value}" is not a'
-                           'wikilink. Skipping.')
+        if not self._get_option_with_fallback(options, "islink"):
+            pywikibot.info(
+                f'{prop} field {field} value "{value}" is not awikilink. Skipping.'
+            )
             return
 
         linked_item = self.template_link_target(item, site, value)
         if linked_item:
             yield linked_item
 
-    def handle_time(self, value: str,
-                    site: pywikibot.site.BaseSite,
-                    *args) -> Generator[WbTime, None, None]:
+    def handle_time(
+        self, value: str, site: pywikibot.site.BaseSite, *args
+    ) -> Generator[WbTime, None, None]:
         """Handle 'time' claim type.
 
         .. versionadded:: 7.5
         """
-        value = value.replace('{{!}}', '|')
-        value = value.replace('&nbsp;', ' ')
-        value = re.sub('</?sup>', '', value)
+        value = value.replace("{{!}}", "|")
+        value = value.replace("&nbsp;", " ")
+        value = re.sub("</?sup>", "", value)
 
         # Some wikis format dates using wikilinks. We construct
         # all possible texts, e.g., "[[A|B]] of [[C]]" becomes
         # "A of C" and "B of C", and parse them using the API.
         # If the result is same for all the values, we import
         # the value.
-        to_parse = {''}
+        to_parse = {""}
         prev_end = 0
         for match in pywikibot.link_regex.finditer(value):
             start, end = match.span()
             since_prev_match = value[prev_end:start]
 
-            title = match['title'].strip()
+            title = match["title"].strip()
             text = match[2]
             if text:
                 text = text[1:].strip()  # remove '|'
@@ -453,7 +466,7 @@ class HarvestRobot(ConfigParserBot, WikidataBot):
         to_parse = [text + rest for text in to_parse]
 
         try:
-            result = self.repo.parsevalue('time', to_parse, language=site.lang)
+            result = self.repo.parsevalue("time", to_parse, language=site.lang)
         except (APIError, ValueError):
             return
 
@@ -483,7 +496,7 @@ class HarvestRobot(ConfigParserBot, WikidataBot):
         .. versionadded:: 7.5
         """
         for match in self.linkR.finditer(value):
-            yield match['url']
+            yield match["url"]
 
     @staticmethod
     def handle_commonsmedia(
@@ -501,8 +514,9 @@ class HarvestRobot(ConfigParserBot, WikidataBot):
             image = pywikibot.FilePage(image.getRedirectTarget())
 
         if not image.exists():
-            pywikibot.info(f"{image.title(as_link=True)} doesn't exist so it"
-                           ' cannot be linked')
+            pywikibot.info(
+                f"{image.title(as_link=True)} doesn't exist so it cannot be linked"
+            )
             return
 
         yield image
@@ -525,19 +539,20 @@ def main(*args: str) -> None:
     fields = {}
     options = {}
     for arg in local_args:
-        opt, _, value = arg.partition(':')
-        if opt == '-template':
+        opt, _, value = arg.partition(":")
+        if opt == "-template":
             template_title = value or pywikibot.input(
-                'Please enter the template to work on:')
-        elif opt == '-confirm':
-            options['always'] = False
-        elif arg.startswith('-create'):
-            options['create'] = True
+                "Please enter the template to work on:"
+            )
+        elif opt == "-confirm":
+            options["always"] = False
+        elif arg.startswith("-create"):
+            options["create"] = True
         elif gen.handle_arg(arg):
-            if arg.startswith('-transcludes:'):
+            if arg.startswith("-transcludes:"):
                 template_title = value
         else:
-            optional = opt.startswith('-')
+            optional = opt.startswith("-")
             complete = len(current_args) == 3
             if optional:
                 needs_second = len(current_args) == 1
@@ -565,25 +580,24 @@ def main(*args: str) -> None:
         handler = PropertyOptionHandler(**current_args[2])
         fields[current_args[0]] = (current_args[1], handler)
     elif len(current_args) == 1:
-        pywikibot.error('Incomplete command line param-property pair.')
+        pywikibot.error("Incomplete command line param-property pair.")
         return
 
     if not template_title:
-        pywikibot.error(
-            'Please specify either -template or -transcludes argument')
+        pywikibot.error("Please specify either -template or -transcludes argument")
         return
 
     if not fields:
-        pywikibot.error('No template parameters to harvest specified.')
+        pywikibot.error("No template parameters to harvest specified.")
         return
 
     if not gen.gens:
-        gen.handle_arg('-transcludes:' + template_title)
+        gen.handle_arg("-transcludes:" + template_title)
     generator = gen.getCombinedGenerator(preload=True)
 
     bot = HarvestRobot(template_title, fields, generator=generator, **options)
     bot.run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

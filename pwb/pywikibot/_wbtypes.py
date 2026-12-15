@@ -1,4 +1,5 @@
 """Wikibase data type classes."""
+
 #
 # (C) Pywikibot team, 2013-2024
 #
@@ -30,18 +31,17 @@ if TYPE_CHECKING:
 
 
 __all__ = (
-    'Coordinate',
-    'WbGeoShape',
-    'WbMonolingualText',
-    'WbQuantity',
-    'WbTabularData',
-    'WbTime',
-    'WbUnknown',
+    "Coordinate",
+    "WbGeoShape",
+    "WbMonolingualText",
+    "WbQuantity",
+    "WbTabularData",
+    "WbTime",
+    "WbUnknown",
 )
 
 
 class WbRepresentation(abc.ABC):
-
     """Abstract class for Wikibase representations."""
 
     @abc.abstractmethod
@@ -65,17 +65,17 @@ class WbRepresentation(abc.ABC):
         raise NotImplementedError
 
     def __str__(self) -> str:
-        return json.dumps(self.toWikibase(), indent=4, sort_keys=True,
-                          separators=(',', ': '))
+        return json.dumps(
+            self.toWikibase(), indent=4, sort_keys=True, separators=(",", ": ")
+        )
 
     def __repr__(self) -> str:
         assert isinstance(self._items, tuple)
         assert all(isinstance(item, str) for item in self._items)
 
         values = ((attr, getattr(self, attr)) for attr in self._items)
-        attrs = ', '.join(f'{attr}={value}'
-                          for attr, value in values)
-        return f'{self.__class__.__name__}({attrs})'
+        attrs = ", ".join(f"{attr}={value}" for attr, value in values)
+        return f"{self.__class__.__name__}({attrs})"
 
     def __eq__(self, other: object) -> bool:
         if isinstance(other, self.__class__):
@@ -90,18 +90,24 @@ class WbRepresentation(abc.ABC):
 
 
 class Coordinate(WbRepresentation):
-
     """Class for handling and storing Coordinates."""
 
-    _items = ('lat', 'lon', 'entity')
+    _items = ("lat", "lon", "entity")
 
-    def __init__(self, lat: float, lon: float, alt: float | None = None,
-                 precision: float | None = None,
-                 globe: str | None = None, typ: str = '',
-                 name: str = '', dim: int | None = None,
-                 site: DataSite | None = None,
-                 globe_item: ItemPageStrNoneType = None,
-                 primary: bool = False) -> None:
+    def __init__(
+        self,
+        lat: float,
+        lon: float,
+        alt: float | None = None,
+        precision: float | None = None,
+        globe: str | None = None,
+        typ: str = "",
+        name: str = "",
+        dim: int | None = None,
+        site: DataSite | None = None,
+        globe_item: ItemPageStrNoneType = None,
+        primary: bool = False,
+    ) -> None:
         """Represent a geo coordinate.
 
         :param lat: Latitude
@@ -141,7 +147,8 @@ class Coordinate(WbRepresentation):
         if not self._entity:
             if self.globe not in self.site.globes():
                 raise exceptions.CoordinateGlobeUnknownError(
-                    f'{self.globe} is not supported in Wikibase yet.')
+                    f"{self.globe} is not supported in Wikibase yet."
+                )
             return self.site.globes()[self.globe]
 
         if isinstance(self._entity, pywikibot.ItemPage):
@@ -156,16 +163,18 @@ class Coordinate(WbRepresentation):
 
         :return: Wikibase JSON
         """
-        return {'latitude': self.lat,
-                'longitude': self.lon,
-                'altitude': self.alt,
-                'globe': self.entity,
-                'precision': self.precision,
-                }
+        return {
+            "latitude": self.lat,
+            "longitude": self.lon,
+            "altitude": self.alt,
+            "globe": self.entity,
+            "precision": self.precision,
+        }
 
     @classmethod
-    def fromWikibase(cls, data: dict[str, Any],
-                     site: DataSite | None = None) -> Coordinate:
+    def fromWikibase(
+        cls, data: dict[str, Any], site: DataSite | None = None
+    ) -> Coordinate:
         """Constructor to create an object from Wikibase's JSON output.
 
         :param data: Wikibase JSON
@@ -176,13 +185,19 @@ class Coordinate(WbRepresentation):
 
         globe = None
 
-        if data['globe']:
+        if data["globe"]:
             globes = {entity: name for name, entity in site.globes().items()}
-            globe = globes.get(data['globe'])
+            globe = globes.get(data["globe"])
 
-        return cls(data['latitude'], data['longitude'],
-                   data['altitude'], data['precision'],
-                   globe, site=site, globe_item=data['globe'])
+        return cls(
+            data["latitude"],
+            data["longitude"],
+            data["altitude"],
+            data["precision"],
+            globe,
+            site=site,
+            globe_item=data["globe"],
+        )
 
     @property
     def precision(self) -> float | None:
@@ -220,7 +235,8 @@ class Coordinate(WbRepresentation):
         if self._precision is None and self._dim is not None:
             radius = 6378137  # TODO: Support other globes
             self._precision = math.degrees(
-                self._dim / (radius * math.cos(math.radians(self.lat))))
+                self._dim / (radius * math.cos(math.radians(self.lat)))
+            )
         return self._precision
 
     @precision.setter
@@ -257,19 +273,21 @@ class Coordinate(WbRepresentation):
                 precision)*radius*math.cos(math.radians(self.lat))))
         """
         if self._dim is None and self._precision is None:
-            raise ValueError('No values set for dim or precision')
+            raise ValueError("No values set for dim or precision")
         if self._dim is None and self._precision is not None:
             radius = 6378137
             self._dim = int(
                 round(
-                    math.radians(self._precision) * radius * math.cos(
-                        math.radians(self.lat))
+                    math.radians(self._precision)
+                    * radius
+                    * math.cos(math.radians(self.lat))
                 )
             )
         return self._dim
 
-    def get_globe_item(self, repo: DataSite | None = None,
-                       lazy_load: bool = False) -> pywikibot.ItemPage:
+    def get_globe_item(
+        self, repo: DataSite | None = None, lazy_load: bool = False
+    ) -> pywikibot.ItemPage:
         """Return the ItemPage corresponding to the globe.
 
         Note that the globe need not be in the same data repository as the
@@ -291,32 +309,32 @@ class Coordinate(WbRepresentation):
 
 
 class _Precision(Mapping):
-
     """Wrapper for WbTime.PRECISION to deprecate 'millenia' key."""
 
     PRECISION = {
-        '1000000000': 0,
-        '100000000': 1,
-        '10000000': 2,
-        '1000000': 3,
-        '100000': 4,
-        '10000': 5,
-        'millennium': 6,
-        'century': 7,
-        'decade': 8,
-        'year': 9,
-        'month': 10,
-        'day': 11,
-        'hour': 12,
-        'minute': 13,
-        'second': 14,
+        "1000000000": 0,
+        "100000000": 1,
+        "10000000": 2,
+        "1000000": 3,
+        "100000": 4,
+        "10000": 5,
+        "millennium": 6,
+        "century": 7,
+        "decade": 8,
+        "year": 9,
+        "month": 10,
+        "day": 11,
+        "hour": 12,
+        "minute": 13,
+        "second": 14,
     }
 
     def __getitem__(self, key) -> int:
-        if key == 'millenia':
+        if key == "millenia":
             issue_deprecation_warning(
-                f'{key!r} key for precision', "'millennium'", since='10.0.0')
-            return self.PRECISION['millennium']
+                f"{key!r} key for precision", "'millennium'", since="10.0.0"
+            )
+            return self.PRECISION["millennium"]
 
         return self.PRECISION[key]
 
@@ -328,7 +346,6 @@ class _Precision(Mapping):
 
 
 class WbTime(WbRepresentation):
-
     """A Wikibase time representation.
 
     Make a WbTime object from the current time:
@@ -344,10 +361,21 @@ class WbTime(WbRepresentation):
 
     PRECISION = _Precision()
 
-    FORMATSTR = '{0:+012d}-{1:02d}-{2:02d}T{3:02d}:{4:02d}:{5:02d}Z'
+    FORMATSTR = "{0:+012d}-{1:02d}-{2:02d}T{3:02d}:{4:02d}:{5:02d}Z"
 
-    _items = ('year', 'month', 'day', 'hour', 'minute', 'second',
-              'precision', 'before', 'after', 'timezone', 'calendarmodel')
+    _items = (
+        "year",
+        "month",
+        "day",
+        "hour",
+        "minute",
+        "second",
+        "precision",
+        "before",
+        "after",
+        "timezone",
+        "calendarmodel",
+    )
 
     _month_offset = {
         1: 0,
@@ -364,19 +392,21 @@ class WbTime(WbRepresentation):
         12: 334,  # Nov -> Dec: 30 days, plus 304 days in Jan -> Nov
     }
 
-    def __init__(self,
-                 year: int | None = None,
-                 month: int | None = None,
-                 day: int | None = None,
-                 hour: int | None = None,
-                 minute: int | None = None,
-                 second: int | None = None,
-                 precision: int | str | None = None,
-                 before: int = 0,
-                 after: int = 0,
-                 timezone: int = 0,
-                 calendarmodel: str | None = None,
-                 site: DataSite | None = None) -> None:
+    def __init__(
+        self,
+        year: int | None = None,
+        month: int | None = None,
+        day: int | None = None,
+        hour: int | None = None,
+        minute: int | None = None,
+        second: int | None = None,
+        precision: int | str | None = None,
+        before: int = 0,
+        after: int = 0,
+        timezone: int = 0,
+        calendarmodel: str | None = None,
+        site: DataSite | None = None,
+    ) -> None:
         """Create a new WbTime object.
 
         The precision can be set by the Wikibase int value (0-14) or by
@@ -428,26 +458,26 @@ class WbTime(WbRepresentation):
             Only used if calendarmodel is not given.
         """
         if year is None:
-            raise ValueError('no year given')
-        self.precision = self.PRECISION['year']
+            raise ValueError("no year given")
+        self.precision = self.PRECISION["year"]
         if month is not None:
-            self.precision = self.PRECISION['month']
+            self.precision = self.PRECISION["month"]
         else:
             month = 1
         if day is not None:
-            self.precision = self.PRECISION['day']
+            self.precision = self.PRECISION["day"]
         else:
             day = 1
         if hour is not None:
-            self.precision = self.PRECISION['hour']
+            self.precision = self.PRECISION["hour"]
         else:
             hour = 0
         if minute is not None:
-            self.precision = self.PRECISION['minute']
+            self.precision = self.PRECISION["minute"]
         else:
             minute = 0
         if second is not None:
-            self.precision = self.PRECISION['second']
+            self.precision = self.PRECISION["second"]
         else:
             second = 0
         self.year = year
@@ -463,14 +493,12 @@ class WbTime(WbRepresentation):
             if site is None:
                 site = pywikibot.Site().data_repository()
                 if site is None:
-                    raise ValueError(
-                        f'Site {pywikibot.Site()} has no data repository')
+                    raise ValueError(f"Site {pywikibot.Site()} has no data repository")
             calendarmodel = site.calendarmodel()
         self.calendarmodel = calendarmodel
         # if precision is given it overwrites the autodetection above
         if precision is not None:
-            if (isinstance(precision, int)
-                    and precision in self.PRECISION.values()):
+            if isinstance(precision, int) and precision in self.PRECISION.values():
                 self.precision = precision
             elif precision in self.PRECISION:
                 self.precision = self.PRECISION[precision]
@@ -499,14 +527,18 @@ class WbTime(WbRepresentation):
         if self.month > 1:
             elapsed_seconds += self._month_offset[self.month] * 24 * 60 * 60
             # The greogrian calendar
-            if (self.calendarmodel == 'http://www.wikidata.org/entity/Q1985727'
-                and (self.year % 400 == 0
-                     or (self.year % 4 == 0 and self.year % 100 != 0)
-                     and self.month > 2)):
+            if self.calendarmodel == "http://www.wikidata.org/entity/Q1985727" and (
+                self.year % 400 == 0
+                or (self.year % 4 == 0 and self.year % 100 != 0)
+                and self.month > 2
+            ):
                 elapsed_seconds += 24 * 60 * 60  # Leap year
             # The julian calendar
-            if (self.calendarmodel == 'http://www.wikidata.org/entity/Q1985786'
-                    and self.year % 4 == 0 and self.month > 2):
+            if (
+                self.calendarmodel == "http://www.wikidata.org/entity/Q1985786"
+                and self.year % 4 == 0
+                and self.month > 2
+            ):
                 elapsed_seconds += 24 * 60 * 60
         if self.day > 1:
             # Days start at 1, not 0.
@@ -571,14 +603,16 @@ class WbTime(WbRepresentation):
         return self._getSecondsAdjusted() == other._getSecondsAdjusted()
 
     @classmethod
-    def fromTimestr(cls,
-                    datetimestr: str,
-                    precision: int | str = 14,
-                    before: int = 0,
-                    after: int = 0,
-                    timezone: int = 0,
-                    calendarmodel: str | None = None,
-                    site: DataSite | None = None) -> WbTime:
+    def fromTimestr(
+        cls,
+        datetimestr: str,
+        precision: int | str = 14,
+        before: int = 0,
+        after: int = 0,
+        timezone: int = 0,
+        calendarmodel: str | None = None,
+        site: DataSite | None = None,
+    ) -> WbTime:
         """Create a new WbTime object from a UTC date/time string.
 
         The timestamp differs from ISO 8601 in that:
@@ -602,25 +636,37 @@ class WbTime(WbRepresentation):
             repository from the default site from user-config.py.
             Only used if calendarmodel is not given.
         """
-        match = re.match(r'([-+]?\d+)-(\d+)-(\d+)T(\d+):(\d+):(\d+)Z',
-                         datetimestr)
+        match = re.match(r"([-+]?\d+)-(\d+)-(\d+)T(\d+):(\d+):(\d+)Z", datetimestr)
         if not match:
             raise ValueError(f"Invalid format: '{datetimestr}'")
         t = match.groups()
-        return cls(int(t[0]), int(t[1]), int(t[2]),
-                   int(t[3]), int(t[4]), int(t[5]),
-                   precision, before, after, timezone, calendarmodel, site)
+        return cls(
+            int(t[0]),
+            int(t[1]),
+            int(t[2]),
+            int(t[3]),
+            int(t[4]),
+            int(t[5]),
+            precision,
+            before,
+            after,
+            timezone,
+            calendarmodel,
+            site,
+        )
 
     @classmethod
-    def fromTimestamp(cls,
-                      timestamp: Timestamp,
-                      precision: int | str = 14,
-                      before: int = 0,
-                      after: int = 0,
-                      timezone: int = 0,
-                      calendarmodel: str | None = None,
-                      site: DataSite | None = None,
-                      copy_timezone: bool = False) -> WbTime:
+    def fromTimestamp(
+        cls,
+        timestamp: Timestamp,
+        precision: int | str = 14,
+        before: int = 0,
+        after: int = 0,
+        timezone: int = 0,
+        calendarmodel: str | None = None,
+        site: DataSite | None = None,
+        copy_timezone: bool = False,
+    ) -> WbTime:
         """Create a new WbTime object from a pywikibot.Timestamp.
 
         .. versionchanged:: 8.0
@@ -645,9 +691,15 @@ class WbTime(WbRepresentation):
         """
         if not timezone and timestamp.tzinfo and copy_timezone:
             timezone = int(timestamp.utcoffset().total_seconds() / 60)
-        return cls.fromTimestr(timestamp.isoformat(), precision=precision,
-                               before=before, after=after, timezone=timezone,
-                               calendarmodel=calendarmodel, site=site)
+        return cls.fromTimestr(
+            timestamp.isoformat(),
+            precision=precision,
+            before=before,
+            after=after,
+            timezone=timezone,
+            calendarmodel=calendarmodel,
+            site=site,
+        )
 
     def normalize(self) -> WbTime:
         """Normalizes the WbTime object to account for precision.
@@ -670,7 +722,7 @@ class WbTime(WbRepresentation):
         """
         year = self.year
         # This is going to get messy.
-        if self.PRECISION['1000000000'] <= self.precision <= self.PRECISION['10000']:  # noqa: E501
+        if self.PRECISION["1000000000"] <= self.precision <= self.PRECISION["10000"]:  # noqa: E501
             # 1000000000 == 10^9
             power_of_10 = 10 ** (9 - self.precision)
             # Wikidata rounds the number based on the first non-decimal digit.
@@ -678,7 +730,7 @@ class WbTime(WbRepresentation):
             # so we don't need to do anything complicated like the other
             # examples.
             year = round(year / power_of_10) * power_of_10
-        elif self.precision == self.PRECISION['millennium']:
+        elif self.precision == self.PRECISION["millennium"]:
             # Similar situation with centuries
             year_float = year / 1000
             if year_float < 0:
@@ -686,7 +738,7 @@ class WbTime(WbRepresentation):
             else:
                 year = math.ceil(year_float)
             year *= 1000
-        elif self.precision == self.PRECISION['century']:
+        elif self.precision == self.PRECISION["century"]:
             # For century, -1301 is the same century as -1400 but not -1401.
             # Similar for 1901 and 2000 vs 2001.
             year_float = year / 100
@@ -695,34 +747,34 @@ class WbTime(WbRepresentation):
             else:
                 year = math.ceil(year_float)
             year *= 100
-        elif self.precision == self.PRECISION['decade']:
+        elif self.precision == self.PRECISION["decade"]:
             # For decade, -1340 is the same decade as -1349 but not -1350.
             # Similar for 2010 and 2019 vs 2020
             year_float = year / 10
             year = math.trunc(year_float)
             year *= 10
         kwargs = {
-            'precision': self.precision,
-            'before': self.before,
-            'after': self.after,
-            'calendarmodel': self.calendarmodel,
-            'year': year
+            "precision": self.precision,
+            "before": self.before,
+            "after": self.after,
+            "calendarmodel": self.calendarmodel,
+            "year": year,
         }
-        if self.precision >= self.PRECISION['month']:
-            kwargs['month'] = self.month
-        if self.precision >= self.PRECISION['day']:
-            kwargs['day'] = self.day
-        if self.precision >= self.PRECISION['hour']:
+        if self.precision >= self.PRECISION["month"]:
+            kwargs["month"] = self.month
+        if self.precision >= self.PRECISION["day"]:
+            kwargs["day"] = self.day
+        if self.precision >= self.PRECISION["hour"]:
             # See T326693
-            kwargs['timezone'] = self.timezone
-            kwargs['hour'] = self.hour
-        if self.precision >= self.PRECISION['minute']:
-            kwargs['minute'] = self.minute
-        if self.precision >= self.PRECISION['second']:
-            kwargs['second'] = self.second
+            kwargs["timezone"] = self.timezone
+            kwargs["hour"] = self.hour
+        if self.precision >= self.PRECISION["minute"]:
+            kwargs["minute"] = self.minute
+        if self.precision >= self.PRECISION["second"]:
+            kwargs["second"] = self.second
         return type(self)(**kwargs)
 
-    @remove_last_args(['normalize'])  # since 8.2.0
+    @remove_last_args(["normalize"])  # since 8.2.0
     def toTimestr(self, force_iso: bool = False) -> str:
         """Convert the data to a UTC date/time string.
 
@@ -740,10 +792,16 @@ class WbTime(WbRepresentation):
         """
         if force_iso:
             return Timestamp._ISO8601Format_new.format(
-                self.year, max(1, self.month), max(1, self.day),
-                self.hour, self.minute, self.second)
-        return self.FORMATSTR.format(self.year, self.month, self.day,
-                                     self.hour, self.minute, self.second)
+                self.year,
+                max(1, self.month),
+                max(1, self.day),
+                self.hour,
+                self.minute,
+                self.second,
+            )
+        return self.FORMATSTR.format(
+            self.year, self.month, self.day, self.hour, self.minute, self.second
+        )
 
     def toTimestamp(self, timezone_aware: bool = False) -> Timestamp:
         """Convert the data to a pywikibot.Timestamp.
@@ -757,15 +815,15 @@ class WbTime(WbRepresentation):
             Timestamp
         """
         if self.year <= 0:
-            raise ValueError('You cannot turn BC dates into a Timestamp')
-        ts = Timestamp.fromISOformat(
-            self.toTimestr(force_iso=True).lstrip('+'))
+            raise ValueError("You cannot turn BC dates into a Timestamp")
+        ts = Timestamp.fromISOformat(self.toTimestr(force_iso=True).lstrip("+"))
         if timezone_aware:
-            ts = ts.replace(tzinfo=datetime.timezone(
-                datetime.timedelta(minutes=self.timezone)))
+            ts = ts.replace(
+                tzinfo=datetime.timezone(datetime.timedelta(minutes=self.timezone))
+            )
         return ts
 
-    @remove_last_args(['normalize'])  # since 8.2.0
+    @remove_last_args(["normalize"])  # since 8.2.0
     def toWikibase(self) -> dict[str, Any]:
         """Convert the data to a JSON object for the Wikibase API.
 
@@ -777,34 +835,39 @@ class WbTime(WbRepresentation):
 
         :return: Wikibase JSON
         """
-        json = {'time': self.toTimestr(),
-                'precision': self.precision,
-                'after': self.after,
-                'before': self.before,
-                'timezone': self.timezone,
-                'calendarmodel': self.calendarmodel
-                }
+        json = {
+            "time": self.toTimestr(),
+            "precision": self.precision,
+            "after": self.after,
+            "before": self.before,
+            "timezone": self.timezone,
+            "calendarmodel": self.calendarmodel,
+        }
         return json
 
     @classmethod
-    def fromWikibase(cls, data: dict[str, Any],
-                     site: DataSite | None = None) -> WbTime:
+    def fromWikibase(cls, data: dict[str, Any], site: DataSite | None = None) -> WbTime:
         """Create a WbTime from the JSON data given by the Wikibase API.
 
         :param data: Wikibase JSON
         :param site: The Wikibase site. If not provided, retrieves the data
             repository from the default site from user-config.py.
         """
-        return cls.fromTimestr(data['time'], data['precision'],
-                               data['before'], data['after'],
-                               data['timezone'], data['calendarmodel'], site)
+        return cls.fromTimestr(
+            data["time"],
+            data["precision"],
+            data["before"],
+            data["after"],
+            data["timezone"],
+            data["calendarmodel"],
+            site,
+        )
 
 
 class WbQuantity(WbRepresentation):
-
     """A Wikibase quantity representation."""
 
-    _items = ('amount', 'upperBound', 'lowerBound', 'unit')
+    _items = ("amount", "upperBound", "lowerBound", "unit")
 
     @staticmethod
     def _todecimal(value: ToDecimalType) -> Decimal | None:
@@ -828,10 +891,11 @@ class WbQuantity(WbRepresentation):
 
         :param value: decimal number to convert
         """
-        return format(value, '+g') if value is not None else None
+        return format(value, "+g") if value is not None else None
 
     def __init__(
-        self, amount: ToDecimalType,
+        self,
+        amount: ToDecimalType,
         unit: ItemPageStrNoneType = None,
         error: ToDecimalType | tuple[ToDecimalType, ToDecimalType] = None,
         site: DataSite | None = None,
@@ -845,15 +909,14 @@ class WbQuantity(WbRepresentation):
         :param site: The Wikibase site
         """
         if amount is None:
-            raise ValueError('no amount given')
+            raise ValueError("no amount given")
 
         self.amount = self._todecimal(amount)
         self._unit = unit
         self.site = site or pywikibot.Site().data_repository()
 
         # also allow entity URIs to be provided via unit parameter
-        if isinstance(unit, str) \
-           and not unit.startswith(('http://', 'https://')):
+        if isinstance(unit, str) and not unit.startswith(("http://", "https://")):
             raise ValueError("'unit' must be an ItemPage or entity uri.")
 
         if error is None:
@@ -876,10 +939,11 @@ class WbQuantity(WbRepresentation):
         """Return _unit's entity uri or '1' if _unit is None."""
         if isinstance(self._unit, pywikibot.ItemPage):
             return self._unit.concept_uri()
-        return self._unit or '1'
+        return self._unit or "1"
 
-    def get_unit_item(self, repo: DataSite | None = None,
-                      lazy_load: bool = False) -> pywikibot.ItemPage:
+    def get_unit_item(
+        self, repo: DataSite | None = None, lazy_load: bool = False
+    ) -> pywikibot.ItemPage:
         """Return the ItemPage corresponding to the unit.
 
         Note that the unit need not be in the same data repository as the
@@ -897,8 +961,7 @@ class WbQuantity(WbRepresentation):
             return self._unit
 
         repo = repo or self.site
-        self._unit = pywikibot.ItemPage.from_entity_uri(
-            repo, self._unit, lazy_load)
+        self._unit = pywikibot.ItemPage.from_entity_uri(repo, self._unit, lazy_load)
         return self._unit
 
     def toWikibase(self) -> dict[str, Any]:
@@ -906,37 +969,38 @@ class WbQuantity(WbRepresentation):
 
         :return: Wikibase JSON
         """
-        json = {'amount': self._fromdecimal(self.amount),
-                'upperBound': self._fromdecimal(self.upperBound),
-                'lowerBound': self._fromdecimal(self.lowerBound),
-                'unit': self.unit
-                }
+        json = {
+            "amount": self._fromdecimal(self.amount),
+            "upperBound": self._fromdecimal(self.upperBound),
+            "lowerBound": self._fromdecimal(self.lowerBound),
+            "unit": self.unit,
+        }
         return json
 
     @classmethod
-    def fromWikibase(cls, data: dict[str, Any],
-                     site: DataSite | None = None) -> WbQuantity:
+    def fromWikibase(
+        cls, data: dict[str, Any], site: DataSite | None = None
+    ) -> WbQuantity:
         """Create a WbQuantity from the JSON data given by the Wikibase API.
 
         :param data: Wikibase JSON
         :param site: The Wikibase site
         """
-        amount = cls._todecimal(data['amount'])
-        upper_bound = cls._todecimal(data.get('upperBound'))
-        lower_bound = cls._todecimal(data.get('lowerBound'))
-        bounds_provided = (upper_bound is not None and lower_bound is not None)
+        amount = cls._todecimal(data["amount"])
+        upper_bound = cls._todecimal(data.get("upperBound"))
+        lower_bound = cls._todecimal(data.get("lowerBound"))
+        bounds_provided = upper_bound is not None and lower_bound is not None
         error = None
         if bounds_provided:
             error = (upper_bound - amount, amount - lower_bound)
-        unit = None if data['unit'] == '1' else data['unit']
+        unit = None if data["unit"] == "1" else data["unit"]
         return cls(amount, unit, error, site)
 
 
 class WbMonolingualText(WbRepresentation):
-
     """A Wikibase monolingual text representation."""
 
-    _items = ('text', 'language')
+    _items = ("text", "language")
 
     def __init__(self, text: str, language: str) -> None:
         """Create a new WbMonolingualText object.
@@ -945,7 +1009,7 @@ class WbMonolingualText(WbRepresentation):
         :param language: language code of the string
         """
         if not text or not language:
-            raise ValueError('text and language cannot be empty')
+            raise ValueError("text and language cannot be empty")
         self.text = text
         self.language = language
 
@@ -954,24 +1018,22 @@ class WbMonolingualText(WbRepresentation):
 
         :return: Wikibase JSON
         """
-        json = {'text': self.text,
-                'language': self.language
-                }
+        json = {"text": self.text, "language": self.language}
         return json
 
     @classmethod
-    def fromWikibase(cls, data: dict[str, Any],
-                     site: DataSite | None = None) -> WbMonolingualText:
+    def fromWikibase(
+        cls, data: dict[str, Any], site: DataSite | None = None
+    ) -> WbMonolingualText:
         """Create a WbMonolingualText from the JSON data given by Wikibase API.
 
         :param data: Wikibase JSON
         :param site: The Wikibase site
         """
-        return cls(data['text'], data['language'])
+        return cls(data["text"], data["language"])
 
 
 class WbDataPage(WbRepresentation):
-
     """An abstract Wikibase representation for data pages.
 
     .. warning:: Perhaps a temporary implementation until :phab:`T162336`
@@ -979,7 +1041,7 @@ class WbDataPage(WbRepresentation):
     .. note:: that this class cannot be used directly.
     """
 
-    _items = ('page', )
+    _items = ("page",)
 
     @classmethod
     @abc.abstractmethod
@@ -1011,8 +1073,9 @@ class WbDataPage(WbRepresentation):
         raise NotImplementedError
 
     @staticmethod
-    def _validate(page: pywikibot.Page, data_site: BaseSite, ending: str,
-                  label: str) -> None:
+    def _validate(
+        page: pywikibot.Page, data_site: BaseSite, ending: str, label: str
+    ) -> None:
         """Validate the provided page against general and type specific rules.
 
         :param page: Page containing the data.
@@ -1023,34 +1086,31 @@ class WbDataPage(WbRepresentation):
         :param label: Label describing the data type in error messages.
         """
         if not isinstance(page, pywikibot.Page):
-            raise ValueError(f'Page {page} must be a pywikibot.Page object '
-                             f'not a {type(page)}.')
+            raise ValueError(
+                f"Page {page} must be a pywikibot.Page object not a {type(page)}."
+            )
 
         # validate page exists
         if not page.exists():
-            raise ValueError(f'Page {page} must exist.')
+            raise ValueError(f"Page {page} must exist.")
 
         # validate page is on the right site, and that site supports the type
         if not data_site:
-            raise ValueError(
-                f'The provided site does not support {label}.')
+            raise ValueError(f"The provided site does not support {label}.")
         if page.site != data_site:
-            raise ValueError(
-                f'Page must be on the {label} repository site.')
+            raise ValueError(f"Page must be on the {label} repository site.")
 
         # validate page title fulfills hard-coded Wikibase requirement
         # pcre regexp: '/^Data:[^\\[\\]#\\\:{|}]+\.map$/u' for geo-shape
         # pcre regexp: '/^Data:[^\\[\\]#\\\:{|}]+\.tab$/u' for tabular-data
         # As we have already checked for existence the following simplified
         # check should be enough.
-        if not page.title().startswith('Data:') \
-           or not page.title().endswith(ending):
-            raise ValueError(f"Page must be in 'Data:' namespace and end in "
-                             f"'{ending}' for {label}.")
+        if not page.title().startswith("Data:") or not page.title().endswith(ending):
+            raise ValueError(
+                f"Page must be in 'Data:' namespace and end in '{ending}' for {label}."
+            )
 
-    def __init__(self,
-                 page: pywikibot.Page,
-                 site: DataSite | None = None) -> None:
+    def __init__(self, page: pywikibot.Page, site: DataSite | None = None) -> None:
         """Create a new WbDataPage object.
 
         :param page: page containing the data
@@ -1058,8 +1118,9 @@ class WbDataPage(WbRepresentation):
         """
         site = site or page.site.data_repository()
         specifics = type(self)._get_type_specifics(site)
-        WbDataPage._validate(page, specifics['data_site'], specifics['ending'],
-                             specifics['label'])
+        WbDataPage._validate(
+            page, specifics["data_site"], specifics["ending"], specifics["label"]
+        )
         self.page = page
 
     def __hash__(self) -> int:
@@ -1090,7 +1151,6 @@ class WbDataPage(WbRepresentation):
 
 
 class WbGeoShape(WbDataPage):
-
     """A Wikibase geo-shape representation."""
 
     @classmethod
@@ -1108,15 +1168,14 @@ class WbGeoShape(WbDataPage):
         :param site: The Wikibase site
         """
         specifics = {
-            'ending': '.map',
-            'label': 'geo-shape',
-            'data_site': cls._get_data_site(site)
+            "ending": ".map",
+            "label": "geo-shape",
+            "data_site": cls._get_data_site(site),
         }
         return specifics
 
 
 class WbTabularData(WbDataPage):
-
     """A Wikibase tabular-data representation."""
 
     @classmethod
@@ -1134,15 +1193,14 @@ class WbTabularData(WbDataPage):
         :param site: The Wikibase site
         """
         specifics = {
-            'ending': '.tab',
-            'label': 'tabular-data',
-            'data_site': cls._get_data_site(site)
+            "ending": ".tab",
+            "label": "tabular-data",
+            "data_site": cls._get_data_site(site),
         }
         return specifics
 
 
 class WbUnknown(WbRepresentation):
-
     """A Wikibase representation for unknown data type.
 
     This will prevent the bot from breaking completely when a new type
@@ -1155,9 +1213,9 @@ class WbUnknown(WbRepresentation):
        *warning* parameter was added
     """
 
-    _items = ('json',)
+    _items = ("json",)
 
-    def __init__(self, json: dict[str, Any], warning: str = '') -> None:
+    def __init__(self, json: dict[str, Any], warning: str = "") -> None:
         """Create a new WbUnknown object.
 
         :param json: Wikibase JSON
@@ -1177,12 +1235,13 @@ class WbUnknown(WbRepresentation):
         """
         if self.warning:
             pywikibot.warning(self.warning)
-            self.warning = ''
+            self.warning = ""
         return self.json
 
     @classmethod
-    def fromWikibase(cls, data: dict[str, Any],
-                     site: DataSite | None = None) -> WbUnknown:
+    def fromWikibase(
+        cls, data: dict[str, Any], site: DataSite | None = None
+    ) -> WbUnknown:
         """Create a WbUnknown from the JSON data given by the Wikibase API.
 
         :param data: Wikibase JSON

@@ -1,4 +1,5 @@
 """Interface to MediaWiki's api.php."""
+
 #
 # (C) Pywikibot team, 2014-2024
 #
@@ -29,19 +30,19 @@ from pywikibot.tools import ModuleDeprecationWrapper
 
 
 __all__ = (
-    'APIGeneratorBase',
-    'APIGenerator',
-    'CachedRequest',
-    'ListGenerator',
-    'LogEntryListGenerator',
-    'OptionSet',
-    'PageGenerator',
-    'ParamInfo',
-    'PropertyGenerator',
-    'QueryGenerator',
-    'Request',
-    'encode_url',
-    'update_page',
+    "APIGeneratorBase",
+    "APIGenerator",
+    "CachedRequest",
+    "ListGenerator",
+    "LogEntryListGenerator",
+    "OptionSet",
+    "PageGenerator",
+    "ParamInfo",
+    "PropertyGenerator",
+    "QueryGenerator",
+    "Request",
+    "encode_url",
+    "update_page",
 )
 
 
@@ -66,8 +67,8 @@ def _invalidate_superior_cookies(family) -> None:
 # The following solution might be removed if the bug is fixed for
 # Python versions which are supported by PWB, probably with Python 3.5
 
-class CTEBinaryBytesGenerator(BytesGenerator):
 
+class CTEBinaryBytesGenerator(BytesGenerator):
     """Workaround for bug in python 3 email handling of CTE binary."""
 
     def __init__(self, *args, **kwargs) -> None:
@@ -76,14 +77,13 @@ class CTEBinaryBytesGenerator(BytesGenerator):
         self._writeBody = self._write_body
 
     def _write_body(self, msg) -> None:
-        if msg['content-transfer-encoding'] == 'binary':
+        if msg["content-transfer-encoding"] == "binary":
             self._fp.write(msg.get_payload(decode=True))
         else:
             super()._handle_text(msg)
 
 
 class CTEBinaryMIMEMultipart(MIMEMultipartOrig):
-
     """Workaround for bug in python 3 email handling of CTE binary."""
 
     def as_bytes(self, unixfrom: bool = False, policy=None):
@@ -99,6 +99,5 @@ MIMEMultipart = CTEBinaryMIMEMultipart
 
 wrapper = ModuleDeprecationWrapper(__name__)
 wrapper.add_deprecated_attr(
-    'LoginManager',
-    replacement_name='pywikibot.login.ClientLoginManager',
-    since='8.0.0')
+    "LoginManager", replacement_name="pywikibot.login.ClientLoginManager", since="8.0.0"
+)

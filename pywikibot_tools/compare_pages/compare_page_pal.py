@@ -47,7 +47,9 @@ from utils.compare_utils import (  # type: ignore
 
 force_utf8_stdout()
 
-compare_output_file = os.path.join(constants.OUTPUT_DIRECTORY, "Pywikibot", "Compare_Pal_Pages.txt")
+compare_output_file = os.path.join(
+    constants.OUTPUT_DIRECTORY, "Pywikibot", "Compare_Pal_Pages.txt"
+)
 
 DRY_RUN = True
 
@@ -57,8 +59,23 @@ CHECK_BREEDING = True
 
 TEST_RUN = False
 TEST_PAGES = [
-    "Blazamut", "Fuddler", "Lifmunk", "Fuack", "Foxcicle", "Frostallion", "Lovander", "Tanzee", "Vaelet",
-    "Lamball", "Chikipi", "Jolthog", "Mammorest", "Gobfin", "Dazemu", "Bushi Noct", "Azurmane",
+    "Blazamut",
+    "Fuddler",
+    "Lifmunk",
+    "Fuack",
+    "Foxcicle",
+    "Frostallion",
+    "Lovander",
+    "Tanzee",
+    "Vaelet",
+    "Lamball",
+    "Chikipi",
+    "Jolthog",
+    "Mammorest",
+    "Gobfin",
+    "Dazemu",
+    "Bushi Noct",
+    "Azurmane",
 ]
 
 SKIP_INFOBOX_PARAMS = [
@@ -79,7 +96,9 @@ def _write_text(path: str, text: str) -> None:
         f.write(text)
 
 
-def _normalize_alias_param(params: Dict[str, str], primary: str, alias: str) -> Dict[str, str]:
+def _normalize_alias_param(
+    params: Dict[str, str], primary: str, alias: str
+) -> Dict[str, str]:
     primary_k = primary.strip()
     alias_k = alias.strip()
 
@@ -201,10 +220,16 @@ def _compare_and_patch_page(
 
             exp_t, _, _ = extract_first_template_block(expected_block, "Pal")
             if exp_t is None:
-                warnings.append("No canonical {{Pal}} template could be generated from data.")
+                warnings.append(
+                    "No canonical {{Pal}} template could be generated from data."
+                )
             else:
-                wiki_params = parse_template_params(wiki_block, allow_multiline_keys=set())
-                expected_params = parse_template_params(exp_t, allow_multiline_keys=set())
+                wiki_params = parse_template_params(
+                    wiki_block, allow_multiline_keys=set()
+                )
+                expected_params = parse_template_params(
+                    exp_t, allow_multiline_keys=set()
+                )
 
                 skip_infobox = normalize_skip_keys(SKIP_INFOBOX_PARAMS)
 
@@ -241,13 +266,23 @@ def _compare_and_patch_page(
 
             exp_t, _, _ = extract_first_template_block(expected_block, "Item Drop")
             if exp_t is None:
-                warnings.append("No canonical {{Item Drop}} template could be generated from data.")
+                warnings.append(
+                    "No canonical {{Item Drop}} template could be generated from data."
+                )
             else:
-                wiki_params = parse_template_params(wiki_block, allow_multiline_keys=set())
-                expected_params = parse_template_params(exp_t, allow_multiline_keys=set())
+                wiki_params = parse_template_params(
+                    wiki_block, allow_multiline_keys=set()
+                )
+                expected_params = parse_template_params(
+                    exp_t, allow_multiline_keys=set()
+                )
 
-                wiki_params = _normalize_alias_param(wiki_params, "palName", "target_name")
-                expected_params = _normalize_alias_param(expected_params, "palName", "target_name")
+                wiki_params = _normalize_alias_param(
+                    wiki_params, "palName", "target_name"
+                )
+                expected_params = _normalize_alias_param(
+                    expected_params, "palName", "target_name"
+                )
 
                 skip_keys = normalize_skip_keys(["target_name"])
 
@@ -258,10 +293,12 @@ def _compare_and_patch_page(
                 )
 
                 if param_mismatches:
-                    diffs.extend([
-                        f"- drops.{m[2:]}" if m.startswith("- ") else f"- drops.{m}"
-                        for m in param_mismatches
-                    ])
+                    diffs.extend(
+                        [
+                            f"- drops.{m[2:]}" if m.startswith("- ") else f"- drops.{m}"
+                            for m in param_mismatches
+                        ]
+                    )
 
                     patched_block, _patch_mismatches = patch_template_params_in_place(
                         template_text=wiki_block,
@@ -287,10 +324,16 @@ def _compare_and_patch_page(
 
             exp_t, _, _ = extract_first_template_block(expected_block, "Breeding")
             if exp_t is None:
-                warnings.append("No canonical {{Breeding}} template could be generated from data.")
+                warnings.append(
+                    "No canonical {{Breeding}} template could be generated from data."
+                )
             else:
-                wiki_params = parse_template_params(wiki_block, allow_multiline_keys=set())
-                expected_params = parse_template_params(exp_t, allow_multiline_keys=set())
+                wiki_params = parse_template_params(
+                    wiki_block, allow_multiline_keys=set()
+                )
+                expected_params = parse_template_params(
+                    exp_t, allow_multiline_keys=set()
+                )
 
                 skip_breeding = normalize_skip_keys(SKIP_BREEDING_PARAMS)
 
@@ -301,10 +344,14 @@ def _compare_and_patch_page(
                 )
 
                 if param_mismatches:
-                    diffs.extend([
-                        f"- breeding.{m[2:]}" if m.startswith("- ") else f"- breeding.{m}"
-                        for m in param_mismatches
-                    ])
+                    diffs.extend(
+                        [
+                            f"- breeding.{m[2:]}"
+                            if m.startswith("- ")
+                            else f"- breeding.{m}"
+                            for m in param_mismatches
+                        ]
+                    )
 
                     patched_block, _patch_mismatches = patch_template_params_in_place(
                         template_text=wiki_block,
@@ -321,7 +368,9 @@ def _compare_and_patch_page(
 
 def _build_infobox_context(en: EnglishText) -> dict:
     param_rows = pal_infobox_load_rows(
-        os.path.join(constants.INPUT_DIRECTORY, "Character", "DT_PalMonsterParameter.json"),
+        os.path.join(
+            constants.INPUT_DIRECTORY, "Character", "DT_PalMonsterParameter.json"
+        ),
         source="DT_PalMonsterParameter",
     )
     waza_rows = pal_infobox_load_rows(
@@ -351,7 +400,9 @@ def _build_infobox_context(en: EnglishText) -> dict:
 
 def _build_drops_context() -> dict:
     param_data = pal_drops_load_json(
-        os.path.join(constants.INPUT_DIRECTORY, "Character", "DT_PalMonsterParameter.json")
+        os.path.join(
+            constants.INPUT_DIRECTORY, "Character", "DT_PalMonsterParameter.json"
+        )
     )
     drop_data = pal_drops_load_json(
         os.path.join(constants.INPUT_DIRECTORY, "Character", "DT_PalDropItem.json")
@@ -372,10 +423,17 @@ def _build_drops_context() -> dict:
 
 
 def _build_breeding_context(en: EnglishText) -> dict:
-    with open(os.path.join(constants.INPUT_DIRECTORY, "Character", "DT_PalMonsterParameter.json"), "r", encoding="utf-8") as f:
+    with open(
+        os.path.join(
+            constants.INPUT_DIRECTORY, "Character", "DT_PalMonsterParameter.json"
+        ),
+        "r",
+        encoding="utf-8",
+    ) as f:
         param_data = json.load(f)
 
     from utils.json_datatable_utils import extract_datatable_rows  # type: ignore
+
     param_rows = extract_datatable_rows(param_data, source="DT_PalMonsterParameter")
 
     return {
@@ -399,7 +457,9 @@ def main() -> None:
     warnings_out: List[str] = []
     changed_pages: List[str] = []
 
-    pages = list(pagegenerators.PreloadingGenerator(_page_generator(site), groupsize=50))
+    pages = list(
+        pagegenerators.PreloadingGenerator(_page_generator(site), groupsize=50)
+    )
 
     if TEST_RUN and TEST_PAGES:
         wanted = {normalize_title(t).casefold() for t in TEST_PAGES if t.strip()}
@@ -418,7 +478,9 @@ def main() -> None:
 
         pal_id = _resolve_pal_id_from_title(title, pal_name_to_id)
         if not pal_id:
-            warnings_out.append(f"## {title}\nCould not resolve pal_id from page title. Skipping.\n")
+            warnings_out.append(
+                f"## {title}\nCould not resolve pal_id from page title. Skipping.\n"
+            )
             continue
 
         new_text, diffs, warns = _compare_and_patch_page(
@@ -432,7 +494,9 @@ def main() -> None:
         )
 
         if warns:
-            warnings_out.append(f"## {title}\n" + "\n".join([f"- {w}" for w in warns]) + "\n")
+            warnings_out.append(
+                f"## {title}\n" + "\n".join([f"- {w}" for w in warns]) + "\n"
+            )
 
         if diffs:
             diffs_out.append(f"- {title}")

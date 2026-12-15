@@ -27,6 +27,7 @@ descriptions:
 .. versionchanged:: 9.4
    script was recovered.
 """
+
 #
 # (C) Pywikibot team, 2007-2024
 #
@@ -40,22 +41,22 @@ from pywikibot.specialbots import BaseUnlinkBot
 
 
 class UnlinkBot(SingleSiteBot, BaseUnlinkBot):
-
     """A bot unlinking the given link from the current page."""
 
-    summary_key = 'unlink-unlinking'
+    summary_key = "unlink-unlinking"
 
     def __init__(self, page_title: str, **kwargs):
         """Initialize a UnlinkBot instance with the given page to unlink."""
         super().__init__(**kwargs)
         self.pageToUnlink = pywikibot.Page(self.site, page_title)  # noqa: N803
         self.generator = self.pageToUnlink.getReferences(
-            namespaces=self.opt.namespaces, content=True)
+            namespaces=self.opt.namespaces, content=True
+        )
 
     @property
     def summary_parameters(self):
         """Return the title parameter."""
-        return {'title': self.pageToUnlink.title()}
+        return {"title": self.pageToUnlink.title()}
 
     def treat_page(self):
         """Remove links pointing to the configured page from the given page."""
@@ -71,19 +72,19 @@ def main(*args: str) -> None:
     """
     # This temporary string is used to read the title
     # of the page that should be unlinked.
-    page_title: str = ''
+    page_title: str = ""
     options = {}
 
     for arg in pywikibot.handle_args(args):
-        opt, _, value = arg.partition(':')
-        if opt == '-namespace':
-            options.setdefault('namespaces', [])
+        opt, _, value = arg.partition(":")
+        if opt == "-namespace":
+            options.setdefault("namespaces", [])
             try:
-                options['namespaces'].append(int(value))
+                options["namespaces"].append(int(value))
             except ValueError:
-                options['namespaces'].append(value)
-        elif arg == '-always':
-            options['always'] = True
+                options["namespaces"].append(value)
+        elif arg == "-always":
+            options["always"] = True
         else:
             page_title = arg
 
@@ -91,8 +92,8 @@ def main(*args: str) -> None:
         bot = UnlinkBot(page_title, **options)
         bot.run()
     else:
-        pywikibot.bot.suggest_help(missing_parameters=['page title'])
+        pywikibot.bot.suggest_help(missing_parameters=["page title"])
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

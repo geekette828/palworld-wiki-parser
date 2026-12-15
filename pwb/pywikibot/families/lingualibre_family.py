@@ -2,6 +2,7 @@
 
 .. versionadded:: 6.5
 """
+
 #
 # (C) Pywikibot team, 2021-2024
 #
@@ -13,20 +14,17 @@ from pywikibot import family
 
 
 class Family(family.WikimediaFamily, family.WikibaseFamily):
-
     """Family class for Lingua Libre.
 
     .. versionadded:: 6.5
     """
 
-    name = 'lingualibre'
+    name = "lingualibre"
 
-    langs = {
-        'lingualibre': 'lingualibre.org'
-    }
+    langs = {"lingualibre": "lingualibre.org"}
 
-    interwiki_forward = 'wikipedia'
+    interwiki_forward = "wikipedia"
 
     def scriptpath(self, code) -> str:
         """Return the script path for this family."""
-        return ''
+        return ""

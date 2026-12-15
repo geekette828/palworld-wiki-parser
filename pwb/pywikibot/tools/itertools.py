@@ -3,6 +3,7 @@
 .. note:: ``pairwise()`` function introduced in Python 3.10 is backported
    in :mod:`backports`
 """
+
 #
 # (C) Pywikibot team, 2008-2024
 #
@@ -22,18 +23,18 @@ from pywikibot.tools import deprecated
 
 
 __all__ = (
-    'filter_unique',
-    'intersect_generators',
-    'islice_with_ellipsis',
-    'itergroup',
-    'roundrobin_generators',
+    "filter_unique",
+    "intersect_generators",
+    "islice_with_ellipsis",
+    "itergroup",
+    "roundrobin_generators",
 )
 
 
-@deprecated('backports.batched()', since='8.2.0')
-def itergroup(iterable,
-              size: int,
-              strict: bool = False) -> Generator[list[Any], None, None]:
+@deprecated("backports.batched()", since="8.2.0")
+def itergroup(
+    iterable, size: int, strict: bool = False
+) -> Generator[list[Any], None, None]:
     """Make an iterator that returns lists of (up to) size items from iterable.
 
     Example:
@@ -64,7 +65,7 @@ def itergroup(iterable,
         yield list(group)
 
 
-def islice_with_ellipsis(iterable, *args, marker: str = '…'):
+def islice_with_ellipsis(iterable, *args, marker: str = "…"):
     """Generator which yields the first n elements of the iterable.
 
     If more elements are available and marker is True, it returns an extra
@@ -140,8 +141,10 @@ def intersect_generators(*iterables, allow_duplicates: bool = False):
     # If any iterable is empty, no pages are going to be returned
     for source in iterables:
         if not source:
-            debug(f'At least one iterable ({source!r}) is empty and execution'
-                  ' was skipped immediately.')
+            debug(
+                f"At least one iterable ({source!r}) is empty and execution"
+                " was skipped immediately."
+            )
             return
 
     # Item is cached to check that it is found n_gen times
@@ -157,7 +160,6 @@ def intersect_generators(*iterables, allow_duplicates: bool = False):
     sentinel = object()
     for items in zip_longest(*iterables, fillvalue=sentinel):
         for index, item in enumerate(items):
-
             if item is sentinel:
                 active_iterables.discard(index)
                 continue
@@ -184,7 +186,8 @@ def intersect_generators(*iterables, allow_duplicates: bool = False):
         # a subset of active iterables.
         if len(active_iterables) < n_gen:
             cached_iterables = set(
-                chain.from_iterable(v.keys() for v in cache.values()))
+                chain.from_iterable(v.keys() for v in cache.values())
+            )
             if cached_iterables <= active_iterables:
                 return
 
@@ -208,10 +211,13 @@ def roundrobin_generators(*iterables) -> Generator[Any, None, None]:
     :rtype: generator
     """
     sentinel = object()
-    return (item
-            for item in itertools.chain.from_iterable(
-                zip_longest(*iterables, fillvalue=sentinel))
-            if item is not sentinel)
+    return (
+        item
+        for item in itertools.chain.from_iterable(
+            zip_longest(*iterables, fillvalue=sentinel)
+        )
+        if item is not sentinel
+    )
 
 
 def filter_unique(iterable, container=None, key=None, add=None):
@@ -255,15 +261,16 @@ def filter_unique(iterable, container=None, key=None, add=None):
         container = set()
 
     if not add:
-        if hasattr(container, 'add'):
+        if hasattr(container, "add"):
+
             def container_add(x) -> None:
                 container.add(key(x) if key else x)
 
             add = container_add
         else:
+
             def container_setitem(x) -> None:
-                container.__setitem__(key(x) if key else x,
-                                      True)
+                container.__setitem__(key(x) if key else x, True)
 
             add = container_setitem
 

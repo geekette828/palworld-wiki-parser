@@ -1,4 +1,5 @@
 """Library module representing MediaWiki sites (wikis)."""
+
 #
 # (C) Pywikibot team, 2021-2024
 #
@@ -19,11 +20,28 @@ from pywikibot.site._siteinfo import Siteinfo
 from pywikibot.site._tokenwallet import TokenWallet
 
 
-__all__ = ('APISite', 'BaseSite', 'ClosedSite', 'DataSite', 'RemovedSite',
-           'Namespace', 'NamespacesDict', 'Siteinfo', 'TokenWallet')
+__all__ = (
+    "APISite",
+    "BaseSite",
+    "ClosedSite",
+    "DataSite",
+    "RemovedSite",
+    "Namespace",
+    "NamespacesDict",
+    "Siteinfo",
+    "TokenWallet",
+)
 
 # iiprop file information to get, used in several places
 _IIPROP = (
-    'timestamp', 'user', 'comment', 'url', 'size', 'sha1', 'mime', 'mediatype',
-    'archivename', 'bitdepth',
+    "timestamp",
+    "user",
+    "comment",
+    "url",
+    "size",
+    "sha1",
+    "mime",
+    "mediatype",
+    "archivename",
+    "bitdepth",
 )

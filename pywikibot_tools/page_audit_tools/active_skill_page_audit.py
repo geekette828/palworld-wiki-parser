@@ -14,8 +14,12 @@ from pathlib import Path
 
 force_utf8_stdout()
 
-missing_pages_file = os.path.join(constants.OUTPUT_DIRECTORY, "Pywikibot", "Missing_Active_Skills.txt")
-WAZA_INPUT_FILE = os.path.join(constants.INPUT_DIRECTORY, "Waza", "DT_WazaDataTable.json")
+missing_pages_file = os.path.join(
+    constants.OUTPUT_DIRECTORY, "Pywikibot", "Missing_Active_Skills.txt"
+)
+WAZA_INPUT_FILE = os.path.join(
+    constants.INPUT_DIRECTORY, "Waza", "DT_WazaDataTable.json"
+)
 
 CATEGORY_NAME = "Active Skills"
 
@@ -39,6 +43,7 @@ def get_category_titles(site: pywikibot.Site, category_name: str) -> set[str]:
         titles.add(normalize_title(page.title(with_ns=False)))
 
     return titles
+
 
 def load_valid_waza_skill_ids() -> set[str]:
     """
@@ -65,6 +70,7 @@ def load_valid_waza_skill_ids() -> set[str]:
 
     return valid_ids
 
+
 def load_active_skill_english_names() -> set[str]:
     """
     Build the English skill name set from the English name DT file.
@@ -75,7 +81,6 @@ def load_active_skill_english_names() -> set[str]:
     en_name_file = constants.EN_SKILL_NAME_FILE
     english = EnglishText()
     valid_ids = load_valid_waza_skill_ids()
-
 
     with open(en_name_file, "r", encoding="utf-8") as f:
         raw = json.load(f)
@@ -92,7 +97,7 @@ def load_active_skill_english_names() -> set[str]:
             if not str(key).startswith(prefix):
                 continue
 
-            skill_id = str(key)[len(prefix):].strip()
+            skill_id = str(key)[len(prefix) :].strip()
             if not skill_id:
                 continue
 
@@ -128,7 +133,8 @@ def main() -> None:
 
     category_folded = {t.casefold() for t in category_titles}
     missing = [
-        t for t in sorted(data_skill_titles, key=lambda s: s.casefold())
+        t
+        for t in sorted(data_skill_titles, key=lambda s: s.casefold())
         if t.casefold() not in category_folded
     ]
 

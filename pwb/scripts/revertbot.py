@@ -36,6 +36,7 @@ and override its `callback` method. Here is a sample:
             return False
 
 """
+
 #
 # (C) Pywikibot team, 2008-2024
 #
@@ -52,28 +53,22 @@ from pywikibot.exceptions import APIError, Error
 
 
 class BaseRevertBot(OptionHandler):
-
     """Base revert bot.
 
     Subclass this bot and override callback to get it to do something useful.
     """
 
-    available_options = {
-        'comment': '',
-        'rollback': False,
-        'limit': 500
-    }
+    available_options = {"comment": "", "rollback": False, "limit": 500}
 
     def __init__(self, site=None, **kwargs) -> None:
         """Initializer."""
         self.site = site or pywikibot.Site()
-        self.user = kwargs.pop('user', self.site.username())
+        self.user = kwargs.pop("user", self.site.username())
         super().__init__(**kwargs)
 
     def get_contributions(self, total: int = 500, ns=None):
         """Get contributions."""
-        return self.site.usercontribs(user=self.user, namespaces=ns,
-                                      total=total)
+        return self.site.usercontribs(user=self.user, namespaces=ns, total=total)
 
     def revert_contribs(self, callback=None) -> None:
         """Revert contributions."""
@@ -93,7 +88,7 @@ class BaseRevertBot(OptionHandler):
     @staticmethod
     def callback(item: Container) -> bool:
         """Callback function."""
-        return 'top' in item
+        return "top" in item
 
     def local_timestamp(self, ts) -> str:
         """Convert Timestamp to a localized timestamp string.
@@ -102,30 +97,36 @@ class BaseRevertBot(OptionHandler):
         """
         year = formatYear(self.site.lang, ts.year)
         date = format_date(ts.month, ts.day, self.site)
-        *_, time = str(ts).strip('Z').partition('T')
-        return f'{date} {year} {time}'
+        *_, time = str(ts).strip("Z").partition("T")
+        return f"{date} {year} {time}"
 
     def revert(self, item) -> str | bool:
         """Revert a single item."""
-        page = pywikibot.Page(self.site, item['title'])
+        page = pywikibot.Page(self.site, item["title"])
         history = list(page.revisions(total=2))
         if len(history) <= 1:
             return False
 
         rev = history[1]
 
-        pywikibot.info('\n\n>>> <<lightpurple>>{}<<default>> <<<'
-                       .format(page.title(as_link=True, force_interwiki=True,
-                                          textlink=True)))
+        pywikibot.info(
+            "\n\n>>> <<lightpurple>>{}<<default>> <<<".format(
+                page.title(as_link=True, force_interwiki=True, textlink=True)
+            )
+        )
 
         if not self.opt.rollback:
             comment = i18n.twtranslate(
-                self.site, 'revertbot-revert',
-                {'revid': rev.revid,
-                 'author': rev.user,
-                 'timestamp': self.local_timestamp(rev.timestamp)})
+                self.site,
+                "revertbot-revert",
+                {
+                    "revid": rev.revid,
+                    "author": rev.user,
+                    "timestamp": self.local_timestamp(rev.timestamp),
+                },
+            )
             if self.opt.comment:
-                comment += ': ' + self.opt.comment
+                comment += ": " + self.opt.comment
 
             old = page.text
             page.text = page.getOldVersion(rev.revid)
@@ -136,15 +137,13 @@ class BaseRevertBot(OptionHandler):
         try:
             self.site.rollbackpage(page, user=self.user, markbot=True)
         except APIError as e:
-            if e.code == 'badtoken':
-                pywikibot.error(
-                    'There was an API token error rollbacking the edit')
+            if e.code == "badtoken":
+                pywikibot.error("There was an API token error rollbacking the edit")
                 return False
         except Error:
             pass
         else:
-            return (f'The edit(s) made in {page.title()} by {self.user}'
-                    ' was rollbacked')
+            return f"The edit(s) made in {page.title()} by {self.user} was rollbacked"
 
         pywikibot.exception(exc_info=False)
         return False
@@ -164,21 +163,22 @@ def main(*args: str) -> None:
     options = {}
 
     for arg in pywikibot.handle_args(args):
-        opt, _, value = arg.partition(':')
-        if not opt.startswith('-'):
+        opt, _, value = arg.partition(":")
+        if not opt.startswith("-"):
             continue
         opt = opt[1:]
-        if opt == 'username':
-            options['user'] = value or pywikibot.input(
-                'Please enter username of the person you want to revert:')
-        elif opt == 'rollback':
+        if opt == "username":
+            options["user"] = value or pywikibot.input(
+                "Please enter username of the person you want to revert:"
+            )
+        elif opt == "rollback":
             options[opt] = True
-        elif opt == 'limit':
+        elif opt == "limit":
             options[opt] = int(value)
 
     bot = myRevertBot(**options)
     bot.revert_contribs()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

@@ -4,6 +4,7 @@
    All Objects were changed from Iterable object to a Generator object.
    They are subclassed from :class:`tools.collections.GeneratorWrapper`
 """
+
 #
 # (C) Pywikibot team, 2008-2025
 #
@@ -31,18 +32,17 @@ from pywikibot.tools.collections import GeneratorWrapper
 
 
 __all__ = (
-    'APIGenerator',
-    'ListGenerator',
-    'LogEntryListGenerator',
-    'PageGenerator',
-    'PropertyGenerator',
-    'QueryGenerator',
-    'update_page',
+    "APIGenerator",
+    "ListGenerator",
+    "LogEntryListGenerator",
+    "PageGenerator",
+    "PropertyGenerator",
+    "QueryGenerator",
+    "update_page",
 )
 
 
 class APIGeneratorBase(ABC):
-
     """A wrapper class to handle the usage of the ``parameters`` parameter.
 
     .. versionchanged:: 7.6
@@ -51,15 +51,14 @@ class APIGeneratorBase(ABC):
 
     def _clean_kwargs(self, kwargs, **mw_api_args):
         """Clean kwargs, define site and request class."""
-        if 'site' not in kwargs:
-            warn(f'{self.__class__.__name__} invoked without a site',
-                 RuntimeWarning, 3)
-            kwargs['site'] = pywikibot.Site()
-        assert not hasattr(self, 'site') or self.site == kwargs['site']
-        self.site = kwargs['site']
-        self.request_class = kwargs['site']._request_class(kwargs)
+        if "site" not in kwargs:
+            warn(f"{self.__class__.__name__} invoked without a site", RuntimeWarning, 3)
+            kwargs["site"] = pywikibot.Site()
+        assert not hasattr(self, "site") or self.site == kwargs["site"]
+        self.site = kwargs["site"]
+        self.request_class = kwargs["site"]._request_class(kwargs)
         kwargs = self.request_class.clean_kwargs(kwargs)
-        kwargs['parameters'].update(mw_api_args)
+        kwargs["parameters"].update(mw_api_args)
         return kwargs
 
     @abstractmethod
@@ -74,7 +73,6 @@ class APIGeneratorBase(ABC):
 
 
 class APIGenerator(APIGeneratorBase, GeneratorWrapper):
-
     """Generator that handle API responses containing lists.
 
     The generator will iterate each item in the query response and use
@@ -89,10 +87,10 @@ class APIGenerator(APIGeneratorBase, GeneratorWrapper):
     def __init__(
         self,
         action: str,
-        continue_name: str = 'continue',
-        limit_name: str = 'limit',
-        data_name: str = 'data',
-        **kwargs
+        continue_name: str = "continue",
+        limit_name: str = "limit",
+        data_name: str = "data",
+        **kwargs,
     ) -> None:
         """Initialize an APIGenerator object.
 
@@ -122,7 +120,7 @@ class APIGenerator(APIGeneratorBase, GeneratorWrapper):
         else:
             self.query_increment = None
         self.limit: int | None = None
-        self.starting_offset = kwargs['parameters'].pop(self.continue_name, 0)
+        self.starting_offset = kwargs["parameters"].pop(self.continue_name, 0)
         self.request = self.request_class(**kwargs)
         self.request[self.limit_name] = self.query_increment
 
@@ -136,8 +134,9 @@ class APIGenerator(APIGeneratorBase, GeneratorWrapper):
         """
         self.query_increment = int(value)
         self.request[self.limit_name] = self.query_increment
-        pywikibot.debug(f'{type(self).__name__}: Set query_increment to '
-                        f'{self.query_increment}.')
+        pywikibot.debug(
+            f"{type(self).__name__}: Set query_increment to {self.query_increment}."
+        )
 
     def set_maximum_items(self, value: int | str | None) -> None:
         """Set the maximum number of items to be retrieved from the wiki.
@@ -152,10 +151,12 @@ class APIGenerator(APIGeneratorBase, GeneratorWrapper):
             self.limit = int(value)
             if self.query_increment and self.limit < self.query_increment:
                 self.request[self.limit_name] = self.limit
-                pywikibot.debug(f'{type(self).__name__}: Set request item '
-                                f'limit to {self.limit}')
-            pywikibot.debug(f'{type(self).__name__}: Set limit '
-                            f'(maximum_items) to {self.limit}.')
+                pywikibot.debug(
+                    f"{type(self).__name__}: Set request item limit to {self.limit}"
+                )
+            pywikibot.debug(
+                f"{type(self).__name__}: Set limit (maximum_items) to {self.limit}."
+            )
 
     @property
     def generator(self):
@@ -170,31 +171,31 @@ class APIGenerator(APIGeneratorBase, GeneratorWrapper):
         n = 0
         while True:
             self.request[self.continue_name] = offset
-            pywikibot.debug(f'{type(self).__name__}: Request: {self.request}')
+            pywikibot.debug(f"{type(self).__name__}: Request: {self.request}")
             data = self.request.submit()
 
             n_items = len(data[self.data_name])
-            pywikibot.debug(
-                f'{type(self).__name__}: Retrieved {n_items} items')
+            pywikibot.debug(f"{type(self).__name__}: Retrieved {n_items} items")
             if n_items > 0:
                 for item in data[self.data_name]:
                     yield item
                     n += 1
                     if self.limit is not None and n >= self.limit:
                         pywikibot.debug(
-                            f'{type(self).__name__}: Stopped iterating due to'
-                            ' exceeding item limit.'
+                            f"{type(self).__name__}: Stopped iterating due to"
+                            " exceeding item limit."
                         )
                         return
                 offset += n_items
             else:
-                pywikibot.debug(f'{type(self).__name__}: Stopped iterating'
-                                ' due to empty list in response.')
+                pywikibot.debug(
+                    f"{type(self).__name__}: Stopped iterating"
+                    " due to empty list in response."
+                )
                 break
 
 
 class QueryGenerator(APIGeneratorBase, GeneratorWrapper):
-
     """Base class for generators that handle responses to API action=query.
 
     By default, the generator will iterate each item in the query
@@ -231,31 +232,37 @@ class QueryGenerator(APIGeneratorBase, GeneratorWrapper):
         kwargs are used to create a Request object; see that object's
         documentation for values. 'action'='query' is assumed.
         """
-        if not hasattr(self, 'site'):
+        if not hasattr(self, "site"):
             kwargs = self._clean_kwargs(kwargs)  # hasn't been called yet
-        parameters = kwargs['parameters']
-        if 'action' in parameters and parameters['action'] != 'query':
-            raise Error("{}: 'action' must be 'query', not {}"
-                        .format(self.__class__.__name__, kwargs['action']))
-        parameters['action'] = 'query'
+        parameters = kwargs["parameters"]
+        if "action" in parameters and parameters["action"] != "query":
+            raise Error(
+                "{}: 'action' must be 'query', not {}".format(
+                    self.__class__.__name__, kwargs["action"]
+                )
+            )
+        parameters["action"] = "query"
         # make sure request type is valid, and get limit key if any
-        for modtype in ('generator', 'list', 'prop', 'meta'):
+        for modtype in ("generator", "list", "prop", "meta"):
             if modtype in parameters:
-                self.modules = parameters[modtype].split('|')
+                self.modules = parameters[modtype].split("|")
                 break
         else:
-            raise Error(f'{type(self).__name__}: No query module name found'
-                        ' in arguments.')
+            raise Error(
+                f"{type(self).__name__}: No query module name found in arguments."
+            )
 
-        parameters['indexpageids'] = True  # always ask for list of pageids
-        self.continue_name = 'continue'
+        parameters["indexpageids"] = True  # always ask for list of pageids
+        self.continue_name = "continue"
         self.request = self.request_class(**kwargs)
 
-        self.site._paraminfo.fetch('query+' + mod for mod in self.modules)
+        self.site._paraminfo.fetch("query+" + mod for mod in self.modules)
 
-        limited_modules = {mod for mod in self.modules
-                           if self.site._paraminfo.parameter('query+' + mod,
-                                                             'limit')}
+        limited_modules = {
+            mod
+            for mod in self.modules
+            if self.site._paraminfo.parameter("query+" + mod, "limit")
+        }
 
         if not limited_modules:
             self.limited_module = None
@@ -271,8 +278,8 @@ class QueryGenerator(APIGeneratorBase, GeneratorWrapper):
                     limited_modules.remove(module)
                     break
             pywikibot.log(
-                f'{type(self).__name__}: multiple requested query modules'
-                ' support limits; using the first such module '
+                f"{type(self).__name__}: multiple requested query modules"
+                " support limits; using the first such module "
                 f"{self.limited_module}' of {self.modules!r}"
             )
 
@@ -280,14 +287,12 @@ class QueryGenerator(APIGeneratorBase, GeneratorWrapper):
             # Default values will only cause more requests and make the query
             # slower.
             for module in limited_modules:
-                param = self.site._paraminfo.parameter('query+' + module,
-                                                       'limit')
-                prefix = self.site._paraminfo['query+' + module]['prefix']
-                if self.site.logged_in() \
-                   and self.site.has_right('apihighlimits'):
-                    self.request[prefix + 'limit'] = int(param['highmax'])
+                param = self.site._paraminfo.parameter("query+" + module, "limit")
+                prefix = self.site._paraminfo["query+" + module]["prefix"]
+                if self.site.logged_in() and self.site.has_right("apihighlimits"):
+                    self.request[prefix + "limit"] = int(param["highmax"])
                 else:
-                    self.request[prefix + 'limit'] = int(param['max'])
+                    self.request[prefix + "limit"] = int(param["max"])
 
         self.api_limit: int | None
         if config.step > 0:
@@ -296,25 +301,24 @@ class QueryGenerator(APIGeneratorBase, GeneratorWrapper):
             self.api_limit = None
 
         if self.limited_module:
-            self.prefix = self.site._paraminfo['query+'
-                                               + self.limited_module]['prefix']
+            self.prefix = self.site._paraminfo["query+" + self.limited_module]["prefix"]
             self._update_limit()
 
-        if self.api_limit is not None and 'generator' in parameters:
-            self.prefix = 'g' + self.prefix
+        if self.api_limit is not None and "generator" in parameters:
+            self.prefix = "g" + self.prefix
 
         self.limit: int | None = None
         self.query_limit = self.api_limit
-        if 'generator' in parameters:
+        if "generator" in parameters:
             # name of the "query" subelement key to look for when iterating
-            self.resultkey = 'pages'
+            self.resultkey = "pages"
         else:
             self.resultkey = self.modules[0]
 
         self._add_slots()
 
     @property
-    @deprecated(since='8.4.0')
+    @deprecated(since="8.4.0")
     def continuekey(self) -> list[str]:
         """Return deprecated continuekey which is self.modules."""
         return self.modules
@@ -333,43 +337,64 @@ class QueryGenerator(APIGeneratorBase, GeneratorWrapper):
         More info:
         https://lists.wikimedia.org/hyperkitty/list/mediawiki-api-announce@lists.wikimedia.org/message/AXO4G4OOMTG7CEUU5TGAWXBI2LD4G3BC/
         """
-        if self.site.mw_version < '1.32':
+        if self.site.mw_version < "1.32":
             return
         request = self.request
         # If using any deprecated_params, do not add slots. Usage of
         # these parameters together with slots is forbidden and the user will
         # get an API warning anyway.
-        props = request.get('prop')
+        props = request.get("prop")
         if props:
-            if 'revisions' in props:
+            if "revisions" in props:
                 deprecated_params = {
-                    'rvexpandtemplates', 'rvparse', 'rvdiffto', 'rvdifftotext',
-                    'rvdifftotextpst', 'rvcontentformat', 'parsetree'}
+                    "rvexpandtemplates",
+                    "rvparse",
+                    "rvdiffto",
+                    "rvdifftotext",
+                    "rvdifftotextpst",
+                    "rvcontentformat",
+                    "parsetree",
+                }
                 if not set(request) & deprecated_params:
-                    request['rvslots'] = '*'
-            if 'deletedrevisions' in props:
+                    request["rvslots"] = "*"
+            if "deletedrevisions" in props:
                 deprecated_params = {
-                    'drvexpandtemplates', 'drvparse', 'drvdiffto',
-                    'drvdifftotext', 'drvdifftotextpst', 'drvcontentformat',
-                    'parsetree'}
+                    "drvexpandtemplates",
+                    "drvparse",
+                    "drvdiffto",
+                    "drvdifftotext",
+                    "drvdifftotextpst",
+                    "drvcontentformat",
+                    "parsetree",
+                }
                 if not set(request) & deprecated_params:
-                    request['drvslots'] = '*'
-        lists = request.get('list')
+                    request["drvslots"] = "*"
+        lists = request.get("list")
         if lists:
-            if 'allrevisions' in lists:
+            if "allrevisions" in lists:
                 deprecated_params = {
-                    'arvexpandtemplates', 'arvparse', 'arvdiffto',
-                    'arvdifftotext', 'arvdifftotextpst', 'arvcontentformat',
-                    'parsetree'}
+                    "arvexpandtemplates",
+                    "arvparse",
+                    "arvdiffto",
+                    "arvdifftotext",
+                    "arvdifftotextpst",
+                    "arvcontentformat",
+                    "parsetree",
+                }
                 if not set(request) & deprecated_params:
-                    request['arvslots'] = '*'
-            if 'alldeletedrevisions' in lists:
+                    request["arvslots"] = "*"
+            if "alldeletedrevisions" in lists:
                 deprecated_params = {
-                    'adrexpandtemplates', 'adrparse', 'adrdiffto',
-                    'adrdifftotext', 'adrdifftotextpst', 'adrcontentformat',
-                    'parsetree'}
+                    "adrexpandtemplates",
+                    "adrparse",
+                    "adrdiffto",
+                    "adrdifftotext",
+                    "adrdifftotextpst",
+                    "adrcontentformat",
+                    "parsetree",
+                }
                 if not set(request) & deprecated_params:
-                    request['adrslots'] = '*'
+                    request["adrslots"] = "*"
 
     def set_query_increment(self, value) -> None:
         """Set the maximum number of items to be retrieved per API query.
@@ -385,7 +410,7 @@ class QueryGenerator(APIGeneratorBase, GeneratorWrapper):
         else:
             self.query_limit = min(self.api_limit, limit)
         pywikibot.debug(
-            f'{type(self).__name__}: Set query_limit to {self.query_limit}.'
+            f"{type(self).__name__}: Set query_limit to {self.query_limit}."
         )
 
     def set_maximum_items(self, value: int | str | None) -> None:
@@ -408,16 +433,15 @@ class QueryGenerator(APIGeneratorBase, GeneratorWrapper):
     def _update_limit(self) -> None:
         """Set query limit for self.module based on api response."""
         assert self.limited_module is not None
-        param = self.site._paraminfo.parameter('query+' + self.limited_module,
-                                               'limit')
-        if self.site.logged_in() and self.site.has_right('apihighlimits'):
-            limit = int(param['highmax'])
+        param = self.site._paraminfo.parameter("query+" + self.limited_module, "limit")
+        if self.site.logged_in() and self.site.has_right("apihighlimits"):
+            limit = int(param["highmax"])
         else:
-            limit = int(param['max'])
+            limit = int(param["max"])
         if self.api_limit is None or limit < self.api_limit:
             self.api_limit = limit
             pywikibot.debug(
-                f'{type(self).__name__}: Set query_limit to {self.api_limit}.'
+                f"{type(self).__name__}: Set query_limit to {self.api_limit}."
             )
 
     def support_namespace(self) -> bool:
@@ -431,8 +455,8 @@ class QueryGenerator(APIGeneratorBase, GeneratorWrapper):
         """
         assert self.limited_module  # some modules do not have a prefix
         return bool(
-            self.site._paraminfo.parameter('query+' + self.limited_module,
-                                           'namespace'))
+            self.site._paraminfo.parameter("query+" + self.limited_module, "namespace")
+        )
 
     def set_namespace(self, namespaces):
         """Set a namespace filter on this query.
@@ -450,15 +474,21 @@ class QueryGenerator(APIGeneratorBase, GeneratorWrapper):
         #    type such as NoneType or bool, or more than one namespace
         #    if the API module does not support multiple namespaces
         assert self.limited_module  # some modules do not have a prefix
-        param = self.site._paraminfo.parameter('query+' + self.limited_module,
-                                               'namespace')
+        param = self.site._paraminfo.parameter(
+            "query+" + self.limited_module, "namespace"
+        )
         if not param:
-            pywikibot.warning(f'{self.limited_module} module does not support'
-                              ' a namespace parameter')
-            warn('set_namespace() will be modified to raise TypeError '
-                 'when namespace parameter is not supported. '
-                 'It will be a Breaking Change, please update your code '
-                 'ASAP, due date July, 31st 2019.', FutureWarning, 2)
+            pywikibot.warning(
+                f"{self.limited_module} module does not support a namespace parameter"
+            )
+            warn(
+                "set_namespace() will be modified to raise TypeError "
+                "when namespace parameter is not supported. "
+                "It will be a Breaking Change, please update your code "
+                "ASAP, due date July, 31st 2019.",
+                FutureWarning,
+                2,
+            )
 
             # TODO: T196619
             # raise TypeError('{} module does not support a namespace '
@@ -467,23 +497,23 @@ class QueryGenerator(APIGeneratorBase, GeneratorWrapper):
             return False
 
         if isinstance(namespaces, str):
-            namespaces = namespaces.split('|')
+            namespaces = namespaces.split("|")
 
         # Use Namespace id (int) here; Request will cast int to str
-        namespaces = [ns.id for ns in
-                      self.site.namespaces.resolve(namespaces)]
+        namespaces = [ns.id for ns in self.site.namespaces.resolve(namespaces)]
 
-        if 'multi' not in param and len(namespaces) != 1:
+        if "multi" not in param and len(namespaces) != 1:
             if self._check_result_namespace is NotImplemented:
-                raise TypeError(f'{self.limited_module} module does not'
-                                ' support multiple namespaces')
+                raise TypeError(
+                    f"{self.limited_module} module does not support multiple namespaces"
+                )
             self._namespaces = set(namespaces)
             namespaces = None
 
         if namespaces:
-            self.request[self.prefix + 'namespace'] = namespaces
-        elif self.prefix + 'namespace' in self.request:
-            del self.request[self.prefix + 'namespace']
+            self.request[self.prefix + "namespace"] = namespaces
+        elif self.prefix + "namespace" in self.request:
+            del self.request[self.prefix + "namespace"]
 
         return None
 
@@ -524,8 +554,11 @@ class QueryGenerator(APIGeneratorBase, GeneratorWrapper):
         else:
             new_limit = None
 
-        if new_limit and 'rvprop' in self.request \
-                and 'content' in self.request['rvprop']:
+        if (
+            new_limit
+            and "rvprop" in self.request
+            and "content" in self.request["rvprop"]
+        ):
             # queries that retrieve page content have lower limits
             # Note: although API allows up to 500 pages for content
             #       queries, these sometimes result in server-side errors
@@ -533,40 +566,39 @@ class QueryGenerator(APIGeneratorBase, GeneratorWrapper):
             new_limit = min(new_limit, self.api_limit // 10, 250)
 
         if new_limit is not None:
-            self.request[self.prefix + 'limit'] = str(new_limit)
+            self.request[self.prefix + "limit"] = str(new_limit)
 
         if prev_limit != new_limit:
             pywikibot.debug(
-                '{name}: query_limit: {query}, api_limit: {api}, '
-                'limit: {limit}, new_limit: {new}, count: {count}\n'
-                '{name}: {prefix}limit: {value}'
-                .format(name=self.__class__.__name__,
-                        query=self.query_limit,
-                        api=self.api_limit,
-                        limit=self.limit,
-                        new=new_limit,
-                        count=self._count,
-                        prefix=self.prefix,
-                        value=self.request[self.prefix + 'limit']))
+                "{name}: query_limit: {query}, api_limit: {api}, "
+                "limit: {limit}, new_limit: {new}, count: {count}\n"
+                "{name}: {prefix}limit: {value}".format(
+                    name=self.__class__.__name__,
+                    query=self.query_limit,
+                    api=self.api_limit,
+                    limit=self.limit,
+                    new=new_limit,
+                    count=self._count,
+                    prefix=self.prefix,
+                    value=self.request[self.prefix + "limit"],
+                )
+            )
         return prev_limit, new_limit
 
     def _get_resultdata(self):
         """Get resultdata and verify result."""
-        resultdata = keys = self.data['query'][self.resultkey]
+        resultdata = keys = self.data["query"][self.resultkey]
         if isinstance(resultdata, dict):
             keys = list(resultdata)
-            if 'results' in resultdata:
-                resultdata = resultdata['results']
-            elif 'pageids' in self.data['query']:
+            if "results" in resultdata:
+                resultdata = resultdata["results"]
+            elif "pageids" in self.data["query"]:
                 # this ensures that page data will be iterated
                 # in the same order as received from server
-                resultdata = [resultdata[k]
-                              for k in self.data['query']['pageids']]
+                resultdata = [resultdata[k] for k in self.data["query"]["pageids"]]
             else:
-                resultdata = [resultdata[k]
-                              for k in sorted(resultdata)]
-        pywikibot.debug(
-            f'{type(self).__name__} received {keys}; limit={self.limit}')
+                resultdata = [resultdata[k] for k in sorted(resultdata)]
+        pywikibot.debug(f"{type(self).__name__} received {keys}; limit={self.limit}")
         return resultdata
 
     def _extract_results(self, resultdata):
@@ -591,8 +623,7 @@ class QueryGenerator(APIGeneratorBase, GeneratorWrapper):
                 self._count += 1
             # note: self.limit could be -1
             if self.limit and 0 < self.limit <= self._count:
-                raise RuntimeError(
-                    'QueryGenerator._extract_results reached the limit')
+                raise RuntimeError("QueryGenerator._extract_results reached the limit")
 
     @property
     def generator(self):
@@ -609,22 +640,26 @@ class QueryGenerator(APIGeneratorBase, GeneratorWrapper):
         self._count = 0
         while True:
             prev_limit, new_limit = self._handle_query_limit(
-                prev_limit, new_limit, previous_result_had_data)
+                prev_limit, new_limit, previous_result_had_data
+            )
 
-            if not hasattr(self, 'data'):
+            if not hasattr(self, "data"):
                 self.data = self.request.submit()
 
             if not self.data or not isinstance(self.data, dict):
-                pywikibot.debug(f'{type(self).__name__}: stopped iteration'
-                                ' because no dict retrieved from api.')
+                pywikibot.debug(
+                    f"{type(self).__name__}: stopped iteration"
+                    " because no dict retrieved from api."
+                )
                 break
 
-            if 'query' in self.data and self.resultkey in self.data['query']:
+            if "query" in self.data and self.resultkey in self.data["query"]:
                 resultdata = self._get_resultdata()
-                if 'normalized' in self.data['query']:
+                if "normalized" in self.data["query"]:
                     self.normalized = {
-                        item['to']: item['from']
-                        for item in self.data['query']['normalized']}
+                        item["to"]: item["from"]
+                        for item in self.data["query"]["normalized"]
+                    }
                 else:
                     self.normalized = {}
 
@@ -636,9 +671,10 @@ class QueryGenerator(APIGeneratorBase, GeneratorWrapper):
                 # self.resultkey in data in last request.submit()
                 previous_result_had_data = True
             else:
-                if 'query' not in self.data:
-                    pywikibot.log(f"{type(self).__name__}: 'query' not found"
-                                  ' in api response.')
+                if "query" not in self.data:
+                    pywikibot.log(
+                        f"{type(self).__name__}: 'query' not found in api response."
+                    )
                     pywikibot.log(str(self.data))
 
                 # if (query-)continue is present, self.resultkey might not have
@@ -650,7 +686,7 @@ class QueryGenerator(APIGeneratorBase, GeneratorWrapper):
                 # only "(query-)continue" was retrieved.
                 previous_result_had_data = False
 
-            if self.modules[0] == 'random':
+            if self.modules[0] == "random":
                 # "random" module does not return "(query-)continue"
                 # now we loop for a new random query
                 del self.data  # a new request is needed
@@ -668,7 +704,6 @@ class QueryGenerator(APIGeneratorBase, GeneratorWrapper):
 
 
 class PageGenerator(QueryGenerator):
-
     """Generator for response to a request of type action=query&generator=foo.
 
     This class can be used for any of the query types that are listed in
@@ -676,12 +711,7 @@ class PageGenerator(QueryGenerator):
     Instances of this class iterate Page objects.
     """
 
-    def __init__(
-        self,
-        generator: str,
-        g_content: bool = False,
-        **kwargs
-    ) -> None:
+    def __init__(self, generator: str, g_content: bool = False, **kwargs) -> None:
         """Initializer.
 
         Required and optional parameters are as for ``Request``, except
@@ -697,31 +727,32 @@ class PageGenerator(QueryGenerator):
         :param g_content: if True, retrieve the contents of the current
             version of each Page (default False)
         """
+
         # If possible, use self.request after __init__ instead of append_params
         def append_params(params, key, value) -> None:
             if key in params:
-                params[key] += '|' + value
+                params[key] += "|" + value
             else:
                 params[key] = value
 
         kwargs = self._clean_kwargs(kwargs)
-        parameters = kwargs['parameters']
+        parameters = kwargs["parameters"]
         # get some basic information about every page generated
-        append_params(parameters, 'prop', 'info|imageinfo|categoryinfo')
+        append_params(parameters, "prop", "info|imageinfo|categoryinfo")
         if g_content:
             # retrieve the current revision
-            append_params(parameters, 'prop', 'revisions')
-            append_params(parameters, 'rvprop',
-                          'ids|timestamp|flags|comment|user|content')
-        if not ('inprop' in parameters
-                and 'protection' in parameters['inprop']):
-            append_params(parameters, 'inprop', 'protection')
-        append_params(parameters, 'iiprop', pywikibot.site._IIPROP)
-        append_params(parameters, 'iilimit', 'max')  # T194233
-        parameters['generator'] = generator
+            append_params(parameters, "prop", "revisions")
+            append_params(
+                parameters, "rvprop", "ids|timestamp|flags|comment|user|content"
+            )
+        if not ("inprop" in parameters and "protection" in parameters["inprop"]):
+            append_params(parameters, "inprop", "protection")
+        append_params(parameters, "iiprop", pywikibot.site._IIPROP)
+        append_params(parameters, "iilimit", "max")  # T194233
+        parameters["generator"] = generator
         super().__init__(**kwargs)
-        self.resultkey = 'pages'  # element to look for in result
-        self.props = self.request['prop']
+        self.resultkey = "pages"  # element to look for in result
+        self.props = self.request["prop"]
 
     def result(self, pagedata: dict[str, Any]) -> pywikibot.Page:
         """Convert page dict entry from api to Page object.
@@ -737,15 +768,14 @@ class PageGenerator(QueryGenerator):
            Upcast to :class:`page.FilePage` if *pagedata* has
            ``imageinfo`` contents even if the file extension is invalid.
         """
-        p = pywikibot.Page(self.site, pagedata['title'], pagedata['ns'])
-        ns = pagedata['ns']
+        p = pywikibot.Page(self.site, pagedata["title"], pagedata["ns"])
+        ns = pagedata["ns"]
         # Upcast to proper Page subclass.
         if ns == Namespace.USER:
             p = pywikibot.User(p)
         elif ns == Namespace.FILE:
             with suppress(ValueError):
-                p = pywikibot.FilePage(
-                    p, ignore_extension='imageinfo' in pagedata)
+                p = pywikibot.FilePage(p, ignore_extension="imageinfo" in pagedata)
         elif ns == Namespace.CATEGORY:
             p = pywikibot.Category(p)
 
@@ -756,7 +786,6 @@ class PageGenerator(QueryGenerator):
 
 
 class PropertyGenerator(QueryGenerator):
-
     """Generator for queries of type action=query&prop=foo.
 
     See the API documentation for types of page properties that can be
@@ -779,8 +808,8 @@ class PropertyGenerator(QueryGenerator):
         """
         kwargs = self._clean_kwargs(kwargs, prop=prop)
         super().__init__(**kwargs)
-        self._props = frozenset(prop.split('|'))
-        self.resultkey = 'pages'
+        self._props = frozenset(prop.split("|"))
+        self.resultkey = "pages"
 
     @property
     def props(self):
@@ -802,18 +831,16 @@ class PropertyGenerator(QueryGenerator):
         """Yield completed page_data of consecutive API requests."""
         yield from self._fully_retrieved_data_dicts(resultdata)
         for data_dict in super()._extract_results(resultdata):
-            if 'title' in data_dict:
-                d = self._previous_dicts.setdefault(data_dict['title'],
-                                                    data_dict)
+            if "title" in data_dict:
+                d = self._previous_dicts.setdefault(data_dict["title"], data_dict)
                 if d is not data_dict:
                     self._update_old_result_dict(d, data_dict)
             else:
-                pywikibot.warning('Skipping result without title: '
-                                  + str(data_dict))
+                pywikibot.warning("Skipping result without title: " + str(data_dict))
 
     def _fully_retrieved_data_dicts(self, resultdata):
         """Yield items of self._previous_dicts that are not in resultdata."""
-        resultdata_titles = {d['title'] for d in resultdata if 'title' in d}
+        resultdata_titles = {d["title"] for d in resultdata if "title" in d}
         for prev_title, prev_dict in self._previous_dicts.copy().items():
             if prev_title not in resultdata_titles:
                 yield prev_dict
@@ -828,12 +855,12 @@ class PropertyGenerator(QueryGenerator):
             elif isinstance(v, list):
                 old_dict.setdefault(k, []).extend(v)
             else:
-                raise ValueError(f'continued API result had an unexpected '
-                                 f'type: {type(v).__name__}')
+                raise ValueError(
+                    f"continued API result had an unexpected type: {type(v).__name__}"
+                )
 
 
 class ListGenerator(QueryGenerator):
-
     """Generator for queries of type action=query&list=foo.
 
     See the API documentation for types of lists that can be queried.
@@ -861,7 +888,6 @@ class ListGenerator(QueryGenerator):
 
 
 class LogEntryListGenerator(ListGenerator):
-
     """Generator for queries of list 'logevents'.
 
     Yields LogEntry objects instead of dicts.
@@ -869,9 +895,10 @@ class LogEntryListGenerator(ListGenerator):
 
     def __init__(self, logtype=None, **kwargs) -> None:
         """Initializer."""
-        super().__init__('logevents', **kwargs)
+        super().__init__("logevents", **kwargs)
 
         from pywikibot import logentries
+
         self.entryFactory = logentries.LogEntryFactory(self.site, logtype)
 
     def result(self, pagedata):
@@ -885,46 +912,52 @@ class LogEntryListGenerator(ListGenerator):
 
 def _update_pageid(page, pagedict: dict):
     """Update pageid."""
-    if 'pageid' in pagedict:
-        page._pageid = int(pagedict['pageid'])
-    elif 'missing' in pagedict:
+    if "pageid" in pagedict:
+        page._pageid = int(pagedict["pageid"])
+    elif "missing" in pagedict:
         page._pageid = 0  # Non-existent page
     else:
         # Something is wrong.
-        if page.site.sametitle(page.title(), pagedict['title']) \
-           and 'invalid' in pagedict:
+        if (
+            page.site.sametitle(page.title(), pagedict["title"])
+            and "invalid" in pagedict
+        ):
             raise InvalidTitleError(f"{page}: {pagedict['invalidreason']}")
-        if int(pagedict['ns']) < 0:
+        if int(pagedict["ns"]) < 0:
             raise UnsupportedPageError(page)
-        raise RuntimeError(f"Page {pagedict['title']} has neither 'pageid'"
-                           " nor 'missing' attribute")
+        raise RuntimeError(
+            f"Page {pagedict['title']} has neither 'pageid' nor 'missing' attribute"
+        )
 
 
 def _update_contentmodel(page, pagedict: dict) -> None:
     """Update page content model."""
-    page._contentmodel = pagedict.get('contentmodel')  # can be None
+    page._contentmodel = pagedict.get("contentmodel")  # can be None
 
-    if (page._contentmodel
-            and page._contentmodel == 'proofread-page'
-            and 'proofread' in pagedict):
-        page._quality = pagedict['proofread']['quality']
-        page._quality_text = pagedict['proofread']['quality_text']
+    if (
+        page._contentmodel
+        and page._contentmodel == "proofread-page"
+        and "proofread" in pagedict
+    ):
+        page._quality = pagedict["proofread"]["quality"]
+        page._quality_text = pagedict["proofread"]["quality_text"]
 
 
 def _update_protection(page, pagedict: dict) -> None:
     """Update page protection."""
-    if 'restrictiontypes' in pagedict:
-        page._applicable_protections = set(pagedict['restrictiontypes'])
+    if "restrictiontypes" in pagedict:
+        page._applicable_protections = set(pagedict["restrictiontypes"])
     else:
         page._applicable_protections = None
-    page._protection = {item['type']: (item['level'], item['expiry'])
-                        for item in pagedict['protection']}
+    page._protection = {
+        item["type"]: (item["level"], item["expiry"]) for item in pagedict["protection"]
+    }
 
 
 def _update_revisions(page, revisions) -> None:
     """Update page revisions."""
     for rev in revisions:
-        revid = rev['revid']
+        revid = rev["revid"]
         revision = pywikibot.page.Revision(**rev)
         # do not overwrite an existing Revision if there is no content
         if revid in page._revisions and revision.text is None:  # type: ignore[attr-defined]  # noqa: E501
@@ -935,8 +968,8 @@ def _update_revisions(page, revisions) -> None:
 
 def _update_templates(page, templates) -> None:
     """Update page templates."""
-    templ_pages = {pywikibot.Page(page.site, tl['title']) for tl in templates}
-    if hasattr(page, '_templates'):
+    templ_pages = {pywikibot.Page(page.site, tl["title"]) for tl in templates}
+    if hasattr(page, "_templates"):
         page._templates |= templ_pages
     else:
         page._templates = templ_pages
@@ -944,8 +977,8 @@ def _update_templates(page, templates) -> None:
 
 def _update_categories(page, categories):
     """Update page categories."""
-    cat_pages = {pywikibot.Page(page.site, ct['title']) for ct in categories}
-    if hasattr(page, '_categories'):
+    cat_pages = {pywikibot.Page(page.site, ct["title"]) for ct in categories}
+    if hasattr(page, "_categories"):
         page._categories |= cat_pages
     else:
         page._categories = cat_pages
@@ -962,12 +995,12 @@ def _update_langlinks(page, langlinks) -> None:
     links = set()
     for langlink in langlinks:
         with suppress(UnknownSiteError):
-            link = pywikibot.Link.langlinkUnsafe(langlink['lang'],
-                                                 langlink['*'],
-                                                 source=page.site)
+            link = pywikibot.Link.langlinkUnsafe(
+                langlink["lang"], langlink["*"], source=page.site
+            )
             links.add(link)
 
-    if hasattr(page, '_langlinks'):
+    if hasattr(page, "_langlinks"):
         page._langlinks |= links
     else:
         page._langlinks = links
@@ -977,21 +1010,22 @@ def _update_coordinates(page, coordinates) -> None:
     """Update page coordinates."""
     coords = []
     for co in coordinates:
-        coord = pywikibot.Coordinate(lat=co['lat'],
-                                     lon=co['lon'],
-                                     typ=co.get('type', ''),
-                                     name=co.get('name', ''),
-                                     dim=int(co.get('dim', 0)) or None,
-                                     globe=co['globe'],  # See [[gerrit:67886]]
-                                     primary='primary' in co
-                                     )
+        coord = pywikibot.Coordinate(
+            lat=co["lat"],
+            lon=co["lon"],
+            typ=co.get("type", ""),
+            name=co.get("name", ""),
+            dim=int(co.get("dim", 0)) or None,
+            globe=co["globe"],  # See [[gerrit:67886]]
+            primary="primary" in co,
+        )
         coords.append(coord)
     page._coords = coords
 
 
-def update_page(page: pywikibot.Page,
-                pagedict: dict[str, Any],
-                props: Iterable[str] | None = None) -> None:
+def update_page(
+    page: pywikibot.Page, pagedict: dict[str, Any], props: Iterable[str] | None = None
+) -> None:
     """Update attributes of *page*, based on query data in *pagedict*.
 
     :param page: object to be updated
@@ -1011,61 +1045,60 @@ def update_page(page: pywikibot.Page,
     props = props or []
 
     # test for pagedict content only and call updater function
-    for element in ('coordinates', 'revisions'):
+    for element in ("coordinates", "revisions"):
         if element in pagedict:
-            updater = globals()['_update_' + element]
+            updater = globals()["_update_" + element]
             updater(page, pagedict[element])
 
     # test for pagedict and props contents, call updater or set attribute
-    for element in ('categories', 'langlinks', 'templates'):
+    for element in ("categories", "langlinks", "templates"):
         if element in pagedict:
-            updater = globals()['_update_' + element]
+            updater = globals()["_update_" + element]
             updater(page, pagedict[element])
         elif element in props:
-            setattr(page, '_' + element, set())
+            setattr(page, "_" + element, set())
 
-    if 'info' in props:
-        page._isredir = 'redirect' in pagedict
+    if "info" in props:
+        page._isredir = "redirect" in pagedict
 
-    if 'touched' in pagedict:
-        page._timestamp = pagedict['touched']
+    if "touched" in pagedict:
+        page._timestamp = pagedict["touched"]
 
-    if 'protection' in pagedict:
+    if "protection" in pagedict:
         _update_protection(page, pagedict)
 
-    if 'lastrevid' in pagedict:
-        page.latest_revision_id = pagedict['lastrevid']
+    if "lastrevid" in pagedict:
+        page.latest_revision_id = pagedict["lastrevid"]
 
-    if 'imageinfo' in pagedict:
+    if "imageinfo" in pagedict:
         if not isinstance(page, pywikibot.FilePage):
-            raise RuntimeError(
-                f'"imageinfo" found but {page} is not a FilePage object')
-        page._load_file_revisions(pagedict['imageinfo'])
+            raise RuntimeError(f'"imageinfo" found but {page} is not a FilePage object')
+        page._load_file_revisions(pagedict["imageinfo"])
 
-    if 'categoryinfo' in pagedict:
-        page._catinfo = pagedict['categoryinfo']
+    if "categoryinfo" in pagedict:
+        page._catinfo = pagedict["categoryinfo"]
 
-    if 'pageimage' in pagedict:
-        page._pageimage = pywikibot.FilePage(page.site, pagedict['pageimage'])
+    if "pageimage" in pagedict:
+        page._pageimage = pywikibot.FilePage(page.site, pagedict["pageimage"])
 
-    if 'pageprops' in pagedict:
-        page._pageprops = pagedict['pageprops']
-    elif 'pageprops' in props:
+    if "pageprops" in pagedict:
+        page._pageprops = pagedict["pageprops"]
+    elif "pageprops" in props:
         page._pageprops = {}
 
     # preload is deprecated in MW 1.41, try preloadcontent first
-    if 'preloadcontent' in pagedict:
-        page._preloadedtext = pagedict['preloadcontent']['*']
-    elif 'preload' in pagedict:
-        page._preloadedtext = pagedict['preload']
+    if "preloadcontent" in pagedict:
+        page._preloadedtext = pagedict["preloadcontent"]["*"]
+    elif "preload" in pagedict:
+        page._preloadedtext = pagedict["preload"]
 
-    if 'lintId' in pagedict:
+    if "lintId" in pagedict:
         page._lintinfo = pagedict
-        page._lintinfo.pop('pageid')
-        page._lintinfo.pop('title')
-        page._lintinfo.pop('ns')
+        page._lintinfo.pop("pageid")
+        page._lintinfo.pop("title")
+        page._lintinfo.pop("ns")
 
-    if 'imageforpage' in props and 'imagesforpage' in pagedict:
+    if "imageforpage" in props and "imagesforpage" in pagedict:
         # proofreadpage will work always on dicts
         # it serves also as workaround for T352482
-        page._imageforpage = pagedict['imagesforpage'] or {}
+        page._imageforpage = pagedict["imagesforpage"] or {}

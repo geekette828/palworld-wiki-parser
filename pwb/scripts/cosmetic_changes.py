@@ -30,6 +30,7 @@ The following generators and filters are supported:
 
 For further information see pywikibot/cosmetic_changes.py
 """
+
 #
 # (C) Pywikibot team, 2006-2022
 #
@@ -51,21 +52,20 @@ might get angry if you fill the version histories and watchlists with such
 irrelevant changes. Some wikis prohibit stand-alone running."""
 
 docuReplacements = {
-    '&params;': pagegenerators.parameterHelp,
-    '&warning;': warning,
+    "&params;": pagegenerators.parameterHelp,
+    "&warning;": warning,
 }
 
 
 class CosmeticChangesBot(AutomaticTWSummaryBot, ExistingPageBot):
-
     """Cosmetic changes bot."""
 
     use_redirects = False
-    summary_key = 'cosmetic_changes-standalone'
+    summary_key = "cosmetic_changes-standalone"
     update_options = {
-        'async': False,
-        'summary': '',
-        'ignore': CANCEL.MATCH,
+        "async": False,
+        "summary": "",
+        "ignore": CANCEL.MATCH,
     }
 
     def treat_page(self) -> None:
@@ -74,8 +74,7 @@ class CosmeticChangesBot(AutomaticTWSummaryBot, ExistingPageBot):
         .. versionchanged:: 7.0
            skip if InvalidPageError is raised
         """
-        cc_toolkit = CosmeticChangesToolkit(self.current_page,
-                                            ignore=self.opt.ignore)
+        cc_toolkit = CosmeticChangesToolkit(self.current_page, ignore=self.opt.ignore)
         try:
             old_text = self.current_page.text
         except InvalidPageError as e:
@@ -84,9 +83,11 @@ class CosmeticChangesBot(AutomaticTWSummaryBot, ExistingPageBot):
 
         new_text = cc_toolkit.change(old_text)
         if new_text is not False:
-            self.put_current(new_text=new_text,
-                             summary=self.opt.summary,
-                             asynchronous=self.opt['async'])
+            self.put_current(
+                new_text=new_text,
+                summary=self.opt.summary,
+                asynchronous=self.opt["async"],
+            )
 
 
 def main(*args: str) -> None:
@@ -104,28 +105,31 @@ def main(*args: str) -> None:
     local_args = gen_factory.handle_args(local_args)
 
     for arg in local_args:
-        opt, _, value = arg.partition(':')
-        if opt == '-summary':
-            options['summary'] = value
-        elif opt in ('-always', '-async'):
+        opt, _, value = arg.partition(":")
+        if opt == "-summary":
+            options["summary"] = value
+        elif opt in ("-always", "-async"):
             options[opt[1:]] = True
-        elif opt == '-ignore':
+        elif opt == "-ignore":
             value = value.upper()
             try:
-                options['ignore'] = getattr(CANCEL, value)
+                options["ignore"] = getattr(CANCEL, value)
             except AttributeError:
-                raise ValueError(f'Unknown ignore mode {value!r}!')
+                raise ValueError(f"Unknown ignore mode {value!r}!")
 
     gen = gen_factory.getCombinedGenerator(preload=True)
-    if not pywikibot.bot.suggest_help(missing_generator=not gen) \
-       and (options.get('always')
-            or config.simulate
-            or pywikibot.input_yn(
-                warning + '\nDo you really want to continue?',
-                default=False, automatic_quit=False)):
+    if not pywikibot.bot.suggest_help(missing_generator=not gen) and (
+        options.get("always")
+        or config.simulate
+        or pywikibot.input_yn(
+            warning + "\nDo you really want to continue?",
+            default=False,
+            automatic_quit=False,
+        )
+    ):
         bot = CosmeticChangesBot(generator=gen, **options)
         bot.run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

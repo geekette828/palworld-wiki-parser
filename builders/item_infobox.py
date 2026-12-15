@@ -11,10 +11,13 @@ from functools import lru_cache
 from utils.english_text_utils import EnglishText, clean_english_text
 from utils.json_datatable_utils import extract_datatable_rows
 from utils.console_utils import force_utf8_stdout
+
 force_utf8_stdout()
 
-#Paths
-item_input_file = os.path.join(constants.INPUT_DIRECTORY, "Item", "DT_ItemDataTable.json")
+# Paths
+item_input_file = os.path.join(
+    constants.INPUT_DIRECTORY, "Item", "DT_ItemDataTable.json"
+)
 en_name_file = constants.EN_ITEM_NAME_FILE
 en_description_file = constants.EN_ITEM_DESC_FILE
 en_skill_name_file = constants.EN_SKILL_NAME_FILE
@@ -27,6 +30,7 @@ _BARE_ITEM_ID_RE = re.compile(r"\b([A-Za-z][A-Za-z0-9]*_[0-9]+)\b")
 _TOKEN_RE = re.compile(r"<\s*(\w+)\s+id=\|\s*([^|]+)\s*\|/>([ \t\r\n]*)", re.IGNORECASE)
 _NUM_TAG_RE = re.compile(r"<Num(?:Blue|Red)_\d+>", re.IGNORECASE)
 _COMMON_TOKEN_RE = re.compile(r"\bCOMMON_[A-Za-z0-9_]+\b")
+
 
 @lru_cache(maxsize=1)
 def _load_common_text_map() -> Dict[str, str]:
@@ -47,7 +51,12 @@ def _load_common_text_map() -> Dict[str, str]:
 
     # Prefer DataTable extraction first
     try:
-        rows = extract_datatable_rows(raw, source=os.path.basename(constants.EN_COMMON_TEXT_FILE)) or {}
+        rows = (
+            extract_datatable_rows(
+                raw, source=os.path.basename(constants.EN_COMMON_TEXT_FILE)
+            )
+            or {}
+        )
         if isinstance(rows, dict) and rows:
             for key, entry in rows.items():
                 if not isinstance(key, str) or not key:
@@ -59,7 +68,9 @@ def _load_common_text_map() -> Dict[str, str]:
                 if not isinstance(text_data, dict):
                     continue
 
-                localized = text_data.get("LocalizedString") or text_data.get("SourceString")
+                localized = text_data.get("LocalizedString") or text_data.get(
+                    "SourceString"
+                )
                 if not isinstance(localized, str) or not localized.strip():
                     continue
 
@@ -117,6 +128,7 @@ def _load_common_text_map() -> Dict[str, str]:
 
     return out
 
+
 def _resolve_common_tokens(s: str) -> str:
     if not s:
         return ""
@@ -129,6 +141,7 @@ def _resolve_common_tokens(s: str) -> str:
         return mapping.get(token) or mapping_cf.get(token.casefold(), token)
 
     return _COMMON_TOKEN_RE.sub(repl, s)
+
 
 def _resolve_ui_common(token_id: str) -> str:
     token_id = (token_id or "").strip()
@@ -150,7 +163,7 @@ def _resolve_ui_common(token_id: str) -> str:
 
     # Work suitability token like COMMON_WORK_SUITABILITY_GenerateElectricity
     if token_id.startswith("COMMON_WORK_SUITABILITY_"):
-        suffix = token_id[len("COMMON_WORK_SUITABILITY_"):]
+        suffix = token_id[len("COMMON_WORK_SUITABILITY_") :]
         internal = f"WorkSuitability_{suffix}"
         if isinstance(WORK_SUITABILITY_MAP, dict):
             ws = WORK_SUITABILITY_MAP.get(internal)
@@ -163,6 +176,7 @@ def _resolve_ui_common(token_id: str) -> str:
         return mapped_common
 
     return token_id
+
 
 def _resolve_active_skill_name(english: EnglishText, skill_id: str) -> str:
     skill_id = _trim(skill_id)
@@ -185,6 +199,7 @@ def _resolve_active_skill_name(english: EnglishText, skill_id: str) -> str:
 
     return skill_id
 
+
 def _resolve_passive_skill_name(english: EnglishText, passive_id: str) -> str:
     passive_id = _trim(passive_id)
     if not passive_id or passive_id.lower() == "none":
@@ -193,6 +208,7 @@ def _resolve_passive_skill_name(english: EnglishText, passive_id: str) -> str:
     key = f"PASSIVE_{passive_id}"
     name = english.get(en_skill_name_file, key)
     return name or passive_id
+
 
 def _resolve_passive_skill_list(english: EnglishText, row: Dict[str, Any]) -> str:
     ids = [
@@ -210,6 +226,7 @@ def _resolve_passive_skill_list(english: EnglishText, row: Dict[str, Any]) -> st
 
     return " / ".join([n for n in names if n])
 
+
 def _resolve_bare_item_ids_in_text(english: EnglishText, text: str) -> str:
     if not text:
         return ""
@@ -223,16 +240,18 @@ def _resolve_bare_item_ids_in_text(english: EnglishText, text: str) -> str:
 
     return _BARE_ITEM_ID_RE.sub(repl, text)
 
+
 def _normalize_item_type(type_a: str) -> str:
     if type_a == "Blueprint":
         return "Schematic"
     return type_a
 
+
 def _normalize_item_type_by_id(item_id: str, type_a: str, item_name: str) -> str:
     if type_a == "Essential":
         if item_id.startswith("BossDefeatReward_"):
             return "Pal Bounty Token"
-        if item_id.startswith("SkillUnlock_"): #Pal Gear ID
+        if item_id.startswith("SkillUnlock_"):  # Pal Gear ID
             return "Key Item"
         if item_id.startswith("PalPassiveSkillChange_"):
             return "Implant"
@@ -242,6 +261,7 @@ def _normalize_item_type_by_id(item_id: str, type_a: str, item_name: str) -> str
             return "Sphere"
 
     return type_a
+
 
 def _format_corruption_seconds(v: Any) -> str:
     if v is None:
@@ -256,6 +276,7 @@ def _format_corruption_seconds(v: Any) -> str:
 
     seconds = int(round(hours * 3600.0))
     return "" if seconds == 0 else str(seconds)
+
 
 def _resolve_map_object_name(english: EnglishText, token_id: str) -> str:
     token_id = (token_id or "").strip()
@@ -297,15 +318,18 @@ def _replace_description_tokens(english: EnglishText, text: str) -> str:
 
         if tag == "uicommon":
             return (_resolve_ui_common(token_id) or token_id) + trailing_ws
-        
+
         if tag in ("skillname", "wazaname"):
-            return (_resolve_active_skill_name(english, token_id) or token_id) + trailing_ws
+            return (
+                _resolve_active_skill_name(english, token_id) or token_id
+            ) + trailing_ws
 
         if tag == "mapobjectname":
-            return (_resolve_map_object_name(english, token_id) or token_id) + trailing_ws
+            return (
+                _resolve_map_object_name(english, token_id) or token_id
+            ) + trailing_ws
 
         return token_id + trailing_ws
-
 
     s = _TOKEN_RE.sub(repl, s)
 
@@ -340,6 +364,7 @@ class ItemInfoboxModel(TypedDict, total=False):
     shield: str
     equip_effect: str
 
+
 def item_infobox_model_to_params(model: ItemInfoboxModel) -> Dict[str, str]:
     """
     Mapping helper for comparer:
@@ -350,13 +375,27 @@ def item_infobox_model_to_params(model: ItemInfoboxModel) -> Dict[str, str]:
 
     keys = [
         # core
-        "description", "type", "subtype", "rarity", "sell", "weight", "technology",
-
+        "description",
+        "type",
+        "subtype",
+        "rarity",
+        "sell",
+        "weight",
+        "technology",
         # equipment
-        "qualities", "durability", "health", "defense", "attack", "magazine", "shield", "equip_effect",
-
+        "qualities",
+        "durability",
+        "health",
+        "defense",
+        "attack",
+        "magazine",
+        "shield",
+        "equip_effect",
         # consumable
-        "nutrition", "san", "corruption", "consumeEffect",
+        "nutrition",
+        "san",
+        "corruption",
+        "consumeEffect",
     ]
 
     out: Dict[str, str] = {}
@@ -366,7 +405,15 @@ def item_infobox_model_to_params(model: ItemInfoboxModel) -> Dict[str, str]:
     # If the page uses the combined variant format (qualities),
     # the single-stat equipment params should not be compared/expected.
     if _trim(out.get("qualities")):
-        for k in ("durability", "health", "defense", "attack", "magazine", "shield", "equip_effect"):
+        for k in (
+            "durability",
+            "health",
+            "defense",
+            "attack",
+            "magazine",
+            "shield",
+            "equip_effect",
+        ):
             out[k] = ""
 
     return out
@@ -400,6 +447,7 @@ def _format_number(v: Any) -> str:
         return str(int(round(n)))
     return str(n).rstrip("0").rstrip(".")
 
+
 def _format_weight(v: Any) -> str:
     if v is None:
         return ""
@@ -423,7 +471,7 @@ def _format_sell_from_price(price: Any) -> str:
     except (TypeError, ValueError):
         return ""
 
-    # Buy price in data; sell is /10 
+    # Buy price in data; sell is /10
     sell = n / 10.0
     if abs(sell - round(sell)) < 1e-9:
         return str(int(round(sell)))
@@ -442,6 +490,7 @@ def _normalize_rarity(rarity_value: Any) -> str:
 
     try:
         from config.name_map import RARITY_NAME_MAP  # type: ignore
+
         if isinstance(RARITY_NAME_MAP, dict):
             mapped = RARITY_NAME_MAP.get(n)
             if mapped:
@@ -450,6 +499,7 @@ def _normalize_rarity(rarity_value: Any) -> str:
         pass
 
     return str(n)
+
 
 def _is_none_text(v: Any) -> bool:
     s = _trim(v)
@@ -464,6 +514,7 @@ def _armor_subtype(type_b_leaf: str, has_variants: bool) -> str:
     if type_b_leaf == "Shield":
         return "Shield"
     return ""
+
 
 def _weapon_subtype(type_b_leaf: str, display_name: str) -> str:
     ranged = {
@@ -488,11 +539,16 @@ def _weapon_subtype(type_b_leaf: str, display_name: str) -> str:
 
     if type_b_leaf == "WeaponMelee":
         # Tool override by production name (case sensitive as requested)
-        if (" Pickaxe" in display_name) or (" Axe" in display_name) or ("Sphere Launcher" in display_name):
+        if (
+            (" Pickaxe" in display_name)
+            or (" Axe" in display_name)
+            or ("Sphere Launcher" in display_name)
+        ):
             return "Tool"
         return "Melee"
 
     return ""
+
 
 def _accessory_subtype(display_name: str) -> str:
     # Support Whistle subtype by name (case sensitive)
@@ -500,7 +556,10 @@ def _accessory_subtype(display_name: str) -> str:
         return "Support Whistle"
     return ""
 
-def _consumable_type_and_subtype(item_id: str, type_a_leaf: str, type_b_leaf: str) -> Tuple[str, str]:
+
+def _consumable_type_and_subtype(
+    item_id: str, type_a_leaf: str, type_b_leaf: str
+) -> Tuple[str, str]:
     # Food is a Consumable on the wiki
     if type_a_leaf == "Food":
         wiki_type = "Consumable"
@@ -535,6 +594,7 @@ def _consumable_type_and_subtype(item_id: str, type_a_leaf: str, type_b_leaf: st
         return wiki_type, ""
 
     return type_a_leaf, ""
+
 
 def _build_consume_effect(row: Dict[str, Any]) -> str:
     parts: List[str] = []
@@ -589,7 +649,9 @@ def _equipment_value_int(v: Any) -> str:
     return str(n)
 
 
-def _build_quality_line(english: EnglishText, quality_name: str, row: Dict[str, Any]) -> str:
+def _build_quality_line(
+    english: EnglishText, quality_name: str, row: Dict[str, Any]
+) -> str:
     parts: List[str] = []
 
     sell = _format_sell_from_price(row.get("Price"))
@@ -624,7 +686,9 @@ def _load_item_rows() -> Dict[str, Dict[str, Any]]:
         return _CACHED_ITEM_ROWS
 
     data = _load_json(item_input_file)
-    _CACHED_ITEM_ROWS = extract_datatable_rows(data, source=os.path.basename(item_input_file)) or {}
+    _CACHED_ITEM_ROWS = (
+        extract_datatable_rows(data, source=os.path.basename(item_input_file)) or {}
+    )
     return _CACHED_ITEM_ROWS
 
 
@@ -671,7 +735,7 @@ def _build_english_name_to_item_id_map(english: EnglishText) -> Dict[str, str]:
             if not key.startswith(prefix):
                 continue
 
-            item_id = key[len(prefix):].strip()
+            item_id = key[len(prefix) :].strip()
             if not item_id:
                 continue
 
@@ -686,8 +750,9 @@ def _build_english_name_to_item_id_map(english: EnglishText) -> Dict[str, str]:
     return mapping
 
 
-
-def resolve_item_id_from_english_name(english_item_name: str, english: Optional[EnglishText] = None) -> str:
+def resolve_item_id_from_english_name(
+    english_item_name: str, english: Optional[EnglishText] = None
+) -> str:
     global _CACHED_ENGLISH_NAME_TO_ITEM_ID
     english = english or EnglishText()
 
@@ -698,12 +763,14 @@ def resolve_item_id_from_english_name(english_item_name: str, english: Optional[
     return _CACHED_ENGLISH_NAME_TO_ITEM_ID.get(key, "")
 
 
-
 def resolve_item_id_from_name(name: str) -> str:
     # Backwards-compatible alias for older scripts.
     return resolve_item_id_from_english_name(name)
 
-def _get_item_description(english: EnglishText, item_id: str, row: Optional[Dict[str, Any]]) -> str:
+
+def _get_item_description(
+    english: EnglishText, item_id: str, row: Optional[Dict[str, Any]]
+) -> str:
     for candidate_id in _alt_item_name_ids(item_id):
         keys = [
             f"ITEM_DESC_{candidate_id}",
@@ -717,6 +784,7 @@ def _get_item_description(english: EnglishText, item_id: str, row: Optional[Dict
                 return _replace_description_tokens(english, raw)
 
     return ""
+
 
 def build_item_infobox_model_for_page(item_id: str) -> ItemInfoboxModel:
     """
@@ -735,7 +803,7 @@ def build_item_infobox_model_for_page(item_id: str) -> ItemInfoboxModel:
     row = item_rows.get(item_id)
     if not isinstance(row, dict):
         return {}
-    
+
     display_name = ""
     for candidate_id in _alt_item_name_ids(item_id):
         display_name = english.get_item_name(candidate_id)
@@ -893,11 +961,9 @@ def build_item_infobox_model_by_id(item_id: str) -> ItemInfoboxModel:
     if not display_name:
         display_name = item_id
 
-
     description = _get_item_description(english, item_id, row)
     description = _replace_description_tokens(english, description)
     description = _resolve_bare_item_ids_in_text(english, description)
-
 
     raw_type_a = _leaf_enum(row.get("TypeA"))
     type_a = _normalize_item_type(raw_type_a)
@@ -906,7 +972,7 @@ def build_item_infobox_model_by_id(item_id: str) -> ItemInfoboxModel:
     wiki_type, wiki_subtype = _consumable_type_and_subtype(item_id, type_a, type_b)
     if wiki_type == "Accessory":
         wiki_subtype = _accessory_subtype(display_name) or wiki_subtype
-    
+
     if item_id.startswith("SkillUnlock_"):
         if wiki_type == "Key Item":
             wiki_subtype = "Pal Gear"
@@ -920,7 +986,7 @@ def build_item_infobox_model_by_id(item_id: str) -> ItemInfoboxModel:
         "rarity": _normalize_rarity(row.get("Rarity")),
         "sell": _format_sell_from_price(row.get("Price")),
         "weight": _format_weight(row.get("Weight")),
-        "technology": "", #_format_number(row.get("TechnologyTreeLock")),
+        "technology": "",  # _format_number(row.get("TechnologyTreeLock")),
     }
 
     if wiki_type == "Armor":
@@ -938,7 +1004,7 @@ def build_item_infobox_model_by_id(item_id: str) -> ItemInfoboxModel:
         elif type_b == "Shield":
             model["durability"] = _equipment_value_int(row.get("Durability"))
             model["shield"] = _equipment_value_int(row.get("ShieldValue"))
-    
+
     elif wiki_type == "Weapon":
         model["subtype"] = _weapon_subtype(type_b, display_name)
 
@@ -954,7 +1020,9 @@ def build_item_infobox_model_by_id(item_id: str) -> ItemInfoboxModel:
         else:
             model["nutrition"] = _format_number(row.get("RestoreSatiety"))
             model["san"] = _format_number(row.get("RestoreSanity"))
-            model["corruption"] = _format_corruption_seconds(row.get("CorruptionFactor"))
+            model["corruption"] = _format_corruption_seconds(
+                row.get("CorruptionFactor")
+            )
             model["consumeEffect"] = _build_consume_effect(row)
 
     # Resolve COMMON_* localization tokens in all string fields
@@ -977,8 +1045,13 @@ def build_item_infobox_model(english_item_name: str) -> ItemInfoboxModel:
     return build_item_infobox_model_by_id(item_id)
 
 
-def render_item_infobox(model: ItemInfoboxModel, *, include_heading: bool = True) -> str:
-    from exports.export_item_infoboxes import render_item_infobox as _render_item_infobox
+def render_item_infobox(
+    model: ItemInfoboxModel, *, include_heading: bool = True
+) -> str:
+    from exports.export_item_infoboxes import (
+        render_item_infobox as _render_item_infobox,
+    )
+
     return _render_item_infobox(model, include_heading=include_heading)
 
 
@@ -989,7 +1062,6 @@ def build_item_infobox(english_item_name: str) -> str:
     """
     model = build_item_infobox_model(english_item_name)
     return render_item_infobox(model, include_heading=True)
-
 
 
 def build_all_item_infobox_models() -> List[Tuple[str, str, ItemInfoboxModel]]:

@@ -1,4 +1,5 @@
 """Objects with site methods independent of the communication interface."""
+
 #
 # (C) Pywikibot team, 2008-2024
 #
@@ -33,7 +34,6 @@ from pywikibot.tools import (
 
 
 class BaseSite(ComparableMixin):
-
     """Site methods that are independent of the communication interface."""
 
     def __init__(self, code: str, fam=None, user=None) -> None:
@@ -52,8 +52,7 @@ class BaseSite(ComparableMixin):
             pywikibot.log(f'BaseSite: code "{code}" converted to lowercase')
             code = code.lower()
         if not all(x in pywikibot.family.CODE_CHARACTERS for x in code):
-            pywikibot.log(
-                f'BaseSite: code "{code}" contains invalid characters')
+            pywikibot.log(f'BaseSite: code "{code}" contains invalid characters')
         self.__code = code
         if isinstance(fam, str) or fam is None:
             self.__family = pywikibot.family.Family.load(fam)
@@ -67,26 +66,34 @@ class BaseSite(ComparableMixin):
                 self.__code = self.__family.obsolete[self.__code]
                 # Note the Site function in __init__ emits a UserWarning
                 # for this condition, showing the callers file and line no.
-                pywikibot.log(
-                    f'Site {self} instantiated using aliases code of {code}')
+                pywikibot.log(f"Site {self} instantiated using aliases code of {code}")
             else:
                 # no such language anymore
                 self.obsolete = True
-                pywikibot.log(f'Site {self} instantiated and marked "obsolete"'
-                              ' to prevent access')
+                pywikibot.log(
+                    f'Site {self} instantiated and marked "obsolete" to prevent access'
+                )
         elif self.__code not in self.codes:
-            if self.__family.name in self.__family.langs \
-               and len(self.__family.langs) == 1:
+            if (
+                self.__family.name in self.__family.langs
+                and len(self.__family.langs) == 1
+            ):
                 self.__code = self.__family.name
-                if self.__family == pywikibot.config.family \
-                   and code == pywikibot.config.mylang:
+                if (
+                    self.__family == pywikibot.config.family
+                    and code == pywikibot.config.mylang
+                ):
                     pywikibot.config.mylang = self.__code
-                    warn('Global configuration variable "mylang" changed to '
-                         f'"{self.__code}" while instantiating site {self}',
-                         UserWarning)
+                    warn(
+                        'Global configuration variable "mylang" changed to '
+                        f'"{self.__code}" while instantiating site {self}',
+                        UserWarning,
+                    )
             else:
-                error_msg = (f"Language '{self.__code}' does not exist in "
-                             f'family {self.__family.name}')
+                error_msg = (
+                    f"Language '{self.__code}' does not exist in "
+                    f"family {self.__family.name}"
+                )
                 raise UnknownSiteError(error_msg)
 
         self._username = normalize_username(user)
@@ -96,7 +103,7 @@ class BaseSite(ComparableMixin):
         self._locked_pages: set[str] = set()
 
     @property
-    @deprecated(since='8.5.0')
+    @deprecated(since="8.5.0")
     def use_hard_category_redirects(self):
         """Hard redirects are used for this site.
 
@@ -141,7 +148,7 @@ class BaseSite(ComparableMixin):
     def doc_subpage(self) -> tuple:
         """Return the documentation subpage for this Site."""
         try:
-            doc, codes = self.family.doc_subpages.get('_default', ((), []))
+            doc, codes = self.family.doc_subpages.get("_default", ((), []))
             if self.code not in codes:
                 try:
                     doc = self.family.doc_subpages[self.code]
@@ -150,15 +157,22 @@ class BaseSite(ComparableMixin):
                 # should it just raise an Exception and fail?
                 # this will help to check the dictionary ...
                 except KeyError:
-                    warn(f'Site {self} has no language defined in '
-                         f'doc_subpages dict in {self.family.name}_family.py '
-                         'file', FamilyMaintenanceWarning, 2)
+                    warn(
+                        f"Site {self} has no language defined in "
+                        f"doc_subpages dict in {self.family.name}_family.py "
+                        "file",
+                        FamilyMaintenanceWarning,
+                        2,
+                    )
         # doc_subpages not defined in x_family.py file
         except AttributeError:
             doc = ()  # default
-            warn(f'Site {self} has no doc_subpages dict in '
-                 f'{self.family.name}_family.py file',
-                 FamilyMaintenanceWarning, 2)
+            warn(
+                f"Site {self} has no doc_subpages dict in "
+                f"{self.family.name}_family.py file",
+                FamilyMaintenanceWarning,
+                2,
+            )
 
         return doc
 
@@ -169,12 +183,12 @@ class BaseSite(ComparableMixin):
     def __getstate__(self):
         """Remove Lock based classes before pickling."""
         new = self.__dict__.copy()
-        del new['_pagemutex']
-        if '_throttle' in new:
-            del new['_throttle']
+        del new["_pagemutex"]
+        if "_throttle" in new:
+            del new["_throttle"]
         # site cache contains exception information, which can't be pickled
-        if '_iw_sites' in new:
-            del new['_iw_sites']
+        if "_iw_sites" in new:
+            del new["_iw_sites"]
         return new
 
     def __setstate__(self, attrs) -> None:
@@ -199,24 +213,25 @@ class BaseSite(ComparableMixin):
            Only delegate to public Family methods which have ``code`` as
            first parameter.
         """
-        if not name.startswith('_'):
+        if not name.startswith("_"):
             obj = getattr(self.family, name, None)
             if inspect.ismethod(obj):
                 params = inspect.signature(obj).parameters
                 if params:
                     parameter = next(iter(params))
-                    if parameter == 'code':
+                    if parameter == "code":
                         method = functools.partial(obj, self.code)
-                        if hasattr(obj, '__doc__'):
+                        if hasattr(obj, "__doc__"):
                             method.__doc__ = obj.__doc__
                         return method
 
-        raise AttributeError(f'{type(self).__name__} instance has no '
-                             f'attribute {name!r}') from None
+        raise AttributeError(
+            f"{type(self).__name__} instance has no attribute {name!r}"
+        ) from None
 
     def __str__(self) -> str:
         """Return string representing this Site's name and code."""
-        return self.family.name + ':' + self.code
+        return self.family.name + ":" + self.code
 
     @property
     def sitename(self):
@@ -225,13 +240,13 @@ class BaseSite(ComparableMixin):
 
     def __repr__(self) -> str:
         """Return internal representation."""
-        return f'{type(self).__name__}({self.code!r}, {self.family.name!r})'
+        return f"{type(self).__name__}({self.code!r}, {self.family.name!r})"
 
     def __hash__(self):
         """Return hash value of instance."""
         return hash(repr(self))
 
-    @deprecated('codes', since='9.6')
+    @deprecated("codes", since="9.6")
     def languages(self) -> list[str]:
         """Return list of all valid site codes for this site's Family.
 
@@ -251,15 +266,18 @@ class BaseSite(ComparableMixin):
 
     def validLanguageLinks(self):  # noqa: N802
         """Return list of language codes to be used in interwiki links."""
-        return [lang for lang in sorted(self.codes)
-                if self.namespaces.lookup_normalized_name(lang) is None]
+        return [
+            lang
+            for lang in sorted(self.codes)
+            if self.namespaces.lookup_normalized_name(lang) is None
+        ]
 
     def _interwiki_urls(self, only_article_suffixes: bool = False):
         base_path = self.path()
         if not only_article_suffixes:
-            yield base_path + '{}'
-        yield base_path + '/{}'
-        yield base_path + '?title={}'
+            yield base_path + "{}"
+        yield base_path + "/{}"
+        yield base_path + "?title={}"
         yield self.articlepath
 
     @staticmethod
@@ -296,15 +314,15 @@ class BaseSite(ComparableMixin):
         .. seealso:: :meth:`redirect` for the default redirect tag.
         .. versionadded:: 8.4
         """
-        return ['REDIRECT']
+        return ["REDIRECT"]
 
     def pagenamecodes(self) -> list[str]:
         """Return list of localized PAGENAME tags for the site."""
-        return ['PAGENAME']
+        return ["PAGENAME"]
 
     def pagename2codes(self) -> list[str]:
         """Return list of localized PAGENAMEE tags for the site."""
-        return ['PAGENAMEE']
+        return ["PAGENAMEE"]
 
     def lock_page(self, page, block: bool = True):
         """Lock page for writing. Must be called before writing any page.
@@ -345,24 +363,28 @@ class BaseSite(ComparableMixin):
             try:
                 item = self.family.disambcatname[repo.code]
             except KeyError:
-                raise Error(f'No {repo_name} qualifier found for'
-                            ' disambiguation category name in '
-                            f'{self.family.name}_family file')
+                raise Error(
+                    f"No {repo_name} qualifier found for"
+                    " disambiguation category name in "
+                    f"{self.family.name}_family file"
+                )
 
             dp = pywikibot.ItemPage(repo, item)
             try:
                 name = dp.getSitelink(self)
             except NoPageError:
-                raise Error(f'No disambiguation category name found in {repo} '
-                            f'for {self}')
+                raise Error(
+                    f"No disambiguation category name found in {repo} for {self}"
+                )
 
         else:  # fallback for non WM sites
             try:
-                name = (f'{Namespace.CATEGORY}:'
-                        f'{self.family.disambcatname[self.code]}')
+                name = f"{Namespace.CATEGORY}:{self.family.disambcatname[self.code]}"
             except KeyError:
-                raise Error(f'No disambiguation category name found in '
-                            f'{self.family.name}_family for {self}')
+                raise Error(
+                    f"No disambiguation category name found in "
+                    f"{self.family.name}_family for {self}"
+                )
 
         return pywikibot.Category(pywikibot.Link(name, self))
 
@@ -388,9 +410,10 @@ class BaseSite(ComparableMixin):
         .. versionadded:: 8.4
            moved from class:`APISite<pywikibot.site._apisite.APISite>`
         """
-        tags = '|'.join(self.redirects())
-        return re.compile(fr'\s*#(?:{tags})\s*:?\s*\[\[(.+?)(?:\|.*?)?\]\]',
-                          re.IGNORECASE | re.DOTALL)
+        tags = "|".join(self.redirects())
+        return re.compile(
+            rf"\s*#(?:{tags})\s*:?\s*\[\[(.+?)(?:\|.*?)?\]\]", re.IGNORECASE | re.DOTALL
+        )
 
     def sametitle(self, title1: str, title2: str) -> bool:
         """Return True if title1 and title2 identify the same wiki page.
@@ -398,9 +421,10 @@ class BaseSite(ComparableMixin):
         title1 and title2 may be unequal but still identify the same page,
         if they use different aliases for the same namespace.
         """
+
         def ns_split(title):
             """Separate the namespace from the name."""
-            ns, delim, name = title.partition(':')
+            ns, delim, name = title.partition(":")
             if delim:
                 ns = self.namespaces.lookup_name(ns)
             if not delim or not ns:
@@ -411,7 +435,7 @@ class BaseSite(ComparableMixin):
         # delimiters like spaces and multiple combinations of them with
         # only one delimiter
         sep = self.family.title_delimiter_and_aliases[0]
-        pattern = re.compile(f'[{self.family.title_delimiter_and_aliases}]+')
+        pattern = re.compile(f"[{self.family.title_delimiter_and_aliases}]+")
         title1 = pattern.sub(sep, title1)
         title2 = pattern.sub(sep, title2)
         if title1 == title2:
@@ -429,7 +453,7 @@ class BaseSite(ComparableMixin):
         name2 = name2.strip()
         # If the namespace has a case definition it's overriding the site's
         # case definition
-        if ns1_obj.case == 'first-letter':
+        if ns1_obj.case == "first-letter":
             name1 = first_upper(name1)
             name2 = first_upper(name2)
         return name1 == name2

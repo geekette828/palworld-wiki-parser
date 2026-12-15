@@ -2,6 +2,7 @@
 
 Do not import classes directly from here but from specialbots.
 """
+
 #
 # (C) Pywikibot team, 2003-2024
 #
@@ -27,7 +28,6 @@ from pywikibot.exceptions import APIError, FatalServerError, NoPageError
 
 
 class UploadRobot(BaseBot):
-
     """Upload bot."""
 
     post_processor: Callable[[str, str | None], None] | None = None
@@ -51,21 +51,25 @@ class UploadRobot(BaseBot):
     .. versionadded:: 9.1
     """
 
-    def __init__(self, url: list[str] | str, *,
-                 url_encoding=None,
-                 description: str = '',
-                 use_filename=None,
-                 keep_filename: bool = False,
-                 verify_description: bool = True,
-                 ignore_warning: bool | list = False,
-                 target_site=None,
-                 aborts: bool | list | None = None,
-                 chunk_size: int = 0,
-                 asynchronous: bool = False,
-                 summary: str | None = None,
-                 filename_prefix: str | None = None,
-                 force_if_shared: bool = False,
-                 **kwargs) -> None:
+    def __init__(
+        self,
+        url: list[str] | str,
+        *,
+        url_encoding=None,
+        description: str = "",
+        use_filename=None,
+        keep_filename: bool = False,
+        verify_description: bool = True,
+        ignore_warning: bool | list = False,
+        target_site=None,
+        aborts: bool | list | None = None,
+        chunk_size: int = 0,
+        asynchronous: bool = False,
+        summary: str | None = None,
+        filename_prefix: str | None = None,
+        force_if_shared: bool = False,
+        **kwargs,
+    ) -> None:
         """Initializer.
 
         .. versionchanged:: 6.2
@@ -111,11 +115,13 @@ class UploadRobot(BaseBot):
         if self.opt.always:
             if ignore_warning is not True and aborts is not True:
                 raise ValueError(
-                    'When always is set to True, '
-                    'ignore_warning or aborts must be set to True.')
+                    "When always is set to True, "
+                    "ignore_warning or aborts must be set to True."
+                )
             if not description:
                 raise ValueError(
-                    'When always is set to True, the description must be set.')
+                    "When always is set to True, the description must be set."
+                )
 
         self.url = [url] if isinstance(url, str) else url
         self.url_encoding = url_encoding
@@ -132,14 +138,14 @@ class UploadRobot(BaseBot):
         self.force_if_shared = force_if_shared
 
         if config.upload_to_commons:
-            default_site = pywikibot.Site('commons')
+            default_site = pywikibot.Site("commons")
         else:
             default_site = pywikibot.Site()
         self.target_site = target_site or default_site
 
     def read_file_content(self, file_url: str):
         """Return name of temp file in which remote file is saved."""
-        pywikibot.info('Reading file ' + file_url)
+        pywikibot.info("Reading file " + file_url)
 
         handle, tempname = tempfile.mkstemp()
         path = Path(tempname)
@@ -149,26 +155,25 @@ class UploadRobot(BaseBot):
         while True:
             file_len = path.stat().st_size
             if file_len:
-                pywikibot.info('Download resumed.')
-                headers = {'Range': f'bytes={file_len}-'}
+                pywikibot.info("Download resumed.")
+                headers = {"Range": f"bytes={file_len}-"}
             else:
                 headers = {}
 
-            with open(path, 'ab') as fd:
+            with open(path, "ab") as fd:
                 os.lseek(handle, file_len, 0)
                 try:
-                    response = http.fetch(file_url, stream=True,
-                                          headers=headers)
+                    response = http.fetch(file_url, stream=True, headers=headers)
                     response.raise_for_status()
 
                     # get download info, if available
                     # Note: this is not enough to exclude pages
                     #       e.g. 'application/json' is also not a media
-                    if 'text/' in response.headers['Content-Type']:
-                        raise FatalServerError('The requested URL was not '
-                                               'found on server.')
-                    size = max(size,
-                               int(response.headers.get('Content-Length', 0)))
+                    if "text/" in response.headers["Content-Type"]:
+                        raise FatalServerError(
+                            "The requested URL was not found on server."
+                        )
+                    size = max(size, int(response.headers.get("Content-Length", 0)))
 
                     # stream content to temp file (in chunks of 1Mb)
                     for chunk in response.iter_content(chunk_size=1024 * 1024):
@@ -177,8 +182,7 @@ class UploadRobot(BaseBot):
                 # raised from connection lost during response.iter_content()
                 except requests.ConnectionError:
                     fd.flush()
-                    pywikibot.info(
-                        f'Connection closed at byte {path.stat().st_size}')
+                    pywikibot.info(f"Connection closed at byte {path.stat().st_size}")
                 # raised from response.raise_for_status()
                 except requests.HTTPError as e:
                     # exit criteria if size is not available
@@ -193,12 +197,12 @@ class UploadRobot(BaseBot):
                 break
             try:
                 dt = next(dt_gen)
-                pywikibot.info(f'Sleeping for {dt} seconds ...')
+                pywikibot.info(f"Sleeping for {dt} seconds ...")
                 pywikibot.sleep(dt)
             except StopIteration:
-                raise FatalServerError('Download failed, too many retries!')
+                raise FatalServerError("Download failed, too many retries!")
 
-        pywikibot.info(f'Downloaded {path.stat().st_size} bytes')
+        pywikibot.info(f"Downloaded {path.stat().st_size} bytes")
         return tempname
 
     def _handle_warning(self, warning: str) -> bool | None:
@@ -210,18 +214,20 @@ class UploadRobot(BaseBot):
         """
         if self.aborts is not True and warning in self.aborts:
             return False
-        if self.ignore_warning is True or (self.ignore_warning is not False
-                                           and warning in self.ignore_warning):
+        if self.ignore_warning is True or (
+            self.ignore_warning is not False and warning in self.ignore_warning
+        ):
             return True
         return None if self.aborts is not True else False
 
     def _handle_warnings(self, warnings):
-        messages = '\n'.join(f'{warning.code}: {warning.info}'
-                             for warning in sorted(warnings,
-                                                   key=lambda w: w.code))
+        messages = "\n".join(
+            f"{warning.code}: {warning.info}"
+            for warning in sorted(warnings, key=lambda w: w.code)
+        )
         if len(warnings) > 1:
-            messages = '\n' + messages
-        pywikibot.info('We got the following warning(s): ' + messages)
+            messages = "\n" + messages
+        pywikibot.info("We got the following warning(s): " + messages)
         answer = True
         for warning in warnings:
             this_answer = self._handle_warning(warning.code)
@@ -231,8 +237,9 @@ class UploadRobot(BaseBot):
             if this_answer is None:
                 answer = None
         if answer is None:
-            answer = pywikibot.input_yn('Do you want to ignore?',
-                                        default=False, automatic_quit=False)
+            answer = pywikibot.input_yn(
+                "Do you want to ignore?", default=False, automatic_quit=False
+            )
         return answer
 
     def process_filename(self, file_url: str) -> str | None:
@@ -242,7 +249,7 @@ class UploadRobot(BaseBot):
         """
         # Isolate the pure name
         filename = file_url
-        if '://' in filename:
+        if "://" in filename:
             # extract the path portion of the URL
             filename = urlparse(filename).path
         filename = os.path.basename(filename)
@@ -251,16 +258,16 @@ class UploadRobot(BaseBot):
         if self.filename_prefix:
             filename = self.filename_prefix + filename
         if not self.keep_filename:
-            pywikibot.info(f'\nThe filename on the target wiki will default '
-                           f'to: {filename}\n')
+            pywikibot.info(
+                f"\nThe filename on the target wiki will default to: {filename}\n"
+            )
             assert not self.opt.always
-            newfn = pywikibot.input(
-                'Enter a better name, or press enter to accept:')
-            if newfn != '':
+            newfn = pywikibot.input("Enter a better name, or press enter to accept:")
+            if newfn != "":
                 filename = newfn
         # FIXME: these 2 belong somewhere else, presumably in family
         # forbidden characters are handled by pywikibot/page.py
-        forbidden = ':*/\\'  # to be extended
+        forbidden = ":*/\\"  # to be extended
         allowed_formats = self.target_site.file_extensions
 
         # ask until it's valid
@@ -270,89 +277,98 @@ class UploadRobot(BaseBot):
                 if self.opt.always:
                     filename = None
                 else:
-                    filename = pywikibot.input('Enter a better name, or press '
-                                               'enter to skip the file:')
+                    filename = pywikibot.input(
+                        "Enter a better name, or press enter to skip the file:"
+                    )
                 if not filename:
                     return None
 
             first_check = False
-            ext = os.path.splitext(filename)[1].lower().strip('.')
+            ext = os.path.splitext(filename)[1].lower().strip(".")
             # are any chars in forbidden also in filename?
             invalid = set(forbidden) & set(filename)
             if invalid:
-                c = ''.join(invalid)
-                pywikibot.info(
-                    f'Invalid character(s): {c}. Please try again')
+                c = "".join(invalid)
+                pywikibot.info(f"Invalid character(s): {c}. Please try again")
                 continue
 
             if allowed_formats and ext not in allowed_formats:
                 if self.opt.always:
-                    pywikibot.info('File format is not one of [{}]'
-                                   .format(' '.join(allowed_formats)))
+                    pywikibot.info(
+                        "File format is not one of [{}]".format(
+                            " ".join(allowed_formats)
+                        )
+                    )
 
                 elif pywikibot.input_yn(
-                        'File format is not one of [{}], but {!r}. Skip?'
-                        .format(' '.join(allowed_formats), ext)):
+                    "File format is not one of [{}], but {!r}. Skip?".format(
+                        " ".join(allowed_formats), ext
+                    )
+                ):
                     return None
 
                 continue
 
-            potential_file_page = pywikibot.FilePage(self.target_site,
-                                                     filename)
+            potential_file_page = pywikibot.FilePage(self.target_site, filename)
             if potential_file_page.exists():
-                overwrite = self._handle_warning('exists')
+                overwrite = self._handle_warning("exists")
                 if overwrite is False:
-                    pywikibot.info(
-                        'File exists and you asked to abort. Skipping.')
+                    pywikibot.info("File exists and you asked to abort. Skipping.")
                     return None
 
                 if potential_file_page.has_permission():
                     if overwrite is None:
                         overwrite = not pywikibot.input_yn(
-                            f'File with name {filename} already exists.'
-                            ' Would you like to change the name?'
-                            ' (Otherwise file will be overwritten.)',
+                            f"File with name {filename} already exists."
+                            " Would you like to change the name?"
+                            " (Otherwise file will be overwritten.)",
                             default=True,
-                            automatic_quit=False)
+                            automatic_quit=False,
+                        )
                     if not overwrite:
                         continue
                     break
 
-                pywikibot.info(f'File with name {filename} already exists and '
-                               f'cannot be overwritten.')
+                pywikibot.info(
+                    f"File with name {filename} already exists and "
+                    f"cannot be overwritten."
+                )
                 continue
 
             with suppress(NoPageError):
-                if (not self.force_if_shared
-                        and potential_file_page.file_is_shared()):
+                if not self.force_if_shared and potential_file_page.file_is_shared():
                     pywikibot.info(
-                        f'File with name {filename} already exists in shared '
-                        f'repository and cannot be overwritten.')
+                        f"File with name {filename} already exists in shared "
+                        f"repository and cannot be overwritten."
+                    )
                     continue
             break
 
         # A proper description for the submission.
         # Empty descriptions are not accepted.
         if self.description:
-            pywikibot.info(
-                f'The suggested description is:\n{self.description}')
+            pywikibot.info(f"The suggested description is:\n{self.description}")
 
         while not self.description or self.verify_description:
             if not self.description:
-                pywikibot.info('<<lightred>>It is not possible to upload a '
-                               'file without a description.')
+                pywikibot.info(
+                    "<<lightred>>It is not possible to upload a "
+                    "file without a description."
+                )
             assert not self.opt.always
             # if no description, ask if user want to add one or quit,
             # and loop until one is filled.
             # if self.verify_description, ask if user want to change it
             # or continue.
             if self.description:
-                question = 'Do you want to change this description?'
+                question = "Do you want to change this description?"
             else:
-                question = 'No description was given. Add one?'
-            if pywikibot.input_yn(question, default=not self.description,
-                                  automatic_quit=self.description):
+                question = "No description was given. Add one?"
+            if pywikibot.input_yn(
+                question, default=not self.description, automatic_quit=self.description
+            ):
                 from pywikibot import editor as editarticle
+
                 editor = editarticle.TextEditor()
                 try:
                     new_description = editor.edit(self.description)
@@ -404,14 +420,13 @@ class UploadRobot(BaseBot):
         imagepage = pywikibot.FilePage(site, filename)  # normalizes filename
         imagepage.text = self.description
 
-        pywikibot.info(f'Uploading file to {site}...')
+        pywikibot.info(f"Uploading file to {site}...")
 
         ignore_warnings = self.ignore_warning is True or self._handle_warnings
 
         download = False
         while True:
-            if '://' in file_url \
-               and (not site.has_right('upload_by_url') or download):
+            if "://" in file_url and (not site.has_right("upload_by_url") or download):
                 try:
                     file_url = self.read_file_content(file_url)
                 except FatalServerError as e:
@@ -419,32 +434,38 @@ class UploadRobot(BaseBot):
                     return None
 
             try:
-                success = imagepage.upload(file_url,
-                                           ignore_warnings=ignore_warnings,
-                                           chunk_size=self.chunk_size,
-                                           asynchronous=self.asynchronous,
-                                           comment=self.summary)
+                success = imagepage.upload(
+                    file_url,
+                    ignore_warnings=ignore_warnings,
+                    chunk_size=self.chunk_size,
+                    asynchronous=self.asynchronous,
+                    comment=self.summary,
+                )
             except APIError as error:
-                if error.code == 'uploaddisabled':
-                    pywikibot.error(f'Upload error: Local file uploads are '
-                                    f'disabled on {site}.')
-                elif error.code == 'copyuploadbaddomain' and not download \
-                        and '://' in file_url:
+                if error.code == "uploaddisabled":
+                    pywikibot.error(
+                        f"Upload error: Local file uploads are disabled on {site}."
+                    )
+                elif (
+                    error.code == "copyuploadbaddomain"
+                    and not download
+                    and "://" in file_url
+                ):
                     pywikibot.error(error)
-                    pywikibot.info('Downloading the file and retry...')
+                    pywikibot.info("Downloading the file and retry...")
                     download = True
                     continue
                 else:
-                    pywikibot.exception('Upload error: ')
+                    pywikibot.exception("Upload error: ")
             except Exception:
-                pywikibot.exception('Upload error: ')
+                pywikibot.exception("Upload error: ")
             else:
                 if success:
                     # No warning, upload complete.
-                    pywikibot.info(f'Upload of {filename} successful.')
-                    self.counter['upload'] += 1
+                    pywikibot.info(f"Upload of {filename} successful.")
+                    self.counter["upload"] += 1
                     return filename  # data['filename']
-                pywikibot.info('Upload aborted.')
+                pywikibot.info("Upload aborted.")
             break
 
         return None
@@ -453,15 +474,18 @@ class UploadRobot(BaseBot):
         """Check whether processing is to be skipped."""
         # early check that upload is enabled
         if self.target_site.is_uploaddisabled():
-            pywikibot.error(f'Upload error: Local file uploads are disabled '
-                            f'on {self.target_site}.')
+            pywikibot.error(
+                f"Upload error: Local file uploads are disabled on {self.target_site}."
+            )
             return True
 
         # early check that user has proper rights to upload
         self.target_site.login()
-        if not self.target_site.has_right('upload'):
-            pywikibot.error(f"User '{self.target_site.user()}' does not have "
-                            f'upload rights on site {self.target_site}.')
+        if not self.target_site.has_right("upload"):
+            pywikibot.error(
+                f"User '{self.target_site.user()}' does not have "
+                f"upload rights on site {self.target_site}."
+            )
             return True
 
         return False
@@ -478,18 +502,19 @@ class UploadRobot(BaseBot):
         try:
             for file_url in self.url:
                 filename = self.upload_file(file_url)
-                self.counter['read'] += 1
+                self.counter["read"] += 1
                 if filename:
-                    self.counter['upload'] += 1
+                    self.counter["upload"] += 1
                 if callable(self.post_processor):
                     self.post_processor(file_url, filename)
         except QuitKeyboardInterrupt:
-            pywikibot.info(f'\nUser quit {type(self).__name__} bot run...')
+            pywikibot.info(f"\nUser quit {type(self).__name__} bot run...")
         except KeyboardInterrupt:
             if config.verbose_output:
                 raise
 
             pywikibot.info(
-                f'\nKeyboardInterrupt during {type(self).__name__} bot run...')
+                f"\nKeyboardInterrupt during {type(self).__name__} bot run..."
+            )
         finally:
             self.exit()

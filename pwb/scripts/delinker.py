@@ -35,6 +35,7 @@ The following parameters are supported:
 .. versionchanged:: 9.4
    *-category* option was added.
 """
+
 #
 # (C) Pywikibot team, 2006-2024
 #
@@ -59,14 +60,13 @@ from pywikibot.textlib import case_escape, ignore_case
 
 
 class CommonsDelinker(SingleSiteBot, ConfigParserBot, AutomaticTWSummaryBot):
-
     """Base Delinker Bot."""
 
-    summary_key = 'delinker-delink'
+    summary_key = "delinker-delink"
 
     def skip_page(self, page) -> bool:
         """Skip pages which either exists locally or on shared repository."""
-        pywikibot.info('.', newline=False)
+        pywikibot.info(".", newline=False)
         if page.exists() or page.file_is_shared():
             return True
         return super().skip_page(page)
@@ -75,39 +75,42 @@ class CommonsDelinker(SingleSiteBot, ConfigParserBot, AutomaticTWSummaryBot):
         """Set page to current page and delink that page."""
         # use image_regex from image.py
         namespace = file_page.site.namespaces[6]
-        escaped = case_escape(namespace.case,
-                              file_page.title(with_ns=False),
-                              underscore=True)
+        escaped = case_escape(
+            namespace.case, file_page.title(with_ns=False), underscore=True
+        )
         self.image_regex = re.compile(
-            r'\[\[ *(?:{})\s*:\s*{} *(?P<parameters>\|'
-            r'(?:[^\[\]]|\[\[[^\]]+\]\]|\[[^\]]+\])*|) *\]\]'
-            .format('|'.join(ignore_case(s) for s in namespace), escaped))
+            r"\[\[ *(?:{})\s*:\s*{} *(?P<parameters>\|"
+            r"(?:[^\[\]]|\[\[[^\]]+\]\]|\[[^\]]+\])*|) *\]\]".format(
+                "|".join(ignore_case(s) for s in namespace), escaped
+            )
+        )
 
         shown = False
         for page in file_page.using_pages(
-                content=True, namespaces=self.site.namespaces.MAIN):
+            content=True, namespaces=self.site.namespaces.MAIN
+        ):
             if not shown:
-                pywikibot.info('\n>>> Delinking <<lightgreen>>'
-                               f'{file_page.title()}<<default>> <<<')
+                pywikibot.info(
+                    f"\n>>> Delinking <<lightgreen>>{file_page.title()}<<default>> <<<"
+                )
                 shown = True
             super().treat(page)
 
     def treat_page(self):
         """Delink a single page."""
-        new = re.sub(self.image_regex, '', self.current_page.text)
+        new = re.sub(self.image_regex, "", self.current_page.text)
         self.put_current(new)
 
 
 class DelinkerFromCategory(CommonsDelinker):
-
     """Bot to delink deleted images from pages found in category."""
 
-    pages_with_missing_files = 'Q4989282'
+    pages_with_missing_files = "Q4989282"
 
     update_options = {
-        'exclude': 'no-delink',
-        'localonly': False,
-        'category': True,
+        "exclude": "no-delink",
+        "localonly": False,
+        "category": True,
     }
 
     @property
@@ -121,7 +124,7 @@ class DelinkerFromCategory(CommonsDelinker):
                 cat = None
 
         if not cat:
-            pywikibot.warning('No valid category given for generator')
+            pywikibot.warning("No valid category given for generator")
             return
 
         for article in cat.articles(namespaces=self.site.namespaces.MAIN):
@@ -138,9 +141,9 @@ class DelinkerFromCategory(CommonsDelinker):
 
         title = page.title(with_ns=False)
         params = {
-            'logtype': 'delete',
-            'page': 'File:' + title,
-            'total': 1,
+            "logtype": "delete",
+            "page": "File:" + title,
+            "total": 1,
         }
         entries = list(self.site.logevents(**params))
         if not entries:
@@ -148,18 +151,16 @@ class DelinkerFromCategory(CommonsDelinker):
 
         if not entries:
             pywikibot.info()
-            pywikibot.warning(
-                f'unable to delink missing {page.title(as_link=True)}')
+            pywikibot.warning(f"unable to delink missing {page.title(as_link=True)}")
             possibilities = [
                 p.title(with_ns=False)
-                for p in self.site.search(page.title(),
-                                          namespaces=self.site.namespaces.MAIN,
-                                          total=5)
+                for p in self.site.search(
+                    page.title(), namespaces=self.site.namespaces.MAIN, total=5
+                )
             ]
             found = get_close_matches(title, possibilities, n=1)
             if found:
-                pywikibot.info(
-                    f'probably <<lightblue>>{found[0]}<<default>> is meant')
+                pywikibot.info(f"probably <<lightblue>>{found[0]}<<default>> is meant")
             return True
 
         self.summary_parameters = dict(entries[0])
@@ -167,25 +168,27 @@ class DelinkerFromCategory(CommonsDelinker):
 
 
 class DelinkerFromLog(CommonsDelinker):
-
     """Bot to delink deleted images from deletion log."""
 
     update_options = {
-        'exclude': 'no-delink',
-        'localonly': False,
-        'since': '',
+        "exclude": "no-delink",
+        "localonly": False,
+        "since": "",
     }
 
     @property
     def generator(self):
         """Read deletion logs and yield the oldest entry first."""
-        ts = (pywikibot.Timestamp.fromtimestampformat(self.opt.since)
-              if self.opt.since else None)
+        ts = (
+            pywikibot.Timestamp.fromtimestampformat(self.opt.since)
+            if self.opt.since
+            else None
+        )
         params = {
-            'logtype': 'delete',
-            'namespace': 6,
-            'reverse': True,
-            'start': ts,
+            "logtype": "delete",
+            "namespace": 6,
+            "reverse": True,
+            "start": ts,
         }
 
         iterables = [self.site.logevents(**params)]
@@ -193,11 +196,11 @@ class DelinkerFromLog(CommonsDelinker):
         if repo:
             iterables.append(repo.logevents(**params))
 
-        for entry in heapq.merge(*iterables,
-                                 key=lambda event: event.timestamp()):
+        for entry in heapq.merge(*iterables, key=lambda event: event.timestamp()):
             self.last_ts = entry.timestamp()
-            if entry['action'] == 'delete' \
-               and self.opt.exclude not in entry.get('comment', ''):
+            if entry["action"] == "delete" and self.opt.exclude not in entry.get(
+                "comment", ""
+            ):
                 yield entry
 
     def init_page(self, item) -> pywikibot.page.FilePage:
@@ -207,17 +210,17 @@ class DelinkerFromLog(CommonsDelinker):
 
     def teardown(self):
         """Save the last used logevent timestamp."""
-        if not hasattr(self, 'last_ts'):
+        if not hasattr(self, "last_ts"):
             return
 
         pywikibot.info(f"\nUpdate 'since' to {self.INI} file")
-        conf = configparser.ConfigParser(inline_comment_prefixes=[';'])
+        conf = configparser.ConfigParser(inline_comment_prefixes=[";"])
         conf.read(self.INI)
         section = calledModuleName()
         if not conf.has_section(section):
             conf.add_section(section)
-        conf.set(section, 'since', self.last_ts.totimestampformat())
-        with open(self.INI, 'w') as f:
+        conf.set(section, "since", self.last_ts.totimestampformat())
+        with open(self.INI, "w") as f:
             conf.write(f)
 
 
@@ -231,18 +234,18 @@ def main(*args: str) -> None:
     options = {}
     local_args = pywikibot.handle_args()
     for arg in local_args:
-        opt, _, value = arg.partition(':')
-        opt = removeprefix(opt, '-')
-        if opt == 'localonly':
+        opt, _, value = arg.partition(":")
+        opt = removeprefix(opt, "-")
+        if opt == "localonly":
             options[opt] = True
-        elif opt == 'category':
+        elif opt == "category":
             options[opt] = value or True
         else:
             options[opt] = value
 
-    bot = DelinkerFromCategory if options.get('category') else DelinkerFromLog
+    bot = DelinkerFromCategory if options.get("category") else DelinkerFromLog
     bot(**options).run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

@@ -102,6 +102,7 @@ Loads all wiki pages where dead links were found during a prior run:
 
     python pwb.py weblinkchecker -repeat
 """
+
 #
 # (C) Pywikibot team, 2005-2024
 #
@@ -138,56 +139,51 @@ from pywikibot.tools.threading import ThreadList
 
 try:
     from pywikibot.data.memento import get_closest_memento_url
+
     missing_dependencies = []
 except ImportError:
-    missing_dependencies = ['memento_client']
+    missing_dependencies = ["memento_client"]
 
 
-docuReplacements = {'&params;': pagegenerators.parameterHelp}  # noqa: N816
+docuReplacements = {"&params;": pagegenerators.parameterHelp}  # noqa: N816
 
 ignorelist = [
     # Officially reserved for testing, documentation, etc. in
     # https://datatracker.ietf.org/doc/html/rfc2606#page-2
     # top-level domains:
-    re.compile(r'.*[\./@]test(/.*)?'),
-    re.compile(r'.*[\./@]example(/.*)?'),
-    re.compile(r'.*[\./@]invalid(/.*)?'),
-    re.compile(r'.*[\./@]localhost(/.*)?'),
+    re.compile(r".*[\./@]test(/.*)?"),
+    re.compile(r".*[\./@]example(/.*)?"),
+    re.compile(r".*[\./@]invalid(/.*)?"),
+    re.compile(r".*[\./@]localhost(/.*)?"),
     # second-level domains:
-    re.compile(r'.*[\./@]example\.com(/.*)?'),
-    re.compile(r'.*[\./@]example\.net(/.*)?'),
-    re.compile(r'.*[\./@]example\.org(/.*)?'),
-
+    re.compile(r".*[\./@]example\.com(/.*)?"),
+    re.compile(r".*[\./@]example\.net(/.*)?"),
+    re.compile(r".*[\./@]example\.org(/.*)?"),
     # Other special cases
-    re.compile(r'.*[\./@]berlinonline\.de(/.*)?'),
+    re.compile(r".*[\./@]berlinonline\.de(/.*)?"),
     # above entry to be manually fixed per request at
     # [[de:Benutzer:BLueFiSH.as/BZ]]
     # bot can't handle their redirects:
-
     # bot rejected on the site, already archived
-    re.compile(r'.*[\./@]web\.archive\.org(/.*)?'),
-
+    re.compile(r".*[\./@]web\.archive\.org(/.*)?"),
     # Ignore links containing * in domain name
     # as they are intentionally fake
-    re.compile(r'https?\:\/\/\*(/.*)?'),
+    re.compile(r"https?\:\/\/\*(/.*)?"),
 ]
 
 
 def get_archive_url(url):
     """Get archive URL."""
     try:
-        return get_closest_memento_url(
-            url, timegate_uri='http://web.archive.org/web/')
+        return get_closest_memento_url(url, timegate_uri="http://web.archive.org/web/")
     except Exception:
         return get_closest_memento_url(
-            url,
-            timegate_uri='http://timetravel.mementoweb.org/webcite/timegate/')
+            url, timegate_uri="http://timetravel.mementoweb.org/webcite/timegate/"
+        )
 
 
 def weblinks_from_text(
-    text,
-    without_bracketed: bool = False,
-    only_bracketed: bool = False
+    text, without_bracketed: bool = False, only_bracketed: bool = False
 ):
     """Yield web links from text.
 
@@ -199,50 +195,48 @@ def weblinks_from_text(
     text = textlib.removeDisabledParts(text)
 
     # Ignore links in fullurl template
-    text = re.sub(r'{{\s?fullurl:.[^}]*}}', '', text)
+    text = re.sub(r"{{\s?fullurl:.[^}]*}}", "", text)
 
     # MediaWiki parses templates before parsing external links. Thus, there
     # might be a | or a } directly after a URL which does not belong to
     # the URL itself.
 
     # First, remove the curly braces of inner templates:
-    nested_template_regex = re.compile(r'{{([^}]*?){{(.*?)}}(.*?)}}')
+    nested_template_regex = re.compile(r"{{([^}]*?){{(.*?)}}(.*?)}}")
     while nested_template_regex.search(text):
-        text = nested_template_regex.sub(r'{{\1 \2 \3}}', text)
+        text = nested_template_regex.sub(r"{{\1 \2 \3}}", text)
 
     # Then blow up the templates with spaces so that the | and }} will not
     # be regarded as part of the link:.
-    template_with_params_regex = re.compile(r'{{([^}]*?[^ ])\|([^ ][^}]*?)}}',
-                                            re.DOTALL)
+    template_with_params_regex = re.compile(
+        r"{{([^}]*?[^ ])\|([^ ][^}]*?)}}", re.DOTALL
+    )
     while template_with_params_regex.search(text):
-        text = template_with_params_regex.sub(r'{{ \1 | \2 }}', text)
+        text = template_with_params_regex.sub(r"{{ \1 | \2 }}", text)
 
     # Add <blank> at the end of a template
     # URL as last param of multiline template would not be correct
-    text = text.replace('}}', ' }}')
+    text = text.replace("}}", " }}")
 
     # Remove HTML comments in URLs as well as URLs in HTML comments.
     # Also remove text inside nowiki links etc.
     text = textlib.removeDisabledParts(text)
     link_regex = textlib.compileLinkR(without_bracketed, only_bracketed)
     for m in link_regex.finditer(text):
-        if m['url']:
-            yield m['url']
+        if m["url"]:
+            yield m["url"]
         else:
-            yield m['urlb']
+            yield m["urlb"]
 
 
-XmlDumpPageGenerator = partial(
-    _XMLDumpPageGenerator, text_predicate=weblinks_from_text)
+XmlDumpPageGenerator = partial(_XMLDumpPageGenerator, text_predicate=weblinks_from_text)
 
 
 class NotAnURLError(BaseException):
-
     """The link is not an URL."""
 
 
 class LinkCheckThread(threading.Thread):
-
     """A thread responsible for checking one URL.
 
     After checking the page, it will die.
@@ -258,17 +252,18 @@ class LinkCheckThread(threading.Thread):
         self.url = url
         self.history = history
         self.header = {
-            'Accept': 'text/xml,application/xml,application/xhtml+xml,'
-                      'text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5',
-            'Accept-Language': 'de-de,de;q=0.8,en-us;q=0.5,en;q=0.3',
-            'Accept-Charset': 'ISO-8859-1,utf-8;q=0.7,*;q=0.7',
-            'Keep-Alive': '30',
-            'Connection': 'keep-alive',
+            "Accept": "text/xml,application/xml,application/xhtml+xml,"
+            "text/html;q=0.9,text/plain;q=0.8,image/png,*/*;q=0.5",
+            "Accept-Language": "de-de,de;q=0.8,en-us;q=0.5,en;q=0.3",
+            "Accept-Charset": "ISO-8859-1,utf-8;q=0.7,*;q=0.7",
+            "Keep-Alive": "30",
+            "Connection": "keep-alive",
         }
         # identification for debugging purposes
         self.http_ignores = http_ignores
         self._use_fake_user_agent = config.fake_user_agent_default.get(
-            'weblinkchecker', False)
+            "weblinkchecker", False
+        )
         self.day = day
         super().__init__()
 
@@ -295,32 +290,29 @@ class LinkCheckThread(threading.Thread):
         try:
             header = self.header
             r = comms.http.fetch(
-                self.url, headers=header,
-                use_fake_user_agent=self._use_fake_user_agent)
+                self.url, headers=header, use_fake_user_agent=self._use_fake_user_agent
+            )
         except requests.exceptions.InvalidURL:
-            message = i18n.twtranslate(self.page.site,
-                                       'weblinkchecker-badurl_msg',
-                                       {'URL': self.url})
+            message = i18n.twtranslate(
+                self.page.site, "weblinkchecker-badurl_msg", {"URL": self.url}
+            )
         except Exception:
-            pywikibot.info(f'Exception while processing URL {self.url} in '
-                           f'page {self.page}')
+            pywikibot.info(
+                f"Exception while processing URL {self.url} in page {self.page}"
+            )
             raise
 
-        if (
-            r.status_code != HTTPStatus.OK
-            or r.status_code in self.http_ignores
-        ):
+        if r.status_code != HTTPStatus.OK or r.status_code in self.http_ignores:
             message = HTTPStatus(r.status_code).phrase
-            pywikibot.info(f'*{self.page} links to {self.url} - {message}.')
-            self.history.set_dead_link(self.url, message, self.page,
-                                       config.weblink_dead_days)
+            pywikibot.info(f"*{self.page} links to {self.url} - {message}.")
+            self.history.set_dead_link(
+                self.url, message, self.page, config.weblink_dead_days
+            )
         elif self.history.set_link_alive(self.url):
-            pywikibot.info(
-                f'*Link to {self.url} in {self.page} is back alive.')
+            pywikibot.info(f"*Link to {self.url} in {self.page} is back alive.")
 
 
 class History:
-
     """Store previously found dead links.
 
     The URLs are dictionary keys, and
@@ -351,13 +343,13 @@ class History:
             self.site = site
         self.semaphore = threading.Semaphore()
         self.datfilename = pywikibot.config.datafilepath(
-            'deadlinks',
-            f'deadlinks-{self.site.family.name}-{self.site.code}.dat')
+            "deadlinks", f"deadlinks-{self.site.family.name}-{self.site.code}.dat"
+        )
         # Count the number of logged links, so that we can insert captions
         # from time to time
         self.log_count = 0
         try:
-            with open(self.datfilename, 'rb') as datfile:
+            with open(self.datfilename, "rb") as datfile:
                 self.history_dict = pickle.load(datfile)
         except (OSError, EOFError):
             # no saved history exists yet, or history dump broken
@@ -366,28 +358,26 @@ class History:
     def log(self, url, containing_page, archive_url) -> None:
         """Log an error report to a text file in the deadlinks subdirectory."""
         if archive_url:
-            error_report = f'* {url} ([{archive_url} archive])\n'
+            error_report = f"* {url} ([{archive_url} archive])\n"
         else:
-            error_report = f'* {url}\n'
-        for (page_title, date, err) in self.history_dict[url]:
+            error_report = f"* {url}\n"
+        for page_title, date, err in self.history_dict[url]:
             # ISO 8601 formulation
-            iso_date = time.strftime('%Y-%m-%d %H:%M:%S', time.gmtime(date))
-            error_report += f'** In [[{page_title}]] on {iso_date}, {err}\n'
-        pywikibot.info('** Logging link for deletion.')
+            iso_date = time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime(date))
+            error_report += f"** In [[{page_title}]] on {iso_date}, {err}\n"
+        pywikibot.info("** Logging link for deletion.")
         txtfilename = pywikibot.config.datafilepath(
-            'deadlinks',
-            f'results-{self.site.family.name}-{self.site.lang}.txt'
+            "deadlinks", f"results-{self.site.family.name}-{self.site.lang}.txt"
         )
-        with codecs.open(txtfilename, 'a', 'utf-8') as txtfile:
+        with codecs.open(txtfilename, "a", "utf-8") as txtfile:
             self.log_count += 1
             if self.log_count % 30 == 0:
                 # insert a caption
-                txtfile.write(f'=== {containing_page.title()[:3]} ===\n')
+                txtfile.write(f"=== {containing_page.title()[:3]} ===\n")
             txtfile.write(error_report)
 
         if self.report_thread and not containing_page.isTalkPage():
-            self.report_thread.report(url, error_report, containing_page,
-                                      archive_url)
+            self.report_thread.report(url, error_report, containing_page, archive_url)
 
     def set_dead_link(self, url, error, page, weblink_dead_days) -> None:
         """Add the fact that the link was found dead to the .dat file."""
@@ -408,8 +398,7 @@ class History:
                     try:
                         archive_url = get_archive_url(url)
                     except Exception as e:
-                        pywikibot.warning(
-                            f'get_closest_memento_url({url}) failed: {e}')
+                        pywikibot.warning(f"get_closest_memento_url({url}) failed: {e}")
                         archive_url = None
                     self.log(url, page, archive_url)
             else:
@@ -431,12 +420,11 @@ class History:
 
     def save(self) -> None:
         """Save the .dat file to disk."""
-        with open(self.datfilename, 'wb') as f:
+        with open(self.datfilename, "wb") as f:
             pickle.dump(self.history_dict, f, protocol=config.pickle_protocol)
 
 
 class DeadLinkReportThread(threading.Thread):
-
     """A Thread that is responsible for posting error reports on talk pages.
 
     There is only one DeadLinkReportThread, and it is using a semaphore to make
@@ -454,8 +442,7 @@ class DeadLinkReportThread(threading.Thread):
     def report(self, url, error_report, containing_page, archive_url) -> None:
         """Report error on talk page of the page containing the dead link."""
         with self.semaphore:
-            self.queue.append((url, error_report, containing_page,
-                               archive_url))
+            self.queue.append((url, error_report, containing_page, archive_url))
 
     def shutdown(self) -> None:
         """Finish thread."""
@@ -479,58 +466,62 @@ class DeadLinkReportThread(threading.Thread):
                 url, error_report, containing_page, archive_url = self.queue[0]
                 self.queue = self.queue[1:]
                 talk_page = containing_page.toggleTalkPage()
-                pywikibot.info(
-                    f'<<lightaqua>>** Reporting dead link on {talk_page}...')
+                pywikibot.info(f"<<lightaqua>>** Reporting dead link on {talk_page}...")
                 try:
-                    content = talk_page.get() + '\n\n\n'
+                    content = talk_page.get() + "\n\n\n"
                     if url in content:
                         pywikibot.info(
-                            f'<<lightaqua>>** Dead link seems to have already '
-                            f'been reported on {talk_page}')
+                            f"<<lightaqua>>** Dead link seems to have already "
+                            f"been reported on {talk_page}"
+                        )
                         continue
                 except (NoPageError, IsRedirectPageError):
-                    content = ''
+                    content = ""
 
                 if archive_url:
-                    archive_msg = '\n' + i18n.twtranslate(
-                        containing_page.site, 'weblinkchecker-archive_msg',
-                        {'URL': archive_url})
+                    archive_msg = "\n" + i18n.twtranslate(
+                        containing_page.site,
+                        "weblinkchecker-archive_msg",
+                        {"URL": archive_url},
+                    )
                 else:
-                    archive_msg = ''
+                    archive_msg = ""
                 # The caption will default to "Dead link". But if there
                 # is already such a caption, we'll use "Dead link 2",
                 # "Dead link 3", etc.
-                caption = i18n.twtranslate(containing_page.site,
-                                           'weblinkchecker-caption')
+                caption = i18n.twtranslate(
+                    containing_page.site, "weblinkchecker-caption"
+                )
                 i = 1
-                count = ''
+                count = ""
                 # Check if there is already such a caption on
                 # the talk page.
-                while re.search(
-                        f'= *{caption}{count} *=', content) is not None:
+                while re.search(f"= *{caption}{count} *=", content) is not None:
                     i += 1
-                    count = ' ' + str(i)
+                    count = " " + str(i)
                 caption += count
-                content += '== {0} ==\n\n{3}\n\n{1}{2}\n--~~~~'.format(
-                    caption, error_report, archive_msg,
-                    i18n.twtranslate(containing_page.site,
-                                     'weblinkchecker-report'))
+                content += "== {0} ==\n\n{3}\n\n{1}{2}\n--~~~~".format(
+                    caption,
+                    error_report,
+                    archive_msg,
+                    i18n.twtranslate(containing_page.site, "weblinkchecker-report"),
+                )
 
-                comment = '[[{}#{}|→]] {}'.format(
-                    talk_page.title(), caption,
-                    i18n.twtranslate(containing_page.site,
-                                     'weblinkchecker-summary'))
+                comment = "[[{}#{}|→]] {}".format(
+                    talk_page.title(),
+                    caption,
+                    i18n.twtranslate(containing_page.site, "weblinkchecker-summary"),
+                )
                 try:
                     talk_page.put(content, comment)
                 except SpamblacklistError as error:
                     pywikibot.info(
-                        '<<lightaqua>>** SpamblacklistError while trying to '
-                        f'change {talk_page}: {error.url}<<default>>'
+                        "<<lightaqua>>** SpamblacklistError while trying to "
+                        f"change {talk_page}: {error.url}<<default>>"
                     )
 
 
 class WeblinkCheckerRobot(SingleSiteBot, ExistingPageBot):
-
     """Bot which will search for dead weblinks.
 
     It uses several LinkCheckThreads at once to process pages from generator.
@@ -543,7 +534,7 @@ class WeblinkCheckerRobot(SingleSiteBot, ExistingPageBot):
         super().__init__(**kwargs)
 
         if config.report_dead_links_on_talk:
-            pywikibot.log('Starting talk page thread')
+            pywikibot.log("Starting talk page thread")
             report_thread = DeadLinkReportThread()
             report_thread.start()
         else:
@@ -553,8 +544,9 @@ class WeblinkCheckerRobot(SingleSiteBot, ExistingPageBot):
         self.day = day
 
         # Limit the number of threads started at the same time
-        self.threads = ThreadList(limit=config.max_external_links,
-                                  wait_time=config.retry_wait)
+        self.threads = ThreadList(
+            limit=config.max_external_links, wait_time=config.retry_wait
+        )
 
     def treat_page(self) -> None:
         """Process one page."""
@@ -565,21 +557,23 @@ class WeblinkCheckerRobot(SingleSiteBot, ExistingPageBot):
                     break
             else:
                 # Each thread will check one page, then die.
-                thread = LinkCheckThread(page, url, self.history,
-                                         self.http_ignores, self.day)
+                thread = LinkCheckThread(
+                    page, url, self.history, self.http_ignores, self.day
+                )
                 # thread dies when program terminates
                 thread.daemon = True
                 # use hostname as thread.name
-                thread.name = removeprefix(
-                    urlparse.urlparse(url).hostname, 'www.')
+                thread.name = removeprefix(urlparse.urlparse(url).hostname, "www.")
                 self.threads.append(thread)
 
     def teardown(self) -> None:
         """Finish remaining threads and save history file."""
         num = self.count_link_check_threads()
         if num:
-            pywikibot.info(f'<<lightblue>>Waiting for remaining {num} threads '
-                           'to finish, please wait...')
+            pywikibot.info(
+                f"<<lightblue>>Waiting for remaining {num} threads "
+                "to finish, please wait..."
+            )
 
         while self.count_link_check_threads():
             try:
@@ -587,15 +581,16 @@ class WeblinkCheckerRobot(SingleSiteBot, ExistingPageBot):
             except KeyboardInterrupt:
                 # Threads will die automatically because they are daemonic.
                 if pywikibot.input_yn(
-                    f'There are {self.count_link_check_threads()} pages'
-                    ' remaining in the queue. Really exit?',
-                        default=False, automatic_quit=False):
+                    f"There are {self.count_link_check_threads()} pages"
+                    " remaining in the queue. Really exit?",
+                    default=False,
+                    automatic_quit=False,
+                ):
                     break
 
         num = self.count_link_check_threads()
         if num:
-            pywikibot.info(
-                f'<<yellow>>>Remaining {num} threads will be killed.')
+            pywikibot.info(f"<<yellow>>>Remaining {num} threads will be killed.")
 
         if self.history.report_thread:
             self.history.report_thread.shutdown()
@@ -605,10 +600,10 @@ class WeblinkCheckerRobot(SingleSiteBot, ExistingPageBot):
                 while self.history.report_thread.is_alive():
                     time.sleep(0.1)
             except KeyboardInterrupt:
-                pywikibot.info('Report thread interrupted.')
+                pywikibot.info("Report thread interrupted.")
                 self.history.report_thread.kill()
 
-        pywikibot.info('Saving history...')
+        pywikibot.info("Saving history...")
         self.history.save()
 
     @staticmethod
@@ -617,8 +612,9 @@ class WeblinkCheckerRobot(SingleSiteBot, ExistingPageBot):
 
         :return: number of LinkCheckThread threads
         """
-        return sum(isinstance(thread, LinkCheckThread)
-                   for thread in threading.enumerate())
+        return sum(
+            isinstance(thread, LinkCheckThread) for thread in threading.enumerate()
+        )
 
 
 def RepeatPageGenerator():  # noqa: N802
@@ -649,25 +645,26 @@ def main(*args: str) -> None:
     gen_factory = pagegenerators.GeneratorFactory()
 
     for arg in local_args:
-        if arg == '-talk':
+        if arg == "-talk":
             config.report_dead_links_on_talk = True
-        elif arg == '-notalk':
+        elif arg == "-notalk":
             config.report_dead_links_on_talk = False
-        elif arg == '-repeat':
+        elif arg == "-repeat":
             gen = RepeatPageGenerator()
-        elif arg.startswith('-ignore:'):
+        elif arg.startswith("-ignore:"):
             http_ignores.append(int(arg[8:]))
-        elif arg.startswith('-day:'):
+        elif arg.startswith("-day:"):
             config.weblink_dead_days = int(arg[5:])
-        elif arg.startswith('-xmlstart'):
+        elif arg.startswith("-xmlstart"):
             if len(arg) == 9:
                 xml_start = pywikibot.input(
-                    'Please enter the dumped article to start with:')
+                    "Please enter the dumped article to start with:"
+                )
             else:
                 xml_start = arg[10:]
-        elif arg.startswith('-xml'):
+        elif arg.startswith("-xml"):
             if len(arg) == 4:
-                xml_filename = i18n.input('pywikibot-enter-xml-filename')
+                xml_filename = i18n.input("pywikibot-enter-xml-filename")
             else:
                 xml_filename = arg[5:]
         else:
@@ -678,18 +675,17 @@ def main(*args: str) -> None:
             xml_start
         except NameError:
             xml_start = None
-        gen = XmlDumpPageGenerator(xml_filename, xml_start,
-                                   gen_factory.namespaces)
+        gen = XmlDumpPageGenerator(xml_filename, xml_start, gen_factory.namespaces)
 
     if not gen:
         gen = gen_factory.getCombinedGenerator()
 
-    if not suggest_help(missing_generator=not gen,
-                        missing_dependencies=missing_dependencies):
-        bot = WeblinkCheckerRobot(http_ignores, config.weblink_dead_days,
-                                  generator=gen)
+    if not suggest_help(
+        missing_generator=not gen, missing_dependencies=missing_dependencies
+    ):
+        bot = WeblinkCheckerRobot(http_ignores, config.weblink_dead_days, generator=gen)
         bot.run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

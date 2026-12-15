@@ -12,13 +12,17 @@ from config.partner_skill_icon_map import PARTNER_SKILL_ICON_RULES
 from utils.json_datatable_utils import extract_datatable_rows
 from utils.english_text_utils import EnglishText, clean_english_text
 
-#Paths
-param_input_file = os.path.join(constants.INPUT_DIRECTORY, "Character", "DT_PalMonsterParameter.json")
-active_skill_input_file = os.path.join(constants.INPUT_DIRECTORY, "Waza", "DT_WazaMasterLevel.json")
+# Paths
+param_input_file = os.path.join(
+    constants.INPUT_DIRECTORY, "Character", "DT_PalMonsterParameter.json"
+)
+active_skill_input_file = os.path.join(
+    constants.INPUT_DIRECTORY, "Waza", "DT_WazaMasterLevel.json"
+)
 pal_activate_text_input_file = constants.EN_PAL_ACTIVATE_FILE
 partner_skill_name_text_input_file = constants.EN_SKILL_NAME_FILE
 
-#Mapping
+# Mapping
 STATS_MAP = {
     "Hp": "hp",
     "ShotAttack": "attack",
@@ -69,10 +73,11 @@ ALPHA_ELIGIBLE_PARAMS = {
 
 _ITEMNAME_TAG_RE = re.compile(r"<itemName\s+id=\|([^|]+)\|/?>", re.IGNORECASE)
 _MAPOBJECTNAME_TAG_RE = re.compile(r"<mapObjectName\s+id=\|([^|]+)\|/?>", re.IGNORECASE)
-_ACTIVESKILLNAME_TAG_RE = re.compile(r"<activeSkillName\s+id=\|([^|]+)\|/?>", re.IGNORECASE)
+_ACTIVESKILLNAME_TAG_RE = re.compile(
+    r"<activeSkillName\s+id=\|([^|]+)\|/?>", re.IGNORECASE
+)
 _UICOMMON_TAG_RE = re.compile(r"<uiCommon\s+id=\|([^|]+)\|/?>", re.IGNORECASE)
 _CHARACTERNAME_TAG_RE = re.compile(r"<characterName\s+id=\|([^|]+)\|/?>", re.IGNORECASE)
-
 
 
 def normalize_element(element: Any) -> str:
@@ -81,12 +86,14 @@ def normalize_element(element: Any) -> str:
     e = str(element).strip()
     return ELEMENT_NAME_MAP.get(e, e)
 
+
 def bool_to_yes_no(v: Any) -> str:
     if v is True:
         return "True"
     if v is False:
         return "False"
     return ""
+
 
 def sell_price_from_buy(v: Any) -> str:
     if v is None:
@@ -96,10 +103,12 @@ def sell_price_from_buy(v: Any) -> str:
     except (TypeError, ValueError):
         return ""
 
+
 def load_rows(path: str, *, source: str) -> dict:
     with open(path, "r", encoding="utf-8") as f:
         data = json.load(f)
     return extract_datatable_rows(data, source=source)
+
 
 def fmt(v: Any) -> str:
     if v is None:
@@ -108,6 +117,7 @@ def fmt(v: Any) -> str:
         return repr(v)
     return str(v)
 
+
 def after_double_colon(v: Any) -> str:
     if v is None:
         return ""
@@ -115,6 +125,7 @@ def after_double_colon(v: Any) -> str:
     if "::" in s:
         return s.split("::", 1)[1]
     return s
+
 
 def _textdata_string(row: Any) -> str:
     if not isinstance(row, dict):
@@ -129,11 +140,13 @@ def _textdata_string(row: Any) -> str:
 
     return "" if s is None else str(s)
 
+
 def _lookup_text(rows: dict, key: str) -> str:
     if not rows or not key:
         return ""
     row = rows.get(key)
     return _textdata_string(row).strip()
+
 
 def zukan_no(zukan_index: Any, zukan_suffix: Any) -> str:
     if zukan_index is None:
@@ -153,6 +166,7 @@ def zukan_no(zukan_index: Any, zukan_suffix: Any) -> str:
         return base
     return f"{base}{suf}"
 
+
 def collect_passives(row: dict, en: EnglishText) -> List[str]:
     passives = []
     for i in range(1, 5):
@@ -165,6 +179,7 @@ def collect_passives(row: dict, en: EnglishText) -> List[str]:
             continue
         passives.append(en.get_passive_name(s) or s)
     return passives
+
 
 def build_work_suitability(row: dict) -> str:
     parts = []
@@ -180,6 +195,7 @@ def build_work_suitability(row: dict) -> str:
             continue
         parts.append(f"{label}@{n}")
     return "; ".join(parts)
+
 
 def build_waza_master_index(waza_rows: dict) -> Dict[str, List[Tuple[int, str]]]:
     by_pal_id: Dict[str, List[Tuple[int, str]]] = {}
@@ -210,12 +226,19 @@ def build_waza_master_index(waza_rows: dict) -> Dict[str, List[Tuple[int, str]]]
         items.sort(key=lambda x: (x[0], x[1].lower()))
     return by_pal_id
 
-def build_active_skills(monster_row_key: str, monster_row: dict, waza_by_pal_id: dict, en: EnglishText) -> str:
+
+def build_active_skills(
+    monster_row_key: str, monster_row: dict, waza_by_pal_id: dict, en: EnglishText
+) -> str:
     if not isinstance(monster_row, dict):
         return ""
 
     tribe = after_double_colon(monster_row.get("Tribe")).strip()
-    bp_class = "" if monster_row.get("BPClass") is None else str(monster_row.get("BPClass")).strip()
+    bp_class = (
+        ""
+        if monster_row.get("BPClass") is None
+        else str(monster_row.get("BPClass")).strip()
+    )
     key = "" if monster_row_key is None else str(monster_row_key).strip()
 
     candidates = []
@@ -233,9 +256,9 @@ def build_active_skills(monster_row_key: str, monster_row: dict, waza_by_pal_id:
         return ""
 
     return "; ".join(
-        f"{(en.get_active_skill_name(skill) or skill)}@{lvl}"
-        for (lvl, skill) in skills
+        f"{(en.get_active_skill_name(skill) or skill)}@{lvl}" for (lvl, skill) in skills
     )
+
 
 def build_pal_order(rows: dict) -> List[str]:
     pal_order = []
@@ -259,6 +282,7 @@ def build_pal_order(rows: dict) -> List[str]:
     pal_order.sort(key=lambda x: (int(x[0][:3]), x[0][3:]))
     return [base for _, base in pal_order]
 
+
 def _replace_charactername_tags(text: str, english: EnglishText) -> str:
     s = str(text or "")
 
@@ -268,6 +292,7 @@ def _replace_charactername_tags(text: str, english: EnglishText) -> str:
         return pal_name
 
     return _CHARACTERNAME_TAG_RE.sub(repl, s)
+
 
 def _replace_item_and_object_tags(text: str, english: EnglishText) -> str:
     s = str(text or "")
@@ -288,6 +313,7 @@ def _replace_item_and_object_tags(text: str, english: EnglishText) -> str:
     s = _MAPOBJECTNAME_TAG_RE.sub(object_repl, s)
     return s
 
+
 def _replace_activeskillname_tags(text: str, english: EnglishText) -> str:
     s = str(text or "")
 
@@ -296,6 +322,7 @@ def _replace_activeskillname_tags(text: str, english: EnglishText) -> str:
         return english.get_active_skill_name(skill_id) or skill_id
 
     return _ACTIVESKILLNAME_TAG_RE.sub(repl, s)
+
 
 def _replace_uicommon_tags(text: str, english: EnglishText) -> str:
     s = str(text or "")
@@ -307,6 +334,7 @@ def _replace_uicommon_tags(text: str, english: EnglishText) -> str:
 
     return _UICOMMON_TAG_RE.sub(repl, s)
 
+
 def resolve_partner_skill_icon(desc: Any) -> str:
     s = str(desc or "").strip().lower()
     if s == "":
@@ -314,12 +342,12 @@ def resolve_partner_skill_icon(desc: Any) -> str:
 
     s = re.sub(r"\s+", " ", s)
 
-    for icon_name, required_phrases, banned_phrases in (PARTNER_SKILL_ICON_RULES or []):
+    for icon_name, required_phrases, banned_phrases in PARTNER_SKILL_ICON_RULES or []:
         if not icon_name:
             continue
 
         required_ok = True
-        for phrase in (required_phrases or []):
+        for phrase in required_phrases or []:
             p = str(phrase or "").strip().lower()
             if p == "":
                 continue
@@ -330,7 +358,7 @@ def resolve_partner_skill_icon(desc: Any) -> str:
             continue
 
         banned_hit = False
-        for phrase in (banned_phrases or []):
+        for phrase in banned_phrases or []:
             p = str(phrase or "").strip().lower()
             if p == "":
                 continue
@@ -343,6 +371,7 @@ def resolve_partner_skill_icon(desc: Any) -> str:
         return str(icon_name).strip()
 
     return ""
+
 
 class PalInfoboxModel(TypedDict, total=False):
     base_id: str
@@ -370,6 +399,7 @@ class PalInfoboxModel(TypedDict, total=False):
 
     stats: Dict[str, str]
     alpha_stats: Dict[str, str]
+
 
 def build_pal_infobox_model_by_id(
     base: str,
@@ -409,7 +439,10 @@ def build_pal_infobox_model_by_id(
     partner_skill_desc_raw = _replace_uicommon_tags(partner_skill_desc_raw, en)
 
     partner_skill_desc = (
-        clean_english_text(partner_skill_desc_raw).replace("\r", "").replace("\n", " ").strip()
+        clean_english_text(partner_skill_desc_raw)
+        .replace("\r", "")
+        .replace("\n", " ")
+        .strip()
     )
 
     partner_skill_icon = resolve_partner_skill_icon(partner_skill_desc)
@@ -455,12 +488,17 @@ def build_pal_infobox_model_by_id(
 
     return model
 
+
 def build_all_pal_infobox_models() -> List[Tuple[str, PalInfoboxModel]]:
     rows = load_rows(param_input_file, source="DT_PalMonsterParameter")
     waza_rows = load_rows(active_skill_input_file, source="DT_WazaMasterLevel")
 
-    pal_activate_rows = load_rows(pal_activate_text_input_file, source="DT_PalFirstActivatedInfoText")
-    partner_skill_name_rows = load_rows(partner_skill_name_text_input_file, source="DT_SkillNameText_Common")
+    pal_activate_rows = load_rows(
+        pal_activate_text_input_file, source="DT_PalFirstActivatedInfoText"
+    )
+    partner_skill_name_rows = load_rows(
+        partner_skill_name_text_input_file, source="DT_SkillNameText_Common"
+    )
 
     waza_by_pal_id = build_waza_master_index(waza_rows)
     en = EnglishText()

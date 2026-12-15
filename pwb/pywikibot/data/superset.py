@@ -2,6 +2,7 @@
 
 .. versionadded:: 9.2
 """
+
 #
 # (C) Pywikibot team, 2024
 #
@@ -24,17 +25,18 @@ if TYPE_CHECKING:
 
 
 class SupersetQuery(WaitingMixin):
-
     """Superset Query class.
 
     This class allows to run SQL queries against wikimedia superset
     service.
     """
 
-    def __init__(self,
-                 schema_name: str | None = None,
-                 site: BaseSite | None = None,
-                 database_id: int | None = None) -> None:
+    def __init__(
+        self,
+        schema_name: str | None = None,
+        site: BaseSite | None = None,
+        database_id: int | None = None,
+    ) -> None:
         """Create superset endpoint with initial defaults.
 
         Either site OR schema_name is required. Site and schema_name are
@@ -48,7 +50,7 @@ class SupersetQuery(WaitingMixin):
         :raises TypeError: if site and schema_name are both defined'
         """
         if site and schema_name:
-            msg = 'Only one of schema_name and site parameters can be defined'
+            msg = "Only one of schema_name and site parameters can be defined"
             raise TypeError(msg)
 
         # Validate database_id
@@ -62,7 +64,7 @@ class SupersetQuery(WaitingMixin):
 
         self.connected = False
         self.last_response = None
-        self.superset_url = 'https://superset.wmcloud.org'
+        self.superset_url = "https://superset.wmcloud.org"
 
     def login(self) -> bool:
         """Login to superset.
@@ -76,19 +78,19 @@ class SupersetQuery(WaitingMixin):
         :return: True if user has been logged to superset
         """
         # superset uses meta for OAUTH authentication
-        loginsite = pywikibot.Site('meta')
+        loginsite = pywikibot.Site("meta")
         if not loginsite.logged_in():
             loginsite.login()
         if not loginsite.logged_in():
-            msg = 'User is not logged in on meta.wikimedia.org'
+            msg = "User is not logged in on meta.wikimedia.org"
             raise NoUsernameError(msg)
 
         # Superset oauth login
-        url = f'{self.superset_url}/login/mediawiki?next='
+        url = f"{self.superset_url}/login/mediawiki?next="
         self.last_response = http.fetch(url)
 
         # Test if uset has been successfully logged in
-        url = f'{self.superset_url}/api/v1/me/'
+        url = f"{self.superset_url}/api/v1/me/"
         self.last_response = http.fetch(url)
 
         # Handle error cases
@@ -96,16 +98,18 @@ class SupersetQuery(WaitingMixin):
             self.connected = True
         elif self.last_response.status_code == HTTPStatus.UNAUTHORIZED:
             self.connected = False
-            raise NoUsernameError(fill(
-                'User not logged in. You need to log in to '
-                'meta.wikimedia.org and give OAUTH permission. '
-                'Open https://superset.wmcloud.org/login/ '
-                'with browser to login and give permission.'
-            ))
+            raise NoUsernameError(
+                fill(
+                    "User not logged in. You need to log in to "
+                    "meta.wikimedia.org and give OAUTH permission. "
+                    "Open https://superset.wmcloud.org/login/ "
+                    "with browser to login and give permission."
+                )
+            )
         else:
             self.connected = False
             status_code = self.last_response.status_code
-            raise ServerError(f'Unknown error: {status_code}')
+            raise ServerError(f"Unknown error: {status_code}")
 
         return self.connected
 
@@ -122,14 +126,14 @@ class SupersetQuery(WaitingMixin):
             self.login()
 
         # Load CSRF token
-        url = f'{self.superset_url}/api/v1/security/csrf_token/'
+        url = f"{self.superset_url}/api/v1/security/csrf_token/"
         self.last_response = http.fetch(url)
 
         if self.last_response.status_code == HTTPStatus.OK:
-            return self.last_response.json()['result']
+            return self.last_response.json()["result"]
 
         status_code = self.last_response.status_code
-        raise ServerError(f'CSRF token error:  {status_code}')
+        raise ServerError(f"CSRF token error:  {status_code}")
 
     def get_database_id_by_schema_name(self, schema_name: str) -> int:
         """Get superset database_id using superset schema name.
@@ -145,11 +149,11 @@ class SupersetQuery(WaitingMixin):
 
         for database_id in range(1, 20):
             url = self.superset_url
-            url += f'/api/v1/database/{database_id}/schemas/?q=(force:!f)'
+            url += f"/api/v1/database/{database_id}/schemas/?q=(force:!f)"
             self.last_response = http.fetch(url)
 
             if self.last_response.status_code == HTTPStatus.OK:
-                schemas = self.last_response.json()['result']
+                schemas = self.last_response.json()["result"]
                 if schema_name in schemas:
                     return database_id
 
@@ -157,15 +161,17 @@ class SupersetQuery(WaitingMixin):
                 break
             else:
                 status_code = self.last_response.status_code
-                raise ServerError(f'Unknown error: {status_code}')
+                raise ServerError(f"Unknown error: {status_code}")
 
         url = self.superset_url
         raise KeyError(f'Schema "{schema_name}" not found in {url}.')
 
-    def merge_query_arguments(self,
-                              database_id: int | None = None,
-                              schema_name: str | None = None,
-                              site: BaseSite = None) -> tuple(int, str):
+    def merge_query_arguments(
+        self,
+        database_id: int | None = None,
+        schema_name: str | None = None,
+        site: BaseSite = None,
+    ) -> tuple(int, str):
         """Determine and validate the database_id and schema_name.
 
         :param database_id: The superset database ID.
@@ -177,17 +183,17 @@ class SupersetQuery(WaitingMixin):
         :return: A tuple containing database_id and schema_name.
         """
         if site and schema_name:
-            msg = 'Only one of schema_name and site parameters can be defined'
+            msg = "Only one of schema_name and site parameters can be defined"
             raise TypeError(msg)
 
         # Determine schema_name
         if not schema_name:
             if site:
-                schema_name = f'{site.dbName()}_p'
+                schema_name = f"{site.dbName()}_p"
             elif self.schema_name:
                 schema_name = self.schema_name
             elif self.site:
-                schema_name = f'{self.site.dbName()}_p'
+                schema_name = f"{self.site.dbName()}_p"
 
         # Determine database_id
         if not database_id:
@@ -203,14 +209,17 @@ class SupersetQuery(WaitingMixin):
 
         # Ensure either site or schema_name is provided
         if not (self.site or schema_name):
-            raise TypeError('Either site or schema_name must be provided')
+            raise TypeError("Either site or schema_name must be provided")
 
         return database_id, schema_name
 
-    def query(self, sql: str,
-              database_id: int | None = None,
-              schema_name: str | None = None,
-              site: BaseSite = None) -> list[Any]:
+    def query(
+        self,
+        sql: str,
+        database_id: int | None = None,
+        schema_name: str | None = None,
+        site: BaseSite = None,
+    ) -> list[Any]:
         """Execute SQL queries on Superset.
 
         :param sql: The SQL query to execute.
@@ -225,32 +234,31 @@ class SupersetQuery(WaitingMixin):
         token = self.get_csrf_token()
 
         headers = {
-            'X-CSRFToken': token,
-            'Content-Type': 'application/json',
-            'referer': 'https://superset.wmcloud.org/sqllab/'
+            "X-CSRFToken": token,
+            "Content-Type": "application/json",
+            "referer": "https://superset.wmcloud.org/sqllab/",
         }
 
-        database_id, schema_name = self.merge_query_arguments(database_id,
-                                                              schema_name,
-                                                              site)
+        database_id, schema_name = self.merge_query_arguments(
+            database_id, schema_name, site
+        )
 
         sql_query_payload = {
-            'database_id': database_id,
-            'schema': schema_name,
-            'sql': sql,
-            'json': True,
-            'runAsync': False,
+            "database_id": database_id,
+            "schema": schema_name,
+            "sql": sql,
+            "json": True,
+            "runAsync": False,
         }
 
-        url = f'{self.superset_url}/api/v1/sqllab/execute/'
+        url = f"{self.superset_url}/api/v1/sqllab/execute/"
         try:
-            self.last_response = http.fetch(uri=url,
-                                            json=sql_query_payload,
-                                            method='POST',
-                                            headers=headers)
+            self.last_response = http.fetch(
+                uri=url, json=sql_query_payload, method="POST", headers=headers
+            )
             self.last_response.raise_for_status()
             json = self.last_response.json()
-            return json['data']
+            return json["data"]
 
         except Exception as e:
-            raise RuntimeError(f'Failed to execute query: {e}')
+            raise RuntimeError(f"Failed to execute query: {e}")

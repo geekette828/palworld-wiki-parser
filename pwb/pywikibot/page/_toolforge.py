@@ -2,6 +2,7 @@
 
 .. versionadded:: 7.7
 """
+
 #
 # (C) Pywikibot team, 2022-2024
 #
@@ -28,11 +29,11 @@ if TYPE_CHECKING:
     import datetime
 
     from pywikibot import Timestamp
+
     DATETYPE = str | Timestamp | datetime.datetime | datetime.date | None
 
 
 class WikiBlameMixin:
-
     """Page mixin for main authorship.
 
     .. versionadded:: 7.7
@@ -40,23 +41,38 @@ class WikiBlameMixin:
 
     #: Supported wikipedia site codes
     WIKIBLAME_CODES = (
-        'ar', 'de', 'en', 'es', 'eu', 'fr', 'hu', 'id', 'it', 'ja', 'nl', 'pl',
-        'pt', 'tr',
+        "ar",
+        "de",
+        "en",
+        "es",
+        "eu",
+        "fr",
+        "hu",
+        "id",
+        "it",
+        "ja",
+        "nl",
+        "pl",
+        "pt",
+        "tr",
     )
 
     def _check_wh_supported(self):
         """Check if WikiHistory is supported."""
-        if self.site.family.name != 'wikipedia':
+        if self.site.family.name != "wikipedia":
             raise NotImplementedError(
-                'main_authors method is implemented for wikipedia family only')
+                "main_authors method is implemented for wikipedia family only"
+            )
 
         if self.site.code not in self.WIKIBLAME_CODES:
-            raise NotImplementedError('main_authors method is not implemented '
-                                      f'for wikipedia:{self.site.code}')
+            raise NotImplementedError(
+                f"main_authors method is not implemented for wikipedia:{self.site.code}"
+            )
 
         if self.namespace() != pywikibot.site.Namespace.MAIN:
             raise NotImplementedError(
-                'main_authors method is implemented for main namespace only')
+                "main_authors method is implemented for main namespace only"
+            )
 
         if not self.exists():
             raise pywikibot.exceptions.NoPageError(self)
@@ -64,7 +80,7 @@ class WikiBlameMixin:
         if isinstance(wikitextparser, ImportError):
             raise wikitextparser
 
-    @deprecated('authorsship', since='9.3.0')
+    @deprecated("authorsship", since="9.3.0")
     @deprecated_args(onlynew=None)  # since 9.2.0
     def main_authors(self) -> collections.Counter[str, int]:
         """Retrieve the 5 topmost main authors of an article.
@@ -104,7 +120,8 @@ class WikiBlameMixin:
             Requests for url; login to meta family first.
         """
         return collections.Counter(
-            {user: int(cnt) for user, (_, cnt) in self.authorship(5).items()})
+            {user: int(cnt) for user, (_, cnt) in self.authorship(5).items()}
+        )
 
     def authorship(
         self,
@@ -165,21 +182,20 @@ class WikiBlameMixin:
         :raise requests.exceptions.HTTPError: 429 Client Error: Too Many
             Requests for url; login to meta family first.
         """
-        baseurl = 'https://xtools.wmcloud.org/authorship/{url}&format=wikitext'
-        pattern = r'\[\[.+[|/](?P<user>.+)\]\]'
+        baseurl = "https://xtools.wmcloud.org/authorship/{url}&format=wikitext"
+        pattern = r"\[\[.+[|/](?P<user>.+)\]\]"
 
         self._check_wh_supported()
 
         if revid and date:
-            raise ValueError(
-                'You cannot specify revid together with date argument')
+            raise ValueError("You cannot specify revid together with date argument")
 
         show = revid or 0 if date is None else str(date)[:10]
-        url = '{}.wikipedia.org/{}/{}?uselang={}'.format(
+        url = "{}.wikipedia.org/{}/{}?uselang={}".format(
             self.site.code,
             self.title(as_url=True, with_ns=False, with_section=False),
             show,
-            'en',
+            "en",
         )
         url = baseurl.format(url=url)
 
@@ -191,28 +207,28 @@ class WikiBlameMixin:
         try:
             table = wikitextparser.parse(r.text).tables[0]
         except IndexError:
-            pattern = textlib.get_regexes('code')[0]
+            pattern = textlib.get_regexes("code")[0]
             match = pattern.search(r.text)
             if match:
                 msg = textlib.removeHTMLParts(match[0])
             else:
-                pattern = textlib.get_regexes('strong')[0]
+                pattern = textlib.get_regexes("strong")[0]
                 strongs = pattern.findall(r.text)
                 if strongs:
-                    msg = textlib.removeHTMLParts('\n'.join(strongs))
+                    msg = textlib.removeHTMLParts("\n".join(strongs))
                 else:
-                    msg = 'Unknown exception from xtools'
+                    msg = "Unknown exception from xtools"
             raise pywikibot.exceptions.Error(msg) from None
 
         pct_sum = 0.0
         for row in table.data():
-            if row[0] == 'Rank':
+            if row[0] == "Rank":
                 continue  # skip headline
 
             rank = int(row[0])
-            user = re.match(pattern, row[1])['user']
-            chars = int(row[3].replace(',', '_'))
-            percent = float(row[4].rstrip('%'))
+            user = re.match(pattern, row[1])["user"]
+            chars = int(row[3].replace(",", "_"))
+            percent = float(row[4].rstrip("%"))
 
             # take into account that data() is ordered
             if n and rank > n or chars < min_chars or percent < min_pct:

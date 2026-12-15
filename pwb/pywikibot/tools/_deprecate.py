@@ -18,6 +18,7 @@ a deprecator without any arguments.
 .. versionchanged:: 6.4
    deprecation decorators moved to _deprecate submodule
 """
+
 #
 # (C) Pywikibot team, 2008-2024
 #
@@ -42,7 +43,6 @@ from pywikibot.tools import SPHINX_RUNNING
 
 
 class _NotImplementedWarning(RuntimeWarning):
-
     """Feature that is no longer implemented.
 
     .. versionadded:: 3.0
@@ -59,17 +59,17 @@ def add_decorated_full_name(obj, stacklevel: int = 1) -> None:
     :type obj: object
     :param stacklevel: level to use
     """
-    if hasattr(obj, '__full_name__'):
+    if hasattr(obj, "__full_name__"):
         return
     # The current frame is add_decorated_full_name
     # The next frame is the decorator
     # The next frame is the object being decorated
     frame = sys._getframe(stacklevel + 1)
     class_name = frame.f_code.co_name
-    if class_name and class_name != '<module>':
-        obj.__full_name__ = f'{obj.__module__}.{class_name}.{obj.__name__}'
+    if class_name and class_name != "<module>":
+        obj.__full_name__ = f"{obj.__module__}.{class_name}.{obj.__name__}"
     else:
-        obj.__full_name__ = f'{obj.__module__}.{obj.__name__}'
+        obj.__full_name__ = f"{obj.__module__}.{obj.__name__}"
 
 
 def manage_wrapping(wrapper, obj) -> None:
@@ -82,19 +82,19 @@ def manage_wrapping(wrapper, obj) -> None:
     wrapper.__module__ = obj.__module__
     wrapper.__signature__ = inspect.signature(obj)
 
-    if not hasattr(obj, '__full_name__'):
+    if not hasattr(obj, "__full_name__"):
         add_decorated_full_name(obj, 2)
     wrapper.__full_name__ = obj.__full_name__
 
     # Use the previous wrappers depth, if it exists
-    wrapper.__depth__ = getattr(obj, '__depth__', 0) + 1
+    wrapper.__depth__ = getattr(obj, "__depth__", 0) + 1
 
     # Obtain the wrapped object from the previous wrapper
-    wrapped = getattr(obj, '__wrapped__', obj)
+    wrapped = getattr(obj, "__wrapped__", obj)
     wrapper.__wrapped__ = wrapped
 
     # Increment the number of wrappers
-    if hasattr(wrapped, '__wrappers__'):
+    if hasattr(wrapped, "__wrappers__"):
         wrapped.__wrappers__ += 1
     else:
         wrapped.__wrappers__ = 1
@@ -124,6 +124,7 @@ def add_full_name(obj):
     :return: decorating function
     :rtype: function
     """
+
     def outer_wrapper(*outer_args, **outer_kwargs):
         """Outer wrapper.
 
@@ -134,6 +135,7 @@ def add_full_name(obj):
         :param outer_args: args
         :param outer_kwargs: kwargs
         """
+
         def inner_wrapper(*args, **kwargs):
             """Replacement function.
 
@@ -154,8 +156,7 @@ def add_full_name(obj):
 
         # The decorator being decorated may have args, so both
         # syntax need to be supported.
-        if (len(outer_args) == 1 and not outer_kwargs
-                and callable(outer_args[0])):
+        if len(outer_args) == 1 and not outer_kwargs and callable(outer_args[0]):
             add_decorated_full_name(outer_args[0])
             return obj(outer_args[0])
         return inner_wrapper
@@ -177,21 +178,24 @@ def _build_msg_string(instead: str | None, since: str | None) -> str:
     :param instead: suggested replacement for the deprecated object
     :param since: a version string when the method or function was deprecated
     """
-    if since and '.' not in since:
-        raise ValueError(f'{since} is not a valid release number')
+    if since and "." not in since:
+        raise ValueError(f"{since} is not a valid release number")
 
     if instead:
-        msg = '{{0}} is deprecated{since}; use {{1}} instead.'
+        msg = "{{0}} is deprecated{since}; use {{1}} instead."
     else:
-        msg = '{{0}} is deprecated{since}.'
-    return msg.format(since=' since release ' + since if since else '')
+        msg = "{{0}} is deprecated{since}."
+    return msg.format(since=" since release " + since if since else "")
 
 
-def issue_deprecation_warning(name: str,
-                              instead: str | None = None,
-                              depth: int = 2, *,
-                              warning_class: type | None = None,
-                              since: str | None = None):
+def issue_deprecation_warning(
+    name: str,
+    instead: str | None = None,
+    depth: int = 2,
+    *,
+    warning_class: type | None = None,
+    since: str | None = None,
+):
     """Issue a deprecation warning.
 
     .. versionchanged:: 7.0
@@ -209,8 +213,7 @@ def issue_deprecation_warning(name: str,
     """
     msg = _build_msg_string(instead, since)
     if warning_class is None:
-        warning_class = (FutureWarning
-                         if instead else _NotImplementedWarning)
+        warning_class = FutureWarning if instead else _NotImplementedWarning
     warn(msg.format(name, instead), warning_class, depth + 1)
 
 
@@ -227,6 +230,7 @@ def deprecated(*args, **kwargs):
     :keyword bool future_warning: if True a FutureWarning will be thrown,
         otherwise it provides a DeprecationWarning
     """
+
     def decorator(obj):
         """Outer wrapper.
 
@@ -235,6 +239,7 @@ def deprecated(*args, **kwargs):
         :param obj: function being wrapped
         :type obj: object
         """
+
         def wrapper(*args, **kwargs):
             """Replacement function.
 
@@ -246,16 +251,20 @@ def deprecated(*args, **kwargs):
             name = obj.__full_name__
             depth = get_wrapper_depth(wrapper) + 1
             issue_deprecation_warning(
-                name, instead, depth, since=since,
-                warning_class=None if future_warning else DeprecationWarning)
+                name,
+                instead,
+                depth,
+                since=since,
+                warning_class=None if future_warning else DeprecationWarning,
+            )
             return obj(*args, **kwargs)
 
         def add_docstring(wrapper) -> None:
             """Add a Deprecated notice to the docstring."""
-            deprecation_notice = 'Deprecated'
+            deprecation_notice = "Deprecated"
             if instead:
-                deprecation_notice += '; use ' + instead + ' instead'
-            deprecation_notice += '.\n\n'
+                deprecation_notice += "; use " + instead + " instead"
+            deprecation_notice += ".\n\n"
             if wrapper.__doc__:  # Append old docstring after the notice
                 wrapper.__doc__ = deprecation_notice + wrapper.__doc__
             else:
@@ -267,8 +276,7 @@ def deprecated(*args, **kwargs):
         manage_wrapping(wrapper, obj)
 
         # Regular expression to find existing deprecation notices
-        deprecated_notice = re.compile(r'(^|\s)DEPRECATED[.:;,]',
-                                       re.IGNORECASE)
+        deprecated_notice = re.compile(r"(^|\s)DEPRECATED[.:;,]", re.IGNORECASE)
 
         # Add the deprecation notice to the docstring if not present
         if not (wrapper.__doc__ and deprecated_notice.search(wrapper.__doc__)):
@@ -276,7 +284,7 @@ def deprecated(*args, **kwargs):
         else:
             # Get docstring up to :params so deprecation notices for
             # parameters don't disrupt it
-            trim_params = re.compile(r'^.*?((?=:param)|$)', re.DOTALL)
+            trim_params = re.compile(r"^.*?((?=:param)|$)", re.DOTALL)
             trimmed_doc = trim_params.match(wrapper.__doc__)[0]
 
             if not deprecated_notice.search(trimmed_doc):  # No notice
@@ -284,11 +292,11 @@ def deprecated(*args, **kwargs):
 
         return wrapper
 
-    since = kwargs.pop('since', '')
-    future_warning = kwargs.pop('future_warning', True)
+    since = kwargs.pop("since", "")
+    future_warning = kwargs.pop("future_warning", True)
     without_parameters = len(args) == 1 and not kwargs and callable(args[0])
-    if 'instead' in kwargs:
-        instead = kwargs['instead']
+    if "instead" in kwargs:
+        instead = kwargs["instead"]
     elif not without_parameters and len(args) == 1:
         instead = args[0]
     else:
@@ -363,6 +371,7 @@ def deprecated_args(**arg_pairs: str | None):
         or ``None``; the later also shows a `FutureWarning` once.
     :raises TypeError: *arg_pairs* value is neither str nor None or
     """
+
     def decorator(obj):
         """Outer wrapper.
 
@@ -371,6 +380,7 @@ def deprecated_args(**arg_pairs: str | None):
         :param obj: function being wrapped
         :type obj: object
         """
+
         def wrapper(*__args, **__kw):
             """Replacement function.
 
@@ -383,36 +393,49 @@ def deprecated_args(**arg_pairs: str | None):
             depth = get_wrapper_depth(wrapper) + 1
             for old_arg, new_arg in arg_pairs.items():
                 output_args = {
-                    'name': name,
-                    'old_arg': old_arg,
-                    'new_arg': new_arg,
+                    "name": name,
+                    "old_arg": old_arg,
+                    "new_arg": new_arg,
                 }
                 if old_arg not in __kw:
                     continue
 
                 if not isinstance(new_arg, (str, NoneType)):
                     raise TypeError(
-                        f'deprecated_arg value for {old_arg} of {name} must '
-                        f'be either str or None, not {type(new_arg).__name__}')
+                        f"deprecated_arg value for {old_arg} of {name} must "
+                        f"be either str or None, not {type(new_arg).__name__}"
+                    )
 
                 if new_arg:
                     if new_arg in __kw:
-                        warn('{new_arg} argument of {name} '
-                             'replaces {old_arg}; cannot use both.'
-                             .format_map(output_args),
-                             RuntimeWarning, depth)
+                        warn(
+                            "{new_arg} argument of {name} "
+                            "replaces {old_arg}; cannot use both.".format_map(
+                                output_args
+                            ),
+                            RuntimeWarning,
+                            depth,
+                        )
                     else:
-                        warn('{old_arg} argument of {name} '
-                             'is deprecated; use {new_arg} instead.'
-                             .format_map(output_args),
-                             FutureWarning, depth)
+                        warn(
+                            "{old_arg} argument of {name} "
+                            "is deprecated; use {new_arg} instead.".format_map(
+                                output_args
+                            ),
+                            FutureWarning,
+                            depth,
+                        )
                         __kw[new_arg] = __kw[old_arg]
-                elif new_arg == '':
+                elif new_arg == "":
                     pass
                 else:
-                    warn('{old_arg} argument of {name} is deprecated.'
-                         .format_map(output_args),
-                         FutureWarning, depth)
+                    warn(
+                        "{old_arg} argument of {name} is deprecated.".format_map(
+                            output_args
+                        ),
+                        FutureWarning,
+                        depth,
+                    )
                 del __kw[old_arg]
 
             return obj(*__args, **__kw)
@@ -429,20 +452,24 @@ def deprecated_args(**arg_pairs: str | None):
                 params[param.name] = param.replace()
             for old_arg, new_arg in arg_pairs.items():
                 params[old_arg] = inspect.Parameter(
-                    old_arg, kind=inspect._POSITIONAL_OR_KEYWORD,
-                    default=f'[deprecated name of {new_arg}]'
-                    if new_arg not in [True, False, None, '']
-                    else NotImplemented)
-            params = collections.OrderedDict(sorted(params.items(),
-                                                    key=lambda x: x[1].kind))
+                    old_arg,
+                    kind=inspect._POSITIONAL_OR_KEYWORD,
+                    default=f"[deprecated name of {new_arg}]"
+                    if new_arg not in [True, False, None, ""]
+                    else NotImplemented,
+                )
+            params = collections.OrderedDict(
+                sorted(params.items(), key=lambda x: x[1].kind)
+            )
             wrapper.__signature__ = inspect.Signature()
             wrapper.__signature__._parameters = params
 
         return wrapper
+
     return decorator
 
 
-def deprecate_positionals(since: str = ''):
+def deprecate_positionals(since: str = ""):
     """Decorator for methods that issues warnings for positional arguments.
 
     This decorator allows positional arguments after keyword-only
@@ -473,6 +500,7 @@ def deprecate_positionals(since: str = ''):
     :param since: a version string when some positional arguments were
         deprecated
     """
+
     def decorator(func):
         """Outer wrapper. Inspect the parameters of *func*.
 
@@ -490,16 +518,15 @@ def deprecate_positionals(since: str = ''):
                 method
             """
             if len(args) > positionals:
-                replace_args = list(zip(arg_keys[positionals:],
-                                        args[positionals:]))
+                replace_args = list(zip(arg_keys[positionals:], args[positionals:]))
                 pos_args = "', '".join(name for name, arg in replace_args)
-                keyw_args = ', '.join(f'{name}={arg!r}'
-                                      for name, arg in replace_args)
+                keyw_args = ", ".join(f"{name}={arg!r}" for name, arg in replace_args)
                 issue_deprecation_warning(
                     f"Passing '{pos_args}' as positional "
-                    f'argument(s) to {func.__qualname__}()',
-                    f'keyword arguments like {keyw_args}',
-                    since=since)
+                    f"argument(s) to {func.__qualname__}()",
+                    f"keyword arguments like {keyw_args}",
+                    since=since,
+                )
 
                 args = args[:positionals]
                 kwargs.update(replace_args)
@@ -511,8 +538,10 @@ def deprecate_positionals(since: str = ''):
 
         # find the first KEYWORD_ONLY index
         for positionals, key in enumerate(arg_keys):
-            if sig.parameters[key].kind in (inspect.Parameter.KEYWORD_ONLY,
-                                            inspect.Parameter.VAR_KEYWORD):
+            if sig.parameters[key].kind in (
+                inspect.Parameter.KEYWORD_ONLY,
+                inspect.Parameter.VAR_KEYWORD,
+            ):
                 break
 
         return wrapper
@@ -536,6 +565,7 @@ def remove_last_args(arg_names):
     :type arg_names: iterable; for the most explanatory message it should
         retain the given order (so not a set for example).
     """
+
     def decorator(obj):
         """Outer wrapper.
 
@@ -544,6 +574,7 @@ def remove_last_args(arg_names):
         :param obj: function being wrapped
         :type obj: object
         """
+
         def wrapper(*__args, **__kw):
             """Replacement function.
 
@@ -556,39 +587,44 @@ def remove_last_args(arg_names):
             depth = get_wrapper_depth(wrapper) + 1
             args, varargs, kwargs, *_ = getfullargspec(wrapper.__wrapped__)
             if varargs is not None and kwargs is not None:
-                raise ValueError(f'{name} may not have * or ** args.')
+                raise ValueError(f"{name} may not have * or ** args.")
             deprecated = set(__kw) & set(arg_names)
             if len(__args) > len(args):
-                deprecated.update(arg_names[:len(__args) - len(args)])
+                deprecated.update(arg_names[: len(__args) - len(args)])
             # remove at most |arg_names| entries from the back
-            new_args = tuple(__args[:max(len(args),
-                                         len(__args) - len(arg_names))])
-            new_kwargs = {arg: val for arg, val in __kw.items()
-                          if arg not in arg_names}
+            new_args = tuple(__args[: max(len(args), len(__args) - len(arg_names))])
+            new_kwargs = {arg: val for arg, val in __kw.items() if arg not in arg_names}
 
             if deprecated:
                 # sort them according to arg_names
                 deprecated = [arg for arg in arg_names if arg in deprecated]
-                warn("The trailing arguments ('{}') of {} are deprecated. "
-                     "The value(s) provided for '{}' have been dropped."
-                     .format("', '".join(arg_names), name,
-                             "', '".join(deprecated)),
-                     DeprecationWarning, depth)
+                warn(
+                    "The trailing arguments ('{}') of {} are deprecated. "
+                    "The value(s) provided for '{}' have been dropped.".format(
+                        "', '".join(arg_names), name, "', '".join(deprecated)
+                    ),
+                    DeprecationWarning,
+                    depth,
+                )
             return obj(*new_args, **new_kwargs)
 
         manage_wrapping(wrapper, obj)
 
         return wrapper
+
     return decorator
 
 
-def redirect_func(target, *,
-                  source_module: str | None = None,
-                  target_module: str | None = None,
-                  old_name: str | None = None,
-                  class_name: str | None = None,
-                  since: str = '',
-                  future_warning: bool = True):
+def redirect_func(
+    target,
+    *,
+    source_module: str | None = None,
+    target_module: str | None = None,
+    old_name: str | None = None,
+    class_name: str | None = None,
+    since: str = "",
+    future_warning: bool = True,
+):
     """Return a function which can be used to redirect to 'target'.
 
     It also acts like marking that function deprecated and copies all
@@ -618,25 +654,29 @@ def redirect_func(target, *,
     :return: A new function which adds a warning prior to each execution.
     :rtype: callable
     """
+
     def call(*a, **kw):
         issue_deprecation_warning(
-            old_name, new_name, since=since,
-            warning_class=None if future_warning else DeprecationWarning)
+            old_name,
+            new_name,
+            since=since,
+            warning_class=None if future_warning else DeprecationWarning,
+        )
         return target(*a, **kw)
 
     if target_module is None:
         target_module = target.__module__
-    if target_module and target_module[-1] != '.':
-        target_module += '.'
-    if source_module == '.':
+    if target_module and target_module[-1] != ".":
+        target_module += "."
+    if source_module == ".":
         source_module = target_module
-    elif source_module and source_module[-1] != '.':
-        source_module += '.'
+    elif source_module and source_module[-1] != ".":
+        source_module += "."
     else:
-        source_module = sys._getframe(1).f_globals['__name__'] + '.'
+        source_module = sys._getframe(1).f_globals["__name__"] + "."
     if class_name:
-        target_module += class_name + '.'
-        source_module += class_name + '.'
+        target_module += class_name + "."
+        source_module += class_name + "."
     old_name = source_module + (old_name or target.__name__)
     new_name = target_module + target.__name__
 
@@ -647,7 +687,6 @@ def redirect_func(target, *,
 
 
 class ModuleDeprecationWrapper(types.ModuleType):
-
     """A wrapper for a module to deprecate classes or variables of it."""
 
     def __init__(self, module: types.ModuleType | str) -> None:
@@ -660,18 +699,23 @@ class ModuleDeprecationWrapper(types.ModuleType):
         """
         if isinstance(module, str):
             module = sys.modules[module]
-        super().__setattr__('_deprecated', {})
-        super().__setattr__('_module', module)
+        super().__setattr__("_deprecated", {})
+        super().__setattr__("_module", module)
         self.__dict__.update(module.__dict__)
 
         if __debug__:
             sys.modules[module.__name__] = self
 
-    def add_deprecated_attr(self, name: str, replacement: Any = None, *,
-                            replacement_name: str | None = None,
-                            warning_message: str | None = None,
-                            since: str = '',
-                            future_warning: bool = True):
+    def add_deprecated_attr(
+        self,
+        name: str,
+        replacement: Any = None,
+        *,
+        replacement_name: str | None = None,
+        warning_message: str | None = None,
+        since: str = "",
+        future_warning: bool = True,
+    ):
         """Add the name to the local deprecated names dict.
 
         .. versionchanged:: 7.0
@@ -693,34 +737,40 @@ class ModuleDeprecationWrapper(types.ModuleType):
         :param future_warning: if True a FutureWarning will be thrown,
             otherwise it provides a DeprecationWarning
         """
-        if '.' in name:
+        if "." in name:
             raise ValueError(f'Deprecated name "{name}" may not contain ".".')
         if name in self._deprecated:
             raise ValueError(f'Name "{name}" is already deprecated.')
         if replacement is not None and hasattr(self._module, name):
-            raise ValueError(
-                f'Module has already an attribute named "{name}".')
+            raise ValueError(f'Module has already an attribute named "{name}".')
 
         if replacement_name is None:
-            if not hasattr(replacement, '__name__'):
-                raise TypeError('Replacement must have a __name__ attribute '
-                                'or a replacement name must be set '
-                                'specifically.')
+            if not hasattr(replacement, "__name__"):
+                raise TypeError(
+                    "Replacement must have a __name__ attribute "
+                    "or a replacement name must be set "
+                    "specifically."
+                )
 
             replacement_name = replacement.__module__
-            if hasattr(replacement, '__self__'):
-                replacement_name += '.'
+            if hasattr(replacement, "__self__"):
+                replacement_name += "."
                 replacement_name += replacement.__self__.__class__.__name__
-            replacement_name += '.' + replacement.__name__
+            replacement_name += "." + replacement.__name__
 
         if not warning_message:
-            warning_message = _build_msg_string(
-                replacement_name, since).format('{0}.{1}', '{2}')
+            warning_message = _build_msg_string(replacement_name, since).format(
+                "{0}.{1}", "{2}"
+            )
         if hasattr(self, name):
             # __getattr__ will only be invoked if self.<name> does not exist.
             delattr(self, name)
         self._deprecated[name] = (
-            replacement_name, replacement, warning_message, future_warning)
+            replacement_name,
+            replacement,
+            warning_message,
+            future_warning,
+        )
 
     def __setattr__(self, attr, value) -> None:
         """Set the value of the wrapped module."""
@@ -732,20 +782,22 @@ class ModuleDeprecationWrapper(types.ModuleType):
         if attr in self._deprecated:
             name, repl, message, future = self._deprecated[attr]
             warning_message = message
-            warn(warning_message.format(self._module.__name__, attr, name),
-                 FutureWarning if future else DeprecationWarning, 2)
+            warn(
+                warning_message.format(self._module.__name__, attr, name),
+                FutureWarning if future else DeprecationWarning,
+                2,
+            )
 
             if repl is not None:
                 return repl
 
-            if '.' in name:
+            if "." in name:
                 with suppress(Exception):
-                    package_name = name.split('.', 1)[0]
+                    package_name = name.split(".", 1)[0]
                     module = import_module(package_name)
                     context = {package_name: module}
                     replacement = eval(name, context)
-                    self._deprecated[attr] = (
-                        name, replacement, message, future)
+                    self._deprecated[attr] = (name, replacement, message, future)
                     return replacement
 
         return getattr(self._module, attr)

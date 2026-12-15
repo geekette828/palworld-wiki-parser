@@ -92,7 +92,7 @@ class TextTable:
     def __init__(self, mega_dict: Dict[str, TextData]):
         self.alltext = build_text_table(mega_dict)
 
-    def replace_tags(self, text,overriders):
+    def replace_tags(self, text, overriders):
         def repl(match):
             tag_name = match.group(1)
             attrs = dict(ATTR_RE.findall(match.group(2)))
@@ -118,14 +118,14 @@ class TextTable:
                 print(f"|{target}|")
                 # Example:
                 # <uiCommon id=|COMMON_ELEMENT_NAME_Fire| style=|Elem_Fire|/>
-                replacement = self.get_string("", target,overriders)
+                replacement = self.get_string("", target, overriders)
                 print(replacement)
                 return replacement if replacement else match.group(0)
 
             # Normal string lookup
             prefix = TAG_HANDLERS[tag_name]
 
-            replacement = self.get_string(prefix, target,overriders)
+            replacement = self.get_string(prefix, target, overriders)
 
             return replacement if replacement is not None else match.group(0)
 
@@ -142,9 +142,9 @@ class TextTable:
             keypre = overriders.get(keypre.lower()).lower()
         if keypre in self.alltext:
             targettext = self.alltext.get(keypre)["LocalizedString"]
-            inp = self.replace_tags(targettext,overriders)
+            inp = self.replace_tags(targettext, overriders)
             return inp.replace("\r\n", " ")
-       
+
             inp = self.replace_tags(targettext)
 
 

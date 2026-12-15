@@ -73,6 +73,7 @@ To complete a move of a page, one can use:
     python pwb.py solve_disambiguation -just -pos:New_Name Old_Name
 
 """
+
 #
 # (C) Pywikibot team, 2003-2024
 #
@@ -113,40 +114,40 @@ from pywikibot.tools.formatter import SequenceOutputter
 
 # Disambiguation Needed template
 dn_template = {
-    'ar': '{{بحاجة لتوضيح}}',
-    'arz': '{{Disambiguation needed}}',
-    'en': '{{dn}}',
-    'fr': '{{Lien vers un homonyme}}',
+    "ar": "{{بحاجة لتوضيح}}",
+    "arz": "{{Disambiguation needed}}",
+    "en": "{{dn}}",
+    "fr": "{{Lien vers un homonyme}}",
 }
 
 # disambiguation page name format for "primary topic" disambiguations
 # (Begriffsklärungen nach Modell 2)
 primary_topic_format = {
-    'ar': '%s_(توضيح)',
-    'arz': '%s_(توضيح)',
-    'ca': '%s_(desambiguació)',
-    'cs': '%s_(rozcestník)',
-    'de': '%s_(Begriffsklärung)',
-    'en': '%s_(disambiguation)',
-    'fa': '%s_(ابهام‌زدایی)',
-    'fi': '%s_(täsmennyssivu)',
-    'hu': '%s_(egyértelműsítő lap)',
-    'ia': '%s_(disambiguation)',
-    'it': '%s_(disambigua)',
-    'lt': '%s_(reikšmės)',
-    'kk': '%s_(айрық)',
-    'ko': '%s_(동음이의)',
-    'nl': '%s_(doorverwijspagina)',
-    'no': '%s_(peker)',
-    'pl': '%s_(ujednoznacznienie)',
-    'pt': '%s_(desambiguação)',
-    'pfl': '%s_BKL',
-    'he': '%s_(פירושונים)',
-    'ru': '%s_(значения)',
-    'sr': '%s_(вишезначна одредница)',
-    'sv': '%s_(olika betydelser)',
-    'uk': '%s_(значення)',
-    'ur': '%s_(ضد ابہام)',
+    "ar": "%s_(توضيح)",
+    "arz": "%s_(توضيح)",
+    "ca": "%s_(desambiguació)",
+    "cs": "%s_(rozcestník)",
+    "de": "%s_(Begriffsklärung)",
+    "en": "%s_(disambiguation)",
+    "fa": "%s_(ابهام‌زدایی)",
+    "fi": "%s_(täsmennyssivu)",
+    "hu": "%s_(egyértelműsítő lap)",
+    "ia": "%s_(disambiguation)",
+    "it": "%s_(disambigua)",
+    "lt": "%s_(reikšmės)",
+    "kk": "%s_(айрық)",
+    "ko": "%s_(동음이의)",
+    "nl": "%s_(doorverwijspagina)",
+    "no": "%s_(peker)",
+    "pl": "%s_(ujednoznacznienie)",
+    "pt": "%s_(desambiguação)",
+    "pfl": "%s_BKL",
+    "he": "%s_(פירושונים)",
+    "ru": "%s_(значения)",
+    "sr": "%s_(вишезначна одредница)",
+    "sv": "%s_(olika betydelser)",
+    "uk": "%s_(значення)",
+    "ur": "%s_(ضد ابہام)",
 }
 
 # List pages that will be ignored if they got a link to a disambiguation
@@ -155,222 +156,216 @@ primary_topic_format = {
 # instead of _
 
 ignore_title = {
-    'wikipedia': {
-        'ca': [
-            'Viquipèdia:Enllaços incorrectes a pàgines de desambiguació',
-            'Viquipèdia:Registre de pàgines de desambiguació òrfenes',
-            '.*Discussió:.+',
-            '.*Usuari:.+',
-            '.+/[aA]rxiu.*',
+    "wikipedia": {
+        "ca": [
+            "Viquipèdia:Enllaços incorrectes a pàgines de desambiguació",
+            "Viquipèdia:Registre de pàgines de desambiguació òrfenes",
+            ".*Discussió:.+",
+            ".*Usuari:.+",
+            ".+/[aA]rxiu.*",
         ],
-        'cs': [
-            'Wikipedie:Rozcestníky',
-            'Diskuse k Wikipedii:Rozcestníky',
-            'Wikipedie:Údržbové seznamy/Nejvíce odkazované rozcestníky/seznam',
-            'Wikipedie:Seznam rozcestníků/první typ',
-            'Wikipedie:Seznam rozcestníků/druhý typ',
-            'Wikipedista:Zirland/okres',
+        "cs": [
+            "Wikipedie:Rozcestníky",
+            "Diskuse k Wikipedii:Rozcestníky",
+            "Wikipedie:Údržbové seznamy/Nejvíce odkazované rozcestníky/seznam",
+            "Wikipedie:Seznam rozcestníků/první typ",
+            "Wikipedie:Seznam rozcestníků/druhý typ",
+            "Wikipedista:Zirland/okres",
         ],
-        'da': [
-            'Wikipedia:Links til sider med flertydige titler'
+        "da": ["Wikipedia:Links til sider med flertydige titler"],
+        "de": [
+            ".+/[aA]rchiv.*",
+            ".+/Baustelle.*",
+            ".+/Index",
+            ".+/Spielwiese",
+            ".+/[tT]est.*",
+            ".*Diskussion:.+",
+            "Benutzer:.+/[Ll]og.*",
+            "Benutzer:C.Löser/.+",
+            "Benutzer:Katharina/Begriffsklärungen",
+            "Benutzer:Kirschblut/.+buchstabenkürzel",
+            "Benutzer:Mathias Schindler/.+",
+            "Benutzer:Noisper/Dingliste/[A-Z]",
+            "Benutzer:Professor Einstein.*",
+            "Benutzer:Sebbot/.+",
+            "Benutzer:SirJective/.+",
+            "Benutzer:Srbauer.*",
+            "Benutzer:SteEis.",
+            "Benutzer:Steindy.*",
+            "Benutzer:SrbBot.*",
+            "Benutzer:PortalBot/.+",
+            "Benutzer:Xqbot/.+",
+            "Lehnwort",
+            "Liste griechischer Wortstämme in deutschen Fremdwörtern",
+            "Liste von Gräzismen",
+            "Portal:Abkürzungen/.+",
+            "Portal:Astronomie/Moves",
+            "Portal:Astronomie/Index/.+",
+            "Portal:Hund",
+            "Portal:Hund/Beobachtungsliste",
+            "Portal:Marxismus",
+            "Portal:Täuferbewegung/Seitenindex",
+            "Wikipedia:Administratoren/Anfragen",
+            "Wikipedia:Archiv/.+",
+            "Wikipedia:Artikelwünsche/Ding-Liste/[A-Z]",
+            "Wikipedia:Begriffsklärung.*",
+            "Wikipedia:Bots/.+",
+            "Wikipedia:Interwiki-Konflikte",
+            "Wikipedia:ISBN-Suche",
+            "Wikipedia:Liste mathematischer Themen/BKS",
+            "Wikipedia:Liste mathematischer Themen/Redirects",
+            "Wikipedia:Meinungsbilder/.+",
+            "Wikipedia:Löschkandidaten/.+",
+            "Wikipedia:WikiProjekt Altertumswissenschaft/.+",
+            "Wikipedia:WikiProjekt Verwaiste Seiten/Begriffsklärungen",
+            "Wikipedia:Qualitätssicherung/.+",
+            "Vorlage:Infobox Weltraum",
+            "Vorlage:Navigationsleiste Raumfahrt",
         ],
-        'de': [
-            '.+/[aA]rchiv.*',
-            '.+/Baustelle.*',
-            '.+/Index',
-            '.+/Spielwiese',
-            '.+/[tT]est.*',
-            '.*Diskussion:.+',
-            'Benutzer:.+/[Ll]og.*',
-            'Benutzer:C.Löser/.+',
-            'Benutzer:Katharina/Begriffsklärungen',
-            'Benutzer:Kirschblut/.+buchstabenkürzel',
-            'Benutzer:Mathias Schindler/.+',
-            'Benutzer:Noisper/Dingliste/[A-Z]',
-            'Benutzer:Professor Einstein.*',
-            'Benutzer:Sebbot/.+',
-            'Benutzer:SirJective/.+',
-            'Benutzer:Srbauer.*',
-            'Benutzer:SteEis.',
-            'Benutzer:Steindy.*',
-            'Benutzer:SrbBot.*',
-            'Benutzer:PortalBot/.+',
-            'Benutzer:Xqbot/.+',
-            'Lehnwort',
-            'Liste griechischer Wortstämme in deutschen Fremdwörtern',
-            'Liste von Gräzismen',
-            'Portal:Abkürzungen/.+',
-            'Portal:Astronomie/Moves',
-            'Portal:Astronomie/Index/.+',
-            'Portal:Hund',
-            'Portal:Hund/Beobachtungsliste',
-            'Portal:Marxismus',
-            'Portal:Täuferbewegung/Seitenindex',
-            'Wikipedia:Administratoren/Anfragen',
-            'Wikipedia:Archiv/.+',
-            'Wikipedia:Artikelwünsche/Ding-Liste/[A-Z]',
-            'Wikipedia:Begriffsklärung.*',
-            'Wikipedia:Bots/.+',
-            'Wikipedia:Interwiki-Konflikte',
-            'Wikipedia:ISBN-Suche',
-            'Wikipedia:Liste mathematischer Themen/BKS',
-            'Wikipedia:Liste mathematischer Themen/Redirects',
-            'Wikipedia:Meinungsbilder/.+',
-            'Wikipedia:Löschkandidaten/.+',
-            'Wikipedia:WikiProjekt Altertumswissenschaft/.+',
-            'Wikipedia:WikiProjekt Verwaiste Seiten/Begriffsklärungen',
-            'Wikipedia:Qualitätssicherung/.+',
-            'Vorlage:Infobox Weltraum',
-            'Vorlage:Navigationsleiste Raumfahrt',
-        ],
-        'en': [
-            'Wikipedia:Links to disambiguating pages',
-            'Wikipedia:Disambiguation pages with links',
-            'Wikipedia:Multiple-place names \\([A-Z]\\)',
-            'Wikipedia:Non-unique personal name',
+        "en": [
+            "Wikipedia:Links to disambiguating pages",
+            "Wikipedia:Disambiguation pages with links",
+            "Wikipedia:Multiple-place names \\([A-Z]\\)",
+            "Wikipedia:Non-unique personal name",
             "User:Jerzy/Disambiguation Pages I've edited",
-            'User:Gareth Owen/inprogress',
-            'TLAs from [A-Z][A-Z][A-Z] to [A-Z][A-Z][A-Z]',
-            'List of all two-letter combinations',
-            'User:Daniel Quinlan/redirects.+',
-            'User:Oliver Pereira/stuff',
-            'Wikipedia:French Wikipedia language links',
-            'Wikipedia:Polish language links',
-            'Wikipedia:Undisambiguated abbreviations/.+',
-            'List of acronyms and initialisms',
-            'Wikipedia:Usemod article histories',
-            'User:Pizza Puzzle/stuff',
-            'List of generic names of political parties',
-            'Talk:List of initialisms/marked',
-            'Talk:List of initialisms/sorted',
-            'Talk:Programming language',
-            'Talk:SAMPA/To do',
+            "User:Gareth Owen/inprogress",
+            "TLAs from [A-Z][A-Z][A-Z] to [A-Z][A-Z][A-Z]",
+            "List of all two-letter combinations",
+            "User:Daniel Quinlan/redirects.+",
+            "User:Oliver Pereira/stuff",
+            "Wikipedia:French Wikipedia language links",
+            "Wikipedia:Polish language links",
+            "Wikipedia:Undisambiguated abbreviations/.+",
+            "List of acronyms and initialisms",
+            "Wikipedia:Usemod article histories",
+            "User:Pizza Puzzle/stuff",
+            "List of generic names of political parties",
+            "Talk:List of initialisms/marked",
+            "Talk:List of initialisms/sorted",
+            "Talk:Programming language",
+            "Talk:SAMPA/To do",
             "Wikipedia:Outline of Roget's Thesaurus",
-            'User:Wik/Articles',
-            'User:Egil/Sandbox',
-            'Wikipedia talk:Make only links relevant to the context',
-            'Wikipedia:Common words, searching for which is not possible',
+            "User:Wik/Articles",
+            "User:Egil/Sandbox",
+            "Wikipedia talk:Make only links relevant to the context",
+            "Wikipedia:Common words, searching for which is not possible",
         ],
-        'fa': [
-            'ویکی‌پدیا:فهرست صفحات ابهام‌زدایی',
+        "fa": [
+            "ویکی‌پدیا:فهرست صفحات ابهام‌زدایی",
         ],
-        'fi': [
-            'Wikipedia:Luettelo täsmennyssivuista',
-            'Wikipedia:Luettelo (täsmennyssivuista)',
-            'Wikipedia:Täsmennyssivu',
+        "fi": [
+            "Wikipedia:Luettelo täsmennyssivuista",
+            "Wikipedia:Luettelo (täsmennyssivuista)",
+            "Wikipedia:Täsmennyssivu",
         ],
-        'fr': [
-            'Wikipédia:Liens aux pages d’homonymie',
-            'Wikipédia:Homonymie',
-            'Wikipédia:Homonymie/Homonymes dynastiques',
-            'Wikipédia:Prise de décision, noms des membres '
-            'de dynasties/liste des dynastiens',
-            'Liste de toutes les combinaisons de deux lettres',
-            'Wikipédia:Log d’upload/.*',
-            'Sigles de trois lettres de [A-Z]AA à [A-Z]ZZ',
-            'Wikipédia:Pages sans interwiki,.'
+        "fr": [
+            "Wikipédia:Liens aux pages d’homonymie",
+            "Wikipédia:Homonymie",
+            "Wikipédia:Homonymie/Homonymes dynastiques",
+            "Wikipédia:Prise de décision, noms des membres "
+            "de dynasties/liste des dynastiens",
+            "Liste de toutes les combinaisons de deux lettres",
+            "Wikipédia:Log d’upload/.*",
+            "Sigles de trois lettres de [A-Z]AA à [A-Z]ZZ",
+            "Wikipédia:Pages sans interwiki,.",
         ],
-        'fy': [
-            'Wikipedy:Fangnet',
+        "fy": [
+            "Wikipedy:Fangnet",
         ],
-        'hu': [
+        "hu": [
             # hu:Wikipédia:Kocsmafal (egyéb)#Hol nem kell egyértelműsíteni?
             # 2012-02-08
-            'Wikipédia:(?!Sportműhely/Eddigi cikkeink).*',
-            '.*\\(egyértelműsítő lap\\)$',
-            '.*[Vv]ita:.*',
-            'Szerkesztő:[^/]+$',
+            "Wikipédia:(?!Sportműhely/Eddigi cikkeink).*",
+            ".*\\(egyértelműsítő lap\\)$",
+            ".*[Vv]ita:.*",
+            "Szerkesztő:[^/]+$",
         ],
-        'ia': [
-            'Categoria:Disambiguation',
-            'Wikipedia:.+',
-            'Usator:.+',
-            'Discussion Usator:.+',
+        "ia": [
+            "Categoria:Disambiguation",
+            "Wikipedia:.+",
+            "Usator:.+",
+            "Discussion Usator:.+",
         ],
-        'it': [
-            'Aiuto:Disambigua/Disorfanamento',
-            'Discussioni utente:.+',
-            'Utente:Civvì/disorfanamento',
+        "it": [
+            "Aiuto:Disambigua/Disorfanamento",
+            "Discussioni utente:.+",
+            "Utente:Civvì/disorfanamento",
         ],
-        'kk': [
-            'Санат:Айрықты бет',
+        "kk": [
+            "Санат:Айрықты бет",
         ],
-        'ko': [
-            '위키백과:(동음이의) 문서의 목록',
-            '위키백과:동음이의어 문서의 목록',
+        "ko": [
+            "위키백과:(동음이의) 문서의 목록",
+            "위키백과:동음이의어 문서의 목록",
         ],
-        'lt': [
-            'Wikipedia:Rodomi nukreipiamieji straipsniai',
+        "lt": [
+            "Wikipedia:Rodomi nukreipiamieji straipsniai",
         ],
-        'nl': [
-            'Gebruiker:.*',
-            'Overleg gebruiker:.+[aA]rchief.*',
-            'Overleg gebruiker:Pven',
-            'Portaal:.+[aA]rchief.*',
-            'Wikipedia:Humor en onzin.*',
+        "nl": [
+            "Gebruiker:.*",
+            "Overleg gebruiker:.+[aA]rchief.*",
+            "Overleg gebruiker:Pven",
+            "Portaal:.+[aA]rchief.*",
+            "Wikipedia:Humor en onzin.*",
             "Wikipedia:Links naar doorverwijspagina's/Winkeldochters.*",
             "Wikipedia:Project aanmelding bij startpagina's",
             "Wikipedia:Wikiproject Roemeense gemeenten/Doorverwijspagina's",
-            'Categorie:Doorverwijspagina',
-            'Lijst van Nederlandse namen van pausen',
-            'Overleg Wikipedia:Discussie spelling 2005',
-            'Overleg Wikipedia:Doorverwijspagina',
-            'Overleg Wikipedia:Logboek.*',
-            'Wikipedia:Logboek.*',
-            'Overleg gebruiker:Sybren/test.*',
-            'Overleg gebruiker:([0-9][0-9]?[0-9]?\\.){3}[0-9][0-9]?[0-9]?',
-            'Overleg:Lage Landen (staatkunde)',
-            'Wikipedia:.*[aA]rchief.*',
-            'Wikipedia:Doorverwijspagina',
-            'Wikipedia:Lijst van alle tweeletter-combinaties',
-            'Wikipedia:Onderhoudspagina',
-            'Wikipedia:Ongelijke redirects',
-            'Wikipedia:Protection log',
-            'Wikipedia:Te verwijderen.*',
-            'Wikipedia:Top 1000 van meest bekeken artikelen',
-            'Wikipedia:Wikipedianen met een encyclopedisch artikel',
-            'Wikipedia:Woorden die niet als zoekterm gebruikt kunnen worden',
-            'Overleg gebruiker:Taka(/.*)?',
+            "Categorie:Doorverwijspagina",
+            "Lijst van Nederlandse namen van pausen",
+            "Overleg Wikipedia:Discussie spelling 2005",
+            "Overleg Wikipedia:Doorverwijspagina",
+            "Overleg Wikipedia:Logboek.*",
+            "Wikipedia:Logboek.*",
+            "Overleg gebruiker:Sybren/test.*",
+            "Overleg gebruiker:([0-9][0-9]?[0-9]?\\.){3}[0-9][0-9]?[0-9]?",
+            "Overleg:Lage Landen (staatkunde)",
+            "Wikipedia:.*[aA]rchief.*",
+            "Wikipedia:Doorverwijspagina",
+            "Wikipedia:Lijst van alle tweeletter-combinaties",
+            "Wikipedia:Onderhoudspagina",
+            "Wikipedia:Ongelijke redirects",
+            "Wikipedia:Protection log",
+            "Wikipedia:Te verwijderen.*",
+            "Wikipedia:Top 1000 van meest bekeken artikelen",
+            "Wikipedia:Wikipedianen met een encyclopedisch artikel",
+            "Wikipedia:Woorden die niet als zoekterm gebruikt kunnen worden",
+            "Overleg gebruiker:Taka(/.*)?",
             "Wikipedia:Links naar doorverwijspagina's/Artikelen",
-            'Wikipedia:Wikiproject/Redirects/.*',
-            'Wikipedia:Wikiproject/Muziek/Overzicht/.*',
+            "Wikipedia:Wikiproject/Redirects/.*",
+            "Wikipedia:Wikiproject/Muziek/Overzicht/.*",
             "Wikipedia:Wikiproject/Roemeense gemeenten/Doorverwijspagina's",
-            'Overleg Wikipedia:Wikiproject/Redirects.*',
+            "Overleg Wikipedia:Wikiproject/Redirects.*",
             "Wikipedia:Links naar doorverwijspagina's/Amsterdamconstructie",
         ],
-        'pl': [
-            'Wikipedysta:.+',
-            'Dyskusja.+:.+',
+        "pl": [
+            "Wikipedysta:.+",
+            "Dyskusja.+:.+",
         ],
-        'pt': [
-            'Usuário:.+',
-            'Usuário Discussão:.+',
-            'Discussão:.+',
-            'Lista de combinações de duas letras',
-            'Wikipedia:Lista de páginas de desambiguação.+',
-            'Wikipedia:Páginas para eliminar/.+',
+        "pt": [
+            "Usuário:.+",
+            "Usuário Discussão:.+",
+            "Discussão:.+",
+            "Lista de combinações de duas letras",
+            "Wikipedia:Lista de páginas de desambiguação.+",
+            "Wikipedia:Páginas para eliminar/.+",
         ],
-        'ru': [
-            'Категория:Disambig',
-            'Википедия:Страницы разрешения неоднозначностей',
-            'Википедия:Вики-уборка/Статьи без языковых ссылок',
-            'Википедия:Страницы с пометкой «(значения)»',
-            'Список общерусских фамилий',
+        "ru": [
+            "Категория:Disambig",
+            "Википедия:Страницы разрешения неоднозначностей",
+            "Википедия:Вики-уборка/Статьи без языковых ссылок",
+            "Википедия:Страницы с пометкой «(значения)»",
+            "Список общерусских фамилий",
         ],
-        'sr': [
-            'Википедија:Вишезначна одредница',
+        "sr": [
+            "Википедија:Вишезначна одредница",
         ],
-        'ur': [
-            'زمرہ:ضد ابہام صفحات',
+        "ur": [
+            "زمرہ:ضد ابہام صفحات",
         ],
     },
-    'memoryalpha': {
-        'en': [
-            'Memory Alpha:Links to disambiguating pages'
-        ],
-        'de': [
-            'Memory Alpha:Liste der Wortklärungsseiten'
-        ],
+    "memoryalpha": {
+        "en": ["Memory Alpha:Links to disambiguating pages"],
+        "de": ["Memory Alpha:Liste der Wortklärungsseiten"],
     },
 }
 
@@ -386,21 +381,16 @@ def correctcap(link, text: str) -> str:
     """
     linkupper = link.title()
     linklower = first_lower(linkupper)
-    if f'[[{linklower}]]' in text or f'[[{linklower}|' in text:
+    if f"[[{linklower}]]" in text or f"[[{linklower}|" in text:
         return linklower
     return linkupper
 
 
 class ReferringPageGeneratorWithIgnore:
-
     """Referring Page generator, with an ignore manager."""
 
     def __init__(
-        self,
-        page,
-        primary: bool = False,
-        minimum: int = 0,
-        main_only: bool = False
+        self, page, primary: bool = False, minimum: int = 0, main_only: bool = False
     ) -> None:
         """Initializer.
 
@@ -415,31 +405,33 @@ class ReferringPageGeneratorWithIgnore:
     def __iter__(self) -> Generator[pywikibot.Page]:
         """Yield pages."""
         # TODO: start yielding before all referring pages have been found
-        refs = list(self.page.getReferences(with_template_inclusion=False,
-                                            namespaces=0 if self.main_only
-                                            else None))
-        pywikibot.info(f'Found {len(refs)} references.')
+        refs = list(
+            self.page.getReferences(
+                with_template_inclusion=False, namespaces=0 if self.main_only else None
+            )
+        )
+        pywikibot.info(f"Found {len(refs)} references.")
         # Remove ignorables
         site = self.page.site
-        if site.family.name in ignore_title \
-           and site.lang in ignore_title[site.family.name]:
+        if (
+            site.family.name in ignore_title
+            and site.lang in ignore_title[site.family.name]
+        ):
             for ig in ignore_title[site.family.name][site.lang]:
                 for i in range(len(refs) - 1, -1, -1):
                     if re.match(ig, refs[i].title()):
-                        pywikibot.log('Ignoring page ' + refs[i].title())
+                        pywikibot.log("Ignoring page " + refs[i].title())
                         del refs[i]
                     elif self.primaryIgnoreManager.isIgnored(refs[i]):
                         del refs[i]
         if len(refs) < self.minimum:
-            pywikibot.info(
-                f'Found only {len(refs)} pages to work on; skipping.')
+            pywikibot.info(f"Found only {len(refs)} pages to work on; skipping.")
             return
-        pywikibot.info(f'Will work on {len(refs)} pages.')
+        pywikibot.info(f"Will work on {len(refs)} pages.")
         yield from refs
 
 
 class PrimaryIgnoreManager:
-
     """Primary ignore manager.
 
     If run with the -primary argument, reads from a file which pages should
@@ -457,7 +449,7 @@ class PrimaryIgnoreManager:
         self.enabled = enabled
         self.ignorelist = set()
 
-        folder = config.datafilepath('disambiguations')
+        folder = config.datafilepath("disambiguations")
         if os.path.exists(folder):
             self._read_ignorelist(folder)
 
@@ -467,14 +459,15 @@ class PrimaryIgnoreManager:
         :type folder: str
         """
         filename = os.path.join(
-            folder, self.disamb_page.title(as_filename=True) + '.txt')
+            folder, self.disamb_page.title(as_filename=True) + ".txt"
+        )
 
         # The file is stored in the disambiguation/ subdir.
         # Create if necessary.
-        with suppress(IOError), codecs.open(filename, 'r', 'utf-8') as f:
+        with suppress(IOError), codecs.open(filename, "r", "utf-8") as f:
             for line in f:
                 # remove trailing newlines and carriage returns
-                line = line.rstrip('\r\n')
+                line = line.rstrip("\r\n")
                 # skip empty lines
                 if line:
                     self.ignorelist.add(line)
@@ -498,27 +491,25 @@ class PrimaryIgnoreManager:
         if self.enabled:
             # Skip this occurrence next time.
             filename = config.datafilepath(
-                'disambiguations',
-                self.disamb_page.title(as_url=True) + '.txt')
+                "disambiguations", self.disamb_page.title(as_url=True) + ".txt"
+            )
 
             # Open file for appending. If none exists, create a new one.
-            with suppress(IOError), codecs.open(filename, 'a', 'utf-8') as f:
-                f.write('\n'.join(page_titles) + '\n')
+            with suppress(IOError), codecs.open(filename, "a", "utf-8") as f:
+                f.write("\n".join(page_titles) + "\n")
 
 
 class AddAlternativeOption(OutputProxyOption):
-
     """Add a new alternative."""
 
     def result(self, value) -> None:
         """Add the alternative and then list them."""
-        new_alternative = pywikibot.input('New alternative:')
+        new_alternative = pywikibot.input("New alternative:")
         self._outputter.sequence.append(new_alternative)
         super().result(value)
 
 
 class EditOption(StandardOption):
-
     """Edit the text."""
 
     def __init__(self, option, shortcut, text, start, title) -> None:
@@ -543,13 +534,13 @@ class EditOption(StandardOption):
     def result(self, value) -> str:
         """Open a text editor and let the user change it."""
         editor = editarticle.TextEditor()
-        self.new_text = editor.edit(self._text, jumpIndex=self._start,
-                                    highlight=self._title)
+        self.new_text = editor.edit(
+            self._text, jumpIndex=self._start, highlight=self._title
+        )
         return super().result(value)
 
 
 class ShowPageOption(StandardOption):
-
     """Show the page's contents in an editor."""
 
     def __init__(self, option, shortcut, start, page) -> None:
@@ -563,13 +554,12 @@ class ShowPageOption(StandardOption):
     def result(self, value) -> None:
         """Open a text editor and show the text."""
         editor = editarticle.TextEditor()
-        editor.edit(self._page.text,
-                    jumpIndex=self._start,
-                    highlight=self._page.title())
+        editor.edit(
+            self._page.text, jumpIndex=self._start, highlight=self._page.title()
+        )
 
 
 class AliasOption(StandardOption):
-
     """An option allowing multiple aliases which also select it."""
 
     def __init__(self, option, shortcuts, stop: bool = True) -> None:
@@ -583,41 +573,43 @@ class AliasOption(StandardOption):
 
 
 class DisambiguationRobot(SingleSiteBot):
-
     """Disambiguation Bot."""
 
     ignore_contents = {
-        'de': ('{{[Ii]nuse}}',
-               '{{[Ll]öschen}}',
-               ),
-        'fi': ('{{[Tt]yöstetään}}',
-               ),
-        'kk': ('{{[Ii]nuse}}',
-               '{{[Pp]rocessing}}',
-               ),
-        'nl': ('{{wiu2}}',
-               '{{nuweg}}',
-               ),
-        'ru': ('{{[Ii]nuse}}',
-               '{{[Pp]rocessing}}',
-               ),
+        "de": (
+            "{{[Ii]nuse}}",
+            "{{[Ll]öschen}}",
+        ),
+        "fi": ("{{[Tt]yöstetään}}",),
+        "kk": (
+            "{{[Ii]nuse}}",
+            "{{[Pp]rocessing}}",
+        ),
+        "nl": (
+            "{{wiu2}}",
+            "{{nuweg}}",
+        ),
+        "ru": (
+            "{{[Ii]nuse}}",
+            "{{[Pp]rocessing}}",
+        ),
     }
 
     primary_redir_template = {
         # First letter uppercase
-        'hu': 'Egyért-redir',
+        "hu": "Egyért-redir",
     }
 
     # refer -help message for complete options documentation
     available_options = {
-        'always': None,  # always perform the same action
-        'pos': [],  # add possibilities as alternative disambig
-        'just': True,  # just and only use the possibilities given with command
-        'dnskip': False,  # skip  already marked links
-        'primary': False,  # primary topic disambig
-        'main': False,  # only use main namespace
-        'first': False,  # use first link only
-        'min': 0,  # minimum number of pages on a disambig
+        "always": None,  # always perform the same action
+        "pos": [],  # add possibilities as alternative disambig
+        "just": True,  # just and only use the possibilities given with command
+        "dnskip": False,  # skip  already marked links
+        "primary": False,  # primary topic disambig
+        "main": False,  # only use main namespace
+        "first": False,  # use first link only
+        "min": 0,  # minimum number of pages on a disambig
     }
 
     def __init__(self, *args, **kwargs) -> None:
@@ -647,8 +639,7 @@ class DisambiguationRobot(SingleSiteBot):
         Preserve the order of alternatives.
         """
         seen = set()
-        self.opt.pos = [i for i in self.opt.pos
-                        if i not in seen and not seen.add(i)]
+        self.opt.pos = [i for i in self.opt.pos if i not in seen and not seen.add(i)]
 
     def setup(self) -> None:
         """Compile regular expressions."""
@@ -670,11 +661,14 @@ class DisambiguationRobot(SingleSiteBot):
         # group linktrail is the link trail, that's letters after ]] which
         # are part of the word.
         # note: the definition of 'letter' varies from language to language.
-        self.linkR = re.compile(rf"""
+        self.linkR = re.compile(
+            rf"""
             \[\[  (?P<title>     [^\[\]\|#]*)
                   (?P<section> \#[^\]\|]*)?
                (\|(?P<label>     [^\]]*))?  \]\]
-            (?P<linktrail>{linktrail})""", flags=re.VERBOSE)
+            (?P<linktrail>{linktrail})""",
+            flags=re.VERBOSE,
+        )
 
     @staticmethod
     def firstlinks(page) -> Generator[str]:
@@ -687,7 +681,7 @@ class DisambiguationRobot(SingleSiteBot):
         Lines without an asterisk at the beginning will be disregarded.
         No check for page existence, it has already been done.
         """
-        reg = re.compile(r'\*.*?\[\[(.*?)(?:\||\]\])')
+        reg = re.compile(r"\*.*?\[\[(.*?)(?:\||\]\])")
         for line in page.text.splitlines():
             found = reg.match(line)
             if found:
@@ -724,15 +718,15 @@ class DisambiguationRobot(SingleSiteBot):
             (disamb_page,), disamb_page.getReferences(filter_redirects=True)
         ):
             treat_result = self.treat_disamb_only(ref_page, page)
-            if treat_result == 'nextpage':
+            if treat_result == "nextpage":
                 return True
-            if treat_result == 'nextdisambig':
+            if treat_result == "nextdisambig":
                 return False
-            if treat_result == 'done':
+            if treat_result == "done":
                 nochange = False
 
         if nochange:
-            pywikibot.info('No changes necessary in ' + ref_page.title())
+            pywikibot.info("No changes necessary in " + ref_page.title())
         return True
 
     def treat_disamb_only(self, ref_page, disamb_page) -> str:
@@ -756,27 +750,30 @@ class DisambiguationRobot(SingleSiteBot):
         try:
             text = ref_page.get()
         except IsRedirectPageError:
-            pywikibot.info(
-                f'{ref_page.title()} is a redirect to {disamb_page.title()}')
+            pywikibot.info(f"{ref_page.title()} is a redirect to {disamb_page.title()}")
             if disamb_page.isRedirectPage():
                 target = self.opt.pos[0]
                 if pywikibot.input_yn(
-                    f'Do you want to make redirect {ref_page.title()} point '
-                    f'to {target}?',
-                        default=False, automatic_quit=False):
-                    redir_text = f'#{self.site.redirect()} [[{target}]]'
+                    f"Do you want to make redirect {ref_page.title()} point "
+                    f"to {target}?",
+                    default=False,
+                    automatic_quit=False,
+                ):
+                    redir_text = f"#{self.site.redirect()} [[{target}]]"
                     try:
-                        ref_page.put(redir_text, summary=self.summary,
-                                     asynchronous=True)
+                        ref_page.put(
+                            redir_text, summary=self.summary, asynchronous=True
+                        )
                     except PageSaveRelatedError as error:
-                        pywikibot.info(f'Page not saved: {error.args}')
+                        pywikibot.info(f"Page not saved: {error.args}")
             else:
                 choice = pywikibot.input_choice(
-                    f'Do you want to work on pages linking to '
-                    f'{ref_page.title()}?',
-                    [('yes', 'y'), ('no', 'n'), ('change redirect', 'c')], 'n',
-                    automatic_quit=False)
-                if choice == 'y':
+                    f"Do you want to work on pages linking to {ref_page.title()}?",
+                    [("yes", "y"), ("no", "n"), ("change redirect", "c")],
+                    "n",
+                    automatic_quit=False,
+                )
+                if choice == "y":
                     gen = ReferringPageGeneratorWithIgnore(
                         ref_page, self.opt.primary, main_only=self.opt.main
                     )
@@ -784,18 +781,21 @@ class DisambiguationRobot(SingleSiteBot):
                     for ref_page2 in gen:
                         # run until the user selected 'quit'
                         self.treat_links(ref_page2, ref_page)
-                elif choice == 'c':
+                elif choice == "c":
                     text = ref_page.get(get_redirect=True)
-                    include = 'redirect'
+                    include = "redirect"
         except NoPageError:
-            pywikibot.info(f'Page [[{ref_page.title()}]] does not seem to'
-                           ' exist?! Skipping.')
+            pywikibot.info(
+                f"Page [[{ref_page.title()}]] does not seem to exist?! Skipping."
+            )
         else:
-            self.counter['read'] += 1
+            self.counter["read"] += 1
             ignore_reason = self.checkContents(text)
             if ignore_reason:
-                pywikibot.info(f'\n\nSkipping {ref_page.title()} because it '
-                               f'contains {ignore_reason}.\n\n')
+                pywikibot.info(
+                    f"\n\nSkipping {ref_page.title()} because it "
+                    f"contains {ignore_reason}.\n\n"
+                )
             else:
                 include = True
 
@@ -814,7 +814,7 @@ class DisambiguationRobot(SingleSiteBot):
                     if n_links == 0:
                         # No remaining links to change for this disambiguation
                         # title.
-                        return 'nochange'
+                        return "nochange"
 
                     # There are links to change; stop loop and save page
                     break
@@ -822,7 +822,7 @@ class DisambiguationRobot(SingleSiteBot):
                 # Ensure that next time around we will not find this same hit.
                 curpos = m.start() + 1
                 try:
-                    foundlink = pywikibot.Link(m['title'], disamb_page.site)
+                    foundlink = pywikibot.Link(m["title"], disamb_page.site)
                     foundlink.parse()
                 except Error:
                     continue
@@ -838,8 +838,11 @@ class DisambiguationRobot(SingleSiteBot):
 
                 except Error:
                     # must be a broken link
-                    pywikibot.log('Invalid link [[{}]] in page [[{}]]'
-                                  .format(m['title'], ref_page.title()))
+                    pywikibot.log(
+                        "Invalid link [[{}]] in page [[{}]]".format(
+                            m["title"], ref_page.title()
+                        )
+                    )
                     continue
 
                 n_links += 1  # new link found: increase link counter
@@ -848,96 +851,111 @@ class DisambiguationRobot(SingleSiteBot):
                 context = 60
 
                 # check if there's a dn-template here already
-                if (self.opt.dnskip and self.dn_template_str
-                        and self.dn_template_str[:-2] in text[
-                            m.end():m.end() + len(self.dn_template_str) + 8]):
+                if (
+                    self.opt.dnskip
+                    and self.dn_template_str
+                    and self.dn_template_str[:-2]
+                    in text[m.end() : m.end() + len(self.dn_template_str) + 8]
+                ):
                     continue
 
-                edit = EditOption('edit page', 'e', text, m.start(),
-                                  disamb_page.title())
+                edit = EditOption(
+                    "edit page", "e", text, m.start(), disamb_page.title()
+                )
                 context_option = HighlightContextOption(
-                    'more context', 'm', text, 60, start=m.start(),
-                    end=m.end())
+                    "more context", "m", text, 60, start=m.start(), end=m.end()
+                )
                 context_option.before_question = True
 
-                options = [ListOption(self.opt.pos, ''),
-                           ListOption(self.opt.pos, 'r'),
-                           StandardOption('skip link', 's'),
-                           edit,
-                           StandardOption('next page', 'n'),
-                           StandardOption('next disambig', 'g'),
-                           StandardOption('unlink', 'u')]
+                options = [
+                    ListOption(self.opt.pos, ""),
+                    ListOption(self.opt.pos, "r"),
+                    StandardOption("skip link", "s"),
+                    edit,
+                    StandardOption("next page", "n"),
+                    StandardOption("next disambig", "g"),
+                    StandardOption("unlink", "u"),
+                ]
 
                 if self.dn_template_str:
                     # '?', '/' for old choice
-                    options += [AliasOption(
-                        f'tag template {self.dn_template_str}',
-                        ['t', '?', '/'])]
+                    options += [
+                        AliasOption(
+                            f"tag template {self.dn_template_str}", ["t", "?", "/"]
+                        )
+                    ]
                 options += [context_option]
                 if not edited:
-                    options += [ShowPageOption('show disambiguation page', 'd',
-                                               m.start(), disamb_page)]
+                    options += [
+                        ShowPageOption(
+                            "show disambiguation page", "d", m.start(), disamb_page
+                        )
+                    ]
 
                 options += [
-                    OutputProxyOption('list', 'l',
-                                      SequenceOutputter(self.opt.pos)),
-                    AddAlternativeOption('add new', 'a',
-                                         SequenceOutputter(self.opt.pos))]
+                    OutputProxyOption("list", "l", SequenceOutputter(self.opt.pos)),
+                    AddAlternativeOption(
+                        "add new", "a", SequenceOutputter(self.opt.pos)
+                    ),
+                ]
                 if edited:
-                    options += [StandardOption('save in this form', 'x')]
+                    options += [StandardOption("save in this form", "x")]
 
                 # TODO: Output context on each question
-                answer = pywikibot.input_choice('Option', options,
-                                                default=self.opt.always,
-                                                force=bool(self.opt.always))
-                if answer == 'x':
-                    assert edited, 'invalid option before editing'
+                answer = pywikibot.input_choice(
+                    "Option",
+                    options,
+                    default=self.opt.always,
+                    force=bool(self.opt.always),
+                )
+                if answer == "x":
+                    assert edited, "invalid option before editing"
                     break
 
-                if answer == 's':
+                if answer == "s":
                     # skip this link and decrease link counter
                     n_links -= 1
                     continue
 
-                if answer == 'e':
+                if answer == "e":
                     text = edit.new_text
                     edited = True
                     curpos = 0
                     continue
 
-                if answer == 'n':
+                if answer == "n":
                     # skip this page
                     if self.opt.primary:
                         # If run with the -primary argument, skip this
                         # occurrence next time.
                         self.ignores.add(ref_page.title(as_url=True))
-                    return 'nextpage'
+                    return "nextpage"
 
-                if answer == 'g':
-                    return 'nextdisambig'
+                if answer == "g":
+                    return "nextdisambig"
 
                 # The link looks like this:
                 # [[page_title|link_text]]trailing_chars
-                page_title = m['title']
-                link_text = m['label']
+                page_title = m["title"]
+                link_text = m["label"]
 
                 if not link_text:
                     # or like this: [[page_title]]trailing_chars
                     link_text = page_title
 
-                section = m['section'] or ''
+                section = m["section"] or ""
 
-                trailing_chars = m['linktrail']
+                trailing_chars = m["linktrail"]
                 if trailing_chars:
                     link_text += trailing_chars
 
-                if answer == 't':
+                if answer == "t":
                     assert self.dn_template_str
                     # small chunk of text to search
-                    search_text = text[m.end():m.end() + context]
+                    search_text = text[m.end() : m.end() + context]
                     # figure out where the link (and sentence) ends, put note
                     # there
-                    end_of_word_match = re.search(r'\s', search_text)
+                    end_of_word_match = re.search(r"\s", search_text)
 
                     if end_of_word_match:
                         position_split = end_of_word_match.start(0)
@@ -945,80 +963,81 @@ class DisambiguationRobot(SingleSiteBot):
                         position_split = 0
 
                     # insert dab needed template
-                    text = (text[:m.end() + position_split]
-                            + self.dn_template_str
-                            + text[m.end() + position_split:])
+                    text = (
+                        text[: m.end() + position_split]
+                        + self.dn_template_str
+                        + text[m.end() + position_split :]
+                    )
                     dn = True
                     continue
 
-                if answer == 'u':
+                if answer == "u":
                     # unlink - we remove the section if there's any
-                    text = text[:m.start()] + link_text + text[m.end():]
+                    text = text[: m.start()] + link_text + text[m.end() :]
                     unlink_counter += 1
                     continue
 
                 # else check that no option from above was missed
-                assert isinstance(answer, tuple), 'only tuple answer left.'
-                assert answer[0] in ['r', ''], 'only valid tuple answers.'
+                assert isinstance(answer, tuple), "only tuple answer left."
+                assert answer[0] in ["r", ""], "only valid tuple answers."
 
-                if answer[0] == 'r':
+                if answer[0] == "r":
                     # we want to throw away the original link text
                     replaceit = link_text == page_title
                 else:
-                    replaceit = include == 'redirect'
+                    replaceit = include == "redirect"
 
                 new_page_title = answer[1]
-                rep = pywikibot.Page(pywikibot.Link(new_page_title,
-                                                    disamb_page.site))
+                rep = pywikibot.Page(pywikibot.Link(new_page_title, disamb_page.site))
                 new_page_title = rep.title()
-                if not (new_page_title[0].isupper()
-                        or link_text[0].isupper()):
+                if not (new_page_title[0].isupper() or link_text[0].isupper()):
                     new_page_title = first_lower(new_page_title)
 
                 if new_page_title not in new_targets:
                     new_targets.append(new_page_title)
 
                 if replaceit and trailing_chars:
-                    newlink = f'[[{new_page_title}{section}]]{trailing_chars}'
-                elif replaceit or (new_page_title == link_text
-                                   and not section):
-                    newlink = f'[[{new_page_title}]]'
+                    newlink = f"[[{new_page_title}{section}]]{trailing_chars}"
+                elif replaceit or (new_page_title == link_text and not section):
+                    newlink = f"[[{new_page_title}]]"
                 # check if we can create a link with trailing characters
                 # instead of a pipelink
                 elif (
                     (len(new_page_title) <= len(link_text))
-                    and (first_upper(link_text[:len(new_page_title)])
-                         == first_upper(new_page_title))
-                    and (self.trailR.sub(
-                        '', link_text[len(new_page_title):]) == '')
+                    and (
+                        first_upper(link_text[: len(new_page_title)])
+                        == first_upper(new_page_title)
+                    )
+                    and (self.trailR.sub("", link_text[len(new_page_title) :]) == "")
                     and (not section)
                 ):
-                    newlink = (f'[[{link_text[:len(new_page_title)]}]]'
-                               f'{link_text[len(new_page_title):]}')
+                    newlink = (
+                        f"[[{link_text[: len(new_page_title)]}]]"
+                        f"{link_text[len(new_page_title) :]}"
+                    )
                 else:
-                    newlink = f'[[{new_page_title}{section}|{link_text}]]'
-                text = text[:m.start()] + newlink + text[m.end():]
+                    newlink = f"[[{new_page_title}{section}|{link_text}]]"
+                text = text[: m.start()] + newlink + text[m.end() :]
                 continue
 
             if text == original_text:
-                pywikibot.info('\nNo changes have been made:\n')
+                pywikibot.info("\nNo changes have been made:\n")
             else:
-                pywikibot.info('\nThe following changes have been made:\n')
+                pywikibot.info("\nThe following changes have been made:\n")
                 pywikibot.showDiff(original_text, text)
                 pywikibot.info()
                 # save the page
-                self.setSummaryMessage(disamb_page, new_targets,
-                                       unlink_counter, dn)
+                self.setSummaryMessage(disamb_page, new_targets, unlink_counter, dn)
                 try:
                     ref_page.put(text, summary=self.summary, asynchronous=True)
                 except LockedPageError:
-                    pywikibot.info('Page not saved: page is locked')
+                    pywikibot.info("Page not saved: page is locked")
                 except PageSaveRelatedError as error:
-                    pywikibot.info(f'Page not saved: {error.args}')
+                    pywikibot.info(f"Page not saved: {error.args}")
                 else:
-                    self.counter['write'] += 1
+                    self.counter["write"] += 1
 
-        return 'done'
+        return "done"
 
     def findAlternatives(self, page) -> bool:  # noqa: N802
         """Extend self.opt.pos using correctcap of disambPage.linkedPages.
@@ -1028,13 +1047,12 @@ class DisambiguationRobot(SingleSiteBot):
         :return: True if everything goes fine, False otherwise
         """
         if page.isRedirectPage() and not self.opt.primary:
-            primary = i18n.translate(page.site,
-                                     self.primary_redir_template)
+            primary = i18n.translate(page.site, self.primary_redir_template)
             if primary:
-                primary_page = pywikibot.Page(page.site,
-                                              'Template:' + primary)
+                primary_page = pywikibot.Page(page.site, "Template:" + primary)
             if primary and primary_page in page.itertemplates(
-                    namespaces=Namespace.TEMPLATE):
+                namespaces=Namespace.TEMPLATE
+            ):
                 baseTerm = page.title()
                 for template, params in page.templatesWithParams():
                     if params and template == primary_page:
@@ -1042,37 +1060,33 @@ class DisambiguationRobot(SingleSiteBot):
                         break
                 disambTitle = primary_topic_format[self.site.lang] % baseTerm
                 try:
-                    page2 = pywikibot.Page(
-                        pywikibot.Link(disambTitle, self.site))
+                    page2 = pywikibot.Page(pywikibot.Link(disambTitle, self.site))
                     links = page2.linkedPages()
                     if self.opt.first:
                         links = self.firstize(page2, links)
-                    links = [correctcap(link, page2.get())
-                             for link in links]
+                    links = [correctcap(link, page2.get()) for link in links]
                 except NoPageError:
-                    pywikibot.info(
-                        f'No page at {disambTitle}, using redirect target.')
+                    pywikibot.info(f"No page at {disambTitle}, using redirect target.")
                     links = page.linkedPages()[:1]
-                    links = [correctcap(link,
-                                        page.get(get_redirect=True))
-                             for link in links]
+                    links = [
+                        correctcap(link, page.get(get_redirect=True)) for link in links
+                    ]
                 self.opt.pos += links
             else:
                 try:
                     target = page.getRedirectTarget().title()
                     self.opt.pos.append(target)
                 except NoPageError:
-                    pywikibot.info('The specified page was not found.')
+                    pywikibot.info("The specified page was not found.")
                     user_input = pywikibot.input("""\
 Please enter the name of the page where the redirect should have pointed at,
 or press enter to quit:""")
-                    if user_input == '':
+                    if user_input == "":
                         self.quit()
                     else:
                         self.opt.pos.append(user_input)
                 except IsNotRedirectPageError:
-                    pywikibot.info(
-                        'The specified page is not a redirect. Skipping.')
+                    pywikibot.info("The specified page is not a redirect. Skipping.")
                     return False
         elif self.opt.just:
             # not page.isRedirectPage() or self.opt.primary
@@ -1081,106 +1095,109 @@ or press enter to quit:""")
                     try:
                         page2 = pywikibot.Page(
                             pywikibot.Link(
-                                primary_topic_format[self.site.lang]
-                                % page.title(),
-                                self.site))
+                                primary_topic_format[self.site.lang] % page.title(),
+                                self.site,
+                            )
+                        )
                         links = page2.linkedPages()
                         if self.opt.first:
                             links = self.firstize(page2, links)
-                        links = [correctcap(link, page2.get())
-                                 for link in links]
+                        links = [correctcap(link, page2.get()) for link in links]
                     except NoPageError:
                         pywikibot.info(
-                            'Page does not exist; using first '
-                            f'link in page {page.title()}.')
+                            "Page does not exist; using first "
+                            f"link in page {page.title()}."
+                        )
                         links = page.linkedPages()[:1]
-                        links = [correctcap(link, page.get())
-                                 for link in links]
+                        links = [correctcap(link, page.get()) for link in links]
                 else:
                     try:
                         links = page.linkedPages()
                         if self.opt.first:
                             links = self.firstize(page, links)
-                        links = [correctcap(link, page.get())
-                                 for link in links]
+                        links = [correctcap(link, page.get()) for link in links]
                     except NoPageError:
-                        pywikibot.info('Page does not exist, skipping.')
+                        pywikibot.info("Page does not exist, skipping.")
                         return False
             except IsRedirectPageError:
-                pywikibot.info('Page is a redirect, skipping.')
+                pywikibot.info("Page is a redirect, skipping.")
                 return False
             self.opt.pos += links
         return True
 
     def setSummaryMessage(
-        self,
-        page,
-        new_targets=None,
-        unlink_counter: int = 0,
-        dn: bool = False
+        self, page, new_targets=None, unlink_counter: int = 0, dn: bool = False
     ) -> None:
         """Setup i18n summary message."""
         new_targets = new_targets or []
         # make list of new targets
-        comma = self.site.mediawiki_message('comma-separator')
-        targets = comma.join(f'[[{page_title}]]'
-                             for page_title in new_targets)
+        comma = self.site.mediawiki_message("comma-separator")
+        targets = comma.join(f"[[{page_title}]]" for page_title in new_targets)
 
         if not targets:
-            targets = i18n.twtranslate(self.site,
-                                       'solve_disambiguation-unknown-page')
+            targets = i18n.twtranslate(self.site, "solve_disambiguation-unknown-page")
 
         # first check whether user has customized the edit comment
-        if (self.site.family.name in config.disambiguation_comment
-                and self.site.lang in config.disambiguation_comment[
-                    self.site.family.name]):
+        if (
+            self.site.family.name in config.disambiguation_comment
+            and self.site.lang in config.disambiguation_comment[self.site.family.name]
+        ):
             try:
                 self.summary = i18n.translate(
                     self.site,
                     config.disambiguation_comment[self.site.family.name],
-                    fallback=True) % (page.title(), targets)
+                    fallback=True,
+                ) % (page.title(), targets)
 
             # Backwards compatibility, type error probably caused by too
             # many arguments for format string
             except TypeError:
-                self.summary = i18n.translate(
-                    self.site,
-                    config.disambiguation_comment[self.site.family.name],
-                    fallback=True) % page.title()
+                self.summary = (
+                    i18n.translate(
+                        self.site,
+                        config.disambiguation_comment[self.site.family.name],
+                        fallback=True,
+                    )
+                    % page.title()
+                )
         elif page.isRedirectPage():
             # when working on redirects, there's another summary message
             if unlink_counter and not new_targets:
                 self.summary = i18n.twtranslate(
                     self.site,
-                    'solve_disambiguation-redirect-removed',
-                    {'from': page.title(),
-                     'count': unlink_counter})
+                    "solve_disambiguation-redirect-removed",
+                    {"from": page.title(), "count": unlink_counter},
+                )
             elif dn and not new_targets:
                 self.summary = i18n.twtranslate(
                     self.site,
-                    'solve_disambiguation-redirect-adding-dn-template',
-                    {'from': page.title()})
+                    "solve_disambiguation-redirect-adding-dn-template",
+                    {"from": page.title()},
+                )
             else:
                 self.summary = i18n.twtranslate(
-                    self.site, 'solve_disambiguation-redirect-resolved',
-                    {'from': page.title(),
-                     'to': targets,
-                     'count': len(new_targets)})
+                    self.site,
+                    "solve_disambiguation-redirect-resolved",
+                    {"from": page.title(), "to": targets, "count": len(new_targets)},
+                )
         elif unlink_counter and not new_targets:
             self.summary = i18n.twtranslate(
-                self.site, 'solve_disambiguation-links-removed',
-                {'from': page.title(),
-                 'count': unlink_counter})
+                self.site,
+                "solve_disambiguation-links-removed",
+                {"from": page.title(), "count": unlink_counter},
+            )
         elif dn and not new_targets:
             self.summary = i18n.twtranslate(
-                self.site, 'solve_disambiguation-adding-dn-template',
-                {'from': page.title()})
+                self.site,
+                "solve_disambiguation-adding-dn-template",
+                {"from": page.title()},
+            )
         else:
             self.summary = i18n.twtranslate(
-                self.site, 'solve_disambiguation-links-resolved',
-                {'from': page.title(),
-                 'to': targets,
-                 'count': len(new_targets)})
+                self.site,
+                "solve_disambiguation-links-resolved",
+                {"from": page.title(), "to": targets, "count": len(new_targets)},
+            )
 
     def teardown(self) -> None:
         """Write ignoring pages to a file."""
@@ -1188,13 +1205,12 @@ or press enter to quit:""")
 
     def treat(self, page) -> None:
         """Work on a single disambiguation page."""
-        self.primaryIgnoreManager = PrimaryIgnoreManager(
-            page, enabled=self.opt.primary)
+        self.primaryIgnoreManager = PrimaryIgnoreManager(page, enabled=self.opt.primary)
 
         if not self.findAlternatives(page):
             return
 
-        pywikibot.info(f'\nAlternatives for {page}')
+        pywikibot.info(f"\nAlternatives for {page}")
         self.makeAlternativesUnique()
         # sort possible choices
         if config.sort_ignore_case:
@@ -1204,15 +1220,13 @@ or press enter to quit:""")
         pywikibot.info(SequenceOutputter(self.opt.pos).out)
 
         gen = ReferringPageGeneratorWithIgnore(
-            page,
-            self.opt.primary,
-            minimum=self.opt.min,
-            main_only=self.opt.main
+            page, self.opt.primary, minimum=self.opt.min, main_only=self.opt.main
         )
         gen = pagegenerators.PreloadingGenerator(gen)
         for ref_page in gen:
-            if not self.primaryIgnoreManager.isIgnored(ref_page) \
-               and not self.treat_links(ref_page, page):
+            if not self.primaryIgnoreManager.isIgnored(
+                ref_page
+            ) and not self.treat_links(ref_page, page):
                 break  # next disambig
 
         # clear alternatives before working on next disambiguation page
@@ -1233,44 +1247,44 @@ def main(*args: str) -> None:
     local_args = pywikibot.handle_args(args)
     site = pywikibot.Site()
 
-    generator_factory = pagegenerators.GeneratorFactory(
-        positional_arg_name='page')
+    generator_factory = pagegenerators.GeneratorFactory(positional_arg_name="page")
 
     for argument in local_args:
-        arg, _, value = argument.partition(':')
-        if arg == '-primary':
-            options['primary'] = True
+        arg, _, value = argument.partition(":")
+        if arg == "-primary":
+            options["primary"] = True
             if value:
-                options['just'] = False
+                options["just"] = False
                 alternatives.append(value)
-        elif arg == '-always':
-            options['always'] = value or None
-        elif arg == '-pos':
+        elif arg == "-always":
+            options["always"] = value or None
+        elif arg == "-pos":
             if not value:
                 continue
-            if value.startswith(':'):
+            if value.startswith(":"):
                 alternatives.append(value)
             else:
                 page = pywikibot.Page(pywikibot.Link(value, site))
                 if page.exists() or pywikibot.input_yn(
-                    f'Possibility {page.title()} does not actually exist.'
-                    ' Use it anyway?',
-                        default=False, automatic_quit=False):
+                    f"Possibility {page.title()} does not actually exist."
+                    " Use it anyway?",
+                    default=False,
+                    automatic_quit=False,
+                ):
                     alternatives.append(page.title())
-        elif arg == '-just':
-            options['just'] = False
-        elif arg in ('-dnskip', '-main', '-first'):
+        elif arg == "-just":
+            options["just"] = False
+        elif arg in ("-dnskip", "-main", "-first"):
             options[arg[1:]] = True
-        elif arg == '-min':
-            options['min'] = int(value or 0)
-        elif arg == '-start':
+        elif arg == "-min":
+            options["min"] = int(value or 0)
+        elif arg == "-start":
             try:
                 generator = pagegenerators.CategorizedPageGenerator(
-                    pywikibot.Site().disambcategory(),
-                    start=value, namespaces=[0])
+                    pywikibot.Site().disambcategory(), start=value, namespaces=[0]
+                )
             except NoPageError:
-                pywikibot.info(
-                    'Disambiguation category for your wiki is not known.')
+                pywikibot.info("Disambiguation category for your wiki is not known.")
                 raise
         else:
             generator_factory.handle_arg(argument)
@@ -1280,5 +1294,5 @@ def main(*args: str) -> None:
     bot.run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

@@ -50,10 +50,12 @@ RARITY_NAME_MAP = {
     "RARITY_EPIC": "Epic",
     "RARITY_LEGENDARY": "Legendary",
 }
-name_blacklist=[]
-with open(root_input_dir+"/name_blacklist.txt", "r", encoding="utf-8") as f:
+name_blacklist = []
+with open(root_input_dir + "/name_blacklist.txt", "r", encoding="utf-8") as f:
     name_blacklist = [line.strip() for line in f if line.strip()]
-legal_overrides=["Zoe's Halloween Costume","Echoing Flute"]
+legal_overrides = ["Zoe's Halloween Costume", "Echoing Flute"]
+
+
 def _resolve_passive_skill_list(alltext, row: UnrealObject) -> str:
     ids = [
         row.PassiveSkillName,
@@ -188,17 +190,16 @@ def _build_consume_effect(
 
 def create_recipe(key: str, value: UnrealObject, recipes: Dict[str, UnrealObject]):
     newrecipelist = []
-    extra_rec=[]
-    for r,i in recipes.items():
-        pid=i.Product_Id
-        if pid.lower()==key.lower():
-         extra_rec.append(i)
+    extra_rec = []
+    for r, i in recipes.items():
+        pid = i.Product_Id
+        if pid.lower() == key.lower():
+            extra_rec.append(i)
     print(extra_rec)
-    
-    if True:
 
+    if True:
         for recipe in extra_rec:
-            if key=="Accessory_Avoid_1":
+            if key == "Accessory_Avoid_1":
                 print(recipe)
             work_amount = recipe.WorkAmount
             required_blueprint = recipe.UnlockItemID
@@ -226,14 +227,14 @@ def create_recipe(key: str, value: UnrealObject, recipes: Dict[str, UnrealObject
                 "craft_exp_rate": craft_exp,
             }
             if required_blueprint != "None":
-                if key=="Accessory_Avoid_1":
+                if key == "Accessory_Avoid_1":
                     print(required_blueprint)
-                    #input()
-                newrecipe["required_schematic"] =  required_blueprint
-                
+                    # input()
+                newrecipe["required_schematic"] = required_blueprint
+
             newrecipelist.append(newrecipe)
             print(newrecipelist)
-            #input()
+            # input()
 
     return newrecipelist
 
@@ -274,17 +275,21 @@ def handle_item_types(key, typea, typeb):
     # But I needed something readable for the time being.
     if typev == "Key Items":
         filter_type = "Key Items"
-        wiki_type="Key Item"
-        wiki_subtype="NA"
+        wiki_type = "Key Item"
+        wiki_subtype = "NA"
         if "SkillUnlock_" in key:
-            wiki_subtype="Pal Gear"
+            wiki_subtype = "Pal Gear"
         elif "PalPassiveSkillChange_" in key:
-            wiki_subtype="Implant"
+            wiki_subtype = "Implant"
         elif "Essential_BossReward" == typeb:
-            wiki_subtype="Boss Bounty Tokens"
-        elif typeb in ["Essential_UnlockPlayerFuture","Essential_Lamp","Essential_AdditionalInventory"]:
-            wiki_subtype="Player Upgrade"
-        #return "Key Items", "Key Item", "NA"
+            wiki_subtype = "Boss Bounty Tokens"
+        elif typeb in [
+            "Essential_UnlockPlayerFuture",
+            "Essential_Lamp",
+            "Essential_AdditionalInventory",
+        ]:
+            wiki_subtype = "Player Upgrade"
+        # return "Key Items", "Key Item", "NA"
     if typea == "Ammo":
         filter_type = "Ammo"
         wiki_type = "Ammo"
@@ -424,15 +429,17 @@ def handle_item_types(key, typea, typeb):
         if typeb == "ConsumeBandage":
             wiki_subtype = "Illegal"
             filter_type = "Illegal Consumables"
-            
+
     if not filter_type or not wiki_type or not wiki_subtype:
         print(f"{typea} with {typeb} NEEDS NEW TYPE CLASSIFICATION!")
 
     return filter_type, wiki_type, wiki_subtype
 
+
 def has_html_tag(text: str):
     # For estimating if an item is illegal.
     return bool(re.search(r"<[A-Za-z][^>]*>", text))
+
 
 def convert_integer_floats(obj):
     # For better diff comparing
@@ -444,24 +451,26 @@ def convert_integer_floats(obj):
         return int(obj)
     return obj
 
+
 def recursive_blueprint_bullet_scanner(bp):
     # Scan for bullets in bp heiarchy.
-    bullets=[]
+    bullets = []
     print(bp)
     if not bp.Properties:
         return []
-    if bp.Properties.get('SupportedBulletMap',None):
+    if bp.Properties.get("SupportedBulletMap", None):
         for bullet in bp.Properties.SupportedBulletMap:
-            if bullet['Key']['Key'] not in bullets:
-                bullets.append(bullet['Key']['Key'])
+            if bullet["Key"]["Key"] not in bullets:
+                bullets.append(bullet["Key"]["Key"])
     if bullets:
         return bullets
     if bp.Parent:
-        extras=recursive_blueprint_bullet_scanner(bp.Parent)
+        extras = recursive_blueprint_bullet_scanner(bp.Parent)
         for e in extras:
             if e not in bullets:
                 bullets.append(e)
     return bullets
+
 
 def build_full_item_data_json():
     items = mega_dict["Item"]["DT_ItemDataTable"][0]
@@ -475,52 +484,55 @@ def build_full_item_data_json():
     item_icons = mega_dict["Item"]["DT_ItemIconDataTable"][0]
     complete_item_json = {}
 
-    
-    static_item_data_asset={}
+    static_item_data_asset = {}
     buildobjectcap = get_blueprint("DA_StaticItemDataAsset", root_dir=dataasset_dir)
     for mc in buildobjectcap:
         if "Properties" in mc:
-            key=mc.Properties['ID']
-            static_item_data_asset[key]=mc.Properties
+            key = mc.Properties["ID"]
+            static_item_data_asset[key] = mc.Properties
             if "actorClass" in mc.Properties:
-                actor=mc.Properties.actorClass
+                actor = mc.Properties.actorClass
                 if actor:
                     assetpathclass = actor["AssetPathName"].rsplit(".", 1)[-1]
-                    print(actor["AssetPathName"],assetpathclass)
-                    newpath=actor["AssetPathName"].replace("/Game/Pal/Blueprint/","")
+                    print(actor["AssetPathName"], assetpathclass)
+                    newpath = actor["AssetPathName"].replace("/Game/Pal/Blueprint/", "")
                     path = newpath.rsplit(".", 1)[0]
-                    static_item_data_asset[key].mybp=get_blueprint_with_internal_name(assetpathclass,filename=path,root_dir=blueprint_dir)
-                    thisbp= static_item_data_asset[key].mybp
+                    static_item_data_asset[key].mybp = get_blueprint_with_internal_name(
+                        assetpathclass, filename=path, root_dir=blueprint_dir
+                    )
+                    thisbp = static_item_data_asset[key].mybp
                     while "Template" in thisbp:
-                        
                         if thisbp.Template:
                             print(thisbp.Template)
-                            objname=thisbp.Template['ObjectName'].split("'")[0]
-                            objpath=thisbp.Template['ObjectPath'].split(".")[0]
+                            objname = thisbp.Template["ObjectName"].split("'")[0]
+                            objpath = thisbp.Template["ObjectPath"].split(".")[0]
 
-                            newpaths=objpath.replace("Pal/Content/Pal/Blueprint/","")
-                            nextbp=get_blueprint_with_internal_name(objname,filename=newpaths,root_dir=blueprint_dir)
-                            
-                            thisbp.Parent=nextbp
-                            thisbp=nextbp
+                            newpaths = objpath.replace("Pal/Content/Pal/Blueprint/", "")
+                            nextbp = get_blueprint_with_internal_name(
+                                objname, filename=newpaths, root_dir=blueprint_dir
+                            )
+
+                            thisbp.Parent = nextbp
+                            thisbp = nextbp
                         else:
                             break
 
     with open(export_dir / "item_assets.json", "w", encoding="utf-8") as f:
-        json.dump(recursive_model_dump(static_item_data_asset), f, indent=4, ensure_ascii=False)
+        json.dump(
+            recursive_model_dump(static_item_data_asset),
+            f,
+            indent=4,
+            ensure_ascii=False,
+        )
 
-
-
-
-
-    realnameassigns={}
-    overriders={}
+    realnameassigns = {}
+    overriders = {}
     for key, value in items.items():
         if value.OverrideName != "None":
-            #overriders[key] = alltext.get_string("", value.OverrideName)
-            overriders[('ITEM_NAME'+"_"+key.lower()).lower()]=value.OverrideName.lower()
-
-
+            # overriders[key] = alltext.get_string("", value.OverrideName)
+            overriders[("ITEM_NAME" + "_" + key.lower()).lower()] = (
+                value.OverrideName.lower()
+            )
 
     for key, value in items.items():
         value_object = value
@@ -535,18 +547,20 @@ def build_full_item_data_json():
         if value_object.bLegalInGame is False:
             print(key, "not legal")
 
-            #continue
+            # continue
 
         # Name and description
-        name = alltext.get_string("ITEM_NAME", key,overriders)
-        desc = alltext.get_string("ITEM_DESC", key,overriders) or ""
+        name = alltext.get_string("ITEM_NAME", key, overriders)
+        desc = alltext.get_string("ITEM_DESC", key, overriders) or ""
         if value_object.OverrideName != "None":
             name = alltext.get_string("", value_object.OverrideName)
 
         if value_object.OverrideDescription != "None":
             print("overriding description...")
             print(name, desc, "target", value_object.OverrideDescription)
-            desc = alltext.get_string("", value_object.OverrideDescription.strip(),overriders)
+            desc = alltext.get_string(
+                "", value_object.OverrideDescription.strip(), overriders
+            )
         if desc == None:
             print(f"at {key} ({name}), this item has no valid description!")
             continue
@@ -558,7 +572,7 @@ def build_full_item_data_json():
             and desc != "en Text"
         ):
             filter_type, wiki_type, wiki_subtype = handle_item_types(
-                key,                typename, typenameb
+                key, typename, typenameb
             )
             if key.startswith("SkillUnlock_"):
                 if wiki_type == "Key Item":
@@ -582,13 +596,13 @@ def build_full_item_data_json():
             "rarity": RARITY_NAME_MAP.get(int(value_object.Rarity), "Common"),
             "sell": value_object["Price"],
             "sort_id": value_object.SortId,
-             "key":key,
-             "legal":value_object.bLegalInGame
+            "key": key,
+            "legal": value_object.bLegalInGame,
         }
 
         if not value_object.bLegalInGame:
-            item_output_dict['legal']=value_object.bLegalInGame
-        if name==desc:
+            item_output_dict["legal"] = value_object.bLegalInGame
+        if name == desc:
             print(f"at {key} ({name}), this item has identical name/descs!")
             continue
         if name.strip() in name_blacklist:
@@ -598,11 +612,13 @@ def build_full_item_data_json():
         if has_html_tag(desc):
             print(f"at {key} ({name}), this item has an invalid description. ({desc})")
             continue
-        realnameassigns[key.lower()]=name
+        realnameassigns[key.lower()] = name
         if value_object.IconName in item_icons:
             print(item_icons[value_object.IconName])
-            item_output_dict['icon']=item_icons[value_object.IconName]['Icon']['AssetPathName'].split(".")[-1]
-            #input()
+            item_output_dict["icon"] = item_icons[value_object.IconName]["Icon"][
+                "AssetPathName"
+            ].split(".")[-1]
+            # input()
 
         keys = [
             # core
@@ -669,23 +685,21 @@ def build_full_item_data_json():
         recipe = create_recipe(key, value_object, recipes)
 
         # Extra data in assets
-        asset=static_item_data_asset.get(key,None)
-        if asset and 'mybp' in asset:
-            bp=asset['mybp']
+        asset = static_item_data_asset.get(key, None)
+        if asset and "mybp" in asset:
+            bp = asset["mybp"]
             if bp:
-                bullets=recursive_blueprint_bullet_scanner(bp)
+                bullets = recursive_blueprint_bullet_scanner(bp)
                 if bullets:
-                    newb=[]
+                    newb = []
                     for b in bullets:
-                        bullet_name = alltext.get_string("ITEM_NAME", b,overriders)
+                        bullet_name = alltext.get_string("ITEM_NAME", b, overriders)
                         newb.append(bullet_name)
-                    item_output_dict['bullets']=newb
-
-
+                    item_output_dict["bullets"] = newb
 
         if recipe:
-            #print(recipe)
-            #nput()
+            # print(recipe)
+            # nput()
             item_output_dict["recipe"] = recipe
         # item_output_dict["key"] = key
         # item_output_dict['nutrition']
@@ -698,54 +712,55 @@ def build_full_item_data_json():
         ):
             if name not in complete_item_json:
                 complete_item_json[name] = {}
-            rarity=RARITY_NAME_MAP.get(int(value_object["Rarity"]), "Common")
+            rarity = RARITY_NAME_MAP.get(int(value_object["Rarity"]), "Common")
             if rarity in complete_item_json[name]:
                 print("WHAT?!")
                 if not value_object.bLegalInGame:
                     continue
-                
+
             complete_item_json[name][rarity] = item_output_dict
 
     final_item_json = {}
-    rec_schematic_map={}
+    rec_schematic_map = {}
     print(realnameassigns)
-    #Schematic handling.
-    badnames=[]
-    bad_schematics=[]
+    # Schematic handling.
+    badnames = []
+    bad_schematics = []
     with open("realnames.json", "w", encoding="utf-8") as f:
         json.dump(realnameassigns, f, indent=4, ensure_ascii=False)
     for k, var in complete_item_json.items():
         for rar, v in var.items():
-            if 'recipe' in v:
-                removethese=[]
-                for e,r in enumerate(v.get('recipe',[])):
-                    if "required_schematic" in r and r.get("required_schematic",None) is not None:
-                        donotadd=False
-                        for m in r['materials']:
-                            if r['required_schematic'] in m:
+            if "recipe" in v:
+                removethese = []
+                for e, r in enumerate(v.get("recipe", [])):
+                    if (
+                        "required_schematic" in r
+                        and r.get("required_schematic", None) is not None
+                    ):
+                        donotadd = False
+                        for m in r["materials"]:
+                            if r["required_schematic"] in m:
                                 donotadd = True
                         if not donotadd:
-                            schematicid=r['required_schematic'].lower()
+                            schematicid = r["required_schematic"].lower()
                             if schematicid in realnameassigns:
-                                print(realnameassigns.get(schematicid,schematicid))
-                                realname=realnameassigns.get(schematicid,schematicid)
-                                print(v['name'],v['legal'],v.keys())
-                                
-                                if v['legal'] or v['name'] in legal_overrides:
+                                print(realnameassigns.get(schematicid, schematicid))
+                                realname = realnameassigns.get(schematicid, schematicid)
+                                print(v["name"], v["legal"], v.keys())
 
-                                    rec_schematic_map[realname]=k
-                                    v['recipe'][e]['required_schematic']=realname
-                                    print(v['recipe'][e])
+                                if v["legal"] or v["name"] in legal_overrides:
+                                    rec_schematic_map[realname] = k
+                                    v["recipe"][e]["required_schematic"] = realname
+                                    print(v["recipe"][e])
                                 else:
                                     print("THIS IS A BAD NAME!")
                                     input()
                                     bad_schematics.append(realname)
                             else:
                                 removethese.append(e)
-                v['recipe'] = [
-                    r for i, r in enumerate(v['recipe'])
-                    if i not in removethese
-                ]                         
+                v["recipe"] = [
+                    r for i, r in enumerate(v["recipe"]) if i not in removethese
+                ]
 
     for name, rarities in complete_item_json.items():
         rarity_names = list(rarities.keys())
@@ -786,22 +801,18 @@ def build_full_item_data_json():
 
     print(rec_schematic_map)
     for k, v in rec_schematic_map.items():
-        willbuild={
-            'build_type':final_item_json[v]['filter_type'],
-            'item':v
-        }
-        final_item_json[k]['willbuild']=willbuild
+        willbuild = {"build_type": final_item_json[v]["filter_type"], "item": v}
+        final_item_json[k]["willbuild"] = willbuild
 
-    build_schematic_map={}
+    build_schematic_map = {}
     with open("./_output/building_data.json", "r", encoding="utf-8") as f:
         buildingdata = json.load(f)
 
     for k, v in buildingdata.items():
-        if v['needs_blueprint']:
+        if v["needs_blueprint"]:
+            build_schematic_map[v["needs_blueprint"]] = k
 
-            build_schematic_map[v['needs_blueprint']]=k
-
-    final_item_json=convert_integer_floats(final_item_json)
+    final_item_json = convert_integer_floats(final_item_json)
     with open(export_dir / "item_data.json", "w", encoding="utf-8") as f:
         json.dump(final_item_json, f, indent=4, ensure_ascii=False)
     print("----")

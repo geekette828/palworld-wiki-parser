@@ -22,6 +22,7 @@ Command-line arguments:
 
 &params;
 """
+
 #
 # (C) Pywikibot team, 2009-2024
 #
@@ -43,15 +44,14 @@ from pywikibot.exceptions import (
 )
 
 
-docuReplacements = {'&params;': pagegenerators.parameterHelp}  # noqa: N816
+docuReplacements = {"&params;": pagegenerators.parameterHelp}  # noqa: N816
 
 
 class TouchBot(MultipleSitesBot):
-
     """Page touch bot."""
 
     update_options = {
-        'botflag': False,
+        "botflag": False,
     }
 
     def treat(self, page) -> None:
@@ -59,24 +59,23 @@ class TouchBot(MultipleSitesBot):
         try:
             page.touch(bot=self.opt.botflag)
         except (NoCreateError, NoPageError):
-            pywikibot.error(f'Page {page.title(as_link=True)} does not exist.')
+            pywikibot.error(f"Page {page.title(as_link=True)} does not exist.")
         except LockedPageError:
-            pywikibot.error(f'Page {page.title(as_link=True)} is locked.')
+            pywikibot.error(f"Page {page.title(as_link=True)} is locked.")
         except PageSaveRelatedError as e:
-            pywikibot.error(f'Page {page} not saved:\n{e.args}')
+            pywikibot.error(f"Page {page} not saved:\n{e.args}")
         else:
-            self.counter['touch'] += 1
+            self.counter["touch"] += 1
 
 
 class PurgeBot(MultipleSitesBot):
-
     """Purge each page on the generator."""
 
     available_options = {
-        'converttitles': None,
-        'forcelinkupdate': None,
-        'forcerecursivelinkupdate': None,
-        'redirects': None
+        "converttitles": None,
+        "forcelinkupdate": None,
+        "forcerecursivelinkupdate": None,
+        "redirects": None,
     }
 
     def __init__(self, *args, **kwargs):
@@ -94,7 +93,7 @@ class PurgeBot(MultipleSitesBot):
         """
         # We can have multiple sites, save pages and cache rate limit
         self.pages[page.site].append(page)
-        self.limit.setdefault(page.site, page.site.ratelimit('purge'))
+        self.limit.setdefault(page.site, page.site.ratelimit("purge"))
         self.purgepages()
 
     def teardown(self):
@@ -107,7 +106,7 @@ class PurgeBot(MultipleSitesBot):
                 self.purgepages(flush=True)
 
         # show the counter even no purges were made
-        self.counter['purge'] += 0
+        self.counter["purge"] += 0
 
     def purgepages(self, flush=False):
         """Purge a bulk of page if rate limit exceeded.
@@ -123,16 +122,16 @@ class PurgeBot(MultipleSitesBot):
             if flush or length >= self.limit[site].hits:
                 done = site.purgepages(pagelist, **self.opt)
                 if done:
-                    self.counter['purge'] += length
+                    self.counter["purge"] += length
                 self.pages[site].clear()
 
-                pywikibot.info(
-                    f"{length} pages{'' if done else ' not'} purged")
+                pywikibot.info(f"{length} pages{'' if done else ' not'} purged")
                 if not flush and config.simulate is False:
                     delay = self.limit[site].delay * (length + 1)
                     if delay:
                         pywikibot.info(
-                            f'Waiting {delay} seconds due to purge rate limit')
+                            f"Waiting {delay} seconds due to purge rate limit"
+                        )
                         pywikibot.sleep(delay)
 
 
@@ -154,19 +153,20 @@ def main(*args: str) -> None:
     bot_class = TouchBot
     for arg in local_args:
         option = arg[1:]
-        if arg == '-purge':
+        if arg == "-purge":
             bot_class = PurgeBot
-        elif arg.startswith('-'):
+        elif arg.startswith("-"):
             options[option.lower()] = True
         else:
             unknown.append(arg)
 
-    if not pywikibot.bot.suggest_help(missing_generator=not gen_factory.gens,
-                                      unknown_parameters=unknown):
+    if not pywikibot.bot.suggest_help(
+        missing_generator=not gen_factory.gens, unknown_parameters=unknown
+    ):
         pywikibot.Site().login()
         gen = gen_factory.getCombinedGenerator(preload=bot_class == TouchBot)
         bot_class(generator=gen, **options).run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

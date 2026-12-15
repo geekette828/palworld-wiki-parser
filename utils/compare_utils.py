@@ -9,6 +9,7 @@ _TEMPLATE_NAME_RE_CACHE: Dict[str, re.Pattern] = {}
 _WIKILINK_RE = re.compile(r"\[\[([^\]|]+)(?:\|([^\]]+))?\]\]")
 _NUMERIC_WHOLE_RE = re.compile(r"^-?\d+(?:\.\d+)?$")
 
+
 def is_blank(v: Optional[str]) -> bool:
     return v is None or str(v).strip() == ""
 
@@ -20,12 +21,13 @@ def normalize_title(s: str) -> str:
 
 def normalize_skip_keys(keys: List[str]) -> set[str]:
     out: set[str] = set()
-    for k in (keys or []):
+    for k in keys or []:
         s = str(k or "").strip()
         if not s:
             continue
         out.add(s.casefold())
     return out
+
 
 def _normalize_numeric_string(s: str) -> str:
     s = (s or "").strip()
@@ -48,6 +50,7 @@ def _normalize_numeric_string(s: str) -> str:
 
     return s
 
+
 def get_template_name_re(template_name: str) -> re.Pattern:
     key = template_name.strip().casefold()
     if key in _TEMPLATE_NAME_RE_CACHE:
@@ -69,6 +72,7 @@ def get_template_name_re(template_name: str) -> re.Pattern:
 
     _TEMPLATE_NAME_RE_CACHE[key] = pat
     return pat
+
 
 def find_template_blocks(text: str, template_name: str) -> List[Tuple[str, int, int]]:
     out: List[Tuple[str, int, int]] = []
@@ -100,7 +104,9 @@ def find_template_blocks(text: str, template_name: str) -> List[Tuple[str, int, 
     return out
 
 
-def extract_first_template_block(text: str, template_name: str) -> Tuple[Optional[str], Optional[int], Optional[int]]:
+def extract_first_template_block(
+    text: str, template_name: str
+) -> Tuple[Optional[str], Optional[int], Optional[int]]:
     blocks = find_template_blocks(text, template_name)
     if not blocks:
         return None, None, None
@@ -143,6 +149,7 @@ def strip_wikilinks(s: str) -> str:
 def strip_trailing_wiki_comment(s: str) -> str:
     return re.sub(r"\s*<!--.*?-->\s*$", "", s or "", flags=re.DOTALL).strip()
 
+
 def template_has_meaningful_data(
     template_text: str,
     *,
@@ -171,6 +178,7 @@ def template_has_meaningful_data(
 
     return False
 
+
 def normalize_param_value_for_compare(v: str) -> str:
     v = (v or "").replace("\r\n", "\n").replace("\r", "\n")
     v = strip_wikilinks(v)
@@ -179,6 +187,7 @@ def normalize_param_value_for_compare(v: str) -> str:
 
     v = _normalize_numeric_string(v)
     return v
+
 
 def normalize_qty_list_assume_one(v: str) -> str:
     s = (v or "").strip()
@@ -207,7 +216,9 @@ def parse_template_params(
         return params
 
     allow_multiline_keys = allow_multiline_keys or set()
-    allow_multiline_norm = {str(k).strip().casefold() for k in allow_multiline_keys if str(k).strip()}
+    allow_multiline_norm = {
+        str(k).strip().casefold() for k in allow_multiline_keys if str(k).strip()
+    }
 
     text = template_text.replace("\r\n", "\n").replace("\r", "\n")
     lines = text.split("\n")
@@ -251,7 +262,7 @@ def parse_template_params(
             flush()
 
             key_raw = (m.group("key") or "").strip()
-            val_raw = (m.group("val") or "")
+            val_raw = m.group("val") or ""
 
             if not key_raw:
                 continue
@@ -268,6 +279,7 @@ def parse_template_params(
     # Flush if template ended without a clean "}}"
     flush()
     return params
+
 
 def extract_param_value_single_line(template_text: str, param_name: str) -> str:
     if is_blank(template_text):
@@ -309,8 +321,8 @@ def compare_param_dicts(
         if label.casefold() in skip_keys or key.casefold() in skip_keys:
             continue
 
-        exp_raw = (expected.get(key, "") or "")
-        got_raw = (found.get(key, "") or "")
+        exp_raw = expected.get(key, "") or ""
+        got_raw = found.get(key, "") or ""
 
         key_norm = key.casefold()
         label_norm = label.casefold()
@@ -325,8 +337,12 @@ def compare_param_dicts(
                 break
 
         if should_qty_assume_one:
-            exp = normalize_param_value_for_compare(normalize_qty_list_assume_one(exp_raw))
-            got = normalize_param_value_for_compare(normalize_qty_list_assume_one(got_raw))
+            exp = normalize_param_value_for_compare(
+                normalize_qty_list_assume_one(exp_raw)
+            )
+            got = normalize_param_value_for_compare(
+                normalize_qty_list_assume_one(got_raw)
+            )
         else:
             exp = normalize_param_value_for_compare(exp_raw)
             got = normalize_param_value_for_compare(got_raw)
@@ -358,7 +374,11 @@ def patch_template_params_in_place(
     if is_blank(template_text) or not expected_params:
         return template_text, []
 
-    allow_multiline = {str(k).strip().casefold() for k in (allow_multiline_keys or set()) if str(k).strip()}
+    allow_multiline = {
+        str(k).strip().casefold()
+        for k in (allow_multiline_keys or set())
+        if str(k).strip()
+    }
     text = template_text.replace("\r\n", "\n").replace("\r", "\n")
 
     # Match a whole param block:
@@ -408,17 +428,24 @@ def patch_template_params_in_place(
             # Insert missing param
             if not is_multiline:
                 exp_first_line = (
-                    exp_val_block.replace("\r\n", "\n").replace("\r", "\n").split("\n", 1)[0].strip()
+                    exp_val_block.replace("\r\n", "\n")
+                    .replace("\r", "\n")
+                    .split("\n", 1)[0]
+                    .strip()
                 )
-                insert_lines.append(f"{indent_guess}|{exp_key} = {exp_first_line}".rstrip())
+                insert_lines.append(
+                    f"{indent_guess}|{exp_key} = {exp_first_line}".rstrip()
+                )
             else:
-                exp_norm = exp_val_block.replace("\r\n", "\n").replace("\r", "\n").rstrip()
+                exp_norm = (
+                    exp_val_block.replace("\r\n", "\n").replace("\r", "\n").rstrip()
+                )
                 insert_lines.append(f"{indent_guess}|{exp_key} = {exp_norm}".rstrip())
             continue
 
         indent = m.group("indent") or ""
         wiki_key_spelling = (m.group("key") or "").strip()
-        wiki_val_block = (m.group("val") or "")
+        wiki_val_block = m.group("val") or ""
 
         got_cmp = normalize_param_value_for_compare(wiki_val_block)
         exp_cmp = normalize_param_value_for_compare(exp_val_block)
@@ -426,7 +453,9 @@ def patch_template_params_in_place(
         if got_cmp == exp_cmp:
             continue
 
-        mismatch_lines.append(f"- {wiki_key_spelling} Expected {repr(exp_cmp)} - Found {repr(got_cmp)}")
+        mismatch_lines.append(
+            f"- {wiki_key_spelling} Expected {repr(exp_cmp)} - Found {repr(got_cmp)}"
+        )
 
         if not is_multiline:
             # Preserve any trailing inline comment on the first line of the existing value
@@ -438,15 +467,22 @@ def patch_template_params_in_place(
                 trailing_comment = cm.group(1) or ""
 
             exp_first_line = (
-                exp_val_block.replace("\r\n", "\n").replace("\r", "\n").split("\n", 1)[0].strip()
+                exp_val_block.replace("\r\n", "\n")
+                .replace("\r", "\n")
+                .split("\n", 1)[0]
+                .strip()
             )
 
             new_first_line = exp_first_line
             if trailing_comment:
-                new_first_line = (new_first_line + " " + trailing_comment.strip()).rstrip()
+                new_first_line = (
+                    new_first_line + " " + trailing_comment.strip()
+                ).rstrip()
 
             # Preserve any additional lines captured in the existing value block (e.g. section headers like <!-- Basics -->)
-            wiki_lines = wiki_val_block.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+            wiki_lines = (
+                wiki_val_block.replace("\r\n", "\n").replace("\r", "\n").split("\n")
+            )
             wiki_rest = ""
             if len(wiki_lines) > 1:
                 wiki_rest = "\n".join(wiki_lines[1:]).rstrip("\n")

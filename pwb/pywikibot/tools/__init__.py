@@ -1,4 +1,5 @@
 """Miscellaneous helper functions (not wiki-dependent)."""
+
 #
 # (C) Pywikibot team, 2008-2024
 #
@@ -46,39 +47,38 @@ from pywikibot.tools._unidata import _first_upper_exception
 
 __all__ = (
     # deprecating functions
-    'ModuleDeprecationWrapper',
-    'add_decorated_full_name',
-    'add_full_name',
-    'deprecate_arg',
-    'deprecate_positionals',
-    'deprecated',
-    'deprecated_args',
-    'get_wrapper_depth',
-    'issue_deprecation_warning',
-    'manage_wrapping',
-    'redirect_func',
-    'remove_last_args',
-
+    "ModuleDeprecationWrapper",
+    "add_decorated_full_name",
+    "add_full_name",
+    "deprecate_arg",
+    "deprecate_positionals",
+    "deprecated",
+    "deprecated_args",
+    "get_wrapper_depth",
+    "issue_deprecation_warning",
+    "manage_wrapping",
+    "redirect_func",
+    "remove_last_args",
     # other tools
-    'PYTHON_VERSION',
-    'SPHINX_RUNNING',
-    'as_filename',
-    'is_ip_address',
-    'is_ip_network',
-    'has_module',
-    'classproperty',
-    'suppress_warnings',
-    'ComparableMixin',
-    'first_lower',
-    'first_upper',
-    'strtobool',
-    'normalize_username',
-    'MediaWikiVersion',
-    'open_archive',
-    'merge_unique_dicts',
-    'file_mode_checker',
-    'compute_file_hash',
-    'cached',
+    "PYTHON_VERSION",
+    "SPHINX_RUNNING",
+    "as_filename",
+    "is_ip_address",
+    "is_ip_network",
+    "has_module",
+    "classproperty",
+    "suppress_warnings",
+    "ComparableMixin",
+    "first_lower",
+    "first_upper",
+    "strtobool",
+    "normalize_username",
+    "MediaWikiVersion",
+    "open_archive",
+    "merge_unique_dicts",
+    "file_mode_checker",
+    "compute_file_hash",
+    "cached",
 )
 
 
@@ -125,20 +125,21 @@ def has_module(module: str, version: str | None = None) -> bool:
     except importlib.metadata.PackageNotFoundError:
         return False
     if version:
-
         required_version = packaging.version.Version(version)
         module_version = packaging.version.Version(metadata_version)
 
         if module_version < required_version:
-            warn(f'Module version {module_version} is lower than requested '
-                 f'version {required_version}', ImportWarning)
+            warn(
+                f"Module version {module_version} is lower than requested "
+                f"version {required_version}",
+                ImportWarning,
+            )
             return False
 
     return True
 
 
 class classproperty:  # noqa: N801
-
     """Descriptor class to access a class method as a property.
 
     This class may be used as a decorator::
@@ -161,18 +162,18 @@ class classproperty:  # noqa: N801
         self.method = cls_method
         self.__annotations__ = self.method.__annotations__
         doc = self.method.__doc__
-        self.__doc__ = f':class:`classproperty<tools.classproperty>` {doc}'
+        self.__doc__ = f":class:`classproperty<tools.classproperty>` {doc}"
 
-        rtype = self.__annotations__.get('return')
+        rtype = self.__annotations__.get("return")
         if rtype:
             lines = doc.splitlines()
 
             if len(lines) > 2 and PYTHON_VERSION < (3, 13):
-                spaces = ' ' * re.search('[^ ]', lines[2]).start()
+                spaces = " " * re.search("[^ ]", lines[2]).start()
             else:
-                spaces = ''
+                spaces = ""
 
-            self.__doc__ += f'\n\n{spaces}:rtype: {rtype}'
+            self.__doc__ += f"\n\n{spaces}:rtype: {rtype}"
 
     def __get__(self, instance, owner):
         """Get the attribute of the owner class by its method."""
@@ -183,7 +184,6 @@ class classproperty:  # noqa: N801
 
 
 class suppress_warnings(catch_warnings):  # noqa: N801
-
     """A decorator/context manager that temporarily suppresses warnings.
 
     Those suppressed warnings that do not match the parameters will be
@@ -192,12 +192,7 @@ class suppress_warnings(catch_warnings):  # noqa: N801
     .. versionadded:: 3.0
     """
 
-    def __init__(
-        self,
-        message: str = '',
-        category=Warning,
-        filename: str = ''
-    ) -> None:
+    def __init__(self, message: str = "", category=Warning, filename: str = "") -> None:
         """Initialize the object.
 
         The parameter semantics are similar to those of
@@ -226,7 +221,7 @@ class suppress_warnings(catch_warnings):  # noqa: N801
         self,
         exc_type: type[BaseException] | None,
         exc_val: BaseException | None,
-        exc_tb: TracebackType | None
+        exc_tb: TracebackType | None,
     ) -> None:
         """Stop logging warnings and show those that do not match to params."""
         super().__exit__(exc_type, exc_val, exc_tb)
@@ -237,21 +232,27 @@ class suppress_warnings(catch_warnings):  # noqa: N801
                 or not self.filename_match(warning.filename)
             ):
                 showwarning(
-                    warning.message, warning.category, warning.filename,
-                    warning.lineno, warning.file, warning.line)
+                    warning.message,
+                    warning.category,
+                    warning.filename,
+                    warning.lineno,
+                    warning.file,
+                    warning.line,
+                )
 
     def __call__(self, func):
         """Decorate func to suppress warnings."""
+
         @wraps(func)
         def suppressed_func(*args, **kwargs):
             with self:
                 return func(*args, **kwargs)
+
         return suppressed_func
 
 
 # From http://python3porting.com/preparing.html
 class ComparableMixin(abc.ABC):
-
     """Mixin class to allow comparing to other objects which are comparable.
 
     .. versionadded:: 3.0
@@ -326,7 +327,7 @@ def first_upper(string: str) -> str:
     return (_first_upper_exception(first) or first.upper()) + string[1:]
 
 
-def as_filename(string: str, repl: str = '_') -> str:
+def as_filename(string: str, repl: str = "_") -> str:
     r"""Return a string with characters are valid for filenames.
 
     Replace characters that are not possible in file names on some
@@ -363,8 +364,8 @@ def as_filename(string: str, repl: str = '_') -> str:
     """
     pattern = r':*?/\\" '
     if len(repl) > 1 or len(repl) == 1 and repl in pattern:
-        raise ValueError(f'Invalid repl parameter {repl!r}')
-    return re.sub(f'[{pattern}]', repl, string)
+        raise ValueError(f"Invalid repl parameter {repl!r}")
+    return re.sub(f"[{pattern}]", repl, string)
 
 
 def strtobool(val: str) -> bool:
@@ -391,11 +392,11 @@ def strtobool(val: str) -> bool:
     :raises ValueError: `val` is not a valid truth value
     """
     val = val.lower()
-    if val in ('y', 'yes', 't', 'true', 'on', '1'):
+    if val in ("y", "yes", "t", "true", "on", "1"):
         return True
-    if val in ('n', 'no', 'f', 'false', 'off', '0'):
+    if val in ("n", "no", "f", "false", "off", "0"):
         return False
-    raise ValueError(f'invalid truth value {val!r}')
+    raise ValueError(f"invalid truth value {val!r}")
 
 
 def normalize_username(username) -> str | None:
@@ -405,13 +406,12 @@ def normalize_username(username) -> str | None:
     """
     if not username:
         return None
-    username = re.sub('[_ ]+', ' ', username).strip()
+    username = re.sub("[_ ]+", " ", username).strip()
     return first_upper(username)
 
 
 @total_ordering
 class MediaWikiVersion:
-
     """Version object to allow comparing 'wmf' versions with normal ones.
 
     The version mainly consist of digits separated by periods. After
@@ -438,7 +438,8 @@ class MediaWikiVersion:
     """
 
     MEDIAWIKI_VERSION = re.compile(
-        r'(\d+(?:\.\d+)+)(-?wmf\.?(\d+)|alpha|beta(\d+)|-?rc\.?(\d+)|.*)?')
+        r"(\d+(?:\.\d+)+)(-?wmf\.?(\d+)|alpha|beta(\d+)|-?rc\.?(\d+)|.*)?"
+    )
 
     def __init__(self, version_str: str) -> None:
         """Initializer.
@@ -448,13 +449,12 @@ class MediaWikiVersion:
         self._parse(version_str)
 
     def _parse(self, version_str: str) -> None:
-        version_match = MediaWikiVersion.MEDIAWIKI_VERSION.fullmatch(
-            version_str)
+        version_match = MediaWikiVersion.MEDIAWIKI_VERSION.fullmatch(version_str)
 
         if not version_match:
             raise ValueError(f'Invalid version number "{version_str}"')
 
-        components = [int(n) for n in version_match[1].split('.')]
+        components = [int(n) for n in version_match[1].split(".")]
 
         # The _dev_version numbering scheme might change. E.g. if a stage
         # between 'alpha' and 'beta' is added, 'beta', 'rc' and stable releases
@@ -466,35 +466,38 @@ class MediaWikiVersion:
             self._dev_version = (2, int(version_match[4]))
         elif version_match[5]:
             self._dev_version = (3, int(version_match[5]))
-        elif version_match[2] in ('alpha', '-alpha'):
-            self._dev_version = (1, )
+        elif version_match[2] in ("alpha", "-alpha"):
+            self._dev_version = (1,)
         else:
-            for handled in ('wmf', 'alpha', 'beta', 'rc'):
+            for handled in ("wmf", "alpha", "beta", "rc"):
                 # if any of those pops up here our parser has failed
-                assert handled not in version_match[2], \
+                assert handled not in version_match[2], (
                     f'Found "{handled}" in "{version_match[2]}"'
+                )
             if version_match[2]:
                 pywikibot.logging.debug(
-                    'Additional unused version part {version_match[2]!r}')
-            self._dev_version = (4, )
+                    "Additional unused version part {version_match[2]!r}"
+                )
+            self._dev_version = (4,)
 
-        self.suffix = version_match[2] or ''
+        self.suffix = version_match[2] or ""
         self.version = tuple(components)
 
     @staticmethod
     def from_generator(generator: str) -> MediaWikiVersion:
         """Create instance from a site's generator attribute."""
-        prefix = 'MediaWiki '
+        prefix = "MediaWiki "
 
         if not generator.startswith(prefix):
-            raise ValueError(f'Generator string ({generator!r}) must start '
-                             f'with "{prefix}"')
+            raise ValueError(
+                f'Generator string ({generator!r}) must start with "{prefix}"'
+            )
 
-        return MediaWikiVersion(generator[len(prefix):])
+        return MediaWikiVersion(generator[len(prefix) :])
 
     def __str__(self) -> str:
         """Return version number with optional suffix."""
-        return '.'.join(str(v) for v in self.version) + self.suffix
+        return ".".join(str(v) for v in self.version) + self.suffix
 
     def __repr__(self) -> str:
         """Return version number representation, mainly used by tests.
@@ -510,22 +513,23 @@ class MediaWikiVersion:
         elif not isinstance(other, MediaWikiVersion):
             return False
 
-        return self.version == other.version and \
-            self._dev_version == other._dev_version
+        return self.version == other.version and self._dev_version == other._dev_version
 
     def __lt__(self, other: Any) -> bool:
         if isinstance(other, str):
             other = MediaWikiVersion(other)
         elif not isinstance(other, MediaWikiVersion):
-            raise TypeError(f"Comparison between 'MediaWikiVersion' and "
-                            f"'{type(other).__name__}' unsupported")
+            raise TypeError(
+                f"Comparison between 'MediaWikiVersion' and "
+                f"'{type(other).__name__}' unsupported"
+            )
 
         if self.version != other.version:
             return self.version < other.version
         return self._dev_version < other._dev_version
 
 
-def open_archive(filename: str, mode: str = 'rb', use_extension: bool = True):
+def open_archive(filename: str, mode: str = "rb", use_extension: bool = True):
     """Open a file and uncompress it if needed.
 
     This function supports bzip2, gzip, 7zip, lzma, and xz as
@@ -564,25 +568,25 @@ def open_archive(filename: str, mode: str = 'rb', use_extension: bool = True):
     # extension_map maps magic_number to extension.
     # Unfortunately, legacy LZMA container has no magic number
     extension_map = {
-        b'BZh': 'bz2',
-        b'\x1F\x8B\x08': 'gz',
-        b"7z\xBC\xAF'\x1C": '7z',
-        b'\xFD7zXZ\x00': 'xz',
+        b"BZh": "bz2",
+        b"\x1f\x8b\x08": "gz",
+        b"7z\xbc\xaf'\x1c": "7z",
+        b"\xfd7zXZ\x00": "xz",
     }
 
-    if mode in ('r', 'a', 'w'):
-        mode += 'b'
-    elif mode not in ('rb', 'ab', 'wb'):
+    if mode in ("r", "a", "w"):
+        mode += "b"
+    elif mode not in ("rb", "ab", "wb"):
         raise ValueError(f'Invalid mode: "{mode}"')
 
     if use_extension:
         # if '.' not in filename, it'll be 1 character long but otherwise
         # contain the period
-        extension = filename[filename.rfind('.'):][1:]
+        extension = filename[filename.rfind(".") :][1:]
     else:
-        if mode != 'rb':
-            raise ValueError('Magic number detection only when reading')
-        with open(filename, 'rb') as f:
+        if mode != "rb":
+            raise ValueError("Magic number detection only when reading")
+        with open(filename, "rb") as f:
             magic_number = f.read(8)
 
         for pattern, ext in extension_map.items():
@@ -590,41 +594,41 @@ def open_archive(filename: str, mode: str = 'rb', use_extension: bool = True):
                 extension = ext
                 break
         else:
-            extension = ''
+            extension = ""
 
-    if extension == 'bz2':
+    if extension == "bz2":
         binary = bz2.BZ2File(filename, mode)
 
-    elif extension == 'gz':
+    elif extension == "gz":
         binary = gzip.open(filename, mode)
 
-    elif extension == '7z':
-        if mode != 'rb':
-            raise NotImplementedError('It is not possible to write a 7z file.')
+    elif extension == "7z":
+        if mode != "rb":
+            raise NotImplementedError("It is not possible to write a 7z file.")
 
         try:
-            process = subprocess.Popen(['7za', 'e', '-bd', '-so', filename],
-                                       stdout=subprocess.PIPE,
-                                       stderr=subprocess.PIPE,
-                                       bufsize=65535)
+            process = subprocess.Popen(
+                ["7za", "e", "-bd", "-so", filename],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                bufsize=65535,
+            )
         except OSError:
-            raise ValueError(
-                f'7za is not installed or cannot uncompress "{filename}"')
+            raise ValueError(f'7za is not installed or cannot uncompress "{filename}"')
 
         stderr = process.stderr.read()
         process.stderr.close()
-        if stderr != b'':
+        if stderr != b"":
             process.stdout.close()
-            raise OSError(
-                f'Unexpected STDERR output from 7za {stderr}')
+            raise OSError(f"Unexpected STDERR output from 7za {stderr}")
         binary = process.stdout
 
-    elif extension in ('lzma', 'xz'):
-        lzma_fmts = {'lzma': lzma.FORMAT_ALONE, 'xz': lzma.FORMAT_XZ}
+    elif extension in ("lzma", "xz"):
+        lzma_fmts = {"lzma": lzma.FORMAT_ALONE, "xz": lzma.FORMAT_XZ}
         binary = lzma.open(filename, mode, format=lzma_fmts[extension])
 
     else:  # assume it's an uncompressed file
-        binary = open(filename, 'rb')
+        binary = open(filename, "rb")
 
     return binary
 
@@ -645,17 +649,16 @@ def merge_unique_dicts(*args, **kwargs):
         conflicts |= set(arg.keys()) & set(result.keys())
         result.update(arg)
     if conflicts:
-        raise ValueError('Multiple dicts contain the same keys: {}'
-                         .format(', '.join(sorted(str(key)
-                                                  for key in conflicts))))
+        raise ValueError(
+            "Multiple dicts contain the same keys: {}".format(
+                ", ".join(sorted(str(key) for key in conflicts))
+            )
+        )
     return result
 
 
 def file_mode_checker(
-    filename: str,
-    mode: int = 0o600,
-    quiet: bool = False,
-    create: bool = False
+    filename: str, mode: int = 0o600, quiet: bool = False, create: bool = False
 ):
     """Check file mode and update it, if needed.
 
@@ -675,7 +678,7 @@ def file_mode_checker(
         os.close(os.open(filename, os.O_CREAT | os.O_EXCL, mode))
         return
 
-    warn_str = 'File {0} had {1:o} mode; converted to {2:o} mode.'
+    warn_str = "File {0} had {1:o} mode; converted to {2:o} mode."
     if stat.S_ISREG(st_mode) and (st_mode - stat.S_IFREG != mode):
         os.chmod(filename, mode)
         # re-read and check changes
@@ -683,9 +686,11 @@ def file_mode_checker(
             warn(warn_str.format(filename, st_mode - stat.S_IFREG, mode))
 
 
-def compute_file_hash(filename: str | os.PathLike,
-                      sha: str | Callable[[], Any] = 'sha1',
-                      bytes_to_read: int | None = None) -> str:
+def compute_file_hash(
+    filename: str | os.PathLike,
+    sha: str | Callable[[], Any] = "sha1",
+    bytes_to_read: int | None = None,
+) -> str:
     """Compute file hash.
 
     Result is expressed as hexdigest().
@@ -710,7 +715,7 @@ def compute_file_hash(filename: str | os.PathLike,
         considered; if file size is smaller, the whole file will be
         considered.
     """
-    with open(filename, 'rb') as f:
+    with open(filename, "rb") as f:
         if PYTHON_VERSION < (3, 11) or bytes_to_read is not None:
             digest = sha() if callable(sha) else hashlib.new(sha)
             size = os.path.getsize(filename)
@@ -755,12 +760,11 @@ def cached(*arg: Callable) -> Any:
     """
     fn = arg and arg[0]
     if not callable(fn):
-        raise TypeError(
-            '"cached" decorator must be used without arguments.') from None
+        raise TypeError('"cached" decorator must be used without arguments.') from None
 
     @wraps(fn)
     def wrapper(obj: object, *, force=False) -> Any:
-        cache_name = '_' + fn.__name__
+        cache_name = "_" + fn.__name__
         if force:
             with suppress(AttributeError):
                 delattr(obj, cache_name)

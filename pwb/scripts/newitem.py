@@ -18,6 +18,7 @@ This script understands various command-line arguments:
                   if your account is not autoconfirmed.
 
 """
+
 #
 # (C) Pywikibot team, 2014-2024
 #
@@ -39,21 +40,20 @@ from pywikibot.exceptions import (
 )
 
 
-DELETION_TEMPLATES = ('Q4847311', 'Q6687153', 'Q21528265')
+DELETION_TEMPLATES = ("Q4847311", "Q6687153", "Q21528265")
 
 
 class NewItemRobot(WikidataBot):
-
     """A bot to create new items."""
 
     use_redirect = False
     treat_missing_item = True
     update_options = {
-        'always': True,
-        'lastedit': 7,
-        'pageage': 21,
-        'touch': 'newly',  # Can be False, newly (pages linked to newly
-                           # created items) or True (touch all pages)
+        "always": True,
+        "lastedit": 7,
+        "pageage": 21,
+        "touch": "newly",  # Can be False, newly (pages linked to newly
+        # created items) or True (touch all pages)
     }
 
     def __init__(self, **kwargs) -> None:
@@ -65,29 +65,29 @@ class NewItemRobot(WikidataBot):
         """Setup ages."""
         super().setup()
 
-        self.pageAgeBefore = self.repo.server_time() - timedelta(
-            days=self.opt.pageage)
+        self.pageAgeBefore = self.repo.server_time() - timedelta(days=self.opt.pageage)
         self.lastEditBefore = self.repo.server_time() - timedelta(
-            days=self.opt.lastedit)
+            days=self.opt.lastedit
+        )
         pywikibot.info(
-            f'Page age is set to {self.opt.pageage} days so only pages created'
-            f'\nbefore {self.pageAgeBefore.isoformat()} will be considered.\n'
-            f'\nLast edit is set to {self.opt.lastedit} days so only pages '
-            f'last edited\nbefore {self.lastEditBefore.isoformat()} will be'
-            ' considered.\n'
+            f"Page age is set to {self.opt.pageage} days so only pages created"
+            f"\nbefore {self.pageAgeBefore.isoformat()} will be considered.\n"
+            f"\nLast edit is set to {self.opt.lastedit} days so only pages "
+            f"last edited\nbefore {self.lastEditBefore.isoformat()} will be"
+            " considered.\n"
         )
 
     @staticmethod
     def _touch_page(page) -> None:
         try:
-            pywikibot.info('Doing a null edit on the page.')
+            pywikibot.info("Doing a null edit on the page.")
             page.touch()
         except (NoCreateError, NoPageError):
-            pywikibot.error(f'Page {page.title(as_link=True)} does not exist.')
+            pywikibot.error(f"Page {page.title(as_link=True)} does not exist.")
         except LockedPageError:
-            pywikibot.error(f'Page {page.title(as_link=True)} is locked.')
+            pywikibot.error(f"Page {page.title(as_link=True)} is locked.")
         except PageSaveRelatedError as e:
-            pywikibot.error(f'Page {page} not saved:\n{e.args}')
+            pywikibot.error(f"Page {page} not saved:\n{e.args}")
 
     def _callback(self, page, exc) -> None:
         if exc is None and self.opt.touch:
@@ -103,7 +103,7 @@ class NewItemRobot(WikidataBot):
             return self._skipping_templates[site]
 
         skipping_templates = set()
-        pywikibot.info(f'Retrieving skipping templates for site {site}...')
+        pywikibot.info(f"Retrieving skipping templates for site {site}...")
         for item in DELETION_TEMPLATES:
             template = site.page_from_repository(item)
 
@@ -113,10 +113,13 @@ class NewItemRobot(WikidataBot):
             skipping_templates.add(template)
             # also add redirect templates
             skipping_templates.update(
-                template.getReferences(follow_redirects=False,
-                                       with_template_inclusion=False,
-                                       filter_redirects=True,
-                                       namespaces=site.namespaces.TEMPLATE))
+                template.getReferences(
+                    follow_redirects=False,
+                    with_template_inclusion=False,
+                    filter_redirects=True,
+                    namespaces=site.namespaces.TEMPLATE,
+                )
+            )
         self._skipping_templates[site] = skipping_templates
         return skipping_templates
 
@@ -131,7 +134,7 @@ class NewItemRobot(WikidataBot):
         for template, _ in page.templatesWithParams():
             if template in skipping_templates:
                 return template.title(with_ns=False)
-        return ''
+        return ""
 
     def skip_page(self, page) -> bool:
         """Skip pages which are unwanted to treat."""
@@ -140,30 +143,33 @@ class NewItemRobot(WikidataBot):
 
         if page.latest_revision.timestamp > self.lastEditBefore:
             pywikibot.info(
-                f'Last edit on {page} was on {page.latest_revision.timestamp}.'
-                f'\nToo recent. Skipping.')
+                f"Last edit on {page} was on {page.latest_revision.timestamp}."
+                f"\nToo recent. Skipping."
+            )
             return True
 
         if page.oldest_revision.timestamp > self.pageAgeBefore:
             pywikibot.info(
-                f'Page creation of {page} on {page.oldest_revision.timestamp} '
-                f'is too recent. Skipping.')
+                f"Page creation of {page} on {page.oldest_revision.timestamp} "
+                f"is too recent. Skipping."
+            )
             return True
 
         if page.isCategoryRedirect():
-            pywikibot.info(f'{page} is a category redirect. Skipping.')
+            pywikibot.info(f"{page} is a category redirect. Skipping.")
             return True
 
         if page.langlinks():
             # FIXME: Implement this
             pywikibot.info(
-                f'Found language links (interwiki links) for {page}.\n'
-                f"Haven't implemented that yet so skipping.")
+                f"Found language links (interwiki links) for {page}.\n"
+                f"Haven't implemented that yet so skipping."
+            )
             return True
 
         template = self.skip_templates(page)
         if template:
-            pywikibot.info(f'{page} contains {{{{{template}}}}}. Skipping.')
+            pywikibot.info(f"{page} contains {{{{{template}}}}}. Skipping.")
             return True
 
         return False
@@ -171,13 +177,14 @@ class NewItemRobot(WikidataBot):
     def treat_page_and_item(self, page, item) -> None:
         """Treat page/item."""
         if item and item.exists():
-            pywikibot.info(f'{page} already has an item: {item}.')
+            pywikibot.info(f"{page} already has an item: {item}.")
             if self.opt.touch is True:
                 self._touch_page(page)
             return
 
         self.create_item_for_page(
-            page, callback=lambda _, exc: self._callback(page, exc))
+            page, callback=lambda _, exc: self._callback(page, exc)
+        )
 
 
 def main(*args: str) -> None:
@@ -193,8 +200,8 @@ def main(*args: str) -> None:
 
     options = {}
     for arg in local_args:
-        if arg.startswith(('-pageage:', '-lastedit:')):
-            key, val = arg.split(':', 1)
+        if arg.startswith(("-pageage:", "-lastedit:")):
+            key, val = arg.split(":", 1)
             options[key[1:]] = int(val)
         elif gen.handle_arg(arg):
             pass
@@ -210,16 +217,20 @@ def main(*args: str) -> None:
     if not bot.site.logged_in():
         bot.site.login()
     user = pywikibot.User(bot.site, bot.site.username())
-    if bot.opt.touch == 'newly' and not (
-            'autoconfirmed' in user.groups() or 'confirmed' in user.groups()):
-        pywikibot.warning(fill(
-            f'You are logged in as {user.username}, an account that is not in '
-            f'the autoconfirmed group on {bot.site.sitename}. Script will not '
-            f'touch pages linked to newly created  items to avoid triggering '
-            f'edit rates or captchas. Use -touch param to force this.'))
+    if bot.opt.touch == "newly" and not (
+        "autoconfirmed" in user.groups() or "confirmed" in user.groups()
+    ):
+        pywikibot.warning(
+            fill(
+                f"You are logged in as {user.username}, an account that is not in "
+                f"the autoconfirmed group on {bot.site.sitename}. Script will not "
+                f"touch pages linked to newly created  items to avoid triggering "
+                f"edit rates or captchas. Use -touch param to force this."
+            )
+        )
         bot.opt.touch = False
     bot.run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

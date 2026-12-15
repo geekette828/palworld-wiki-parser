@@ -53,6 +53,7 @@ Unprotect all pages listed in text file 'unprotect.txt' without prompting:
 
     python pwb.py protect -file:unprotect.txt -unprotect -always
 """
+
 #
 # Created by modifying delete.py
 #
@@ -69,11 +70,10 @@ from pywikibot.bot import ConfigParserBot, CurrentPageBot, SingleSiteBot
 
 # This is required for the text that is shown when you run this script
 # with the parameter -help.
-docuReplacements = {'&params;': pagegenerators.parameterHelp}  # noqa: N816
+docuReplacements = {"&params;": pagegenerators.parameterHelp}  # noqa: N816
 
 
 class ProtectionRobot(SingleSiteBot, ConfigParserBot, CurrentPageBot):
-
     """This bot allows protection of pages en masse.
 
     .. versionchanged:: 7.0
@@ -81,8 +81,8 @@ class ProtectionRobot(SingleSiteBot, ConfigParserBot, CurrentPageBot):
     """
 
     update_options = {
-        'summary': '',
-        'expiry': '',
+        "summary": "",
+        "expiry": "",
     }
 
     def __init__(self, protections, **kwargs) -> None:
@@ -102,17 +102,19 @@ class ProtectionRobot(SingleSiteBot, ConfigParserBot, CurrentPageBot):
         the protections using this method.
         """
         if not self.user_confirm(
-                'Do you want to change the protection level of {}?'
-                .format(self.current_page.title(as_link=True,
-                                                force_interwiki=True))):
+            "Do you want to change the protection level of {}?".format(
+                self.current_page.title(as_link=True, force_interwiki=True)
+            )
+        ):
             return
 
         applicable = self.current_page.applicable_protections()
         protections = dict(
-            prot for prot in self.protections.items() if prot[0] in applicable)
-        self.current_page.protect(reason=self.opt.summary,
-                                  expiry=self.opt.expiry,
-                                  protections=protections)
+            prot for prot in self.protections.items() if prot[0] in applicable
+        )
+        self.current_page.protect(
+            reason=self.opt.summary, expiry=self.opt.expiry, protections=protections
+        )
 
 
 def check_protection_level(operation, level, levels, default=None) -> str:
@@ -140,9 +142,10 @@ def check_protection_level(operation, level, levels, default=None) -> str:
             default_char = first_char[-1]
 
     choice = pywikibot.input_choice(
-        f'Choose a protection level to {operation}:',
+        f"Choose a protection level to {operation}:",
         zip(levels, first_char),
-        default=default_char)
+        default=default_char,
+    )
 
     return levels[first_char.index(choice)]
 
@@ -157,13 +160,13 @@ def main(*args: str) -> None:
     options = {}
     message_properties = {}
     protections = {}
-    default_level = 'sysop'
+    default_level = "sysop"
     default_summaries = {
-        'cat': 'category',
-        'links': 'links',
-        'ref': 'ref',
-        'imageused': 'images',
-        'file': 'simple',
+        "cat": "category",
+        "links": "links",
+        "ref": "ref",
+        "imageused": "images",
+        "file": "simple",
     }
 
     # read command line parameters
@@ -172,76 +175,76 @@ def main(*args: str) -> None:
 
     generator_type = None
     protection_levels = site.protection_levels()
-    if '' in protection_levels:
-        protection_levels.add('all')
+    if "" in protection_levels:
+        protection_levels.add("all")
 
     protection_types = site.protection_types()
     gen_factory = pagegenerators.GeneratorFactory()
     for arg in local_args:
-        option, sep, value = arg.partition(':')
-        if not option.startswith('-'):
+        option, sep, value = arg.partition(":")
+        if not option.startswith("-"):
             continue
 
         option = option[1:]
-        if option == 'always':
+        if option == "always":
             options[option] = True
-        elif option == 'summary':
+        elif option == "summary":
             options[option] = value or None
-        elif option == 'expiry':
-            options[option] = value or pywikibot.input(
-                'Enter a protection expiry:')
-        elif option == 'unprotect':
-            default_level = 'all'
-        elif option == 'default':
-            default_level = value if sep else 'sysop'
+        elif option == "expiry":
+            options[option] = value or pywikibot.input("Enter a protection expiry:")
+        elif option == "unprotect":
+            default_level = "all"
+        elif option == "default":
+            default_level = value if sep else "sysop"
         elif option in protection_types and value:
             protections[option] = value
         else:
             if not gen_factory.handle_arg(arg):
                 raise ValueError(f'Unknown parameter "{arg}"')
             if value:
-                message_properties.update({'cat': value, 'page': value})
-            if 'summary' not in options:
+                message_properties.update({"cat": value, "page": value})
+            if "summary" not in options:
                 generator_type = option
 
     if generator_type in default_summaries:
         message_type = default_summaries[generator_type]
-        if message_type == 'simple' or message_properties:
-            if default_level == 'all':
-                options['summary'] = i18n.twtranslate(
-                    site, f'unprotect-{message_type}',
-                    message_properties)
+        if message_type == "simple" or message_properties:
+            if default_level == "all":
+                options["summary"] = i18n.twtranslate(
+                    site, f"unprotect-{message_type}", message_properties
+                )
             else:
-                options['summary'] = i18n.twtranslate(
-                    site, f'protect-{message_type}',
-                    message_properties)
+                options["summary"] = i18n.twtranslate(
+                    site, f"protect-{message_type}", message_properties
+                )
 
     generator = gen_factory.getCombinedGenerator()
     # We are just protecting pages, so we have no need of using a preloading
     # page generator to actually get the text of those pages.
     if generator:
-        default_level = check_protection_level('Default level',
-                                               default_level,
-                                               protection_levels)
+        default_level = check_protection_level(
+            "Default level", default_level, protection_levels
+        )
         # set the default value for all
         # None (not the string 'none') will be ignored by Site.protect()
         combined_protections = dict.fromkeys(protection_types, default_level)
         for p_type, level in protections.items():
-            level = check_protection_level(p_type, level, protection_levels,
-                                           default_level)
+            level = check_protection_level(
+                p_type, level, protection_levels, default_level
+            )
             # '' is equivalent to 'all'
-            if level in ('none', ''):
-                level = 'all'
+            if level in ("none", ""):
+                level = "all"
             combined_protections[p_type] = level
-        if not options.get('summary'):
-            options['summary'] = pywikibot.input(
-                'Enter a reason for the protection change:')
-        bot = ProtectionRobot(combined_protections, generator=generator,
-                              **options)
+        if not options.get("summary"):
+            options["summary"] = pywikibot.input(
+                "Enter a reason for the protection change:"
+            )
+        bot = ProtectionRobot(combined_protections, generator=generator, **options)
         bot.run()
     else:
         pywikibot.bot.suggest_help(missing_generator=True)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

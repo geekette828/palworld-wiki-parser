@@ -62,6 +62,7 @@ category:
    -text:"{{Categorizzare}}" -excepturl:"class='catlinks'>" -uncat
    -summary:"Bot: Aggiungo template Categorizzare"
 """
+
 #
 # (C) Pywikibot team, 2007-2024
 #
@@ -79,35 +80,34 @@ from pywikibot.bot import AutomaticTWSummaryBot, ExistingPageBot
 
 
 DEFAULT_ARGS: dict[str, bool | str] = {
-    'text': '',
-    'textfile': '',
-    'summary': '',
-    'up': False,
-    'create': False,
-    'createonly': False,
-    'always': False,
-    'minor': True,
-    'talk_page': False,
-    'reorder': True,
-    'regex_skip_url': '',
+    "text": "",
+    "textfile": "",
+    "summary": "",
+    "up": False,
+    "create": False,
+    "createonly": False,
+    "always": False,
+    "minor": True,
+    "talk_page": False,
+    "reorder": True,
+    "regex_skip_url": "",
 }
 
 ARG_PROMPT = {
-    '-text': 'What text do you want to add?',
-    '-textfile': 'Which text file do you want to append to the page?',
-    '-summary': 'What summary do you want to use?',
-    '-excepturl': 'What url pattern should we skip?',
+    "-text": "What text do you want to add?",
+    "-textfile": "Which text file do you want to append to the page?",
+    "-summary": "What summary do you want to use?",
+    "-excepturl": "What url pattern should we skip?",
 }
 
-docuReplacements = {'&params;': pagegenerators.parameterHelp}  # noqa: N816
+docuReplacements = {"&params;": pagegenerators.parameterHelp}  # noqa: N816
 
 
 class AddTextBot(AutomaticTWSummaryBot, ExistingPageBot):
-
     """A bot which adds a text to a page."""
 
     use_redirects = False
-    summary_key = 'add_text-adding'
+    summary_key = "add_text-adding"
     update_options = DEFAULT_ARGS
 
     @property
@@ -116,38 +116,37 @@ class AddTextBot(AutomaticTWSummaryBot, ExistingPageBot):
 
         Line breaks are replaced by dash.
         """
-        text = re.sub(r'\r?\n', ' - ', self.opt.text[:200])
-        return {'adding': text}
+        text = re.sub(r"\r?\n", " - ", self.opt.text[:200])
+        return {"adding": text}
 
     def setup(self) -> None:
         """Read text to be added from file."""
         if self.opt.textfile:
-            with codecs.open(self.opt.textfile, 'r',
-                             config.textfile_encoding) as f:
+            with codecs.open(self.opt.textfile, "r", config.textfile_encoding) as f:
                 self.opt.text = f.read()
         else:
             # Translating the \\n into binary \n if given from command line
-            self.opt.text = self.opt.text.replace('\\n', '\n')
+            self.opt.text = self.opt.text.replace("\\n", "\n")
 
         if self.opt.talk_page:
             self.generator = pagegenerators.PageWithTalkPageGenerator(
-                self.generator, return_talk_only=True)
+                self.generator, return_talk_only=True
+            )
 
     def skip_page(self, page):
         """Skip if -exceptUrl matches or page does not exists."""
         if page.exists():
             if self.opt.createonly:
-                pywikibot.warning(f'Skipping because {page} already exists')
+                pywikibot.warning(f"Skipping because {page} already exists")
                 return True
 
             if self.opt.regex_skip_url:
                 url = page.full_url()
-                result = re.findall(self.opt.regex_skip_url,
-                                    page.site.getUrl(url))
+                result = re.findall(self.opt.regex_skip_url, page.site.getUrl(url))
 
                 if result:
                     pywikibot.warning(
-                        f'Skipping {page} because -excepturl matches {result}.'
+                        f"Skipping {page} because -excepturl matches {result}."
                     )
                     return True
 
@@ -165,12 +164,11 @@ class AddTextBot(AutomaticTWSummaryBot, ExistingPageBot):
         text = self.current_page.text
 
         if self.opt.up:
-            text = self.opt.text + '\n' + text
+            text = self.opt.text + "\n" + text
         elif not self.opt.reorder:
-            text += '\n' + self.opt.text
+            text += "\n" + self.opt.text
         else:
-            text = textlib.add_text(text, self.opt.text,
-                                    site=self.current_page.site)
+            text = textlib.add_text(text, self.opt.text, site=self.current_page.site)
 
         self.put_current(text, summary=self.opt.summary, minor=self.opt.minor)
 
@@ -195,9 +193,9 @@ def main(*argv: str) -> None:
     bot.run()
 
 
-def parse(argv: Sequence[str],
-          generator_factory: pagegenerators.GeneratorFactory
-          ) -> dict[str, bool | str]:
+def parse(
+    argv: Sequence[str], generator_factory: pagegenerators.GeneratorFactory
+) -> dict[str, bool | str]:
     """Parses our arguments and provide a dictionary with their values.
 
     :param argv: input arguments to be parsed
@@ -211,34 +209,34 @@ def parse(argv: Sequence[str],
     argv = generator_factory.handle_args(argv)
 
     for arg in argv:
-        option, _, value = arg.partition(':')
+        option, _, value = arg.partition(":")
 
         if not value and option in ARG_PROMPT:
             value = pywikibot.input(ARG_PROMPT[option])
 
-        if option in ('-text', '-textfile', '-summary'):
+        if option in ("-text", "-textfile", "-summary"):
             args[option[1:]] = value
-        elif option in ('-up', '-always', '-create', '-createonly'):
+        elif option in ("-up", "-always", "-create", "-createonly"):
             args[option[1:]] = True
-        elif option in ('-talk', '-talkpage'):
-            args['talk_page'] = True
-        elif option == '-noreorder':
-            args['reorder'] = False
-        elif option == '-excepturl':
-            args['regex_skip_url'] = value
-        elif option == '-major':
-            args['minor'] = False
+        elif option in ("-talk", "-talkpage"):
+            args["talk_page"] = True
+        elif option == "-noreorder":
+            args["reorder"] = False
+        elif option == "-excepturl":
+            args["regex_skip_url"] = value
+        elif option == "-major":
+            args["minor"] = False
         else:
             raise ValueError(f"Argument '{option}' is unrecognized")
 
-    if not args['text'] and not args['textfile']:
+    if not args["text"] and not args["textfile"]:
         raise ValueError("Either the '-text' or '-textfile' is required")
 
-    if args['text'] and args['textfile']:
+    if args["text"] and args["textfile"]:
         raise ValueError("'-text' and '-textfile' cannot both be used")
 
     return args
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

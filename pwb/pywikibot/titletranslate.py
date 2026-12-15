@@ -1,4 +1,5 @@
 """Title translate module."""
+
 #
 # (C) Pywikibot team, 2003-2024
 #
@@ -15,7 +16,7 @@ def translate(
     hints: list[str] | None = None,
     auto: bool = True,
     removebrackets: bool = False,
-    site=None
+    site=None,
 ) -> list[pywikibot.Link]:
     """Return a list of links to pages on other sites based on hints.
 
@@ -36,7 +37,8 @@ def translate(
     """
     if not page and not site:
         raise RuntimeError(
-            'Either page or site parameter must be given with translate()')
+            "Either page or site parameter must be given with translate()"
+        )
 
     site = site or page.site
     result = set()
@@ -46,32 +48,31 @@ def translate(
 
     for h in hints:
         # argument may be given as -hint:xy where xy is a language code
-        codes, _, newname = h.partition(':')
+        codes, _, newname = h.partition(":")
         if not newname:
             # if given as -hint:xy or -hint:xy:, assume that there should
             # be a page in language xy with the same title as the page
             # we're currently working on ...
             if page is None:
                 continue
-            newname = page.title(with_ns=False,
-                                 without_brackets=removebrackets)
+            newname = page.title(with_ns=False, without_brackets=removebrackets)
         if codes.isdigit():
-            codes = site.family.languages_by_size[:int(codes)]
-        elif codes == 'all':
+            codes = site.family.languages_by_size[: int(codes)]
+        elif codes == "all":
             codes = list(site.family.codes)
         else:
-            codes = site.family.language_groups.get(codes, codes.split(','))
+            codes = site.family.language_groups.get(codes, codes.split(","))
 
         for newcode in codes:
             if newcode in site.codes:
                 if newcode != site.code:
                     ns = page.namespace() if page else 0
-                    link = pywikibot.Link(newname,
-                                          site.getSite(code=newcode),
-                                          default_namespace=ns)
+                    link = pywikibot.Link(
+                        newname, site.getSite(code=newcode), default_namespace=ns
+                    )
                     result.add(link)
             elif config.verbose_output:
-                pywikibot.info(f'Ignoring unknown language code {newcode}')
+                pywikibot.info(f"Ignoring unknown language code {newcode}")
 
     # Autotranslate dates into all other languages, the rest will come from
     # existing interwiki links.
@@ -79,15 +80,16 @@ def translate(
         # search inside all dictionaries for this link
         dict_name, value = page.autoFormat()
         if dict_name:
-            pywikibot.info(f'TitleTranslate: {page.title()} was recognized as '
-                           f'{dict_name} with value {value}')
+            pywikibot.info(
+                f"TitleTranslate: {page.title()} was recognized as "
+                f"{dict_name} with value {value}"
+            )
             for entry_lang, entry in date.formats[dict_name].items():
                 if entry_lang not in site.codes:
                     continue
 
                 if entry_lang != page.site.lang:
-                    link = pywikibot.Link(entry(value),
-                                          site.getSite(entry_lang))
+                    link = pywikibot.Link(entry(value), site.getSite(entry_lang))
                     result.add(link)
 
     return list(result)

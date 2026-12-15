@@ -1,4 +1,5 @@
 """Module providing several layers of data access to the wiki."""
+
 #
 # (C) Pywikibot team, 2007-2023
 #
@@ -10,7 +11,6 @@ import pywikibot
 
 
 class WaitingMixin:
-
     """A mixin to implement wait cycles.
 
     .. versionadded:: 8.4
@@ -32,25 +32,26 @@ class WaitingMixin:
             ``retry_wait`` variable if given. The delay doubles each
             retry until ``retry_max`` seconds is reached.
         """
-        if not hasattr(self, 'max_retries'):
+        if not hasattr(self, "max_retries"):
             self.max_retries = pywikibot.config.max_retries
 
-        if not hasattr(self, 'retry_wait'):
+        if not hasattr(self, "retry_wait"):
             self.retry_wait = pywikibot.config.retry_wait
 
-        if not hasattr(self, 'current_retries'):
+        if not hasattr(self, "current_retries"):
             self.current_retries = 1
         else:
             self.current_retries += 1
 
         if self.current_retries > self.max_retries:
             raise pywikibot.exceptions.TimeoutError(
-                'Maximum retries attempted without success.')
+                "Maximum retries attempted without success."
+            )
 
         # double the next wait, but do not exceed config.retry_max seconds
         delay = delay or self.retry_wait
         delay *= 2 ** (self.current_retries - 1)
         delay = min(delay, pywikibot.config.retry_max)
 
-        pywikibot.warning(f'Waiting {delay:.1f} seconds before retrying.')
+        pywikibot.warning(f"Waiting {delay:.1f} seconds before retrying.")
         pywikibot.sleep(delay)

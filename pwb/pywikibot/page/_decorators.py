@@ -1,4 +1,5 @@
 """Decorators for Page objects."""
+
 #
 # (C) Pywikibot team, 2017-2024
 #
@@ -24,9 +25,10 @@ def allow_asynchronous(func):
     the first and a possible exception that occurred during saving in
     the second thread or None as the second argument.
     """
+
     def handle(func, self, *args, **kwargs):
-        do_async = kwargs.pop('asynchronous', False)
-        callback = kwargs.pop('callback', None)
+        do_async = kwargs.pop("asynchronous", False)
+        callback = kwargs.pop("callback", None)
         err = None
         try:
             func(self, *args, **kwargs)
@@ -35,9 +37,8 @@ def allow_asynchronous(func):
             err = edit_err  # edit_err will be deleted in the end of the scope
             link = self.title(as_link=True)
             if do_async:
-                pywikibot.error(f'page {link} not saved due to {err}\n')
-            pywikibot.log(f'Error saving page {link} ({err})\n',
-                          exc_info=True)
+                pywikibot.error(f"page {link} not saved due to {err}\n")
+            pywikibot.log(f"Error saving page {link} ({err})\n", exc_info=True)
             if not callback and not do_async:
                 if isinstance(err, PageSaveRelatedError):
                     raise err
@@ -46,7 +47,7 @@ def allow_asynchronous(func):
             callback(self, err)
 
     def wrapper(self, *args, **kwargs) -> None:
-        if kwargs.get('asynchronous'):
+        if kwargs.get("asynchronous"):
             pywikibot.async_request(handle, func, self, *args, **kwargs)
         else:
             handle(func, self, *args, **kwargs)

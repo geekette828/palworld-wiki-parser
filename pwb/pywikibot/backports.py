@@ -7,6 +7,7 @@
 .. versionchanged:: 10.0
    This module is 'private'.
 """
+
 #
 # (C) Pywikibot team, 2014-2025
 #
@@ -20,13 +21,14 @@ from typing import Any
 
 # Placed here to omit circular import in tools
 PYTHON_VERSION = sys.version_info[:3]
-SPHINX_RUNNING = 'sphinx' in sys.modules
+SPHINX_RUNNING = "sphinx" in sys.modules
 
 # functools.cache
 if PYTHON_VERSION >= (3, 9):
     from functools import cache  # type: ignore[attr-defined]
 else:
     from functools import lru_cache as _lru_cache
+
     cache = _lru_cache(None)
 
 
@@ -68,6 +70,7 @@ else:
         Sequence,
     )
     from re import Match, Pattern
+
     Dict = dict  # type: ignore[misc]
 
 
@@ -79,6 +82,7 @@ else:
 
 # PEP 616 string methods
 if PYTHON_VERSION < (3, 9) or SPHINX_RUNNING:
+
     def removeprefix(string: str, prefix: str) -> str:  # skipcq: TYP-053
         """Remove prefix from a string or return a copy otherwise.
 
@@ -93,7 +97,7 @@ if PYTHON_VERSION < (3, 9) or SPHINX_RUNNING:
         .. versionadded:: 5.4
         """
         if string.startswith(prefix):
-            return string[len(prefix):]
+            return string[len(prefix) :]
         return string
 
     def removesuffix(string: str, suffix: str) -> str:  # skipcq: TYP-053
@@ -110,7 +114,7 @@ if PYTHON_VERSION < (3, 9) or SPHINX_RUNNING:
         .. versionadded:: 5.4
         """
         if string.endswith(suffix):
-            return string[:-len(suffix)]
+            return string[: -len(suffix)]
         return string
 else:
     removeprefix = str.removeprefix  # type: ignore[assignment]
@@ -141,8 +145,8 @@ else:
 
 # gh-98363
 if PYTHON_VERSION < (3, 13) or SPHINX_RUNNING:
-    def batched(iterable, n: int, *,
-                strict: bool = False) -> Generator[tuple]:
+
+    def batched(iterable, n: int, *, strict: bool = False) -> Generator[tuple]:
         """Batch data from the *iterable* into tuples of length *n*.
 
         .. note:: The last batch may be shorter than *n* if *strict* is
@@ -183,11 +187,12 @@ if PYTHON_VERSION < (3, 13) or SPHINX_RUNNING:
         :raise ValueError: batched(): incomplete batch
         :raise TypeError: *n* cannot be interpreted as an integer
         """
-        msg = 'batched(): incomplete batch'
+        msg = "batched(): incomplete batch"
         if PYTHON_VERSION < (3, 12):
             if not isinstance(n, int):
-                raise TypeError(f'{type(n).__name__!r} object cannot be'
-                                ' interpreted as an integer')
+                raise TypeError(
+                    f"{type(n).__name__!r} object cannot be interpreted as an integer"
+                )
             group = []
             for item in iterable:
                 group.append(item)
@@ -200,6 +205,7 @@ if PYTHON_VERSION < (3, 13) or SPHINX_RUNNING:
                 yield tuple(group)
         else:  # PYTHON_VERSION == (3, 12)
             from itertools import batched as _batched
+
             for group in _batched(iterable, n):
                 if strict and len(group) < n:
                     raise ValueError(msg)

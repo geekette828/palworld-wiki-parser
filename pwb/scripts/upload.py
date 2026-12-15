@@ -65,6 +65,7 @@ the wiki.
 The script will ask for the location of an image(s), if not given as a
 parameter, and for a description.
 """
+
 #
 # (C) Pywikibot team, 2003-2024
 #
@@ -83,25 +84,26 @@ from pywikibot.specialbots import UploadRobot
 
 
 CHUNK_SIZE_REGEX = re.compile(
-    r'-chunked(?::(\d+(?:\.\d+)?)[ \t]*(k|ki|m|mi)?b?)?', re.IGNORECASE)
+    r"-chunked(?::(\d+(?:\.\d+)?)[ \t]*(k|ki|m|mi)?b?)?", re.IGNORECASE
+)
 
 
 def get_chunk_size(match) -> int:
     """Get chunk size."""
     if not match:
-        pywikibot.error('Chunk size parameter is not valid.')
+        pywikibot.error("Chunk size parameter is not valid.")
         chunk_size = 0
     elif match[1]:  # number was in there
         base = float(match[1])
         if match[2]:  # suffix too
             suffix = match[2].lower()
-            if suffix == 'k':
+            if suffix == "k":
                 suffix = 1000
-            elif suffix == 'm':
+            elif suffix == "m":
                 suffix = 1000000
-            elif suffix == 'ki':
+            elif suffix == "ki":
                 suffix = 1 << 10
-            elif suffix == 'mi':
+            elif suffix == "mi":
                 suffix = 1 << 20
         else:
             suffix = 1
@@ -118,7 +120,7 @@ def main(*args: str) -> None:
 
     :param args: command line arguments
     """
-    url = ''
+    url = ""
     description = []
     summary = None
     keep_filename = False
@@ -137,82 +139,87 @@ def main(*args: str) -> None:
     # returns a list of non-global args, i.e. args for upload.py
     local_args = pywikibot.handle_args(args)
     for option in local_args:
-        arg, _, value = option.partition(':')
-        if arg == '-always':
+        arg, _, value = option.partition(":")
+        if arg == "-always":
             keep_filename = True
             always = True
             verify_description = False
-        elif arg == '-recursive':
+        elif arg == "-recursive":
             recursive = True
-        elif arg == '-keep':
+        elif arg == "-keep":
             keep_filename = True
-        elif arg == '-filename':
+        elif arg == "-filename":
             use_filename = value
-        elif arg == '-prefix':
+        elif arg == "-prefix":
             filename_prefix = value
-        elif arg == '-summary':
+        elif arg == "-summary":
             summary = value
-        elif arg == '-noverify':
+        elif arg == "-noverify":
             verify_description = False
-        elif arg == '-abortonwarn':
+        elif arg == "-abortonwarn":
             if value and aborts is not True:
                 aborts.add(value)
             else:
                 aborts = True
-        elif arg == '-ignorewarn':
+        elif arg == "-ignorewarn":
             if value and ignorewarn is not True:
                 ignorewarn.add(value)
             else:
                 ignorewarn = True
-        elif arg == '-chunked':
+        elif arg == "-chunked":
             match = CHUNK_SIZE_REGEX.fullmatch(option)
             chunk_size = get_chunk_size(match)
-        elif arg == '-async':
+        elif arg == "-async":
             asynchronous = True
-        elif arg == '-descfile':
+        elif arg == "-descfile":
             description_file = value
         elif not url:
             url = option
         else:
             description.append(option)
 
-    description = ' '.join(description)
+    description = " ".join(description)
 
     if description_file:
         if description:
-            pywikibot.error('Both a description and a -descfile were '
-                            'provided. Please specify only one of those.')
+            pywikibot.error(
+                "Both a description and a -descfile were "
+                "provided. Please specify only one of those."
+            )
             return
-        with codecs.open(description_file,
-                         encoding=pywikibot.config.textfile_encoding) as f:
-            description = f.read().replace('\r\n', '\n')
+        with codecs.open(
+            description_file, encoding=pywikibot.config.textfile_encoding
+        ) as f:
+            description = f.read().replace("\r\n", "\n")
 
-    while not ('://' in url or os.path.exists(url)):
+    while not ("://" in url or os.path.exists(url)):
         if not url:
-            error = 'No input filename given.'
+            error = "No input filename given."
         else:
-            error = 'Invalid input filename given.'
+            error = "Invalid input filename given."
             if not always:
-                error += ' Try again.'
+                error += " Try again."
         if always:
             url = None
             break
         pywikibot.info(error)
-        url = pywikibot.input('URL, file or directory where files are now:')
+        url = pywikibot.input("URL, file or directory where files are now:")
 
-    if always and (aborts is not True and ignorewarn is not True
-                   or not description or url is None):
-        additional = ''
+    if always and (
+        aborts is not True and ignorewarn is not True or not description or url is None
+    ):
+        additional = ""
         missing = []
         if url is None:
-            missing.append('filename')
-            additional = error + ' '
+            missing.append("filename")
+            additional = error + " "
         if description is None:
-            missing.append('description')
+            missing.append("description")
         if aborts is not True and ignorewarn is not True:
-            additional += ('Either -ignorewarn or -abortonwarn must be '
-                           'defined for all codes. ')
-        additional += 'Unable to run in -always mode'
+            additional += (
+                "Either -ignorewarn or -abortonwarn must be defined for all codes. "
+            )
+        additional += "Unable to run in -always mode"
         suggest_help(missing_parameters=missing, additional_text=additional)
         return
 
@@ -223,21 +230,30 @@ def main(*args: str) -> None:
                 # Do not visit any subdirectories
                 directory_info[1][:] = []
 
-            file_list += [os.path.join(directory_info[0], dir_file)
-                          for dir_file in directory_info[2]]
+            file_list += [
+                os.path.join(directory_info[0], dir_file)
+                for dir_file in directory_info[2]
+            ]
         url = file_list
     else:
         url = [url]
 
-    bot = UploadRobot(url, description=description, use_filename=use_filename,
-                      keep_filename=keep_filename,
-                      verify_description=verify_description, aborts=aborts,
-                      ignore_warning=ignorewarn, chunk_size=chunk_size,
-                      asynchronous=asynchronous,
-                      always=always, summary=summary,
-                      filename_prefix=filename_prefix)
+    bot = UploadRobot(
+        url,
+        description=description,
+        use_filename=use_filename,
+        keep_filename=keep_filename,
+        verify_description=verify_description,
+        aborts=aborts,
+        ignore_warning=ignorewarn,
+        chunk_size=chunk_size,
+        asynchronous=asynchronous,
+        always=always,
+        summary=summary,
+        filename_prefix=filename_prefix,
+    )
     bot.run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

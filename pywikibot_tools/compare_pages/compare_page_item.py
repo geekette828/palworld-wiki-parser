@@ -38,7 +38,9 @@ from utils.compare_utils import (
 
 force_utf8_stdout()
 
-compare_output_file = os.path.join(constants.OUTPUT_DIRECTORY, "Pywikibot", "Compare_Item_Pages.txt")
+compare_output_file = os.path.join(
+    constants.OUTPUT_DIRECTORY, "Pywikibot", "Compare_Item_Pages.txt"
+)
 
 DRY_RUN = True
 
@@ -109,8 +111,14 @@ def _select_recipe_block(
 
     canonical_product = (canonical_product or "").strip()
     if not canonical_product:
-        products = [extract_param_value_single_line(b, "product") or "(blank)" for (b, _, _) in blocks]
-        return None, f"Ambiguous: multiple Crafting Recipe templates but canonical product is blank. Found: {', '.join(products)}"
+        products = [
+            extract_param_value_single_line(b, "product") or "(blank)"
+            for (b, _, _) in blocks
+        ]
+        return (
+            None,
+            f"Ambiguous: multiple Crafting Recipe templates but canonical product is blank. Found: {', '.join(products)}",
+        )
 
     matches: List[Tuple[str, int, int]] = []
     found_products: List[str] = []
@@ -124,9 +132,15 @@ def _select_recipe_block(
         return matches[0], None
 
     if len(matches) > 1:
-        return None, f"Ambiguous: multiple Crafting Recipe templates match product '{canonical_product}'."
+        return (
+            None,
+            f"Ambiguous: multiple Crafting Recipe templates match product '{canonical_product}'.",
+        )
 
-    return None, f"Ambiguous: multiple Crafting Recipe templates and none match canonical product '{canonical_product}'. Found: {', '.join(found_products)}"
+    return (
+        None,
+        f"Ambiguous: multiple Crafting Recipe templates and none match canonical product '{canonical_product}'. Found: {', '.join(found_products)}",
+    )
 
 
 def _compare_and_patch_page(
@@ -152,10 +166,16 @@ def _compare_and_patch_page(
             expected_block = render_item_infobox(model, include_heading=False)
             exp_t, _, _ = extract_first_template_block(expected_block, "Item")
             if exp_t is None:
-                warnings.append("No canonical {{Item}} template could be generated from data.")
+                warnings.append(
+                    "No canonical {{Item}} template could be generated from data."
+                )
             else:
-                wiki_params = parse_template_params(wiki_block, allow_multiline_keys={"description", "qualities"})
-                expected_params = parse_template_params(exp_t, allow_multiline_keys={"description", "qualities"})
+                wiki_params = parse_template_params(
+                    wiki_block, allow_multiline_keys={"description", "qualities"}
+                )
+                expected_params = parse_template_params(
+                    exp_t, allow_multiline_keys={"description", "qualities"}
+                )
 
                 skip_infobox = normalize_skip_keys(SKIP_PARAMS)
 
@@ -192,7 +212,9 @@ def _compare_and_patch_page(
                 for (b, _, _) in blocks
                 if template_has_meaningful_data(
                     b,
-                    ignore_keys={"product"},  # product alone doesn't mean "wiki has recipe info"
+                    ignore_keys={
+                        "product"
+                    },  # product alone doesn't mean "wiki has recipe info"
                 )
             ]
 
@@ -217,9 +239,13 @@ def _compare_and_patch_page(
                 wiki_recipe, rs, re_ = selected
 
                 expected_block = render_crafting_recipe(recipe_model)
-                exp_t, _, _ = extract_first_template_block(expected_block, "Crafting Recipe")
+                exp_t, _, _ = extract_first_template_block(
+                    expected_block, "Crafting Recipe"
+                )
                 if exp_t is None:
-                    warnings.append("No canonical {{Crafting Recipe}} template could be generated from data.")
+                    warnings.append(
+                        "No canonical {{Crafting Recipe}} template could be generated from data."
+                    )
                 else:
                     wiki_params = _extract_recipe_params(wiki_recipe)
                     expected_params = _extract_recipe_params(exp_t)
@@ -238,7 +264,7 @@ def _compare_and_patch_page(
                         diffs.extend(param_mismatches)
 
                         skip_bare: set[str] = set()
-                        for k in (SKIP_RECIPE_PARAMS or []):
+                        for k in SKIP_RECIPE_PARAMS or []:
                             s_k = str(k or "").strip()
                             if not s_k:
                                 continue
@@ -246,12 +272,14 @@ def _compare_and_patch_page(
                                 s_k = s_k.split(".", 1)[1].strip()
                             skip_bare.add(s_k.casefold())
 
-                        patched_recipe, _patch_mismatches = patch_template_params_in_place(
-                            template_text=wiki_recipe,
-                            expected_params=expected_params,
-                            skip_keys=skip_bare,
-                            allow_multiline_keys=set(),
-                            add_missing_params=True,
+                        patched_recipe, _patch_mismatches = (
+                            patch_template_params_in_place(
+                                template_text=wiki_recipe,
+                                expected_params=expected_params,
+                                skip_keys=skip_bare,
+                                allow_multiline_keys=set(),
+                                add_missing_params=True,
+                            )
                         )
 
                         new_text = replace_span(new_text, rs, re_, patched_recipe)
@@ -282,7 +310,9 @@ def main() -> None:
     warnings_out: List[str] = []
     changed_pages: List[str] = []
 
-    pages = list(pagegenerators.PreloadingGenerator(_page_generator(site), groupsize=50))
+    pages = list(
+        pagegenerators.PreloadingGenerator(_page_generator(site), groupsize=50)
+    )
 
     if TEST_RUN and TEST_PAGES:
         wanted = {t.strip() for t in TEST_PAGES if t.strip()}
@@ -301,7 +331,9 @@ def main() -> None:
 
         item_id, _final_title = resolve_item_id_and_title(title, en=en)
         if not item_id:
-            warnings_out.append(f"## {title}\nCould not resolve item_id from page title. Skipping.\n")
+            warnings_out.append(
+                f"## {title}\nCould not resolve item_id from page title. Skipping.\n"
+            )
             continue
 
         new_text, diffs, warns = _compare_and_patch_page(
@@ -311,7 +343,9 @@ def main() -> None:
         )
 
         if warns:
-            warnings_out.append(f"## {title}\n" + "\n".join([f"- {w}" for w in warns]) + "\n")
+            warnings_out.append(
+                f"## {title}\n" + "\n".join([f"- {w}" for w in warns]) + "\n"
+            )
 
         if diffs:
             diffs_out.append(f"- {title}")

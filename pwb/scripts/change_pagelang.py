@@ -22,6 +22,7 @@ Furthermore, the following command line parameters are supported:
    within a settings file which is scripts.ini by default.
 .. versionadded:: 5.1
 """
+
 #
 # (C) Pywikibot team, 2018-2024
 #
@@ -35,12 +36,11 @@ from pywikibot.bot import ConfigParserBot, SingleSiteBot
 
 
 docuReplacements = {  # noqa: N816
-    '&params;': pagegenerators.parameterHelp,
+    "&params;": pagegenerators.parameterHelp,
 }
 
 
 class ChangeLangBot(ConfigParserBot, SingleSiteBot):
-
     """Change page language bot.
 
     .. versionchanged:: 7.0
@@ -48,15 +48,16 @@ class ChangeLangBot(ConfigParserBot, SingleSiteBot):
     """
 
     update_options = {
-        'never': False,
-        'setlang': '',
+        "never": False,
+        "setlang": "",
     }
 
     def __init__(self, **kwargs) -> None:
         """Initializer."""
         super().__init__(**kwargs)
-        assert not (self.opt.always and self.opt.never), \
+        assert not (self.opt.always and self.opt.never), (
             'Either "always" or "never" must be set but not both'
+        )
 
     def changelang(self, page) -> None:
         """Set page language.
@@ -64,14 +65,18 @@ class ChangeLangBot(ConfigParserBot, SingleSiteBot):
         :param page: The page to update and save
         :type page: pywikibot.page.BasePage
         """
-        parameters = {'action': 'setpagelanguage',
-                      'title': page.title(),
-                      'lang': self.opt.setlang,
-                      'token': self.site.tokens['csrf']}
+        parameters = {
+            "action": "setpagelanguage",
+            "title": page.title(),
+            "lang": self.opt.setlang,
+            "token": self.site.tokens["csrf"],
+        }
         r = self.site.simple_request(**parameters)
         r.submit()
-        pywikibot.info(f'<<lightpurple>>{page}<<default>>: Setting '
-                       f'page language to <<green>>{self.opt.setlang}')
+        pywikibot.info(
+            f"<<lightpurple>>{page}<<default>>: Setting "
+            f"page language to <<green>>{self.opt.setlang}"
+        )
 
     def treat(self, page) -> None:
         """Treat a page.
@@ -80,47 +85,51 @@ class ChangeLangBot(ConfigParserBot, SingleSiteBot):
         :type page: pywikibot.page.BasePage
         """
         # Current content language of the page and site language
-        parameters = {'action': 'query',
-                      'prop': 'info',
-                      'titles': page.title(),
-                      'meta': 'siteinfo'}
+        parameters = {
+            "action": "query",
+            "prop": "info",
+            "titles": page.title(),
+            "meta": "siteinfo",
+        }
         r = self.site.simple_request(**parameters)
-        langcheck = r.submit()['query']
+        langcheck = r.submit()["query"]
 
-        currentlang = ''
-        for k in langcheck['pages']:
-            currentlang = langcheck['pages'][k]['pagelanguage']
-        sitelang = langcheck['general']['lang']
+        currentlang = ""
+        for k in langcheck["pages"]:
+            currentlang = langcheck["pages"][k]["pagelanguage"]
+        sitelang = langcheck["general"]["lang"]
 
         if self.opt.setlang == currentlang:
             pywikibot.info(
-                f'<<lightpurple>>{page}<<default>>: This page is already set '
-                f'to <<green>>{self.opt.setlang}<<default>>; skipping.')
+                f"<<lightpurple>>{page}<<default>>: This page is already set "
+                f"to <<green>>{self.opt.setlang}<<default>>; skipping."
+            )
         elif currentlang == sitelang or self.opt.always:
             self.changelang(page)
         elif self.opt.never:
             pywikibot.info(
-                f'<<lightpurple>>{page}<<default>>: This page already has a '
-                f'different content language '
-                f'<<yellow>>{currentlang}<<default>> set; skipping.')
+                f"<<lightpurple>>{page}<<default>>: This page already has a "
+                f"different content language "
+                f"<<yellow>>{currentlang}<<default>> set; skipping."
+            )
         else:
-            pywikibot.info(
-                f'\n\n>>> <<lightpurple>>{page.title()}<<default>> <<<')
+            pywikibot.info(f"\n\n>>> <<lightpurple>>{page.title()}<<default>> <<<")
             choice = pywikibot.input_choice(
-                f'The content language for this page is already set to '
-                f'<<yellow>>{currentlang}<<default>>, which is different from '
-                f'the default ({sitelang}). Change it to'
-                f'<<green>>{self.opt.setlang}<<default>> anyway?',
-                [('Always', 'a'), ('Yes', 'y'), ('No', 'n'), ('Never', 'v')],
-                default='Y')
-            if choice == 'a':
+                f"The content language for this page is already set to "
+                f"<<yellow>>{currentlang}<<default>>, which is different from "
+                f"the default ({sitelang}). Change it to"
+                f"<<green>>{self.opt.setlang}<<default>> anyway?",
+                [("Always", "a"), ("Yes", "y"), ("No", "n"), ("Never", "v")],
+                default="Y",
+            )
+            if choice == "a":
                 self.opt.always = True
-            elif choice == 'v':
+            elif choice == "v":
                 self.opt.never = True
-            if choice in 'ay':
+            if choice in "ay":
                 self.changelang(page)
             else:
-                pywikibot.info('Skipping ...\n')
+                pywikibot.info("Skipping ...\n")
 
 
 def main(*args: str) -> None:
@@ -137,47 +146,53 @@ def main(*args: str) -> None:
     gen_factory = pagegenerators.GeneratorFactory()
 
     for arg in local_args:
-        opt, _, value = arg.partition(':')
-        if opt == '-setlang':
+        opt, _, value = arg.partition(":")
+        if opt == "-setlang":
             options[opt[1:]] = value
-        elif arg in ('-always', '-never'):
+        elif arg in ("-always", "-never"):
             options[opt[1:]] = True
         else:
             gen_factory.handle_arg(arg)
 
-    if not options.get('setlang'):
-        pywikibot.error('No -setlang parameter given.')
+    if not options.get("setlang"):
+        pywikibot.error("No -setlang parameter given.")
         return
 
     site = pywikibot.Site()
-    specialpages = site.siteinfo['specialpagealiases']
-    specialpagelist = {item['realname'] for item in specialpages}
-    allowedlanguages = site._paraminfo.parameter(module='setpagelanguage',
-                                                 param_name='lang')['type']
+    specialpages = site.siteinfo["specialpagealiases"]
+    specialpagelist = {item["realname"] for item in specialpages}
+    allowedlanguages = site._paraminfo.parameter(
+        module="setpagelanguage", param_name="lang"
+    )["type"]
     # Check if the special page PageLanguage is enabled on the wiki
     # If it is not, page languages can't be set, and there's no point in
     # running the bot any further
-    if 'PageLanguage' not in specialpagelist:
-        pywikibot.error("This site doesn't allow changing the "
-                        'content languages of pages; aborting.')
+    if "PageLanguage" not in specialpagelist:
+        pywikibot.error(
+            "This site doesn't allow changing the content languages of pages; aborting."
+        )
         return
     # Check if the account has the right to change page content language
     # If it doesn't, there's no point in running the bot any further.
-    if 'pagelang' not in site.userinfo['rights']:
-        pywikibot.error("Your account doesn't have sufficient "
-                        'rights to change the content language of pages; '
-                        "aborting.\n\nYou must have the 'pagelang' right "
-                        'in order to use this script.')
+    if "pagelang" not in site.userinfo["rights"]:
+        pywikibot.error(
+            "Your account doesn't have sufficient "
+            "rights to change the content language of pages; "
+            "aborting.\n\nYou must have the 'pagelang' right "
+            "in order to use this script."
+        )
         return
 
     # Check if the language you are trying to set is allowed.
-    if options['setlang'] not in allowedlanguages:
-        pywikibot.error('"{}" is not in the list of allowed language codes; '
-                        'aborting.\n\n The following is the list of allowed '
-                        'languages. Using "default" will unset any set '
-                        'language and use the default language for the wiki '
-                        'instead.\n\n'.format(options['setlang'])
-                        + ', '.join(allowedlanguages))
+    if options["setlang"] not in allowedlanguages:
+        pywikibot.error(
+            '"{}" is not in the list of allowed language codes; '
+            "aborting.\n\n The following is the list of allowed "
+            'languages. Using "default" will unset any set '
+            "language and use the default language for the wiki "
+            "instead.\n\n".format(options["setlang"])
+            + ", ".join(allowedlanguages)
+        )
         return
 
     gen = gen_factory.getCombinedGenerator(preload=True)
@@ -185,5 +200,5 @@ def main(*args: str) -> None:
     bot.run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

@@ -1,4 +1,5 @@
 """The initialization file for the Pywikibot framework."""
+
 #
 # (C) Pywikibot team, 2008-2025
 #
@@ -67,30 +68,71 @@ if TYPE_CHECKING:
 
 
 __all__ = (
-    '__copyright__', '__url__', '__version__',
-    'async_manager', 'async_request', 'Bot', 'calledModuleName', 'Category',
-    'Claim', 'Coordinate', 'critical', 'CurrentPageBot', 'debug', 'error',
-    'exception', 'FilePage', 'handle_args', 'html2unicode', 'info', 'input',
-    'input_choice', 'input_yn', 'ItemPage', 'LexemeForm', 'LexemePage',
-    'LexemeSense', 'Link', 'log', 'MediaInfo', 'output', 'Page',
-    'page_put_queue', 'PropertyPage', 'showDiff', 'show_help', 'Site',
-    'SiteLink', 'sleep', 'stdout', 'stopme', 'Timestamp', 'translate', 'ui',
-    'User', 'warning', 'WbGeoShape', 'WbMonolingualText', 'WbQuantity',
-    'WbTabularData', 'WbTime', 'WbUnknown', 'WikidataBot',
+    "__copyright__",
+    "__url__",
+    "__version__",
+    "async_manager",
+    "async_request",
+    "Bot",
+    "calledModuleName",
+    "Category",
+    "Claim",
+    "Coordinate",
+    "critical",
+    "CurrentPageBot",
+    "debug",
+    "error",
+    "exception",
+    "FilePage",
+    "handle_args",
+    "html2unicode",
+    "info",
+    "input",
+    "input_choice",
+    "input_yn",
+    "ItemPage",
+    "LexemeForm",
+    "LexemePage",
+    "LexemeSense",
+    "Link",
+    "log",
+    "MediaInfo",
+    "output",
+    "Page",
+    "page_put_queue",
+    "PropertyPage",
+    "showDiff",
+    "show_help",
+    "Site",
+    "SiteLink",
+    "sleep",
+    "stdout",
+    "stopme",
+    "Timestamp",
+    "translate",
+    "ui",
+    "User",
+    "warning",
+    "WbGeoShape",
+    "WbMonolingualText",
+    "WbQuantity",
+    "WbTabularData",
+    "WbTime",
+    "WbUnknown",
+    "WikidataBot",
 )
 
 # argvu is set by pywikibot.bot when it's imported
-if not hasattr(sys.modules[__name__], 'argvu'):
+if not hasattr(sys.modules[__name__], "argvu"):
     argvu: list[str] = []
 
-link_regex = re.compile(r'\[\[(?P<title>[^\]|[<>{}]*)(\|.*?)?\]\]')
+link_regex = re.compile(r"\[\[(?P<title>[^\]|[<>{}]*)(\|.*?)?\]\]")
 
 _sites: dict[str, APISite] = {}
 
 
 @cache
-def _code_fam_from_url(url: str, name: str | None = None
-                       ) -> tuple[str, str]:
+def _code_fam_from_url(url: str, name: str | None = None) -> tuple[str, str]:
     """Set url to cache and get code and family from cache.
 
     Site helper method.
@@ -108,22 +150,28 @@ def _code_fam_from_url(url: str, name: str | None = None
 
     if not matched_sites:
         if not name:  # create a name from url
-            name = urlparse(url).netloc.split('.')[-2]
-            name = removesuffix(name, 'wiki')
+            name = urlparse(url).netloc.split(".")[-2]
+            name = removesuffix(name, "wiki")
         family = AutoFamily(name, url)
         matched_sites.append((family.code, family))
 
     if len(matched_sites) > 1:
-        warning('Found multiple matches for URL "{}": {} (use first)'
-                .format(url, ', '.join(str(s) for s in matched_sites)))
+        warning(
+            'Found multiple matches for URL "{}": {} (use first)'.format(
+                url, ", ".join(str(s) for s in matched_sites)
+            )
+        )
     return matched_sites[0]
 
 
-def Site(code: str | None = None,  # noqa: N802
-         fam: str | Family | None = None,
-         user: str | None = None, *,
-         interface: str | _BaseSite | None = None,
-         url: str | None = None) -> _BaseSite:
+def Site(
+    code: str | None = None,  # noqa: N802
+    fam: str | Family | None = None,
+    user: str | None = None,
+    *,
+    interface: str | _BaseSite | None = None,
+    url: str | None = None,
+) -> _BaseSite:
     """A factory method to obtain a Site object.
 
     Site objects are cached and reused by this method.
@@ -192,15 +240,15 @@ def Site(code: str | None = None,  # noqa: N802
         # Either code and fam or url with optional fam for AutoFamily name
         if code:
             raise ValueError(
-                'URL to the wiki OR a pair of code and family name '
-                'should be provided')
+                "URL to the wiki OR a pair of code and family name should be provided"
+            )
         code, fam = _code_fam_from_url(url, fam)
-    elif code and ':' in code:
+    elif code and ":" in code:
         if fam:
             raise ValueError(
-                'sitename OR a pair of code and family name '
-                'should be provided')
-        fam, _, code = code.partition(':')
+                "sitename OR a pair of code and family name should be provided"
+            )
+        fam, _, code = code.partition(":")
     else:
         if not fam:  # try code as family
             with suppress(exceptions.UnknownFamilyError):
@@ -222,33 +270,36 @@ def Site(code: str | None = None,  # noqa: N802
     family_name = str(fam)
 
     code_to_user = {}
-    if '*' in _config.usernames:  # T253127: usernames is a defaultdict
-        code_to_user = _config.usernames['*'].copy()
+    if "*" in _config.usernames:  # T253127: usernames is a defaultdict
+        code_to_user = _config.usernames["*"].copy()
     code_to_user.update(_config.usernames[family_name])
-    user = user or code_to_user.get(code) or code_to_user.get('*')
+    user = user or code_to_user.get(code) or code_to_user.get("*")
 
     if not isinstance(interface, type):
         # If it isn't a class, assume it is a string
         interface = cast(str, interface)
         try:
-            tmp = __import__('pywikibot.site', fromlist=[interface])
+            tmp = __import__("pywikibot.site", fromlist=[interface])
         except ImportError:
-            raise ValueError(f'Invalid interface name: {interface}')
+            raise ValueError(f"Invalid interface name: {interface}")
 
         interface = getattr(tmp, interface)
 
     if not issubclass(interface, _BaseSite):
-        warning(f'Site called with interface={interface.__name__}')
+        warning(f"Site called with interface={interface.__name__}")
 
     user = normalize_username(user)
-    key = f'{interface.__name__}:{fam}:{code}:{user}'
+    key = f"{interface.__name__}:{fam}:{code}:{user}"
     if key not in _sites or not isinstance(_sites[key], interface):
         _sites[key] = interface(code=code, fam=fam, user=user)
         debug(f"Instantiated {interface.__name__} object '{_sites[key]}'")
 
         if _sites[key].code != code:
-            warnings.warn(f'Site {_sites[key]} instantiated using different '
-                          f'code "{code}"', UserWarning, 2)
+            warnings.warn(
+                f'Site {_sites[key]} instantiated using different code "{code}"',
+                UserWarning,
+                2,
+            )
 
     return _sites[key]
 
@@ -272,9 +323,11 @@ from pywikibot.page import (  # noqa: E402
 )
 
 
-def showDiff(oldtext: str,  # noqa: N802
-             newtext: str,
-             context: int = 0) -> None:
+def showDiff(
+    oldtext: str,  # noqa: N802
+    newtext: str,
+    context: int = 0,
+) -> None:
     """Output a string showing the differences between oldtext and newtext.
 
     The differences are highlighted (only on compatible systems) to show which
@@ -322,7 +375,7 @@ def _flush(stop: bool = True) -> None:
     :param stop: Also clear :func:`async_manager`s put queue. This is
         only done at exit time.
     """
-    debug('_flush() called')
+    debug("_flush() called")
 
     def remaining() -> tuple[int, datetime.timedelta]:
         remaining_pages = page_put_queue.qsize()
@@ -331,7 +384,8 @@ def _flush(stop: bool = True) -> None:
             remaining_pages -= 1
 
         remaining_seconds = datetime.timedelta(
-            seconds=round(remaining_pages * _config.put_throttle))
+            seconds=round(remaining_pages * _config.put_throttle)
+        )
         return (remaining_pages, remaining_seconds)
 
     if stop:
@@ -340,20 +394,25 @@ def _flush(stop: bool = True) -> None:
 
     num, sec = remaining()
     if num > 0 and sec.total_seconds() > _config.noisysleep:
-        output(f'<<lightblue>>Waiting for {num} pages to be put. '
-               f'Estimated time remaining: {sec}')
+        output(
+            f"<<lightblue>>Waiting for {num} pages to be put. "
+            f"Estimated time remaining: {sec}"
+        )
 
     exit_queue = None
     if _putthread is not threading.current_thread():
-        while _putthread.is_alive() and not (page_put_queue.empty()
-                                             and page_put_queue_busy.empty()):
+        while _putthread.is_alive() and not (
+            page_put_queue.empty() and page_put_queue_busy.empty()
+        ):
             try:
                 _putthread.join(1)
             except KeyboardInterrupt:
                 exit_queue = input_yn(
-                    'There are {} pages remaining in the queue. Estimated '
-                    'time remaining: {}\nReally exit?'.format(*remaining()),
-                    default=False, automatic_quit=False)
+                    "There are {} pages remaining in the queue. Estimated "
+                    "time remaining: {}\nReally exit?".format(*remaining()),
+                    default=False,
+                    automatic_quit=False,
+                )
                 break
 
     if exit_queue is False:
@@ -371,7 +430,7 @@ def _flush(stop: bool = True) -> None:
     # only need one drop() call because all throttles use the same global pid
     with suppress(KeyError):
         _sites.popitem()[1].throttle.drop()
-        log('Dropped throttle(s).')
+        log("Dropped throttle(s).")
 
 
 # Create a separate thread for asynchronous page saves (and other requests)
@@ -408,7 +467,9 @@ page_put_queue: Queue = Queue(_config.max_queue_size)
 # queue to signal that async_manager is working on a request. See T147178.
 page_put_queue_busy: Queue = Queue(_config.max_queue_size)
 # set up the background thread
-_putthread = threading.Thread(target=async_manager,
-                              name='Put-Thread',  # for debugging purposes
-                              daemon=True)
+_putthread = threading.Thread(
+    target=async_manager,
+    name="Put-Thread",  # for debugging purposes
+    daemon=True,
+)
 atexit.register(_flush)

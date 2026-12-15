@@ -3,6 +3,7 @@
 
 .. versionadded:: 8.0
 """
+
 #
 # (C) Pywikibot team, 2022-2024
 #
@@ -32,9 +33,10 @@ if not python_is_supported():  # pragma: no cover
 def main():
     """Entry point for :func:`tests.utils.execute_pwb`."""
     from pathlib import Path
-    path = Path(__file__).parent / 'pywikibot' / 'scripts' / 'wrapper.py'
-    runpy.run_path(str(path), run_name='__main__')
+
+    path = Path(__file__).parent / "pywikibot" / "scripts" / "wrapper.py"
+    runpy.run_path(str(path), run_name="__main__")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     sys.exit(main())

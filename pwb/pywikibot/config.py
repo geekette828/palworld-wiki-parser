@@ -32,6 +32,7 @@ utility methods to build paths relative to base_dir:
    Editor settings has been revised. *editor* variable is None by
    default. Editor detection functions were moved to :mod:`editor`.
 """
+
 #
 # (C) Pywikibot team, 2003-2024
 #
@@ -68,26 +69,25 @@ from pywikibot.logging import error, info, warning
 if TYPE_CHECKING:
     _DabComDict = DefaultDict[str, dict[str, str]]
 
-_ValueType = TypeVar('_ValueType')
+_ValueType = TypeVar("_ValueType")
 
 
-OSWIN32 = sys.platform == 'win32'
+OSWIN32 = sys.platform == "win32"
 
 
 # This frozen set should contain all imported modules/variables, so it must
 # occur directly after the imports. At that point globals() only contains the
 # names and some magic variables (like __name__)
-_imports = frozenset(name for name in globals() if not name.startswith('_'))
+_imports = frozenset(name for name in globals() if not name.startswith("_"))
 
-__no_user_config = getenv('PYWIKIBOT_NO_USER_CONFIG')
-if __no_user_config is None and 'site-packages' in Path(__file__).parts:
-    __no_user_config = '2'
-elif __no_user_config == '0':
+__no_user_config = getenv("PYWIKIBOT_NO_USER_CONFIG")
+if __no_user_config is None and "site-packages" in Path(__file__).parts:
+    __no_user_config = "2"
+elif __no_user_config == "0":
     __no_user_config = None
 
 
 class _ConfigurationDeprecationWarning(UserWarning):
-
     """Feature that is no longer supported."""
 
 
@@ -101,14 +101,14 @@ class _ConfigurationDeprecationWarning(UserWarning):
 # variables that are intended only for internal use and not to be
 # exported to other modules.
 
-_private_values = {'authenticate', 'db_password'}
+_private_values = {"authenticate", "db_password"}
 # _deprecated_variables contains deprecated config variables which are
 # no longer used. The values of this dict is the Pywikibot version of
 # the deprecation but unused.
 _deprecated_variables = {
-    'absolute_import': '10.0.0 ',
-    'division': '10.0.0',
-    'unicode_literals': '10.0.0',
+    "absolute_import": "10.0.0 ",
+    "division": "10.0.0",
+    "unicode_literals": "10.0.0",
 }
 
 # ############# ACCOUNT SETTINGS ##############
@@ -116,9 +116,9 @@ _deprecated_variables = {
 # The family of sites we are working on. pywikibot will import
 # families/xxx_family.py so if you want to change this variable,
 # you need to write such a file if one does not exist.
-family = 'wikipedia'
+family = "wikipedia"
 # The language code of the site we're working on.
-mylang = 'language'
+mylang = "language"
 # If family and mylang are not modified from the above, the default is changed
 # to wikipedia:test, which is test.wikipedia.org, at the end of this module.
 
@@ -140,8 +140,9 @@ disambiguation_comment: _DabComDict = collections.defaultdict(dict)
 # User agent format.
 # For the meaning and more help in customization see:
 # https://www.mediawiki.org/wiki/Manual:Pywikibot/User-agent
-user_agent_format = ('{script_product} ({script_comments}) {pwb} ({revision}) '
-                     '{http_backend} {python}')
+user_agent_format = (
+    "{script_product} ({script_comments}) {pwb} ({revision}) {http_backend} {python}"
+)
 
 # User agent description
 # This is a free-form string that can be user to describe specific bot/tool,
@@ -155,7 +156,7 @@ user_agent_description = None
 # Default behaviours in modules that can utilize fake UAs.
 # True for enabling fake UA, False for disabling / using pywikibot's own UA,
 # str to specify custom UA.
-fake_user_agent_default = {'reflinks': False, 'weblinkchecker': False}
+fake_user_agent_default = {"reflinks": False, "weblinkchecker": False}
 # Website domains excepted to the default behaviour.
 # True for enabling, False for disabling, str to hardcode a UA.
 # Example: {'problematic.site.example': True,
@@ -164,7 +165,7 @@ fake_user_agent_exceptions: dict[str, bool | str] = {}
 
 # The default interface for communicating with the site
 # currently the only defined interface is 'APISite', so don't change this!
-site_interface = 'APISite'
+site_interface = "APISite"
 # number of days to cache namespaces, api configuration, etc.
 API_config_expiry = 30
 
@@ -230,7 +231,7 @@ password_file = None
 # edit summary to use if not supplied by bot script
 # WARNING: this should NEVER be used in practice, ALWAYS supply a more
 #          relevant summary for bot edits
-default_edit_summary = 'Pywikibot ' + pwb_version
+default_edit_summary = "Pywikibot " + pwb_version
 
 # Edit summary prefix
 # if a str, always use this as summary prefix e.g. 'Bot:' for all sites
@@ -280,7 +281,7 @@ ignore_bot_templates = False
 
 def user_home_path(path: str) -> str:
     """Return a file path to a file in the user home."""
-    return os.path.join(os.path.expanduser('~'), path)
+    return os.path.join(os.path.expanduser("~"), path)
 
 
 def get_user_config_file() -> str:
@@ -289,16 +290,17 @@ def get_user_config_file() -> str:
     .. versionadded:: 7.7
     """
     for arg in sys.argv[1:]:
-        opt, _, value = arg.partition(':')
-        if opt == '-config':
-            if not value.endswith('.py'):
-                value += '.py'
+        opt, _, value = arg.partition(":")
+        if opt == "-config":
+            if not value.endswith(".py"):
+                value += ".py"
             return value
-    return 'user-config.py'
+    return "user-config.py"
 
 
-def get_base_dir(test_directory: str | None = None,
-                 config_file: str = 'user-config.py') -> str:
+def get_base_dir(
+    test_directory: str | None = None, config_file: str = "user-config.py"
+) -> str:
     r"""Return the directory in which user-specific information is stored.
 
     This is determined in the following order:
@@ -326,6 +328,7 @@ def get_base_dir(test_directory: str | None = None,
         directory will cause it to be selected as the base directory.
     :param config_file: filename of the user config file
     """
+
     def exists(directory: str) -> bool:
         directory = os.path.abspath(directory)
         if directory == test_directory:
@@ -335,37 +338,39 @@ def get_base_dir(test_directory: str | None = None,
     if test_directory is not None:
         test_directory = os.path.abspath(test_directory)
 
-    base_dir = ''
+    base_dir = ""
     for arg in sys.argv[1:]:
-        if arg.startswith('-dir:'):
-            base_dir = removeprefix(arg, '-dir:')
+        if arg.startswith("-dir:"):
+            base_dir = removeprefix(arg, "-dir:")
             base_dir = os.path.expanduser(base_dir)
             break
     else:
-        if ('PYWIKIBOT_DIR' in environ
-                and exists(os.path.abspath(environ['PYWIKIBOT_DIR']))):
-            base_dir = os.path.abspath(environ['PYWIKIBOT_DIR'])
-        elif exists('.'):
-            base_dir = os.path.abspath('.')
-        elif ('PYWIKIBOT_DIR_PWB' in environ
-                and exists(os.path.abspath(environ['PYWIKIBOT_DIR_PWB']))):
-            base_dir = os.path.abspath(environ['PYWIKIBOT_DIR_PWB'])
+        if "PYWIKIBOT_DIR" in environ and exists(
+            os.path.abspath(environ["PYWIKIBOT_DIR"])
+        ):
+            base_dir = os.path.abspath(environ["PYWIKIBOT_DIR"])
+        elif exists("."):
+            base_dir = os.path.abspath(".")
+        elif "PYWIKIBOT_DIR_PWB" in environ and exists(
+            os.path.abspath(environ["PYWIKIBOT_DIR_PWB"])
+        ):
+            base_dir = os.path.abspath(environ["PYWIKIBOT_DIR_PWB"])
         else:
             base_dir_cand = []
-            home = os.path.expanduser('~')
+            home = os.path.expanduser("~")
             if OSWIN32:
-                win_version = int(platform.version().split('.')[0])
+                win_version = int(platform.version().split(".")[0])
                 if win_version == 5:
-                    sub_dir = ['Application Data']
+                    sub_dir = ["Application Data"]
                 elif win_version in (6, 10):
-                    sub_dir = ['AppData', 'Roaming']
+                    sub_dir = ["AppData", "Roaming"]
                 else:
-                    raise OSError(
-                        f'Windows version {win_version} not supported yet.')
-                base_dir_cand.extend([[home] + sub_dir + ['Pywikibot'],
-                                      [home] + sub_dir + ['pywikibot']])
+                    raise OSError(f"Windows version {win_version} not supported yet.")
+                base_dir_cand.extend(
+                    [[home] + sub_dir + ["Pywikibot"], [home] + sub_dir + ["pywikibot"]]
+                )
             else:
-                base_dir_cand.append([home, '.pywikibot'])
+                base_dir_cand.append([home, ".pywikibot"])
 
             for dir_ in base_dir_cand:
                 dir_s = os.path.join(*dir_)
@@ -385,19 +390,19 @@ def get_base_dir(test_directory: str | None = None,
 
     # check if config_file is in base_dir
     if not exists(base_dir):
-        exc_text = f'No {config_file} found in directory {base_dir!r}.\n'
+        exc_text = f"No {config_file} found in directory {base_dir!r}.\n"
 
         if __no_user_config is None:
             assert get_base_dir.__doc__ is not None
             exc_text += (
-                f'\nPlease check that {config_file} is stored in the correct'
-                ' location.'
-                f'\nDirectory where {config_file} is searched is determined as'
-                ' follows:\n\n    '
+                f"\nPlease check that {config_file} is stored in the correct"
+                " location."
+                f"\nDirectory where {config_file} is searched is determined as"
+                " follows:\n\n    "
             ) + get_base_dir.__doc__
             raise RuntimeError(exc_text)
 
-        if __no_user_config != '2':
+        if __no_user_config != "2":
             info(exc_text)
 
     return base_dir
@@ -409,15 +414,14 @@ user_config_file = get_user_config_file()
 base_dir = get_base_dir(config_file=user_config_file)
 
 for arg in sys.argv[1:]:
-    if arg.startswith('-verbose') or arg == '-v':
-        info('The base directory is ' + base_dir)
-        info('The user config file is ' + user_config_file)
+    if arg.startswith("-verbose") or arg == "-v":
+        info("The base directory is " + base_dir)
+        info("The user config file is " + user_config_file)
         break
 family_files = {}
 
 
-def register_families_folder(folder_path: str,
-                             not_exists_ok: bool = False) -> None:
+def register_families_folder(folder_path: str, not_exists_ok: bool = False) -> None:
     """Register all family class files contained in a directory.
 
     .. versionadded:: 7.0
@@ -429,20 +433,18 @@ def register_families_folder(folder_path: str,
     :raises FileNotFoundError: Family folder does not exist
     :raises NotADirectoryError: folder_path is not a directory
     """
-    suffix = '_family.py'
+    suffix = "_family.py"
 
     if not os.path.exists(folder_path):
         if not_exists_ok:
             return
-        raise FileNotFoundError(
-            f'Family folder {folder_path!r} does not exist')
+        raise FileNotFoundError(f"Family folder {folder_path!r} does not exist")
 
     if os.path.isdir(folder_path):
         for file_name in os.listdir(folder_path):
             if file_name.endswith(suffix):
                 family_name = removesuffix(file_name, suffix)
-                family_files[family_name] = os.path.join(folder_path,
-                                                         file_name)
+                family_files[family_name] = os.path.join(folder_path, file_name)
         return
 
     # probably there is a zip file chain (T278076)
@@ -454,7 +456,7 @@ def register_families_folder(folder_path: str,
                 path = parent
                 break
         else:
-            raise NotADirectoryError('20', 'Not a directory', folder_path)
+            raise NotADirectoryError("20", "Not a directory", folder_path)
 
     # read the family files from zip folder
     # assume that all files ending with suffix reside in family folder
@@ -463,16 +465,14 @@ def register_families_folder(folder_path: str,
         if file_name.endswith(suffix):
             file_path = Path(file_name)
             family_name = removesuffix(file_path.name, suffix)
-            family_files[family_name] = os.path.join(folder_path,
-                                                     file_path.name)
+            family_files[family_name] = os.path.join(folder_path, file_path.name)
 
 
 # Get the names of all known families, and initialize with empty dictionaries.
 # 'families/' is a subdirectory of the directory in which config.py is found.
-register_families_folder(os.path.join(os.path.dirname(__file__), 'families'))
+register_families_folder(os.path.join(os.path.dirname(__file__), "families"))
 # 'families/' can also be stored in the base directory
-register_families_folder(os.path.join(base_dir, 'families'),
-                         not_exists_ok=True)
+register_families_folder(os.path.join(base_dir, "families"), not_exists_ok=True)
 
 
 # ############# USER INTERFACE SETTINGS ##############
@@ -485,7 +485,7 @@ register_families_folder(os.path.join(base_dir, 'families'),
 # When using pywikibot inside a daemonized twisted application, we get
 # "StdioOnnaStick instance has no attribute 'encoding'"; assign None instead.
 # TODO: consider getting rid of this config variable.
-console_encoding = getattr(sys.stdout, 'encoding', None)
+console_encoding = getattr(sys.stdout, "encoding", None)
 
 # The encoding the user would like to see text transliterated to. This can be
 # set to a charset (e.g. 'ascii', 'iso-8859-1' or 'cp850'), and we will output
@@ -504,10 +504,10 @@ transliteration_target = None
 # titles. The most used is 'utf-8'; 'utf-8-sig' recognizes BOM.
 # For a complete list please see:
 # https://docs.python.org/3/library/codecs.html#standard-encodings
-textfile_encoding = 'utf-8'
+textfile_encoding = "utf-8"
 
 # currently terminal and buffer are the only supported userinterfaces
-userinterface = 'terminal'
+userinterface = "terminal"
 
 # this can be used to pass variables to the UI init function
 # useful for e.g.
@@ -571,11 +571,11 @@ editor: bool | str | None = None
 
 # Warning: DO NOT use an editor which doesn't support Unicode to edit pages!
 # You will BREAK non-ASCII symbols!
-editor_encoding = 'utf-8'
+editor_encoding = "utf-8"
 
 # The temporary file name extension can be set in order to use syntax
 # highlighting in your text editor.
-editor_filename_extension = 'wiki'
+editor_filename_extension = "wiki"
 
 # ############# LOGFILE SETTINGS ##############
 
@@ -674,7 +674,7 @@ interwiki_min_subjects = 100
 # interwiki_graph_formats = ['png', 'cmap']
 # If you only need SVG images, use:
 # interwiki_graph_formats = ['svg']
-interwiki_graph_formats = ['png']
+interwiki_graph_formats = ["png"]
 
 # You can post the contents of your autonomous_problems.dat to the wiki,
 # e.g. to https://de.wikipedia.org/wiki/Wikipedia:Interwiki-Konflikte .
@@ -767,11 +767,11 @@ weblink_dead_days = 7
 # db_hostname_format = '{0}.analytics.db.svc.wikimedia.cloud'
 # db_name_format = '{0}_p'
 # db_connect_file = user_home_path('replica.my.cnf')
-db_hostname_format = 'localhost'
-db_username = ''
-db_password = ''
-db_name_format = '{0}'
-db_connect_file = user_home_path('.my.cnf')
+db_hostname_format = "localhost"
+db_username = ""
+db_password = ""
+db_name_format = "{0}"
+db_connect_file = user_home_path(".my.cnf")
 # local port for mysql server
 # ssh -L 4711:enwiki.analytics.db.svc.eqiad.wmflabs:3306 \
 #     user@login.toolforge.org
@@ -824,8 +824,12 @@ cosmetic_changes_disable: dict[str, tuple[str, ...]] = {}
 # cosmetic_changes_deny_script += ['your_script_name_1', 'your_script_name_2']
 # Appending the script name also works:
 # cosmetic_changes_deny_script.append('your_script_name')
-cosmetic_changes_deny_script = ['category_redirect', 'cosmetic_changes',
-                                'newitem', 'touch']
+cosmetic_changes_deny_script = [
+    "category_redirect",
+    "cosmetic_changes",
+    "newitem",
+    "touch",
+]
 
 # ############# REPLICATION BOT SETTINGS ################
 # You can add replicate_replace to your user config file.
@@ -916,15 +920,17 @@ def datafilepath(*filename: str, create: bool = True) -> str:
 def shortpath(path: str) -> str:
     """Return a file path relative to config.base_dir."""
     if path.startswith(base_dir):
-        return path[len(base_dir) + len(os.path.sep):]
+        return path[len(base_dir) + len(os.path.sep) :]
     return path
 
 
 # System-level and User-level changes.
 # Store current variables and their types.
 _public_globals = {
-    _key: _val for _key, _val in globals().items()
-    if _key[0] != '_' and _key not in _imports}
+    _key: _val
+    for _key, _val in globals().items()
+    if _key[0] != "_" and _key not in _imports
+}
 
 # Create an environment for user-config.py which is
 # a deep copy of the core config settings, so that
@@ -938,18 +944,17 @@ if os.path.exists(_filename):
     _filemode = _filestatus[0]
     _fileuid = _filestatus[4]
     if not OSWIN32 and _fileuid not in [os.getuid(), 0]:
-        warning(f'Skipped {_filename!r}: owned by someone else.')
+        warning(f"Skipped {_filename!r}: owned by someone else.")
     elif OSWIN32 or _filemode & 0o02 == 0:
-        with open(_filename, 'rb') as f:
-            exec(compile(f.read(), _filename, 'exec'), _exec_globals)
+        with open(_filename, "rb") as f:
+            exec(compile(f.read(), _filename, "exec"), _exec_globals)
     else:
-        warning(f'Skipped {_filename!r}: writeable by others.')
-elif __no_user_config and __no_user_config != '2':
-    warning(f'{user_config_file} cannot be loaded.')
+        warning(f"Skipped {_filename!r}: writeable by others.")
+elif __no_user_config and __no_user_config != "2":
+    warning(f"{user_config_file} cannot be loaded.")
 
 
 class _DifferentTypeError(UserWarning, TypeError):
-
     """An error when the required type doesn't match the actual type."""
 
     def __init__(
@@ -960,9 +965,13 @@ class _DifferentTypeError(UserWarning, TypeError):
     ) -> None:
         super().__init__(
             'Configuration variable "{}" is defined as "{}" in '
-            'your {} but expected "{}".'
-            .format(name, actual_type.__name__, user_config_file,
-                    '", "'.join(t.__name__ for t in allowed_types)))
+            'your {} but expected "{}".'.format(
+                name,
+                actual_type.__name__,
+                user_config_file,
+                '", "'.join(t.__name__ for t in allowed_types),
+            )
+        )
 
 
 def _assert_default_type(
@@ -971,8 +980,7 @@ def _assert_default_type(
     default_value: object,
 ) -> _ValueType | float | None:
     """Return the value if the old or new is None or both same type."""
-    if (value is None or default_value is None
-            or isinstance(value, type(default_value))):
+    if value is None or default_value is None or isinstance(value, type(default_value)):
         return value
     if isinstance(value, int) and isinstance(default_value, float):
         return float(value)
@@ -992,8 +1000,8 @@ def _assert_types(
 
 DEPRECATED_VARIABLE = (
     f'"{{}}" present in your {user_config_file} is no longer a supported'
-    ' configuration variable and should be removed. Please inform the'
-    ' maintainers if you depend on it.'
+    " configuration variable and should be removed. Please inform the"
+    " maintainers if you depend on it."
 )
 
 
@@ -1006,49 +1014,56 @@ def _check_user_config_types(
     for name, value in user_config.items():
         if name in default_values:
             try:
-                if name == 'socket_timeout':
+                if name == "socket_timeout":
                     value = _assert_types(name, value, (int, float, tuple))
                 else:
-                    value = _assert_default_type(name, value,
-                                                 default_values[name])
+                    value = _assert_default_type(name, value, default_values[name])
             except _DifferentTypeError as e:
                 warn(e)
             else:
                 user_config[name] = value
-        elif not name.startswith('_') and name not in skipped:
+        elif not name.startswith("_") and name not in skipped:
             if name in _deprecated_variables:
-                warn('\n' + fill(DEPRECATED_VARIABLE.format(name)),
-                     _ConfigurationDeprecationWarning)
+                warn(
+                    "\n" + fill(DEPRECATED_VARIABLE.format(name)),
+                    _ConfigurationDeprecationWarning,
+                )
             else:
-                warn('\n' + fill(f'Configuration variable "{name}" is defined '
-                                 f'in your {user_config_file} but unknown. It'
-                                 ' can be a misspelled one or a variable that'
-                                 ' is no longer supported.'),
-                     UserWarning)
+                warn(
+                    "\n"
+                    + fill(
+                        f'Configuration variable "{name}" is defined '
+                        f"in your {user_config_file} but unknown. It"
+                        " can be a misspelled one or a variable that"
+                        " is no longer supported."
+                    ),
+                    UserWarning,
+                )
 
 
 _check_user_config_types(_exec_globals, _public_globals, _imports)
 
 # Copy the user config settings into globals
-_modified = {_key for _key in _public_globals
-             if _exec_globals[_key] != globals()[_key]}
+_modified = {_key for _key in _public_globals if _exec_globals[_key] != globals()[_key]}
 
-if 'user_agent_format' in _modified:
-    _right_user_agent_format = re.sub(r'{httplib2(:|})', r'{http_backend\1',
-                                      _exec_globals['user_agent_format'])
-    if _right_user_agent_format != _exec_globals['user_agent_format']:
-        warn('`{httplib2}` in user_agent_format is deprecated, '
-             'will replace `{httplib2}` with `{http_backend}`',
-             _ConfigurationDeprecationWarning)
-        _exec_globals['user_agent_format'] = _right_user_agent_format
+if "user_agent_format" in _modified:
+    _right_user_agent_format = re.sub(
+        r"{httplib2(:|})", r"{http_backend\1", _exec_globals["user_agent_format"]
+    )
+    if _right_user_agent_format != _exec_globals["user_agent_format"]:
+        warn(
+            "`{httplib2}` in user_agent_format is deprecated, "
+            "will replace `{httplib2}` with `{http_backend}`",
+            _ConfigurationDeprecationWarning,
+        )
+        _exec_globals["user_agent_format"] = _right_user_agent_format
     del _right_user_agent_format
 
 for _key in _modified:
     globals()[_key] = _exec_globals[_key]
 
     if _key in _deprecated_variables:
-        warn(DEPRECATED_VARIABLE.format(_key),
-             _ConfigurationDeprecationWarning)
+        warn(DEPRECATED_VARIABLE.format(_key), _ConfigurationDeprecationWarning)
 
 # If we cannot auto-detect the console encoding (e.g. when piping data)
 # assume utf-8. On Linux, this will typically be correct; on Windows,
@@ -1056,35 +1071,39 @@ for _key in _modified:
 # when redirecting to a file utf-8 is more reasonable.
 
 if console_encoding is None:
-    console_encoding = 'utf-8'
+    console_encoding = "utf-8"
 
 if userinterface_lang is None:
-    userinterface_lang = os.getenv('PYWIKIBOT_USERINTERFACE_LANG') \
-        or getlocale()[0]
-    if userinterface_lang is None or userinterface_lang == 'C':
-        userinterface_lang = 'en'
+    userinterface_lang = os.getenv("PYWIKIBOT_USERINTERFACE_LANG") or getlocale()[0]
+    if userinterface_lang is None or userinterface_lang == "C":
+        userinterface_lang = "en"
     else:
-        userinterface_lang = userinterface_lang.split('_')[0]
+        userinterface_lang = userinterface_lang.split("_")[0]
 
 # Fix up default site
-if family == 'wikipedia' and mylang == 'language':
-    if __no_user_config != '2':
-        warning('family and mylang are not set.\n'
-                "Defaulting to family='wikipedia' and mylang='test'.")
-    mylang = 'test'
+if family == "wikipedia" and mylang == "language":
+    if __no_user_config != "2":
+        warning(
+            "family and mylang are not set.\n"
+            "Defaulting to family='wikipedia' and mylang='test'."
+        )
+    mylang = "test"
 
 # SECURITY WARNINGS
 if not ignore_file_security_warnings:
-    for _permission in ('private_files_permission',
-                        'private_folder_permission'):
+    for _permission in ("private_files_permission", "private_folder_permission"):
         if locals()[_permission] & (stat.S_IRWXG | stat.S_IRWXO) != 0:
-            error('\n' + fill(
-                f'CRITICAL SECURITY WARNING: {_permission!r} is set to allow'
-                ' access from the group/others which could give them access'
-                ' to the sensitive files. To avoid giving others access to'
-                " sensitive files, pywikibot won't run with this setting."
-                ' Choose a more restrictive permission or set'
-                " 'ignore_file_security_warnings' to true."))
+            error(
+                "\n"
+                + fill(
+                    f"CRITICAL SECURITY WARNING: {_permission!r} is set to allow"
+                    " access from the group/others which could give them access"
+                    " to the sensitive files. To avoid giving others access to"
+                    " sensitive files, pywikibot won't run with this setting."
+                    " Choose a more restrictive permission or set"
+                    " 'ignore_file_security_warnings' to true."
+                )
+            )
             sys.exit(1)
 
 # Setup custom family files
@@ -1093,37 +1112,38 @@ for file_path in user_families_paths:
 #
 # When called as main program, list all configuration variables
 #
-if __name__ == '__main__':
+if __name__ == "__main__":
     from pprint import PrettyPrinter as _PrettyPrinter
+
     _pp = _PrettyPrinter()
     _all = True
     for _arg in sys.argv[1:]:
-        if _arg == 'modified':
+        if _arg == "modified":
             _all = False
         else:
-            warning(f'Unknown arg {_arg} ignored')
+            warning(f"Unknown arg {_arg} ignored")
 
     for _name in sorted(globals()):
-        if _name[0] != '_' \
-           and type(globals()[_name]) not in [types.FunctionType,
-                                              types.ModuleType] \
-           and (_all or _name in _modified):
+        if (
+            _name[0] != "_"
+            and type(globals()[_name]) not in [types.FunctionType, types.ModuleType]
+            and (_all or _name in _modified)
+        ):
             _value = globals()[_name]
 
             if _name not in _private_values or not _value:
                 _value = _pp.pformat(_value)
             elif isinstance(_value, dict):
-                _value = '{ ...xxxxxxxx... }'
-            elif hasattr(_value, '__dict__'):
-                _value = (_value.__class__.__name__
-                          + '( ...xxxxxxxx... )')
+                _value = "{ ...xxxxxxxx... }"
+            elif hasattr(_value, "__dict__"):
+                _value = _value.__class__.__name__ + "( ...xxxxxxxx... )"
             else:
-                _value = repr('xxxxxxxx')
-            info(f'{_name}={_value}')
+                _value = repr("xxxxxxxx")
+            info(f"{_name}={_value}")
 
 # cleanup all locally-defined variables
 for __var in list(globals()):
-    if __var.startswith('_') and not __var.startswith('__'):
+    if __var.startswith("_") and not __var.startswith("__"):
         del sys.modules[__name__].__dict__[__var]
 
 del __var

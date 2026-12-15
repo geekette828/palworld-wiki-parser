@@ -43,6 +43,7 @@ cannot be set by settings file:
 
 &params;
 """
+
 #
 # (C) Pywikibot team, 2006-2024
 #
@@ -62,7 +63,7 @@ from pywikibot.bot import (
 
 # This is required for the text that is shown when you run this script
 # with the parameter -help.
-docuReplacements = {'&params;': pagegenerators.parameterHelp}  # noqa: N816
+docuReplacements = {"&params;": pagegenerators.parameterHelp}  # noqa: N816
 
 
 class BasicBot(
@@ -74,7 +75,6 @@ class BasicBot(
     ExistingPageBot,  # CurrentPageBot which only treats existing pages
     AutomaticTWSummaryBot,  # Automatically defines summary; needs summary_key
 ):
-
     """An incomplete sample bot.
 
     :ivar summary_key: Edit summary message key. The message that should be
@@ -86,13 +86,13 @@ class BasicBot(
     """
 
     use_redirects = False  # treats non-redirects only
-    summary_key = 'basic-changing'
+    summary_key = "basic-changing"
 
     update_options = {
-        'replace': False,  # delete old text and write the new text
-        'summary': None,  # your own bot summary
-        'text': 'Test',  # add this text from option. 'Test' is default
-        'top': False,  # append text on top of the page
+        "replace": False,  # delete old text and write the new text
+        "summary": None,  # your own bot summary
+        "text": "Test",  # add this text from option. 'Test' is default
+        "top": False,  # append text on top of the page
     }
 
     def treat_page(self) -> None:
@@ -148,11 +148,11 @@ def main(*args: str) -> None:
 
     # Parse your own command line arguments
     for arg in local_args:
-        arg, _, value = arg.partition(':')
+        arg, _, value = arg.partition(":")
         option = arg[1:]
-        if option in ('summary', 'text'):
+        if option in ("summary", "text"):
             if not value:
-                pywikibot.input('Please enter a value for ' + arg)
+                pywikibot.input("Please enter a value for " + arg)
             options[option] = value
         # take the remaining options as booleans.
         # You will get a hint if they aren't pre-defined in your bot class
@@ -170,5 +170,5 @@ def main(*args: str) -> None:
         bot.run()  # guess what it does
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

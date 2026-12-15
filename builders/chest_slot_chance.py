@@ -8,16 +8,22 @@ from config import constants
 from typing import Any, Dict
 from utils.json_datatable_utils import extract_datatable_rows
 
-#Paths
-field_lottery_input_file = os.path.join(constants.INPUT_DIRECTORY, "Common", "DT_FieldLotteryNameDataTable.json")
-item_lottery_input_file = os.path.join(constants.INPUT_DIRECTORY, "Item", "DT_ItemLotteryDataTable.json")
-dungeon_item_lottery_input_file = os.path.join(constants.INPUT_DIRECTORY, "Dungeon", "DT_DungeonItemLotteryDataTable.json")
-
+# Paths
+field_lottery_input_file = os.path.join(
+    constants.INPUT_DIRECTORY, "Common", "DT_FieldLotteryNameDataTable.json"
+)
+item_lottery_input_file = os.path.join(
+    constants.INPUT_DIRECTORY, "Item", "DT_ItemLotteryDataTable.json"
+)
+dungeon_item_lottery_input_file = os.path.join(
+    constants.INPUT_DIRECTORY, "Dungeon", "DT_DungeonItemLotteryDataTable.json"
+)
 
 
 def _load_json(path: str) -> Any:
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
+
 
 def _to_float(v: Any) -> float:
     try:
@@ -25,9 +31,11 @@ def _to_float(v: Any) -> float:
     except (TypeError, ValueError):
         return 0.0
 
+
 def _load_rows(path: str) -> Dict[str, Any]:
     raw = _load_json(path)
     return extract_datatable_rows(raw, source=os.path.basename(path)) or {}
+
 
 def build_chest_related_field_names() -> set[str]:
     allowed: set[str] = set()
@@ -52,6 +60,7 @@ def build_chest_related_field_names() -> set[str]:
             allowed.add(item_field)
 
     return allowed
+
 
 def build_chest_slot_chance_models(
     *,

@@ -1,4 +1,5 @@
 """Family module for Wikimedia species wiki."""
+
 #
 # (C) Pywikibot team, 2007-2023
 #
@@ -11,9 +12,8 @@ from pywikibot import family
 
 # The Wikispecies family
 class Family(family.WikimediaOrgFamily):
-
     """Family class for Wikimedia species wiki."""
 
-    name = 'species'
+    name = "species"
 
-    interwiki_forward = 'wikipedia'
+    interwiki_forward = "wikipedia"

@@ -1,4 +1,5 @@
 """Family module for Wikimedia Commons."""
+
 #
 # (C) Pywikibot team, 2005-2023
 #
@@ -10,7 +11,6 @@ from pywikibot import family
 
 
 class Family(family.WikimediaFamily, family.DefaultWikibaseFamily):
-
     """Family class for Wikimedia Commons.
 
     .. versionchanged:: 6.5
@@ -19,46 +19,46 @@ class Family(family.WikimediaFamily, family.DefaultWikibaseFamily):
        structured data.
     """
 
-    name = 'commons'
+    name = "commons"
 
     langs = {
-        'commons': 'commons.wikimedia.org',
-        'test': 'test-commons.wikimedia.org',
-        'beta': 'commons.wikimedia.beta.wmflabs.org'
+        "commons": "commons.wikimedia.org",
+        "test": "test-commons.wikimedia.org",
+        "beta": "commons.wikimedia.beta.wmflabs.org",
     }
 
     # Sites we want to edit but not count as real languages
-    test_codes = ['test', 'beta']
+    test_codes = ["test", "beta"]
 
-    interwiki_forward = 'wikipedia'
+    interwiki_forward = "wikipedia"
 
     # Templates that indicate a category redirect
     # Redirects to these templates are automatically included
     category_redirect_templates = {
-        '_default': (
-            'Category redirect',
-            'Synonym taxon category redirect',
-            'Invalid taxon category redirect',
-            'Monotypic taxon category redirect',
-            'Endashcatredirect',
+        "_default": (
+            "Category redirect",
+            "Synonym taxon category redirect",
+            "Invalid taxon category redirect",
+            "Monotypic taxon category redirect",
+            "Endashcatredirect",
         ),
     }
 
     # Subpages for documentation.
     doc_subpages = {
-        '_default': (('/doc', ), ['commons']),
+        "_default": (("/doc",), ["commons"]),
     }
 
     def entity_sources(self, code):
-        if code == 'commons':
+        if code == "commons":
             return {
-                'item': ('wikidata', 'wikidata'),
-                'property': ('wikidata', 'wikidata'),
+                "item": ("wikidata", "wikidata"),
+                "property": ("wikidata", "wikidata"),
             }
-        if code in ('test', 'beta'):
+        if code in ("test", "beta"):
             return {
-                'item': (code, 'wikidata'),
-                'property': (code, 'wikidata'),
+                "item": (code, "wikidata"),
+                "property": (code, "wikidata"),
             }
 
         return {}  # default

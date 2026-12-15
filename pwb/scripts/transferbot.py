@@ -43,6 +43,7 @@ Copy 10 wanted templates of German Wikipedia from English Wikipedia to German:
     python pwb.py transferbot -family:wikipedia -lang:en -tolang:de \
     -wantedtemplates:10 -target
 """
+
 #
 # (C) Pywikibot team, 2014-2024
 #
@@ -56,7 +57,7 @@ from pywikibot.bot import suggest_help
 from pywikibot.i18n import twtranslate
 
 
-docuReplacements = {'&params;': pagegenerators.parameterHelp}  # noqa: N816
+docuReplacements = {"&params;": pagegenerators.parameterHelp}  # noqa: N816
 
 
 def main(*args: str) -> None:
@@ -71,42 +72,45 @@ def main(*args: str) -> None:
     fromsite = pywikibot.Site()
     tolang = fromsite.code
     tofamily = fromsite.family.name
-    prefix = ''
+    prefix = ""
     overwrite = False
     target = False
     gen_args = []
 
     for arg in local_args:
-        if arg.startswith('-tofamily'):
-            tofamily = arg[len('-tofamily:'):]
-        elif arg.startswith('-tolang'):
-            tolang = arg[len('-tolang:'):]
-        elif arg.startswith('-prefix'):
-            prefix = arg[len('-prefix:'):]
-        elif arg == '-overwrite':
+        if arg.startswith("-tofamily"):
+            tofamily = arg[len("-tofamily:") :]
+        elif arg.startswith("-tolang"):
+            tolang = arg[len("-tolang:") :]
+        elif arg.startswith("-prefix"):
+            prefix = arg[len("-prefix:") :]
+        elif arg == "-overwrite":
             overwrite = True
-        elif arg == '-target':
+        elif arg == "-target":
             target = True
         else:
             gen_args.append(arg)
 
     tosite = pywikibot.Site(tolang, tofamily)
-    additional_text = ('Target site not different from source site.'
-                       if fromsite == tosite else '')
+    additional_text = (
+        "Target site not different from source site." if fromsite == tosite else ""
+    )
 
-    gen_factory = pagegenerators.GeneratorFactory(site=tosite if target
-                                                  else fromsite)
+    gen_factory = pagegenerators.GeneratorFactory(site=tosite if target else fromsite)
     unknown_args = [arg for arg in gen_args if not gen_factory.handle_arg(arg)]
 
     gen = gen_factory.getCombinedGenerator()
 
-    if suggest_help(missing_generator=not gen,
-                    additional_text=additional_text,
-                    unknown_parameters=unknown_args):
+    if suggest_help(
+        missing_generator=not gen,
+        additional_text=additional_text,
+        unknown_parameters=unknown_args,
+    ):
         return
 
-    gen_args = ' '.join(gen_args)
-    pywikibot.info("""
+    gen_args = " ".join(gen_args)
+    pywikibot.info(
+        """
     Page transfer configuration
     ---------------------------
     Source: {fromsite}
@@ -115,9 +119,14 @@ def main(*args: str) -> None:
     Generator of pages to transfer: {gen_args}
     {target}
     Prefix for transferred pages: {prefix}
-    """.format(fromsite=fromsite, tosite=tosite, gen_args=gen_args,
-               prefix=prefix if prefix else '(none)',
-               target='from target site\n' if target else ''))
+    """.format(
+            fromsite=fromsite,
+            tosite=tosite,
+            gen_args=gen_args,
+            prefix=prefix if prefix else "(none)",
+            target="from target site\n" if target else "",
+        )
+    )
 
     for page in gen:
         title = page.namespace().canonical_prefix() + page.title(with_ns=False)
@@ -128,56 +137,55 @@ def main(*args: str) -> None:
         else:
             target_title = prefix + title
         targetpage = pywikibot.Page(tosite, target_title)
-        edithistpage = pywikibot.Page(tosite, target_title + '/edithistory')
+        edithistpage = pywikibot.Page(tosite, target_title + "/edithistory")
 
         if targetpage.exists():
             if not overwrite:
                 pywikibot.warning(
-                    f'Skipped {page.title(as_link=True, force_interwiki=True)}'
-                    f' (target page {targetpage.title(as_link=True)} exists)'
+                    f"Skipped {page.title(as_link=True, force_interwiki=True)}"
+                    f" (target page {targetpage.title(as_link=True)} exists)"
                 )
                 continue
             if not targetpage.botMayEdit():
                 pywikibot.warning(
-                    f'Target page {targetpage.title(as_link=True)} is not'
-                    ' editable by bots'
+                    f"Target page {targetpage.title(as_link=True)} is not"
+                    " editable by bots"
                 )
                 continue
 
         if not page.exists():
-            pywikibot.warning(
-                f"Page {page.title(as_link=True)} doesn't exist"
-            )
+            pywikibot.warning(f"Page {page.title(as_link=True)} doesn't exist")
             continue
 
-        pywikibot.info(f'Moving {page} to {targetpage}...')
-        pywikibot.log('Getting page text.')
+        pywikibot.info(f"Moving {page} to {targetpage}...")
+        pywikibot.log("Getting page text.")
         text = page.get(get_redirect=True)
         source_link = page.title(as_link=True, insite=targetpage.site)
 
         note = twtranslate(
-            tosite, 'transferbot-target',
-            {'source': source_link,
-             'history': edithistpage.title(as_link=True,
-                                           insite=targetpage.site)}
+            tosite,
+            "transferbot-target",
+            {
+                "source": source_link,
+                "history": edithistpage.title(as_link=True, insite=targetpage.site),
+            },
         )
-        text += f'<noinclude>\n\n<small>{note}</small></noinclude>'
+        text += f"<noinclude>\n\n<small>{note}</small></noinclude>"
 
-        pywikibot.log('Getting edit history.')
+        pywikibot.log("Getting edit history.")
         historytable = page.getVersionHistoryTable()
 
-        pywikibot.log('Putting edit history.')
-        summary = twtranslate(tosite, 'transferbot-summary',
-                              {'source': source_link})
+        pywikibot.log("Putting edit history.")
+        summary = twtranslate(tosite, "transferbot-summary", {"source": source_link})
         edithistpage.put(historytable, summary=summary)
 
-        pywikibot.log('Putting page text.')
-        edithist_link = ' ([[{target}/edithistory|history]])'.format(
-            target=targetpage.title()
-            if not targetpage.namespace().subpages else '')
+        pywikibot.log("Putting page text.")
+        edithist_link = " ([[{target}/edithistory|history]])".format(
+            target=targetpage.title() if not targetpage.namespace().subpages else ""
+        )
         summary += edithist_link
         targetpage.put(text, summary=summary)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

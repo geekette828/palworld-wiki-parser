@@ -149,6 +149,7 @@ Options (may be omitted):
 .. versionchanged:: 8.2
    KeyboardInterrupt was enabled with ``-async`` option.
 """
+
 #
 # (C) Pywikibot team, 2006-2025
 #
@@ -188,17 +189,14 @@ from pywikibot.tools.threading import BoundedPoolExecutor
 
 
 class ArchiveBotSiteConfigError(Error):
-
     """There is an error originated by archivebot's on-site configuration."""
 
 
 class MalformedConfigError(ArchiveBotSiteConfigError):
-
     """There is an error in the configuration template."""
 
 
 class MissingConfigError(ArchiveBotSiteConfigError):
-
     """The config is missing in the header.
 
     It's in one of the threads or transcluded from another page.
@@ -206,7 +204,6 @@ class MissingConfigError(ArchiveBotSiteConfigError):
 
 
 class ArchiveSecurityError(ArchiveBotSiteConfigError):
-
     """Page title is not a valid archive of page being archived.
 
     The page title is neither a subpage of the page being archived,
@@ -227,8 +224,8 @@ def str2localized_duration(site, string: str) -> str:
     template = site.mediawiki_message(MW_KEYS[key])
     if template:
         # replace plural variants
-        exp = i18n.translate(site.code, template, {'$1': duration})
-        return exp.replace('$1', to_local_digits(duration, site.code))
+        exp = i18n.translate(site.code, template, {"$1": duration})
+        return exp.replace("$1", to_local_digits(duration, site.code))
     return to_local_digits(string, site.code)
 
 
@@ -244,17 +241,17 @@ def str2size(string: str) -> tuple[int, str]:
     :Returns: a tuple ``(size, unit)``, where ``size`` is an integer and
         unit is ``'B'`` (bytes) or ``'T'`` (threads).
     """
-    match = re.fullmatch(r'(\d{1,3}(?: \d{3})+|\d+) *([BkKMT]?)', string)
+    match = re.fullmatch(r"(\d{1,3}(?: \d{3})+|\d+) *([BkKMT]?)", string)
     if not match:
         raise MalformedConfigError(f"Couldn't parse size: {string}")
-    val, unit = (int(match[1].replace(' ', '')), match[2])
-    if unit == 'M':
+    val, unit = (int(match[1].replace(" ", "")), match[2])
+    if unit == "M":
         val *= 1024
-        unit = 'K'
-    if unit in ('K', 'k'):
+        unit = "K"
+    if unit in ("K", "k"):
         val *= 1024
-    if unit != 'T':
-        unit = 'B'
+    if unit != "T":
+        unit = "B"
     return val, unit
 
 
@@ -268,25 +265,24 @@ def template_title_regex(tpl_page: pywikibot.Page) -> Pattern:
     :type tpl_page: pywikibot.page.Page
     """
     ns = tpl_page.site.namespaces[tpl_page.namespace()]
-    marker = '?' if ns.id == 10 else ''
+    marker = "?" if ns.id == 10 else ""
     title = tpl_page.title(with_ns=False)
     title = case_escape(ns.case, title)
 
-    return re.compile(r'(?:(?:{}):){}{}'.format('|'.join(ns), marker, title))
+    return re.compile(r"(?:(?:{}):){}{}".format("|".join(ns), marker, title))
 
 
 def calc_md5_hexdigest(txt, salt) -> str:
     """Return md5 hexdigest computed from text and salt."""
     s = md5()
-    s.update(salt.encode('utf-8'))
-    s.update(b'\n')
-    s.update(txt.encode('utf8'))
-    s.update(b'\n')
+    s.update(salt.encode("utf-8"))
+    s.update(b"\n")
+    s.update(txt.encode("utf8"))
+    s.update(b"\n")
     return s.hexdigest()
 
 
 class DiscussionThread:
-
     """An object representing a discussion thread on a page.
 
     It represents something that is of the form::
@@ -303,20 +299,21 @@ class DiscussionThread:
         self.title = title
         self.ts = timestripper
         self.code = self.ts.site.code
-        self.content = ''
+        self.content = ""
         self.timestamp = None
 
     def __repr__(self) -> str:
         """Return a string representation."""
-        return '{}("{}",{} bytes)'.format(self.__class__.__name__, self.title,
-                                          len(self.content.encode('utf-8')))
+        return '{}("{}",{} bytes)'.format(
+            self.__class__.__name__, self.title, len(self.content.encode("utf-8"))
+        )
 
     def feed_line(self, line: str) -> None:
         """Add a line to the content and find the newest timestamp."""
         if not self.content and not line:
             return
 
-        self.content += line + '\n'
+        self.content += line + "\n"
         timestamp = self.ts.timestripper(line)
 
         if not self.timestamp:  # first time
@@ -333,16 +330,14 @@ class DiscussionThread:
         codepoints (characters). This corresponds to MediaWiki's
         definition of page size.
         """
-        return len(self.title.encode('utf-8')) + len(
-            self.content.encode('utf-8')) + 12
+        return len(self.title.encode("utf-8")) + len(self.content.encode("utf-8")) + 12
 
     def to_text(self) -> str:
         """Return wikitext discussion thread."""
-        return f'== {self.title} ==\n\n{self.content}'
+        return f"== {self.title} ==\n\n{self.content}"
 
 
 class DiscussionPage(pywikibot.Page):
-
     """A class that represents a single page of discussion threads.
 
     Feed threads to it and run an update() afterwards.
@@ -371,14 +366,13 @@ class DiscussionPage(pywikibot.Page):
 
         .. versionadded:: 8.1
         """
-        if name in ('archives', 'header', 'threads'):
+        if name in ("archives", "header", "threads"):
             self.load_page()
         return self.__getattribute__(name)
 
     @staticmethod
     def max(
-        ts1: pywikibot.Timestamp | None,
-        ts2: pywikibot.Timestamp | None
+        ts1: pywikibot.Timestamp | None, ts2: pywikibot.Timestamp | None
     ) -> pywikibot.Timestamp | None:
         """Calculate the maximum of two timestamps but allow None as value.
 
@@ -399,7 +393,7 @@ class DiscussionPage(pywikibot.Page):
         .. versionchanged:: 7.7
            Load unsigned threads using timestamp of the next thread.
         """
-        self.header = ''
+        self.header = ""
         self.threads = []
         self.archives = {}
 
@@ -407,8 +401,9 @@ class DiscussionPage(pywikibot.Page):
             text = self.get()
         except NoPageError:
             self.header = self.archiver.get_attr(
-                'archiveheader',
-                i18n.twtranslate(self.site.code, 'archivebot-archiveheader'))
+                "archiveheader",
+                i18n.twtranslate(self.site.code, "archivebot-archiveheader"),
+            )
             if self.params:
                 self.header = self.header % self.params
             return
@@ -416,20 +411,20 @@ class DiscussionPage(pywikibot.Page):
         # Exclude unsupported headings (h1, h3, etc):
         # adding the marker will make them ignored by extract_sections()
         marker = findmarker(text)
-        text = re.sub(r'^((=|={3,})[^=])', marker + r'\1', text, flags=re.M)
+        text = re.sub(r"^((=|={3,})[^=])", marker + r"\1", text, flags=re.M)
 
         # Find threads, avoid archiving categories or interwiki
         header, threads, footer = extract_sections(text, self.site)
-        header = header.replace(marker, '')
+        header = header.replace(marker, "")
         if header and footer:
-            self.header = f'{header.rstrip()}\n\n{footer}\n\n'
+            self.header = f"{header.rstrip()}\n\n{footer}\n\n"
         else:
             self.header = header + footer
 
         for thread in threads:
             cur_thread = DiscussionThread(thread.heading, self.timestripper)
             # remove heading line
-            _, *lines = thread.content.replace(marker, '').splitlines()
+            _, *lines = thread.content.replace(marker, "").splitlines()
             for line in lines:
                 cur_thread.feed_line(line)
             self.threads.append(cur_thread)
@@ -446,10 +441,13 @@ class DiscussionPage(pywikibot.Page):
 
         # This extra info is not desirable when run under the unittest
         # framework, which may be run either directly or via setup.py
-        if pywikibot.calledModuleName() not in ('archivebot_tests', 'pytest',
-                                                'setup', 'unittest'):
-            self.archiver.info(
-                f'{len(self.threads)} thread(s) found on {self}')
+        if pywikibot.calledModuleName() not in (
+            "archivebot_tests",
+            "pytest",
+            "setup",
+            "unittest",
+        ):
+            self.archiver.info(f"{len(self.threads)} thread(s) found on {self}")
 
     def is_full(self, max_archive_size: tuple[int, str]) -> bool:
         """Check whether archive size exceeded."""
@@ -458,14 +456,19 @@ class DiscussionPage(pywikibot.Page):
 
         size, unit = max_archive_size
         self_size = self.size()
-        if (unit == 'B' and self_size >= size
-            or unit == 'T' and len(self.threads) >= size
-                or self_size > self.archiver.maxsize):
+        if (
+            unit == "B"
+            and self_size >= size
+            or unit == "T"
+            and len(self.threads) >= size
+            or self_size > self.archiver.maxsize
+        ):
             self.full = True  # note: this is one-way flag
         return self.full
 
-    def feed_thread(self, thread: DiscussionThread,
-                    max_archive_size: tuple[int, str]) -> bool:
+    def feed_thread(
+        self, thread: DiscussionThread, max_archive_size: tuple[int, str]
+    ) -> bool:
         """Append a new thread to the archive."""
         self.threads.append(thread)
         self.archived_threads += 1
@@ -485,40 +488,43 @@ class DiscussionPage(pywikibot.Page):
         if not (self.exists() or self.threads):
             return 0
 
-        return len(self.header.encode('utf-8')) + sum(t.size()
-                                                      for t in self.threads)
+        return len(self.header.encode("utf-8")) + sum(t.size() for t in self.threads)
 
-    def update(self,
-               summary, *,
-               sort_threads: bool = False,
-               asynchronous: bool = False) -> None:
+    def update(
+        self, summary, *, sort_threads: bool = False, asynchronous: bool = False
+    ) -> None:
         """Recombine threads and save page.
 
         .. versionchanged:: 10.0
            the *asynchronous* parameter was added.
         """
         if sort_threads:
-            self.archiver.info('Sorting threads...')
+            self.archiver.info("Sorting threads...")
             self.threads.sort(key=lambda t: t.timestamp)
-        newtext = self.header.strip() + '\n\n'  # Fix trailing newlines
+        newtext = self.header.strip() + "\n\n"  # Fix trailing newlines
         for t in self.threads:
             newtext += t.to_text()
         if self.full:
-            summary += ' ' + i18n.twtranslate(self.site.code,
-                                              'archivebot-archive-full')
+            summary += " " + i18n.twtranslate(self.site.code, "archivebot-archive-full")
         self.text = newtext
         self.save(summary, asynchronous=asynchronous)
 
 
 class PageArchiver:
-
     """A class that encapsulates all archiving methods."""
 
-    algo = 'none'
+    algo = "none"
 
-    def __init__(self, page, template, salt: str, force: bool = False,
-                 keep: bool = False, sort: bool = False,
-                 asynchronous: bool = False) -> None:
+    def __init__(
+        self,
+        page,
+        template,
+        salt: str,
+        force: bool = False,
+        keep: bool = False,
+        sort: bool = False,
+        asynchronous: bool = False,
+    ) -> None:
         """Initializer.
 
         .. versionchanged:: 10.0
@@ -532,12 +538,14 @@ class PageArchiver:
         :param force: override security value
         :param asynchronous: asynchronous processing activated
         """
-        self.attributes = OrderedDict([
-            ('archive', ['', False]),
-            ('algo', ['old(24h)', False]),
-            ('counter', ['1', False]),
-            ('maxarchivesize', ['200K', False]),
-        ])
+        self.attributes = OrderedDict(
+            [
+                ("archive", ["", False]),
+                ("algo", ["old(24h)", False]),
+                ("counter", ["1", False]),
+                ("maxarchivesize", ["200K", False]),
+            ]
+        )
         self.salt = salt
         self.force = force
         self.sort = sort
@@ -547,23 +555,23 @@ class PageArchiver:
 
         # read maxarticlesize
         # keep a gap of 1 KB not to block later changes
-        self.maxsize = self.site.siteinfo['maxarticlesize'] - 1024
+        self.maxsize = self.site.siteinfo["maxarticlesize"] - 1024
 
         self.page = DiscussionPage(page, self, keep=keep)
         self.comment_params = {
-            'from': self.page.title(),
+            "from": self.page.title(),
         }
         self.now = datetime.datetime.now(datetime.timezone.utc)
         self.archives = {}
         self.archived_threads = 0
         self.month_num2orig_names = {}
         for n, (long, short) in enumerate(self.site.months_names, start=1):
-            self.month_num2orig_names[n] = {'long': long, 'short': short}
+            self.month_num2orig_names[n] = {"long": long, "short": short}
         self.asynchronous = asynchronous
         self.output = []
         self.load_config()
 
-    def info(self, msg: str = '') -> None:
+    def info(self, msg: str = "") -> None:
         """Forward text to cache if asynchronous is activated.
 
         .. versionadded:: 10.0
@@ -579,42 +587,44 @@ class PageArchiver:
         .. versionadded:: 10.0
 
         """
-        pywikibot.info('\n'.join(self.output))
+        pywikibot.info("\n".join(self.output))
         self.output.clear()
 
-    def get_attr(self, attr, default='') -> Any:
+    def get_attr(self, attr, default="") -> Any:
         """Get an archiver attribute."""
         return self.attributes.get(attr, [default])[0]
 
     def set_attr(self, attr, value, out: bool = True) -> None:
         """Set an archiver attribute."""
-        if attr == 'archive':
-            value = value.replace('_', ' ')
-        elif attr == 'maxarchivesize':
+        if attr == "archive":
+            value = value.replace("_", " ")
+        elif attr == "maxarchivesize":
             size, unit = str2size(value)
-            if unit == 'B' and size > self.maxsize:
-                value = f'{self.maxsize // 1024} K'
-                warn('Siteinfo "maxarticlesize" exceeded. Decreasing '
-                     '"maxarchivesize" to ' + value,
-                     ResourceWarning, stacklevel=2)
+            if unit == "B" and size > self.maxsize:
+                value = f"{self.maxsize // 1024} K"
+                warn(
+                    'Siteinfo "maxarticlesize" exceeded. Decreasing '
+                    '"maxarchivesize" to ' + value,
+                    ResourceWarning,
+                    stacklevel=2,
+                )
         self.attributes[attr] = [value, out]
 
     def saveables(self) -> list[str]:
         """Return a list of saveable attributes."""
-        return [a for a in self.attributes if self.attributes[a][1]
-                and a != 'maxage']
+        return [a for a in self.attributes if self.attributes[a][1] and a != "maxage"]
 
     def attr2text(self) -> str:
         """Return a template with archiver saveable attributes."""
-        return '{{%s\n%s\n}}' \
-               % (self.tpl.title(with_ns=self.tpl.namespace() != 10),
-                  '\n'.join(f'|{a} = {self.get_attr(a)}'
-                            for a in self.saveables()))
+        return "{{%s\n%s\n}}" % (
+            self.tpl.title(with_ns=self.tpl.namespace() != 10),
+            "\n".join(f"|{a} = {self.get_attr(a)}" for a in self.saveables()),
+        )
 
     def key_ok(self) -> bool:
         """Return whether key is valid."""
         hexdigest = calc_md5_hexdigest(self.page.title(), self.salt)
-        return self.get_attr('key') == hexdigest
+        return self.get_attr("key") == hexdigest
 
     def load_config(self) -> None:
         """Load and validate archiver template."""
@@ -630,22 +640,20 @@ class PageArchiver:
                     self.set_attr(item, value)
                 break
         else:
-            raise MissingConfigError('Missing or malformed template')
+            raise MissingConfigError("Missing or malformed template")
 
-        for field in ('algo', 'archive'):
-            if not self.get_attr(field, ''):
-                raise MissingConfigError(
-                    f'Missing argument {field!r} in template')
+        for field in ("algo", "archive"):
+            if not self.get_attr(field, ""):
+                raise MissingConfigError(f"Missing argument {field!r} in template")
 
-    def should_archive_thread(self, thread: DiscussionThread
-                              ) -> tuple[str, str] | None:
+    def should_archive_thread(self, thread: DiscussionThread) -> tuple[str, str] | None:
         """Check whether a thread has to be archived.
 
         :return: the archivation reason as a tuple of localization args
         """
         # Archived by timestamp
-        algo = self.get_attr('algo')
-        re_t = re.fullmatch(r'old\((.*)\)', algo)
+        algo = self.get_attr("algo")
+        re_t = re.fullmatch(r"old\((.*)\)", algo)
         if re_t:
             if not thread.timestamp:
                 return None
@@ -656,7 +664,7 @@ class PageArchiver:
                 raise MalformedConfigError(e) from None
             if self.now - thread.timestamp > maxage:
                 duration = str2localized_duration(self.site, re_t[1])
-                return ('duration', duration)
+                return ("duration", duration)
         # TODO: handle marked with template
         return None
 
@@ -669,11 +677,10 @@ class PageArchiver:
         if title not in self.archives:
             page_title = self.page.title()
             archive_link = pywikibot.Link(title, self.site)
-            if not (title.startswith(page_title + '/') or self.force
-                    or self.key_ok()):
+            if not (title.startswith(page_title + "/") or self.force or self.key_ok()):
                 raise ArchiveSecurityError(
-                    f'Archive page {archive_link} does not start with page '
-                    f'title ({page_title})!'
+                    f"Archive page {archive_link} does not start with page "
+                    f"title ({page_title})!"
                 )
             self.archives[title] = DiscussionPage(archive_link, self, params)
 
@@ -683,20 +690,24 @@ class PageArchiver:
         """Make params for archiving template."""
         lang = self.site.lang
         params = {
-            'counter': counter,
-            'year': timestamp.year,
-            'isoyear': timestamp.isocalendar()[0],
-            'isoweek': timestamp.isocalendar()[1],
-            'semester': int(ceil(timestamp.month / 6)),
-            'quarter': int(ceil(timestamp.month / 3)),
-            'month': timestamp.month,
-            'week': int(time.strftime('%W', timestamp.timetuple())),
+            "counter": counter,
+            "year": timestamp.year,
+            "isoyear": timestamp.isocalendar()[0],
+            "isoweek": timestamp.isocalendar()[1],
+            "semester": int(ceil(timestamp.month / 6)),
+            "quarter": int(ceil(timestamp.month / 3)),
+            "month": timestamp.month,
+            "week": int(time.strftime("%W", timestamp.timetuple())),
         }
-        params.update({'local' + key: to_local_digits(value, lang)
-                       for key, value in params.items()})
+        params.update(
+            {
+                "local" + key: to_local_digits(value, lang)
+                for key, value in params.items()
+            }
+        )
         monthnames = self.month_num2orig_names[timestamp.month]
-        params['monthname'] = monthnames['long']
-        params['monthnameshort'] = monthnames['short']
+        params["monthname"] = monthnames["long"]
+        params["monthnameshort"] = monthnames["short"]
         return params
 
     def preload_pages(self, counter: int, thread, pattern) -> None:
@@ -711,25 +722,25 @@ class PageArchiver:
 
     def analyze_page(self) -> set[tuple[str, str]]:
         """Analyze DiscussionPage."""
-        max_size = self.get_attr('maxarchivesize')
+        max_size = self.get_attr("maxarchivesize")
         max_arch_size = str2size(max_size)
         if not max_arch_size[0]:
-            raise MalformedConfigError(f'invalid maxarchivesize {max_size!r}')
+            raise MalformedConfigError(f"invalid maxarchivesize {max_size!r}")
 
-        counter = int(self.get_attr('counter', '1'))
-        pattern = self.get_attr('archive')
+        counter = int(self.get_attr("counter", "1"))
+        pattern = self.get_attr("archive")
 
         keep_threads = []
         threads_per_archive = defaultdict(list)
         whys = set()
         fields = self.get_params(self.now, 0).keys()  # dummy parameters
-        regex = re.compile(r'%(\((?:{})\))d'.format('|'.join(fields)))
-        stringpattern = regex.sub(r'%\1s', pattern)
+        regex = re.compile(r"%(\((?:{})\))d".format("|".join(fields)))
+        stringpattern = regex.sub(r"%\1s", pattern)
         for i, thread in enumerate(self.page.threads):
             # TODO: Make an option so that unstamped (unsigned) posts get
             # archived.
             why = self.should_archive_thread(thread)
-            if not why or why[0] != 'duration':
+            if not why or why[0] != "duration":
                 keep_threads.append(i)
                 continue
             params = self.get_params(thread.timestamp, counter)
@@ -738,14 +749,17 @@ class PageArchiver:
             try:
                 key = pattern % params
             except TypeError as e:
-                if 'a real number is required' not in str(e):
+                if "a real number is required" not in str(e):
                     raise MalformedConfigError(e)
 
                 pywikibot.error(e)
                 self.info(
-                    fill('<<lightblue>>Use string format field like '
-                         '%(localfield)s instead of %(localfield)d. '
-                         'Trying to solve it...'))
+                    fill(
+                        "<<lightblue>>Use string format field like "
+                        "%(localfield)s instead of %(localfield)d. "
+                        "Trying to solve it..."
+                    )
+                )
                 self.info()
                 pattern = stringpattern
                 key = pattern % params
@@ -760,8 +774,10 @@ class PageArchiver:
         # we need to start with the oldest archive since that is
         # the one the saved counter applies to, so sort the groups
         # by the oldest timestamp
-        groups = sorted(threads_per_archive.values(),
-                        key=lambda group: min(t.timestamp for _, t in group))
+        groups = sorted(
+            threads_per_archive.values(),
+            key=lambda group: min(t.timestamp for _, t in group),
+        )
 
         era_change = False
         for group in groups:
@@ -772,7 +788,7 @@ class PageArchiver:
             counter_found = False
             for i, thread in group:
                 threads_left = len(self.page.threads) - self.archived_threads
-                if threads_left <= int(self.get_attr('minthreadsleft', 5)):
+                if threads_left <= int(self.get_attr("minthreadsleft", 5)):
                     keep_threads.append(i)
                     continue  # Because there's too little threads left.
 
@@ -784,10 +800,8 @@ class PageArchiver:
                 archive = self.get_archive_page(pattern % params, params)
 
                 if counter_matters:
-
                     self.preload_pages(counter, thread, pattern)
-                    while not counter_found and counter > 1 \
-                            and not archive.exists():
+                    while not counter_found and counter > 1 and not archive.exists():
                         # This may happen when either:
                         # 1. a previous version of the bot run and reset
                         #    the counter without archiving anything
@@ -796,8 +810,7 @@ class PageArchiver:
                         # Decrease the counter.
                         counter -= 1
                         params = self.get_params(thread.timestamp, counter)
-                        archive = self.get_archive_page(
-                            pattern % params, params)
+                        archive = self.get_archive_page(pattern % params, params)
 
                     # There are only non existing pages found by countdown
                     counter_found = True
@@ -805,8 +818,7 @@ class PageArchiver:
                     while archive.is_full(max_arch_size):
                         counter += 1
                         params = self.get_params(thread.timestamp, counter)
-                        archive = self.get_archive_page(
-                            pattern % params, params)
+                        archive = self.get_archive_page(pattern % params, params)
 
                 archive.feed_thread(thread, max_arch_size)
                 self.archived_threads += 1
@@ -815,9 +827,8 @@ class PageArchiver:
                 era_change = True
 
         if self.archived_threads:
-            self.page.threads = [self.page.threads[i]
-                                 for i in sorted(keep_threads)]
-            self.set_attr('counter', str(counter))
+            self.page.threads = [self.page.threads[i] for i in sorted(keep_threads)]
+            self.set_attr("counter", str(counter))
             return whys
         return set()
 
@@ -832,63 +843,67 @@ class PageArchiver:
             return
 
         whys = self.analyze_page()
-        mintoarchive = int(self.get_attr('minthreadstoarchive', 2))
+        mintoarchive = int(self.get_attr("minthreadstoarchive", 2))
         if self.archived_threads < mintoarchive:
             # We might not want to archive a measly few threads
             # (lowers edit frequency)
-            var = 'threads are' if self.archived_threads > 1 else 'thread is'
+            var = "threads are" if self.archived_threads > 1 else "thread is"
             if self.archived_threads:
-                self.info(f'Only {self.archived_threads} {var} old enough, '
-                          f'{mintoarchive} required. Skipping')
+                self.info(
+                    f"Only {self.archived_threads} {var} old enough, "
+                    f"{mintoarchive} required. Skipping"
+                )
             else:
-                self.info('No thread is old enough. Skipping')
+                self.info("No thread is old enough. Skipping")
             return
 
         if whys:
             # Search for the marker template
-            rx = re.compile(r'\{\{%s\s*?\n.*?\n\}\}'
-                            % (template_title_regex(self.tpl).pattern),
-                            re.DOTALL)
+            rx = re.compile(
+                r"\{\{%s\s*?\n.*?\n\}\}" % (template_title_regex(self.tpl).pattern),
+                re.DOTALL,
+            )
             if not rx.search(self.page.header):
-                raise MalformedConfigError(
-                    "Couldn't find the template in the header"
-                )
+                raise MalformedConfigError("Couldn't find the template in the header")
 
-            self.info(f'Archiving {self.archived_threads} thread(s).')
+            self.info(f"Archiving {self.archived_threads} thread(s).")
             # Save the archives first (so that bugs don't cause a loss of data)
             for archive in self.archives.values():
                 count = archive.archived_threads
                 if not count:
                     continue
-                self.comment_params['count'] = count
-                comment = i18n.twtranslate(self.site.code,
-                                           'archivebot-archive-summary',
-                                           self.comment_params)
+                self.comment_params["count"] = count
+                comment = i18n.twtranslate(
+                    self.site.code, "archivebot-archive-summary", self.comment_params
+                )
                 archive.update(comment, sort_threads=self.sort)
 
             # Save the page itself
             self.page.header = rx.sub(self.attr2text(), self.page.header)
-            self.comment_params['count'] = self.archived_threads
-            comma = self.site.mediawiki_message('comma-separator')
-            self.comment_params['archives'] = comma.join(
-                a.title(as_link=True) for a in self.archives.values()
+            self.comment_params["count"] = self.archived_threads
+            comma = self.site.mediawiki_message("comma-separator")
+            self.comment_params["archives"] = comma.join(
+                a.title(as_link=True)
+                for a in self.archives.values()
                 if a.archived_threads > 0
             )
             # Find out the reasons and return them localized
             translated_whys = set()
             for why, arg in whys:
                 # Archived by timestamp
-                if why == 'duration':
+                if why == "duration":
                     translated_whys.add(
-                        i18n.twtranslate(self.site.code,
-                                         'archivebot-older-than',
-                                         {'duration': arg,
-                                          'count': self.archived_threads}))
+                        i18n.twtranslate(
+                            self.site.code,
+                            "archivebot-older-than",
+                            {"duration": arg, "count": self.archived_threads},
+                        )
+                    )
                 # TODO: handle unsigned or archived by template
-            self.comment_params['why'] = comma.join(translated_whys)
-            comment = i18n.twtranslate(self.site.code,
-                                       'archivebot-page-summary',
-                                       self.comment_params)
+            self.comment_params["why"] = comma.join(translated_whys)
+            comment = i18n.twtranslate(
+                self.site.code, "archivebot-page-summary", self.comment_params
+            )
             self.page.update(comment, asynchronous=self.asynchronous)
 
 
@@ -906,22 +921,22 @@ def process_page(page, *args: Any, asynchronous: bool = False) -> bool:
     """
     global outlock
     if not page.exists():
-        pywikibot.info(f'{page} does not exist, skipping...')
+        pywikibot.info(f"{page} does not exist, skipping...")
         return True
 
     # Catching exceptions, so that errors in one page do not bail out
     # the entire process
     try:
         archiver = PageArchiver(page, *args, asynchronous)
-        archiver.info(f'\n\n>>> <<lightpurple>>{page}<<default>> <<<')
+        archiver.info(f"\n\n>>> <<lightpurple>>{page}<<default>> <<<")
         archiver.run()
     except ArchiveBotSiteConfigError as e:
         # no stack trace for errors originated by pages on-site
-        pywikibot.error(f'Missing or malformed template in page {page}: {e}')
+        pywikibot.error(f"Missing or malformed template in page {page}: {e}")
     except Exception:
-        pywikibot.exception(f'Error occurred while processing page {page}')
+        pywikibot.exception(f"Error occurred while processing page {page}")
     except KeyboardInterrupt:
-        pywikibot.info('\nUser quit bot run...')
+        pywikibot.info("\nUser quit bot run...")
         return False
     else:
         with outlock:
@@ -935,15 +950,14 @@ def show_md5_key(calc, salt, site) -> bool:
         return False
 
     if not salt:
-        pywikibot.bot.suggest_help(missing_parameters=['-salt'])
+        pywikibot.bot.suggest_help(missing_parameters=["-salt"])
     else:
         page = pywikibot.Page(site, calc)
         if page.exists():
             calc = page.title()
         else:
-            pywikibot.info(
-                f'NOTE: the specified page "{calc}" does not (yet) exist.')
-        pywikibot.info(f'key = {calc_md5_hexdigest(calc, salt)}')
+            pywikibot.info(f'NOTE: the specified page "{calc}" does not (yet) exist.')
+        pywikibot.info(f"key = {calc_md5_hexdigest(calc, salt)}")
     return True
 
 
@@ -954,8 +968,9 @@ def main(*args: str) -> None:
 
     :param args: command line arguments
     """
+
     def signal_handler(signum, frame):
-        pywikibot.info('\n<<lightyellow>>User quit bot run...')
+        pywikibot.info("\n<<lightyellow>>User quit bot run...")
         exiting.set()
 
     global outlock
@@ -964,7 +979,7 @@ def main(*args: str) -> None:
     filename = None
     pagename = None
     namespace = None
-    salt = ''
+    salt = ""
     force = False
     calc = None
     keep = False
@@ -974,36 +989,36 @@ def main(*args: str) -> None:
 
     local_args = pywikibot.handle_args(args)
     for arg in local_args:
-        option, _, value = arg.partition(':')
-        if not option.startswith('-'):
+        option, _, value = arg.partition(":")
+        if not option.startswith("-"):
             templates.append(arg)
             continue
         option = option[1:]
-        if option in ('file', 'filename'):
+        if option in ("file", "filename"):
             filename = value
-        elif option == 'locale':
+        elif option == "locale":
             # Required for english month names
-            locale.setlocale(locale.LC_TIME, value.encode('utf8'))
-        elif option == 'timezone':
-            os.environ['TZ'] = value.timezone
+            locale.setlocale(locale.LC_TIME, value.encode("utf8"))
+        elif option == "timezone":
+            os.environ["TZ"] = value.timezone
             # Or use the preset value
-            if hasattr(time, 'tzset'):
+            if hasattr(time, "tzset"):
                 time.tzset()
-        elif option == 'calc':
+        elif option == "calc":
             calc = value
-        elif option == 'salt':
+        elif option == "salt":
             salt = value
-        elif option == 'force':
+        elif option == "force":
             force = True
-        elif option == 'page':
+        elif option == "page":
             pagename = value
-        elif option == 'namespace':
+        elif option == "namespace":
             namespace = value
-        elif option == 'keep':
+        elif option == "keep":
             keep = True
-        elif option == 'sort':
+        elif option == "sort":
             sort = True
-        elif option == 'async':
+        elif option == "async":
             asynchronous = True
 
     site = pywikibot.Site()
@@ -1012,13 +1027,14 @@ def main(*args: str) -> None:
         return
 
     if not templates:
-        templates = ['User:MiszaBot/config']
-        pywikibot.info('No template was specified, using default '
-                       f'{{{{{templates[0]}}}}}.')
+        templates = ["User:MiszaBot/config"]
+        pywikibot.info(
+            f"No template was specified, using default {{{{{templates[0]}}}}}."
+        )
 
     if asynchronous:
         signal.signal(signal.SIGINT, signal_handler)
-        context = BoundedPoolExecutor('ThreadPoolExecutor')
+        context = BoundedPoolExecutor("ThreadPoolExecutor")
     else:
         context = nullcontext()
 
@@ -1030,23 +1046,22 @@ def main(*args: str) -> None:
         elif pagename:
             gen = [pywikibot.Page(site, pagename, ns=3)]
         else:
-
             ns = [str(namespace)] if namespace is not None else []
-            pywikibot.info(
-                f'Fetching {template_name} template transclusions...')
-            gen = tmpl.getReferences(only_template_inclusion=True,
-                                     follow_redirects=False,
-                                     namespaces=ns,
-                                     content=True)
+            pywikibot.info(f"Fetching {template_name} template transclusions...")
+            gen = tmpl.getReferences(
+                only_template_inclusion=True,
+                follow_redirects=False,
+                namespaces=ns,
+                content=True,
+            )
 
         botargs = tmpl, salt, force, keep, sort
-        botkwargs = {'asynchronous': asynchronous}
+        botkwargs = {"asynchronous": asynchronous}
         futures = []  # needed for Python < 3.9
         with context as executor:
             for pg in gen:
                 if asynchronous:
-                    future = executor.submit(
-                        process_page, pg, *botargs, **botkwargs)
+                    future = executor.submit(process_page, pg, *botargs, **botkwargs)
 
                     if PYTHON_VERSION < (3, 9):
                         futures.append(future)
@@ -1054,12 +1069,11 @@ def main(*args: str) -> None:
                     if not exiting.is_set():
                         continue
 
-                    pywikibot.info(
-                        '<<lightyellow>>Canceling pending Futures...')
+                    pywikibot.info("<<lightyellow>>Canceling pending Futures...")
 
                     if PYTHON_VERSION < (3, 9):
                         canceled = sum(future.cancel() for future in futures)
-                        pywikibot.info(f'{canceled} canceled')
+                        pywikibot.info(f"{canceled} canceled")
                     else:
                         executor.shutdown(cancel_futures=True)
 
@@ -1069,8 +1083,9 @@ def main(*args: str) -> None:
                     break
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     start = datetime.datetime.now()
     main()
-    pywikibot.info('\nExecution time: '
-                   f'{(datetime.datetime.now() - start).seconds} seconds')
+    pywikibot.info(
+        f"\nExecution time: {(datetime.datetime.now() - start).seconds} seconds"
+    )

@@ -1,4 +1,5 @@
 """Objects representing a base object for a MediaWiki page."""
+
 #
 # (C) Pywikibot team, 2008-2025
 #
@@ -51,13 +52,12 @@ if TYPE_CHECKING:
     from pywikibot.page import Revision
 
 
-PROTOCOL_REGEX = r'\Ahttps?://'
+PROTOCOL_REGEX = r"\Ahttps?://"
 
-__all__ = ['BasePage']
+__all__ = ["BasePage"]
 
 
 class BasePage(ComparableMixin):
-
     """BasePage: Base object for a MediaWiki page.
 
     This object only implements internally methods that do not require
@@ -69,14 +69,29 @@ class BasePage(ComparableMixin):
     """
 
     _cache_attrs = (
-        '_applicable_protections', '_catinfo', '_contentmodel', '_coords',
-        '_imageforpage', '_isredir', '_item', '_langlinks', '_lintinfo',
-        '_pageid', '_pageimage', '_pageprops', '_preloadedtext', '_protection',
-        '_quality', '_quality_text', '_revid', '_templates', '_text',
-        '_timestamp',
+        "_applicable_protections",
+        "_catinfo",
+        "_contentmodel",
+        "_coords",
+        "_imageforpage",
+        "_isredir",
+        "_item",
+        "_langlinks",
+        "_lintinfo",
+        "_pageid",
+        "_pageimage",
+        "_pageprops",
+        "_preloadedtext",
+        "_protection",
+        "_quality",
+        "_quality_text",
+        "_revid",
+        "_templates",
+        "_text",
+        "_timestamp",
     )
 
-    def __init__(self, source, title: str = '', ns=0) -> None:
+    def __init__(self, source, title: str = "", ns=0) -> None:
         """Instantiate a Page object.
 
         Three calling formats are supported:
@@ -108,7 +123,7 @@ class BasePage(ComparableMixin):
         :type ns: int
         """
         if title is None:
-            raise ValueError('Title cannot be None.')
+            raise ValueError("Title cannot be None.")
 
         self._link: BaseLink
         if isinstance(source, pywikibot.site.BaseSite):
@@ -117,19 +132,21 @@ class BasePage(ComparableMixin):
         elif isinstance(source, BasePage):
             # copy all of source's attributes to this object
             # without overwriting non-None values
-            self.__dict__.update((k, v) for k, v in source.__dict__.items()
-                                 if k not in self.__dict__
-                                 or self.__dict__[k] is None)
+            self.__dict__.update(
+                (k, v)
+                for k, v in source.__dict__.items()
+                if k not in self.__dict__ or self.__dict__[k] is None
+            )
             if title:
                 # overwrite title
-                self._link = Link(title, source=source.site,
-                                  default_namespace=ns)
+                self._link = Link(title, source=source.site, default_namespace=ns)
         elif isinstance(source, BaseLink):
             self._link = source
             self._revisions = {}
         else:
-            raise Error(f"Invalid argument type '{type(source)}' in Page "
-                        f'initializer: {source}')
+            raise Error(
+                f"Invalid argument type '{type(source)}' in Page initializer: {source}"
+            )
 
     @property
     def site(self):
@@ -171,7 +188,7 @@ class BasePage(ComparableMixin):
         If it cannot be reliably determined via the API,
         None is returned.
         """
-        if not hasattr(self, '_contentmodel'):
+        if not hasattr(self, "_contentmodel"):
             self.site.loadpageinfo(self)
         return self._contentmodel
 
@@ -183,7 +200,7 @@ class BasePage(ComparableMixin):
         Check if the namespace allows subpages.
         Not allowed subpages means depth is always 0.
         """
-        return self.title().count('/') if self.namespace().subpages else 0
+        return self.title().count("/") if self.namespace().subpages else 0
 
     @property
     def pageid(self) -> int:
@@ -191,7 +208,7 @@ class BasePage(ComparableMixin):
 
         :return: pageid or 0 if page does not exist
         """
-        if not hasattr(self, '_pageid'):
+        if not hasattr(self, "_pageid"):
             self.site.loadpageinfo(self)
         return self._pageid
 
@@ -208,7 +225,7 @@ class BasePage(ComparableMixin):
         textlink: bool = False,
         as_filename: bool = False,
         insite=None,
-        without_brackets: bool = False
+        without_brackets: bool = False,
     ) -> str:
         """Return the title of this Page, as a string.
 
@@ -239,9 +256,9 @@ class BasePage(ComparableMixin):
         title = self._link.canonical_title()
         label = self._link.title
         if with_section and self.section():
-            section = '#' + self.section()
+            section = "#" + self.section()
         else:
-            section = ''
+            section = ""
         if as_link:
             if insite:
                 target_code = insite.code
@@ -249,36 +266,38 @@ class BasePage(ComparableMixin):
             else:
                 target_code = config.mylang
                 target_family = config.family
-            if force_interwiki \
-               or (allow_interwiki
-                   and (self.site.family.name != target_family
-                        or self.site.code != target_code)):
-                if self.site.family.name not in (
-                        target_family, self.site.code):
-                    title = f'{self.site.family.name}:{self.site.code}:{title}'
+            if force_interwiki or (
+                allow_interwiki
+                and (
+                    self.site.family.name != target_family
+                    or self.site.code != target_code
+                )
+            ):
+                if self.site.family.name not in (target_family, self.site.code):
+                    title = f"{self.site.family.name}:{self.site.code}:{title}"
                 else:
                     # use this form for sites like commons, where the
                     # code is the same as the family name
-                    title = f'{self.site.code}:{title}'
+                    title = f"{self.site.code}:{title}"
             elif textlink and (self.is_filepage() or self.is_categorypage()):
-                title = f':{title}'
+                title = f":{title}"
             elif self.namespace() == Namespace.MAIN and not section:
                 with_ns = True
             if with_ns:
-                return f'[[{title}{section}]]'
-            return f'[[{title}{section}|{label}]]'
+                return f"[[{title}{section}]]"
+            return f"[[{title}{section}|{label}]]"
         if not with_ns and self.namespace() != Namespace.MAIN:
             title = label + section
         else:
             title += section
         if without_brackets:
-            brackets_re = r'\s+\([^()]+?\)$'
-            title = re.sub(brackets_re, '', title)
+            brackets_re = r"\s+\([^()]+?\)$"
+            title = re.sub(brackets_re, "", title)
         if underscore or as_url:
-            title = title.replace(' ', '_')
+            title = title.replace(" ", "_")
         if as_url:
             encoded_title = title.encode(self.site.encoding())
-            title = quote_from_bytes(encoded_title, safe='')
+            title = quote_from_bytes(encoded_title, safe="")
         if as_filename:
             title = tools.as_filename(title)
         return title
@@ -301,7 +320,7 @@ class BasePage(ComparableMixin):
 
     def __repr__(self) -> str:
         """Return a more complete string representation."""
-        return f'{self.__class__.__name__}({self.title()!r})'
+        return f"{self.__class__.__name__}({self.title()!r})"
 
     def _cmpkey(self):
         """Key for comparison of Page objects.
@@ -323,8 +342,7 @@ class BasePage(ComparableMixin):
 
     def full_url(self):
         """Return the full URL."""
-        return self.site.base_url(
-            self.site.articlepath.format(self.title(as_url=True)))
+        return self.site.base_url(self.site.articlepath.format(self.title(as_url=True)))
 
     @cached
     def autoFormat(self):
@@ -376,7 +394,7 @@ class BasePage(ComparableMixin):
         """
         if force:
             del self.latest_revision_id
-            if hasattr(self, '_bot_may_edit'):
+            if hasattr(self, "_bot_may_edit"):
                 del self._bot_may_edit
         try:
             self._getInternals()
@@ -392,8 +410,10 @@ class BasePage(ComparableMixin):
             content = textlib.extract_sections(text, self.site)
             headings = {section.heading for section in content.sections}
             if page_section not in headings:
-                raise SectionError(f'{page_section!r} is not a valid section '
-                                   f'of {self.title(with_section=False)}')
+                raise SectionError(
+                    f"{page_section!r} is not a valid section "
+                    f"of {self.title(with_section=False)}"
+                )
 
         return text
 
@@ -408,8 +428,11 @@ class BasePage(ComparableMixin):
 
     def _latest_cached_revision(self):
         """Get the latest revision if cached and has text, otherwise None."""
-        if (hasattr(self, '_revid') and self._revid in self._revisions
-                and self._revisions[self._revid].text is not None):
+        if (
+            hasattr(self, "_revid")
+            and self._revid in self._revisions
+            and self._revisions[self._revid].text is not None
+        ):
             return self._revisions[self._revid]
         return None
 
@@ -421,7 +444,7 @@ class BasePage(ComparableMixin):
         * Stores new exceptions in _getexception and raises them.
         """
         # Raise exceptions from previous runs
-        if hasattr(self, '_getexception'):
+        if hasattr(self, "_getexception"):
             raise self._getexception
 
         # If not already stored, fetch revision
@@ -450,8 +473,11 @@ class BasePage(ComparableMixin):
         :param content: if True, retrieve the content of the revision
             (default False)
         """
-        if force or oldid not in self._revisions \
-           or (content and self._revisions[oldid].text is None):
+        if (
+            force
+            or oldid not in self._revisions
+            or (content and self._revisions[oldid].text is None)
+        ):
             self.site.loadrevisions(self, content=content, revids=oldid)
         return self._revisions[oldid]
 
@@ -466,8 +492,9 @@ class BasePage(ComparableMixin):
         """
         return self.get_revision(oldid, content=True, force=force).text
 
-    def permalink(self, oldid=None, percent_encoded: bool = True,
-                  with_protocol: bool = False) -> str:
+    def permalink(
+        self, oldid=None, percent_encoded: bool = True, with_protocol: bool = False
+    ) -> str:
         """Return the permalink URL of an old revision of this page.
 
         :param oldid: The revid of the revision desired.
@@ -479,18 +506,19 @@ class BasePage(ComparableMixin):
         if percent_encoded:
             title = self.title(as_url=True)
         else:
-            title = self.title(as_url=False).replace(' ', '_')
-        return '{}//{}{}/index.php?title={}&oldid={}'.format(
-            self.site.protocol() + ':' if with_protocol else '',
+            title = self.title(as_url=False).replace(" ", "_")
+        return "{}//{}{}/index.php?title={}&oldid={}".format(
+            self.site.protocol() + ":" if with_protocol else "",
             self.site.hostname(),
             self.site.scriptpath(),
             title,
-            oldid if oldid is not None else self.latest_revision_id)
+            oldid if oldid is not None else self.latest_revision_id,
+        )
 
     @property
     def latest_revision_id(self):
         """Return the current revision id for this page."""
-        if not hasattr(self, '_revid'):
+        if not hasattr(self, "_revid"):
             self.revisions()
         return self._revid
 
@@ -512,7 +540,7 @@ class BasePage(ComparableMixin):
         # * Old exceptions do not apply any more
         # * Deleting _revid to force reload
         # * Deleting _redirtarget, that info is now obsolete.
-        for attr in ['_redirtarget', '_getexception', '_revid']:
+        for attr in ["_redirtarget", "_getexception", "_revid"]:
             if hasattr(self, attr):
                 delattr(self, attr)
 
@@ -573,14 +601,14 @@ class BasePage(ComparableMixin):
 
         :return: text of the page
         """
-        if hasattr(self, '_text') and self._text is not None:
+        if hasattr(self, "_text") and self._text is not None:
             return self._text
 
         try:
             return self.get(get_redirect=True)
         except NoPageError:
             # TODO: what other exceptions might be returned?
-            return ''
+            return ""
 
     @text.setter
     def text(self, value: str | None) -> None:
@@ -593,7 +621,7 @@ class BasePage(ComparableMixin):
         except Exception as e:
             # dry tests aren't able to make an API call
             # but are rejected by an Exception; ignore it then.
-            if not str(e).startswith('DryRequest rejecting request:'):
+            if not str(e).startswith("DryRequest rejecting request:"):
                 raise
 
         del self.text
@@ -602,11 +630,11 @@ class BasePage(ComparableMixin):
     @text.deleter
     def text(self) -> None:
         """Delete the current (edited) wikitext."""
-        if hasattr(self, '_text'):
+        if hasattr(self, "_text"):
             del self._text
-        if hasattr(self, '_expanded_text'):
+        if hasattr(self, "_expanded_text"):
             del self._expanded_text
-        if hasattr(self, '_raw_extracted_templates'):
+        if hasattr(self, "_raw_extracted_templates"):
             del self._raw_extracted_templates
 
     def preloadText(self) -> str:
@@ -633,15 +661,19 @@ class BasePage(ComparableMixin):
            :meth:`APISite.get_parsed_page()
            <pywikibot.site._apisite.APISite.get_parsed_page>`
         """
-        if not hasattr(self, '_parsed_text') or force:
+        if not hasattr(self, "_parsed_text") or force:
             self._parsed_text = self.site.get_parsed_page(self)
         return self._parsed_text
 
-    def extract(self, variant: str = 'plain', *,
-                lines: int | None = None,
-                chars: int | None = None,
-                sentences: int | None = None,
-                intro: bool = True) -> str:
+    def extract(
+        self,
+        variant: str = "plain",
+        *,
+        lines: int | None = None,
+        chars: int | None = None,
+        sentences: int | None = None,
+        intro: bool = True,
+    ) -> str:
         """Retrieve an extract of this page.
 
         .. versionadded:: 7.1
@@ -666,47 +698,54 @@ class BasePage(ComparableMixin):
         .. seealso:: :meth:`APISite.extract()
            <pywikibot.site._extensions.TextExtractsMixin.extract>`.
         """
-        if variant in ('plain', 'html'):
-            extract = self.site.extract(self, chars=chars, sentences=sentences,
-                                        intro=intro,
-                                        plaintext=variant == 'plain')
-        elif variant == 'wiki':
+        if variant in ("plain", "html"):
+            extract = self.site.extract(
+                self,
+                chars=chars,
+                sentences=sentences,
+                intro=intro,
+                plaintext=variant == "plain",
+            )
+        elif variant == "wiki":
             if not self.exists():
                 raise NoPageError(self)
             if sentences:
                 raise NotImplementedError(
                     "'wiki' variant of extract method does not support "
-                    "'sentences' parameter")
+                    "'sentences' parameter"
+                )
 
             extract = self.text[:]
             if intro:
-                pos = extract.find('\n=')
+                pos = extract.find("\n=")
                 if pos:
                     extract = extract[:pos]
             if chars:
-                extract = shorten(extract, chars, break_long_words=False,
-                                  placeholder='…')
+                extract = shorten(
+                    extract, chars, break_long_words=False, placeholder="…"
+                )
         else:
-            raise ValueError('variant parameter must be "plain", "html" or '
-                             f'"wiki", not "{variant}"')
+            raise ValueError(
+                f'variant parameter must be "plain", "html" or "wiki", not "{variant}"'
+            )
 
         if not lines:
             return extract
 
         text_lines = []
         for i, text in enumerate(extract.splitlines(), start=1):
-            text_lines += wrap(text, width=79) or ['']
+            text_lines += wrap(text, width=79) or [""]
             if i >= lines:
                 break
 
-        return '\n'.join(text_lines[:min(lines, len(text_lines))])
+        return "\n".join(text_lines[: min(lines, len(text_lines))])
 
     def properties(self, force: bool = False) -> dict:
         """Return the properties of the page.
 
         :param force: force updating from the live site
         """
-        if not hasattr(self, '_pageprops') or force:
+        if not hasattr(self, "_pageprops") or force:
             self._pageprops = {}  # page may not have pageprops (see T56868)
             self.site.loadpageprops(self)
         return self._pageprops
@@ -716,32 +755,32 @@ class BasePage(ComparableMixin):
 
         :param force: force updating from the live site
         """
-        return self.properties(force=force).get('defaultsort')
+        return self.properties(force=force).get("defaultsort")
 
-    def expand_text(
-        self,
-        force: bool = False,
-        includecomments: bool = False
-    ) -> str:
+    def expand_text(self, force: bool = False, includecomments: bool = False) -> str:
         """Return the page text with all templates and parser words expanded.
 
         :param force: force updating from the live site
         :param includecomments: Also strip comments if includecomments
             parameter is not True.
         """
-        if not hasattr(self, '_expanded_text') or (
-                self._expanded_text is None) or force:
+        if (
+            not hasattr(self, "_expanded_text")
+            or (self._expanded_text is None)
+            or force
+        ):
             if not self.text:
-                self._expanded_text = ''
-                return ''
+                self._expanded_text = ""
+                return ""
 
             self._expanded_text = self.site.expand_text(
                 self.text,
                 title=self.title(with_section=False),
-                includecomments=includecomments)
+                includecomments=includecomments,
+            )
         return self._expanded_text
 
-    @deprecated('latest_revision.user', since='9.3.0')
+    @deprecated("latest_revision.user", since="9.3.0")
     def userName(self) -> str:
         """Return name or IP address of last user to edit page.
 
@@ -751,7 +790,7 @@ class BasePage(ComparableMixin):
         """
         return self.latest_revision.user  # type: ignore[attr-defined]
 
-    @deprecated('latest_revision.anon', since='9.3.0')
+    @deprecated("latest_revision.anon", since="9.3.0")
     def isIpEdit(self) -> bool:
         """Return True if last editor was unregistered.
 
@@ -778,7 +817,7 @@ class BasePage(ComparableMixin):
 
         return None
 
-    @deprecated('latest_revision.timestamp', since='8.0.0')
+    @deprecated("latest_revision.timestamp", since="8.0.0")
     def editTime(self) -> pywikibot.Timestamp:
         """Return timestamp of last revision to page.
 
@@ -830,15 +869,16 @@ class BasePage(ComparableMixin):
 
         :param force: Bypass local caching
         """
-        return self.isRedirectPage() \
-            and 'staticredirect' in self.properties(force=force)
+        return self.isRedirectPage() and "staticredirect" in self.properties(
+            force=force
+        )
 
     def isCategoryRedirect(self) -> bool:
         """Return True if this is a category redirect page, False otherwise."""
         if not self.is_categorypage():
             return False
 
-        if not hasattr(self, '_catredirect'):
+        if not hasattr(self, "_catredirect"):
             self._catredirect: str | Literal[False] = False
             catredirs = self.site.category_redirects()
             for template, args in self.templatesWithParams():
@@ -848,26 +888,26 @@ class BasePage(ComparableMixin):
                 if args:
                     # Get target (first template argument)
                     target_title = args[0].strip()
-                    p = pywikibot.Page(
-                        self.site, target_title, Namespace.CATEGORY)
+                    p = pywikibot.Page(self.site, target_title, Namespace.CATEGORY)
                     try:
                         p.title()
                     except pywikibot.exceptions.InvalidTitleError:
                         target_title = self.site.expand_text(
-                            text=target_title, title=self.title())
-                        p = pywikibot.Page(self.site, target_title,
-                                           Namespace.CATEGORY)
+                            text=target_title, title=self.title()
+                        )
+                        p = pywikibot.Page(self.site, target_title, Namespace.CATEGORY)
                     if p.namespace() == Namespace.CATEGORY:
                         self._catredirect = p.title()
                     else:
                         pywikibot.warning(
-                            f'Category redirect target {p.title(as_link=True)}'
-                            f' on {self.title(as_link=True)} is not a category'
+                            f"Category redirect target {p.title(as_link=True)}"
+                            f" on {self.title(as_link=True)} is not a category"
                         )
                 else:
                     pywikibot.warning(
-                        'No target found for category redirect on '
-                        + self.title(as_link=True))
+                        "No target found for category redirect on "
+                        + self.title(as_link=True)
+                    )
                 break
 
         return bool(self._catredirect)
@@ -898,8 +938,7 @@ class BasePage(ComparableMixin):
 
         title = self.title(with_ns=False)
         new_ns = ns + (1, -1)[self.isTalkPage()]
-        return pywikibot.Page(self.site,
-                              f'{self.site.namespace(new_ns)}:{title}')
+        return pywikibot.Page(self.site, f"{self.site.namespace(new_ns)}:{title}")
 
     def is_categorypage(self):
         """Return True if the page is a Category, False otherwise."""
@@ -927,15 +966,15 @@ class BasePage(ComparableMixin):
         assumed to be default, and will be appended regardless of its
         existence.
         """
-        if self.site.has_extension('Disambiguator'):
+        if self.site.has_extension("Disambiguator"):
             # If the Disambiguator extension is loaded, use it
-            return 'disambiguation' in self.properties()
+            return "disambiguation" in self.properties()
 
-        if not hasattr(self.site, '_disambigtemplates'):
+        if not hasattr(self.site, "_disambigtemplates"):
             try:
-                default = set(self.site.family.disambig('_default'))
+                default = set(self.site.family.disambig("_default"))
             except KeyError:
-                default = {'Disambig'}
+                default = {"Disambig"}
 
             try:
                 distl = self.site.disambig(fallback=False)
@@ -947,16 +986,20 @@ class BasePage(ComparableMixin):
                 self.site._disambigtemplates = {first_upper(t) for t in distl}
             else:
                 # look for the list on [[MediaWiki:Disambiguationspage]]
-                disambigpages = pywikibot.Page(self.site,
-                                               'MediaWiki:Disambiguationspage')
+                disambigpages = pywikibot.Page(
+                    self.site, "MediaWiki:Disambiguationspage"
+                )
                 if disambigpages.exists():
-                    disambigs = {link.title(with_ns=False)
-                                 for link in disambigpages.linkedPages()
-                                 if link.namespace() == Namespace.TEMPLATE}
-                elif self.site.has_mediawiki_message('disambiguationspage'):
+                    disambigs = {
+                        link.title(with_ns=False)
+                        for link in disambigpages.linkedPages()
+                        if link.namespace() == Namespace.TEMPLATE
+                    }
+                elif self.site.has_mediawiki_message("disambiguationspage"):
                     # take the MediaWiki message
-                    message = self.site.mediawiki_message(
-                        'disambiguationspage').split(':', 1)[1]
+                    message = self.site.mediawiki_message("disambiguationspage").split(
+                        ":", 1
+                    )[1]
                     # add the default template(s) for default mw message
                     # only
                     disambigs = {first_upper(message)} | default
@@ -964,24 +1007,27 @@ class BasePage(ComparableMixin):
                     disambigs = default
                 self.site._disambigtemplates = disambigs
 
-        templates = {tl.title(with_ns=False)
-                     for tl in self.templates(namespaces=Namespace.TEMPLATE)}
+        templates = {
+            tl.title(with_ns=False)
+            for tl in self.templates(namespaces=Namespace.TEMPLATE)
+        }
         disambigs = set()
         # always use cached disambig templates
         disambigs.update(self.site._disambigtemplates)
         # see if any template on this page is in the set of disambigs
         disambig_in_page = disambigs.intersection(templates)
-        return (self.namespace() != Namespace.TEMPLATE
-                and bool(disambig_in_page))
+        return self.namespace() != Namespace.TEMPLATE and bool(disambig_in_page)
 
-    def getReferences(self,
-                      follow_redirects: bool = True,
-                      with_template_inclusion: bool = True,
-                      only_template_inclusion: bool = False,
-                      filter_redirects: bool = False,
-                      namespaces=None,
-                      total: int | None = None,
-                      content: bool = False) -> Iterable[pywikibot.Page]:
+    def getReferences(
+        self,
+        follow_redirects: bool = True,
+        with_template_inclusion: bool = True,
+        only_template_inclusion: bool = False,
+        filter_redirects: bool = False,
+        namespaces=None,
+        total: int | None = None,
+        content: bool = False,
+    ) -> Iterable[pywikibot.Page]:
         """Return an iterator all pages that refer to or embed the page.
 
         If you need a full list of referring pages, use
@@ -1012,15 +1058,17 @@ class BasePage(ComparableMixin):
             only_template_inclusion=only_template_inclusion,
             namespaces=namespaces,
             total=total,
-            content=content
+            content=content,
         )
 
-    def backlinks(self,
-                  follow_redirects: bool = True,
-                  filter_redirects: bool | None = None,
-                  namespaces=None,
-                  total: int | None = None,
-                  content: bool = False) -> Iterable[pywikibot.Page]:
+    def backlinks(
+        self,
+        follow_redirects: bool = True,
+        filter_redirects: bool | None = None,
+        namespaces=None,
+        total: int | None = None,
+        content: bool = False,
+    ) -> Iterable[pywikibot.Page]:
         """Return an iterator for pages that link to this page.
 
         :param follow_redirects: if True, also iterate pages that link to a
@@ -1038,14 +1086,16 @@ class BasePage(ComparableMixin):
             filter_redirects=filter_redirects,
             namespaces=namespaces,
             total=total,
-            content=content
+            content=content,
         )
 
-    def embeddedin(self,
-                   filter_redirects: bool | None = None,
-                   namespaces=None,
-                   total: int | None = None,
-                   content: bool = False) -> Iterable[pywikibot.Page]:
+    def embeddedin(
+        self,
+        filter_redirects: bool | None = None,
+        namespaces=None,
+        total: int | None = None,
+        content: bool = False,
+    ) -> Iterable[pywikibot.Page]:
         """Return an iterator for pages that embed this page as a template.
 
         :param filter_redirects: if True, only iterate redirects; if False,
@@ -1060,7 +1110,7 @@ class BasePage(ComparableMixin):
             filter_redirects=filter_redirects,
             namespaces=namespaces,
             total=total,
-            content=content
+            content=content,
         )
 
     def redirects(
@@ -1069,7 +1119,7 @@ class BasePage(ComparableMixin):
         filter_fragments: bool | None = None,
         namespaces: NamespaceArgType = None,
         total: int | None = None,
-        content: bool = False
+        content: bool = False,
     ) -> Iterable[pywikibot.Page]:
         """Return an iterable of redirects to this page.
 
@@ -1125,7 +1175,7 @@ class BasePage(ComparableMixin):
         self.site.loadpageinfo(self)
         return self._applicable_protections
 
-    def has_permission(self, action: str = 'edit') -> bool:
+    def has_permission(self, action: str = "edit") -> bool:
         """Determine whether the page can be modified.
 
         Return True if the bot has the permission of needed restriction level
@@ -1166,7 +1216,7 @@ class BasePage(ComparableMixin):
         to override this by setting ignore_bot_templates=True in
         user cnfig file (user-config.py), or using page.put(force=True).
         """
-        if not hasattr(self, '_bot_may_edit'):
+        if not hasattr(self, "_bot_may_edit"):
             self._bot_may_edit = self._check_bot_may_edit()
         return self._bot_may_edit
 
@@ -1176,7 +1226,7 @@ class BasePage(ComparableMixin):
         :param module: The module name to be restricted. Defaults to
             :func:`pywikibot.calledModuleName`.
         """
-        if not hasattr(self, 'templatesWithParams'):
+        if not hasattr(self, "templatesWithParams"):
             return True
 
         if config.ignore_bot_templates:  # Check the "master ignore switch"
@@ -1195,7 +1245,7 @@ class BasePage(ComparableMixin):
             module = pywikibot.calledModuleName()
 
         # also add archive templates for non-archive bots
-        if module != 'archivebot':
+        if module != "archivebot":
             restrictions.update(self.site.get_archived_page_templates())
 
         # multiple bots/nobots templates are allowed
@@ -1205,84 +1255,85 @@ class BasePage(ComparableMixin):
             if title in restrictions:
                 return False
 
-            if title not in ('Bots', 'Nobots'):
+            if title not in ("Bots", "Nobots"):
                 continue
 
             try:
-                key, sep, value = params[0].partition('=')
+                key, sep, value = params[0].partition("=")
             except IndexError:
-                key, sep, value = '', '', ''
+                key, sep, value = "", "", ""
                 names = set()
             else:
                 if not sep:
                     key, value = value, key
                 key = key.strip()
-                names = {name.strip() for name in value.split(',')}
+                names = {name.strip() for name in value.split(",")}
 
             if len(params) > 1:
                 pywikibot.warning(
-                    '{{%s|%s}} has more than 1 parameter; taking the first.'
-                    % (title.lower(), '|'.join(params)))
+                    "{{%s|%s}} has more than 1 parameter; taking the first."
+                    % (title.lower(), "|".join(params))
+                )
 
-            if title == 'Nobots':
+            if title == "Nobots":
                 if not params:
                     return False
 
                 if key:
                     pywikibot.error(
-                        '%s parameter for {{nobots}} is not allowed. '
-                        'Edit declined' % key)
+                        "%s parameter for {{nobots}} is not allowed. "
+                        "Edit declined" % key
+                    )
                     return False
 
-                if 'all' in names or module in names or username in names:
+                if "all" in names or module in names or username in names:
                     return False
 
-            if title == 'Bots':
+            if title == "Bots":
                 if value and not key:
-                    pywikibot.warning(
-                        '{{bots|%s}} is not valid. Ignoring.' % value)
+                    pywikibot.warning("{{bots|%s}} is not valid. Ignoring." % value)
                     continue
 
                 if key and not value:
-                    pywikibot.warning(
-                        '{{bots|%s=}} is not valid. Ignoring.' % key)
+                    pywikibot.warning("{{bots|%s=}} is not valid. Ignoring." % key)
                     continue
 
-                if key == 'allow':
-                    if not ('all' in names or username in names):
+                if key == "allow":
+                    if not ("all" in names or username in names):
                         return False
 
-                elif key == 'deny':
-                    if 'all' in names or username in names:
+                elif key == "deny":
+                    if "all" in names or username in names:
                         return False
 
-                elif key == 'allowscript':
-                    if not ('all' in names or module in names):
+                elif key == "allowscript":
+                    if not ("all" in names or module in names):
                         return False
 
-                elif key == 'denyscript':
-                    if 'all' in names or module in names:
+                elif key == "denyscript":
+                    if "all" in names or module in names:
                         return False
 
                 elif key:  # ignore unrecognized keys with a warning
-                    pywikibot.warning(
-                        '{{bots|%s}} is not valid. Ignoring.' % params[0])
+                    pywikibot.warning("{{bots|%s}} is not valid. Ignoring." % params[0])
 
         # no restricting template found
         return True
 
-    @deprecated_args(botflag='bot')  # since 9.3.0
-    def save(self,
-             summary: str | None = None,
-             watch: str | None = None,
-             minor: bool = True,
-             bot: bool = True,
-             force: bool = False,
-             asynchronous: bool = False,
-             callback=None,
-             apply_cosmetic_changes: bool | None = None,
-             quiet: bool = False,
-             **kwargs):
+    @deprecated_args(botflag="bot")  # since 9.3.0
+    def save(
+        self,
+        summary: str | None = None,
+        watch: str | None = None,
+        minor: bool = True,
+        bot: bool = True,
+        force: bool = False,
+        asynchronous: bool = False,
+        callback=None,
+        apply_cosmetic_changes: bool | None = None,
+        quiet: bool = False,
+        **kwargs,
+    ):
         """Save the current contents of page's text to the wiki.
 
         .. versionchanged:: 7.0
@@ -1343,17 +1394,25 @@ class BasePage(ComparableMixin):
             summary = config.default_edit_summary
 
         if not isinstance(watch, (str, NoneType)):
-            raise TypeError(
-                f'watch parameter must be a string literal, not {watch}')
+            raise TypeError(f"watch parameter must be a string literal, not {watch}")
         if not force and not self.botMayEdit():
             raise OtherPageSaveError(
-                self, 'Editing restricted by {{bots}}, {{nobots}} '
-                "or site's equivalent of {{in use}} template"
+                self,
+                "Editing restricted by {{bots}}, {{nobots}} "
+                "or site's equivalent of {{in use}} template",
             )
 
-        self._save(summary=summary, watch=watch, minor=minor, bot=bot,
-                   asynchronous=asynchronous, callback=callback,
-                   cc=apply_cosmetic_changes, quiet=quiet, **kwargs)
+        self._save(
+            summary=summary,
+            watch=watch,
+            minor=minor,
+            bot=bot,
+            asynchronous=asynchronous,
+            callback=callback,
+            cc=apply_cosmetic_changes,
+            quiet=quiet,
+            **kwargs,
+        )
 
     @allow_asynchronous
     def _save(self, summary=None, cc=None, quiet: bool = False, **kwargs):
@@ -1365,14 +1424,14 @@ class BasePage(ComparableMixin):
         done = self.site.editpage(self, summary=summary, **kwargs)
         if not done:
             if not quiet:
-                pywikibot.warning(f'Page {link} not saved')
+                pywikibot.warning(f"Page {link} not saved")
             raise PageSaveRelatedError(self)
 
         if not self.pageid:
             self.site.loadpageinfo(self)
 
         if not quiet:
-            pywikibot.info(f'Page {link} saved')
+            pywikibot.info(f"Page {link} saved")
 
     def _cosmetic_changes_hook(self, summary: str) -> str:
         """The cosmetic changes hook.
@@ -1381,48 +1440,54 @@ class BasePage(ComparableMixin):
         :return: Modified edit summary if cosmetic changes has been done,
             else the old edit summary.
         """
-        if self.isTalkPage() or self.content_model != 'wikitext' or \
-           pywikibot.calledModuleName() in config.cosmetic_changes_deny_script:
+        if (
+            self.isTalkPage()
+            or self.content_model != "wikitext"
+            or pywikibot.calledModuleName() in config.cosmetic_changes_deny_script
+        ):
             return summary
 
         # check if cosmetic_changes is enabled for this page
         family = self.site.family.name
         if config.cosmetic_changes_mylang_only:
-            cc = ((family == config.family and self.site.lang == config.mylang)
-                  or self.site.lang in config.cosmetic_changes_enable.get(
-                      family, []))
+            cc = (
+                family == config.family and self.site.lang == config.mylang
+            ) or self.site.lang in config.cosmetic_changes_enable.get(family, [])
         else:
             cc = True
         cc = cc and self.site.lang not in config.cosmetic_changes_disable.get(
-            family, [])
-        cc = cc and self._check_bot_may_edit('cosmetic_changes')
+            family, []
+        )
+        cc = cc and self._check_bot_may_edit("cosmetic_changes")
         if not cc:
             return summary
 
         old = self.text
-        pywikibot.log(
-            f'Cosmetic changes for {family}-{self.site.lang} enabled.')
+        pywikibot.log(f"Cosmetic changes for {family}-{self.site.lang} enabled.")
         # cc depends on page directly and via several other imports
         cc_toolkit = CosmeticChangesToolkit(self, ignore=CANCEL.MATCH)
         self.text = cc_toolkit.change(old)
 
-        if summary and old.strip().replace(
-                '\r\n', '\n') != self.text.strip().replace('\r\n', '\n'):
-            summary += i18n.twtranslate(self.site,
-                                        'pywikibot-cosmetic-changes')
+        if summary and old.strip().replace("\r\n", "\n") != self.text.strip().replace(
+            "\r\n", "\n"
+        ):
+            summary += i18n.twtranslate(self.site, "pywikibot-cosmetic-changes")
         return summary
 
-    @deprecated_args(botflag='bot')  # since 9.3.0
-    def put(self, newtext: str,
-            summary: str | None = None,
-            watch: str | None = None,
-            minor: bool = True,
-            bot: bool = True,
-            force: bool = False,
-            asynchronous: bool = False,
-            callback=None,
-            show_diff: bool = False,
-            **kwargs) -> None:
+    @deprecated_args(botflag="bot")  # since 9.3.0
+    def put(
+        self,
+        newtext: str,
+        summary: str | None = None,
+        watch: str | None = None,
+        minor: bool = True,
+        bot: bool = True,
+        force: bool = False,
+        asynchronous: bool = False,
+        callback=None,
+        show_diff: bool = False,
+        **kwargs,
+    ) -> None:
         """Save the page with the contents of the first argument as the text.
 
         This method is maintained primarily for backwards-compatibility.
@@ -1447,9 +1512,16 @@ class BasePage(ComparableMixin):
         if show_diff:
             pywikibot.showDiff(self.text, newtext)
         self.text = newtext
-        self.save(summary=summary, watch=watch, minor=minor, bot=bot,
-                  force=force, asynchronous=asynchronous, callback=callback,
-                  **kwargs)
+        self.save(
+            summary=summary,
+            watch=watch,
+            minor=minor,
+            bot=bot,
+            force=force,
+            asynchronous=asynchronous,
+            callback=callback,
+            **kwargs,
+        )
 
     def watch(self, unwatch: bool = False) -> bool:
         """Add or remove this page to/from bot account's watchlist.
@@ -1484,7 +1556,7 @@ class BasePage(ComparableMixin):
         self.clear_cache()
         return self.site.purgepages([self], **kwargs)
 
-    @deprecated_args(botflag='bot')  # since 9.3.0
+    @deprecated_args(botflag="bot")  # since 9.3.0
     def touch(self, callback=None, bot: bool = False, **kwargs):
         """Make a touch edit for this page.
 
@@ -1507,15 +1579,21 @@ class BasePage(ComparableMixin):
 
         # ensure always get the page text and not to change it.
         del self.text
-        summary = i18n.twtranslate(self.site, 'pywikibot-touch')
-        self.save(summary=summary, watch='nochange', minor=False, bot=bot,
-                  force=True, asynchronous=False, callback=callback,
-                  apply_cosmetic_changes=False, nocreate=True, **kwargs)
+        summary = i18n.twtranslate(self.site, "pywikibot-touch")
+        self.save(
+            summary=summary,
+            watch="nochange",
+            minor=False,
+            bot=bot,
+            force=True,
+            asynchronous=False,
+            callback=callback,
+            apply_cosmetic_changes=False,
+            nocreate=True,
+            **kwargs,
+        )
 
-    def linkedPages(
-        self,
-        **kwargs
-    ) -> Generator[pywikibot.page.BasePage, None, None]:
+    def linkedPages(self, **kwargs) -> Generator[pywikibot.page.BasePage, None, None]:
         """Iterate Pages that this Page links to.
 
         Only returns pages from "normal" internal links. Embedded
@@ -1564,17 +1642,19 @@ class BasePage(ComparableMixin):
         # implemented by screen-scraping
         text = self.expand_text() if expand else self.text
         for linkmatch in pywikibot.link_regex.finditer(
-                textlib.removeDisabledParts(text)):
-            linktitle = linkmatch['title']
+            textlib.removeDisabledParts(text)
+        ):
+            linktitle = linkmatch["title"]
             link = Link(linktitle, self.site)
             # only yield links that are to a different site and that
             # are not language links
             try:
                 # initial ":" indicates not a language link
                 # link to a different family is not a language link
-                if link.site != self.site \
-                   and (linktitle.lstrip().startswith(':')
-                        or link.site.family != self.site.family):
+                if link.site != self.site and (
+                    linktitle.lstrip().startswith(":")
+                    or link.site.family != self.site.family
+                ):
                     yield link
             except Error:
                 # ignore any links with invalid contents
@@ -1594,7 +1674,7 @@ class BasePage(ComparableMixin):
         # obsolete sites, and store that in self._langlinks. We then filter
         # this list if the method was called with include_obsolete=False
         # (which is the default)
-        if not hasattr(self, '_langlinks'):
+        if not hasattr(self, "_langlinks"):
             self._langlinks = set(self.iterlanglinks(include_obsolete=True))
 
         if include_obsolete:
@@ -1613,24 +1693,24 @@ class BasePage(ComparableMixin):
                                  is obsolete
         :return: a generator that yields Link objects.
         """
-        if hasattr(self, '_langlinks'):
+        if hasattr(self, "_langlinks"):
             return iter(self.langlinks(include_obsolete=include_obsolete))
         # FIXME: We might want to fill _langlinks when the Site
         # method is called. If we do this, we'll have to think
         # about what will happen if the generator is not completely
         # iterated upon.
-        return self.site.pagelanglinks(self, total=total,
-                                       include_obsolete=include_obsolete)
+        return self.site.pagelanglinks(
+            self, total=total, include_obsolete=include_obsolete
+        )
 
     def data_item(self) -> pywikibot.page.ItemPage:
         """Convenience function to get the Wikibase item of a page."""
         return pywikibot.ItemPage.fromPage(self)
 
-    @deprecate_positionals(since='9.2')
-    def templates(self,
-                  *,
-                  content: bool = False,
-                  namespaces: NamespaceArgType = None) -> list[pywikibot.Page]:
+    @deprecate_positionals(since="9.2")
+    def templates(
+        self, *, content: bool = False, namespaces: NamespaceArgType = None
+    ) -> list[pywikibot.Page]:
         """Return a list of Page objects for templates used on this Page.
 
         This method returns a list of pages which are embedded as
@@ -1656,13 +1736,15 @@ class BasePage(ComparableMixin):
         """
         # Data might have been preloaded
         # Delete cache if content is needed and elements have no content
-        if (hasattr(self, '_templates')
-                and content
-                and not all(t.has_content() for t in self._templates)):
+        if (
+            hasattr(self, "_templates")
+            and content
+            and not all(t.has_content() for t in self._templates)
+        ):
             del self._templates
 
         # retrieve all pages in _templates and filter namespaces later
-        if not hasattr(self, '_templates'):
+        if not hasattr(self, "_templates"):
             self._templates = set(self.itertemplates(content=content))
 
         if namespaces is not None:
@@ -1671,13 +1753,13 @@ class BasePage(ComparableMixin):
 
         return list(self._templates)
 
-    @deprecate_positionals(since='9.2')
+    @deprecate_positionals(since="9.2")
     def itertemplates(
         self,
         total: int | None = None,
         *,
         content: bool = False,
-        namespaces: NamespaceArgType = None
+        namespaces: NamespaceArgType = None,
     ) -> Iterable[pywikibot.Page]:
         """Iterate Page objects for templates used on this Page.
 
@@ -1702,12 +1784,14 @@ class BasePage(ComparableMixin):
             of each template (default False)
         :param namespaces: Only iterate pages in these namespaces
         """
-        if hasattr(self, '_templates'):
-            return itertools.islice(self.templates(
-                content=content, namespaces=namespaces), total)
+        if hasattr(self, "_templates"):
+            return itertools.islice(
+                self.templates(content=content, namespaces=namespaces), total
+            )
 
         return self.site.pagetemplates(
-            self, content=content, namespaces=namespaces, total=total)
+            self, content=content, namespaces=namespaces, total=total
+        )
 
     def imagelinks(
         self,
@@ -1750,15 +1834,15 @@ class BasePage(ComparableMixin):
         """
         # Data might have been preloaded
         # Delete cache if content is needed and elements have no content
-        if hasattr(self, '_categories'):
-            if (content
-                    and not all(c.has_content() for c in self._categories)):
+        if hasattr(self, "_categories"):
+            if content and not all(c.has_content() for c in self._categories):
                 del self._categories
             else:
                 return itertools.islice(self._categories, total)
 
-        return self.site.pagecategories(self, with_sort_key=with_sort_key,
-                                        total=total, content=content)
+        return self.site.pagecategories(
+            self, with_sort_key=with_sort_key, total=total, content=content
+        )
 
     def extlinks(self, total: int | None = None) -> Iterable[str]:
         """Iterate all external URLs (not interwiki links) from this page.
@@ -1778,7 +1862,7 @@ class BasePage(ComparableMixin):
             primary_only is True
         :rtype: list of Coordinate or Coordinate or None
         """
-        if not hasattr(self, '_coords'):
+        if not hasattr(self, "_coords"):
             self._coords = []
             self.site.loadcoordinfo(self)
         if primary_only:
@@ -1796,14 +1880,13 @@ class BasePage(ComparableMixin):
         :return: A FilePage object
         :rtype: pywikibot.page.FilePage
         """
-        if not hasattr(self, '_pageimage'):
+        if not hasattr(self, "_pageimage"):
             self._pageimage = None
             self.site.loadpageimage(self)
 
         return self._pageimage
 
-    def getRedirectTarget(self, *,
-                          ignore_section: bool = True) -> pywikibot.Page:
+    def getRedirectTarget(self, *, ignore_section: bool = True) -> pywikibot.Page:
         """Return a Page object for the target this Page redirects to.
 
         .. versionadded:: 9.3
@@ -1837,7 +1920,7 @@ class BasePage(ComparableMixin):
 
         :raises NoMoveTargetError: page was not moved
         """
-        gen = iter(self.site.logevents(logtype='move', page=self, total=1))
+        gen = iter(self.site.logevents(logtype="move", page=self, total=1))
         try:
             lastmove = next(gen)
         except StopIteration:
@@ -1845,16 +1928,24 @@ class BasePage(ComparableMixin):
 
         return lastmove.target_page
 
-    def revisions(self,
-                  reverse: bool = False,
-                  total: int | None = None,
-                  content: bool = False,
-                  starttime=None, endtime=None):
+    def revisions(
+        self,
+        reverse: bool = False,
+        total: int | None = None,
+        content: bool = False,
+        starttime=None,
+        endtime=None,
+    ):
         """Generator which loads the version history as Revision instances."""
         # TODO: Only request uncached revisions
-        self.site.loadrevisions(self, content=content, rvdir=reverse,
-                                starttime=starttime, endtime=endtime,
-                                total=total)
+        self.site.loadrevisions(
+            self,
+            content=content,
+            rvdir=reverse,
+            starttime=starttime,
+            endtime=endtime,
+            total=total,
+        )
 
         revs: Iterable[Revision] = self._revisions.values()
 
@@ -1874,22 +1965,20 @@ class BasePage(ComparableMixin):
 
         return islice(revs, total)
 
-    def getVersionHistoryTable(self,
-                               reverse: bool = False,
-                               total: int | None = None):
+    def getVersionHistoryTable(self, reverse: bool = False, total: int | None = None):
         """Return the version history as a wiki table."""
         result = '{| class="wikitable"\n'
-        result += '! oldid || date/time || username || edit summary\n'
+        result += "! oldid || date/time || username || edit summary\n"
         for entry in self.revisions(reverse=reverse, total=total):
-            result += '|----\n'
-            result += (f'| {entry.revid} || {entry.timestamp} || {entry.user} '
-                       f'|| <nowiki>{entry.comment}</nowiki>\n')
-        result += '|}\n'
+            result += "|----\n"
+            result += (
+                f"| {entry.revid} || {entry.timestamp} || {entry.user} "
+                f"|| <nowiki>{entry.comment}</nowiki>\n"
+            )
+        result += "|}\n"
         return result
 
-    def contributors(self,
-                     total: int | None = None,
-                     starttime=None, endtime=None):
+    def contributors(self, total: int | None = None, starttime=None, endtime=None):
         """Compile contributors of this page with edit counts.
 
         :param total: iterate no more than this number of revisions in total
@@ -1899,9 +1988,10 @@ class BasePage(ComparableMixin):
         :return: number of edits for each username
         :rtype: :py:obj:`collections.Counter`
         """
-        return Counter(rev.user for rev in
-                       self.revisions(total=total,
-                                      starttime=starttime, endtime=endtime))
+        return Counter(
+            rev.user
+            for rev in self.revisions(total=total, starttime=starttime, endtime=endtime)
+        )
 
     def revision_count(self, contributors=None) -> int:
         """Determine number of edits from contributors.
@@ -1922,14 +2012,17 @@ class BasePage(ComparableMixin):
         if isinstance(contributors, str):
             return cnt[contributors]
 
-        return sum(cnt[user.username]
-                   if isinstance(user, pywikibot.User) else cnt[user]
-                   for user in contributors)
+        return sum(
+            cnt[user.username] if isinstance(user, pywikibot.User) else cnt[user]
+            for user in contributors
+        )
 
-    def merge_history(self,
-                      dest: BasePage,
-                      timestamp: pywikibot.Timestamp | None = None,
-                      reason: str | None = None) -> None:
+    def merge_history(
+        self,
+        dest: BasePage,
+        timestamp: pywikibot.Timestamp | None = None,
+        reason: str | None = None,
+    ) -> None:
         """Merge revisions from this page into another page.
 
         .. seealso:: :meth:`APISite.merge_history()
@@ -1943,12 +2036,14 @@ class BasePage(ComparableMixin):
         """
         self.site.merge_history(self, dest, timestamp, reason)
 
-    def move(self,
-             newtitle: str,
-             reason: str | None = None,
-             movetalk: bool = True,
-             noredirect: bool = False,
-             movesubpages: bool = True) -> pywikibot.page.Page:
+    def move(
+        self,
+        newtitle: str,
+        reason: str | None = None,
+        movetalk: bool = True,
+        noredirect: bool = False,
+        movesubpages: bool = True,
+    ) -> pywikibot.page.Page:
         """Move this page to a new title.
 
         .. versionchanged:: 7.2
@@ -1962,12 +2057,16 @@ class BasePage(ComparableMixin):
         :param movesubpages: Rename subpages, if applicable.
         """
         if reason is None:
-            pywikibot.info(f'Moving {self} to [[{newtitle}]].')
-            reason = pywikibot.input('Please enter a reason for the move:')
-        return self.site.movepage(self, newtitle, reason,
-                                  movetalk=movetalk,
-                                  noredirect=noredirect,
-                                  movesubpages=movesubpages)
+            pywikibot.info(f"Moving {self} to [[{newtitle}]].")
+            reason = pywikibot.input("Please enter a reason for the move:")
+        return self.site.movepage(
+            self,
+            newtitle,
+            reason,
+            movetalk=movetalk,
+            noredirect=noredirect,
+            movesubpages=movesubpages,
+        )
 
     def delete(
         self,
@@ -1976,7 +2075,7 @@ class BasePage(ComparableMixin):
         mark: bool = False,
         automatic_quit: bool = False,
         *,
-        deletetalk: bool = False
+        deletetalk: bool = False,
     ) -> int:
         """Delete the page from the wiki. Requires administrator status.
 
@@ -2000,40 +2099,44 @@ class BasePage(ComparableMixin):
             -1       page was marked for deletion
         """
         if reason is None:
-            pywikibot.info(f'Deleting {self.title(as_link=True)}.')
-            reason = pywikibot.input('Please enter a reason for the deletion:')
+            pywikibot.info(f"Deleting {self.title(as_link=True)}.")
+            reason = pywikibot.input("Please enter a reason for the deletion:")
 
         # If user has 'delete' right, delete the page
-        if self.site.has_right('delete'):
-            answer = 'y'
-            if prompt and not hasattr(self.site, '_noDeletePrompt'):
+        if self.site.has_right("delete"):
+            answer = "y"
+            if prompt and not hasattr(self.site, "_noDeletePrompt"):
                 answer = pywikibot.input_choice(
-                    'Do you want to delete {}?'.format(self.title(
-                        as_link=True, force_interwiki=True)),
-                    [('Yes', 'y'), ('No', 'n'), ('All', 'a')],
-                    'n', automatic_quit=automatic_quit)
-                if answer == 'a':
-                    answer = 'y'
+                    "Do you want to delete {}?".format(
+                        self.title(as_link=True, force_interwiki=True)
+                    ),
+                    [("Yes", "y"), ("No", "n"), ("All", "a")],
+                    "n",
+                    automatic_quit=automatic_quit,
+                )
+                if answer == "a":
+                    answer = "y"
                     self.site._noDeletePrompt = True
-            if answer == 'y':
+            if answer == "y":
                 self.site.delete(self, reason, deletetalk=deletetalk)
                 return 1
             return 0
 
         # Otherwise mark it for deletion
-        if mark or hasattr(self.site, '_noMarkDeletePrompt'):
-            answer = 'y'
+        if mark or hasattr(self.site, "_noMarkDeletePrompt"):
+            answer = "y"
         else:
             answer = pywikibot.input_choice(
-                f"Can't delete {self};"
-                ' do you want to mark it for deletion instead?',
-                [('Yes', 'y'), ('No', 'n'), ('All', 'a')],
-                'n', automatic_quit=False)
-            if answer == 'a':
-                answer = 'y'
+                f"Can't delete {self}; do you want to mark it for deletion instead?",
+                [("Yes", "y"), ("No", "n"), ("All", "a")],
+                "n",
+                automatic_quit=False,
+            )
+            if answer == "a":
+                answer = "y"
                 self.site._noMarkDeletePrompt = True
-        if answer == 'y':
-            template = '{{delete|1=%s}}\n' % reason
+        if answer == "y":
+            template = "{{delete|1=%s}}\n" % reason
             # We can't add templates in a wikidata item, so let's use its
             # talk page
             if isinstance(self, pywikibot.ItemPage):
@@ -2052,8 +2155,8 @@ class BasePage(ComparableMixin):
 
         .. versionadded:: 4.2
         """
-        if not hasattr(self, '_has_deleted_revisions'):
-            gen = self.site.deletedrevs(self, total=1, prop=['ids'])
+        if not hasattr(self, "_has_deleted_revisions"):
+            gen = self.site.deletedrevs(self, total=1, prop=["ids"])
             self._has_deleted_revisions = bool(list(gen))
         return self._has_deleted_revisions
 
@@ -2067,19 +2170,14 @@ class BasePage(ComparableMixin):
             revisions later on).
         :rtype: generator
         """
-        if not hasattr(self, '_deletedRevs'):
+        if not hasattr(self, "_deletedRevs"):
             self._deletedRevs = {}
         for item in self.site.deletedrevs(self, total=total, **kwargs):
-            for rev in item.get('revisions', []):
-                self._deletedRevs[rev['timestamp']] = rev
-                yield rev['timestamp']
+            for rev in item.get("revisions", []):
+                self._deletedRevs[rev["timestamp"]] = rev
+                yield rev["timestamp"]
 
-    def getDeletedRevision(
-        self,
-        timestamp,
-        content: bool = False,
-        **kwargs
-    ) -> list:
+    def getDeletedRevision(self, timestamp, content: bool = False, **kwargs) -> list:
         """Return a particular deleted revision by timestamp.
 
         .. seealso:: :meth:`APISite.deletedrevs()
@@ -2090,16 +2188,19 @@ class BasePage(ComparableMixin):
             been retrieved earlier). If timestamp is not found, returns
             empty list.
         """
-        if hasattr(self, '_deletedRevs') \
-           and timestamp in self._deletedRevs \
-           and (not content or 'content' in self._deletedRevs[timestamp]):
+        if (
+            hasattr(self, "_deletedRevs")
+            and timestamp in self._deletedRevs
+            and (not content or "content" in self._deletedRevs[timestamp])
+        ):
             return self._deletedRevs[timestamp]
 
-        for item in self.site.deletedrevs(self, start=timestamp,
-                                          content=content, total=1, **kwargs):
+        for item in self.site.deletedrevs(
+            self, start=timestamp, content=content, total=1, **kwargs
+        ):
             # should only be one item with one revision
-            if item['title'] == self.title() and 'revisions' in item:
-                return item['revisions'][0]
+            if item["title"] == self.title() and "revisions" in item:
+                return item["revisions"][0]
         return []
 
     def markDeletedRevision(self, timestamp, undelete: bool = True):
@@ -2111,12 +2212,11 @@ class BasePage(ComparableMixin):
 
         :param undelete: if False, mark the revision to remain deleted.
         """
-        if not hasattr(self, '_deletedRevs'):
+        if not hasattr(self, "_deletedRevs"):
             self.loadDeletedRevisions()
         if timestamp not in self._deletedRevs:
-            raise ValueError(
-                f'Timestamp {timestamp} is not a deleted revision')
-        self._deletedRevs[timestamp]['marked'] = undelete
+            raise ValueError(f"Timestamp {timestamp} is not a deleted revision")
+        self._deletedRevs[timestamp]["marked"] = undelete
 
     def undelete(self, reason: str | None = None) -> None:
         """Undelete revisions based on the markers set by previous calls.
@@ -2149,23 +2249,26 @@ class BasePage(ComparableMixin):
 
         :param reason: Reason for the action.
         """
-        if hasattr(self, '_deletedRevs'):
-            undelete_revs = [ts for ts, rev in self._deletedRevs.items()
-                             if rev.get('marked')]
+        if hasattr(self, "_deletedRevs"):
+            undelete_revs = [
+                ts for ts, rev in self._deletedRevs.items() if rev.get("marked")
+            ]
         else:
             undelete_revs = []
         if reason is None:
-            warn('Not passing a reason for undelete() is deprecated.',
-                 DeprecationWarning)
-            pywikibot.info(f'Undeleting {self.title(as_link=True)}.')
-            reason = pywikibot.input(
-                'Please enter a reason for the undeletion:')
+            warn(
+                "Not passing a reason for undelete() is deprecated.", DeprecationWarning
+            )
+            pywikibot.info(f"Undeleting {self.title(as_link=True)}.")
+            reason = pywikibot.input("Please enter a reason for the undeletion:")
         self.site.undelete(self, reason, revisions=undelete_revs)
 
-    def protect(self,
-                reason: str | None = None,
-                protections: dict[str, str | None] | None = None,
-                **kwargs) -> None:
+    def protect(
+        self,
+        reason: str | None = None,
+        protections: dict[str, str | None] | None = None,
+        **kwargs,
+    ) -> None:
         """Protect or unprotect a wiki page. Requires  *protect* right.
 
         Valid protection levels are ``''`` (equivalent to ``None``),
@@ -2199,16 +2302,20 @@ class BasePage(ComparableMixin):
             set an empty string.
         """
         protections = protections or {}  # protections is converted to {}
-        reason = reason or ''  # None is converted to ''
+        reason = reason or ""  # None is converted to ''
 
         self.site.protect(self, protections, reason, **kwargs)
 
-    def change_category(self, old_cat, new_cat,
-                        summary: str | None = None,
-                        sort_key=None,
-                        in_place: bool = True,
-                        include: list[str] | None = None,
-                        show_diff: bool = False) -> bool:
+    def change_category(
+        self,
+        old_cat,
+        new_cat,
+        summary: str | None = None,
+        sort_key=None,
+        in_place: bool = True,
+        include: list[str] | None = None,
+        show_diff: bool = False,
+    ) -> bool:
         """Remove page from oldCat and add it to newCat.
 
         .. versionadded:: 7.0
@@ -2238,8 +2345,9 @@ class BasePage(ComparableMixin):
         # get list of Category objects the article is in and remove possible
         # duplicates
         cats = []
-        for cat in textlib.getCategoryLinks(self.text, site=self.site,
-                                            include=include or []):
+        for cat in textlib.getCategoryLinks(
+            self.text, site=self.site, include=include or []
+        ):
             if cat not in cats:
                 cats.append(cat)
 
@@ -2248,9 +2356,7 @@ class BasePage(ComparableMixin):
             return False
 
         if old_cat not in cats:
-            pywikibot.info(
-                f'{self} is not in category {old_cat.title()}, skipping...'
-            )
+            pywikibot.info(f"{self} is not in category {old_cat.title()}, skipping...")
             return False
 
         # This prevents the bot from adding new_cat if it is already present.
@@ -2259,17 +2365,18 @@ class BasePage(ComparableMixin):
 
         oldtext = self.text
         if in_place or self.namespace() == 10:
-            newtext = textlib.replaceCategoryInPlace(oldtext, old_cat, new_cat,
-                                                     site=self.site)
+            newtext = textlib.replaceCategoryInPlace(
+                oldtext, old_cat, new_cat, site=self.site
+            )
         else:
             old_cat_pos = cats.index(old_cat)
             if new_cat:
                 if sort_key is True:
                     # Fetch sort_key from old_cat in current page.
                     sort_key = cats[old_cat_pos].sortKey
-                cats[old_cat_pos] = pywikibot.Category(self.site,
-                                                       new_cat.title(),
-                                                       sort_key=sort_key)
+                cats[old_cat_pos] = pywikibot.Category(
+                    self.site, new_cat.title(), sort_key=sort_key
+                )
             else:
                 cats.pop(old_cat_pos)
 
@@ -2278,18 +2385,16 @@ class BasePage(ComparableMixin):
             except ValueError:
                 # Make sure that the only way replaceCategoryLinks() can return
                 # a ValueError is in the case of interwiki links to self.
-                pywikibot.info(
-                    f'Skipping {self} because of interwiki link to self')
+                pywikibot.info(f"Skipping {self} because of interwiki link to self")
                 return False
 
         if oldtext != newtext:
             try:
                 self.put(newtext, summary, show_diff=show_diff)
             except PageSaveRelatedError as error:
-                pywikibot.info(f'Page {self} not saved: {error}')
+                pywikibot.info(f"Page {self} not saved: {error}")
             except NoUsernameError:
-                pywikibot.info(
-                    f'Page {self} not saved; sysop privileges required.')
+                pywikibot.info(f"Page {self} not saved; sysop privileges required.")
             else:
                 return True
 
@@ -2303,11 +2408,11 @@ class BasePage(ComparableMixin):
            removed in Pywikibot 10. This method is kept to detect
            unsupported content.
         """
-        return self.content_model == 'flow-board'
+        return self.content_model == "flow-board"
 
-    def create_short_link(self,
-                          permalink: bool = False,
-                          with_protocol: bool = True) -> str:
+    def create_short_link(
+        self, permalink: bool = False, with_protocol: bool = True
+    ) -> str:
         """Return a shortened link that points to that page.
 
         If shared_urlshortner_wiki is defined in family config, it'll
@@ -2330,7 +2435,7 @@ class BasePage(ComparableMixin):
         link = wiki.create_short_link(url)
         if re.match(PROTOCOL_REGEX, link):
             if not with_protocol:
-                return re.sub(PROTOCOL_REGEX, '', link)
+                return re.sub(PROTOCOL_REGEX, "", link)
         elif with_protocol:
-            return f'{wiki.protocol()}://{link}'
+            return f"{wiki.protocol()}://{link}"
         return link

@@ -7,21 +7,26 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../.
 from config import constants
 from typing import List, Optional
 from pathlib import Path
-from builders.active_skill_infobox import (build_active_skill_infobox_model, render_active_skill_infobox)
+from builders.active_skill_infobox import (
+    build_active_skill_infobox_model,
+    render_active_skill_infobox,
+)
 from utils.console_utils import force_utf8_stdout
 
 force_utf8_stdout()
 
-preview_output_directory = os.path.join(constants.OUTPUT_DIRECTORY, "Wiki Formatted", "Active Skill Pages")
-missing_pages_file = os.path.join(constants.OUTPUT_DIRECTORY, "Pywikibot", "Missing_Active_Skills.txt")
+preview_output_directory = os.path.join(
+    constants.OUTPUT_DIRECTORY, "Wiki Formatted", "Active Skill Pages"
+)
+missing_pages_file = os.path.join(
+    constants.OUTPUT_DIRECTORY, "Pywikibot", "Missing_Active_Skills.txt"
+)
 
 DRY_RUN = True
 OVERWRITE_EXISTING = True
 
 # Only used when DRY_RUN = True
-TEST_PAGES = [
-    "Aegis Charge"
-]
+TEST_PAGES = ["Aegis Charge"]
 
 
 def read_text(path: str) -> str:
@@ -111,7 +116,9 @@ def build_page_text(skill_name: str, infobox_wikitext: str) -> str:
     page_lines.append("Any notes on how it is used or specific cirmstances go here.")
     page_lines.append("-->")
     page_lines.append("==Learned By==")
-    page_lines.append("Some Active Skills are learned naturally by certain [[Pals]] as they level up.")
+    page_lines.append(
+        "Some Active Skills are learned naturally by certain [[Pals]] as they level up."
+    )
     page_lines.append("{{Active Skills Query")
     page_lines.append(f"|learnedskill = {skill_name}")
     page_lines.append("|hide = Description; Element; CT; Power")
@@ -175,18 +182,24 @@ def main() -> None:
 
     if DRY_RUN:
         if TEST_PAGES:
-            pages_to_process = [normalize_title(p) for p in TEST_PAGES if normalize_title(p)]
+            pages_to_process = [
+                normalize_title(p) for p in TEST_PAGES if normalize_title(p)
+            ]
         else:
             pages_to_process = pages_from_file
 
         if not pages_to_process:
-            print("DRY_RUN=True but no pages were provided (TEST_PAGES is empty and file had no entries).")
+            print(
+                "DRY_RUN=True but no pages were provided (TEST_PAGES is empty and file had no entries)."
+            )
             return
     else:
         pages_to_process = cli_pages if cli_pages else pages_from_file
         if not pages_to_process:
-            print("Usage: python create_page_active_skill.py \"Acid Rain\" \"Fire Tackle\"")
-            print(f"Or populate this file with one page title per line: {missing_pages_file}")
+            print('Usage: python create_page_active_skill.py "Acid Rain" "Fire Tackle"')
+            print(
+                f"Or populate this file with one page title per line: {missing_pages_file}"
+            )
             return
 
     site = pywikibot.Site() if not DRY_RUN else None
@@ -209,7 +222,9 @@ def main() -> None:
             create_or_update_page(site, skill_name, page_text)
 
     if missing_infobox:
-        missing_path = os.path.join(preview_output_directory, "missing_infobox_entries.txt")
+        missing_path = os.path.join(
+            preview_output_directory, "missing_infobox_entries.txt"
+        )
         write_text(missing_path, "\n".join(missing_infobox) + "\n")
         print(f"🛠️ Missing infobox entries written to: {missing_path}")
 

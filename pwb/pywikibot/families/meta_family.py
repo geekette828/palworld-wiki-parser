@@ -1,4 +1,5 @@
 """Family module for Meta Wiki."""
+
 #
 # (C) Pywikibot team, 2005-2024
 #
@@ -11,21 +12,18 @@ from pywikibot import family
 
 # The Wikimedia Meta-Wiki family
 class Family(family.WikimediaOrgFamily):
-
     """Family class for Meta Wiki."""
 
-    name = 'meta'
+    name = "meta"
 
-    interwiki_forward = 'wikipedia'
-    cross_allowed = ['meta']
+    interwiki_forward = "wikipedia"
+    cross_allowed = ["meta"]
 
     category_redirect_templates = {
-        'meta': (
-            'Category redirect',
-        ),
+        "meta": ("Category redirect",),
     }
 
     # Subpages for documentation.
     doc_subpages = {
-        '_default': (('/doc',), ['meta']),
+        "_default": (("/doc",), ["meta"]),
     }

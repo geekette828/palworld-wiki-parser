@@ -1,4 +1,5 @@
 """Page filter generators provided by the pagegenerators module."""
+
 #
 # (C) Pywikibot team, 2008-2025
 #
@@ -44,13 +45,14 @@ if TYPE_CHECKING:
 
 # This is the function that will be used to de-duplicate page iterators.
 _filter_unique_pages = partial(
-    filter_unique, key=lambda page: '{}:{}:{}'.format(*page._cmpkey()))
+    filter_unique, key=lambda page: "{}:{}:{}".format(*page._cmpkey())
+)
 
 
 def AllpagesPageGenerator(
-    start: str = '!',
+    start: str = "!",
     namespace: SingleNamespaceType = 0,
-    includeredirects: typing.Literal['only'] | bool = True,
+    includeredirects: typing.Literal["only"] | bool = True,
     site: BaseSite | None = None,
     total: int | None = None,
     content: bool = False,
@@ -86,31 +88,36 @@ def AllpagesPageGenerator(
 
     if filterredir is not None and includeredirects is not True:
         raise ValueError(
-            f'filterredir parameter ({filterredir}) is used together with '
-            f'outdated includeredirects parameter ({includeredirects}).'
+            f"filterredir parameter ({filterredir}) is used together with "
+            f"outdated includeredirects parameter ({includeredirects})."
         )
 
     # backward compatibility
     if includeredirects is not True:
         if not includeredirects:
             filterredir = False
-        elif includeredirects == 'only':
+        elif includeredirects == "only":
             filterredir = True
 
         issue_deprecation_warning(
-            'includeredirects parameter ({includeredirects})',
-            f'filterredir={filterredir}',
-            since='10.0.0'
+            "includeredirects parameter ({includeredirects})",
+            f"filterredir={filterredir}",
+            since="10.0.0",
         )
 
-    return site.allpages(start=start, namespace=namespace,
-                         filterredir=filterredir, total=total, content=content)
+    return site.allpages(
+        start=start,
+        namespace=namespace,
+        filterredir=filterredir,
+        total=total,
+        content=content,
+    )
 
 
 def PrefixingPageGenerator(
     prefix: str,
     namespace: SingleNamespaceType | None = None,
-    includeredirects: typing.Literal['only'] | bool = True,
+    includeredirects: typing.Literal["only"] | bool = True,
     site: BaseSite | None = None,
     total: int | None = None,
     content: bool = False,
@@ -148,36 +155,42 @@ def PrefixingPageGenerator(
 
     if filterredir is not None and includeredirects is not True:
         raise ValueError(
-            f'filterredir parameter ({filterredir}) is used together with '
-            f'outdated includeredirects parameter ({includeredirects}).'
+            f"filterredir parameter ({filterredir}) is used together with "
+            f"outdated includeredirects parameter ({includeredirects})."
         )
 
     # backward compatibility
     if includeredirects is not True:
         if not includeredirects:
             filterredir = False
-        elif includeredirects == 'only':
+        elif includeredirects == "only":
             filterredir = True
 
         issue_deprecation_warning(
-            'includeredirects parameter ({includeredirects})',
-            f'filterredir={filterredir}',
-            since='10.0.0'
+            "includeredirects parameter ({includeredirects})",
+            f"filterredir={filterredir}",
+            since="10.0.0",
         )
 
-    return site.allpages(prefix=title, namespace=namespace,
-                         filterredir=filterredir, total=total, content=content)
+    return site.allpages(
+        prefix=title,
+        namespace=namespace,
+        filterredir=filterredir,
+        total=total,
+        content=content,
+    )
 
 
-def LogeventsPageGenerator(logtype: str | None = None,
-                           user: str | None = None,
-                           site: BaseSite | None = None,
-                           namespace: SingleNamespaceType | None = None,
-                           total: int | None = None,
-                           start: Timestamp | None = None,
-                           end: Timestamp | None = None,
-                           reverse: bool = False
-                           ) -> Generator[pywikibot.page.Page, None, None]:
+def LogeventsPageGenerator(
+    logtype: str | None = None,
+    user: str | None = None,
+    site: BaseSite | None = None,
+    namespace: SingleNamespaceType | None = None,
+    total: int | None = None,
+    start: Timestamp | None = None,
+    end: Timestamp | None = None,
+    reverse: bool = False,
+) -> Generator[pywikibot.page.Page, None, None]:
     """Generate Pages for specified modes of logevents.
 
     :param logtype: Mode of logs to retrieve
@@ -191,21 +204,30 @@ def LogeventsPageGenerator(logtype: str | None = None,
     """
     if site is None:
         site = pywikibot.Site()
-    for entry in site.logevents(total=total, logtype=logtype, user=user,
-                                namespace=namespace, start=start, end=end,
-                                reverse=reverse):
+    for entry in site.logevents(
+        total=total,
+        logtype=logtype,
+        user=user,
+        namespace=namespace,
+        start=start,
+        end=end,
+        reverse=reverse,
+    ):
         try:
             yield entry.page()
         except KeyError as e:
-            pywikibot.warning('LogeventsPageGenerator: failed to load page '
-                              f'for {entry.data!r}; skipping')
+            pywikibot.warning(
+                "LogeventsPageGenerator: failed to load page "
+                f"for {entry.data!r}; skipping"
+            )
             pywikibot.error(e)
 
 
-def NewpagesPageGenerator(site: BaseSite | None = None,
-                          namespaces: NamespaceArgType = (0, ),
-                          total: int | None = None
-                          ) -> Generator[pywikibot.page.Page, None, None]:
+def NewpagesPageGenerator(
+    site: BaseSite | None = None,
+    namespaces: NamespaceArgType = (0,),
+    total: int | None = None,
+) -> Generator[pywikibot.page.Page, None, None]:
     """Iterate Page objects for all new titles in a single namespace.
 
     :param site: Site for generator results.
@@ -217,15 +239,19 @@ def NewpagesPageGenerator(site: BaseSite | None = None,
     # defaults to namespace 0 because that's how Special:Newpages defaults
     if site is None:
         site = pywikibot.Site()
-    return (page for page, _ in site.newpages(namespaces=namespaces,
-                                              total=total, returndict=True))
+    return (
+        page
+        for page, _ in site.newpages(
+            namespaces=namespaces, total=total, returndict=True
+        )
+    )
 
 
 def RecentChangesPageGenerator(
     site: BaseSite | None = None,
-    _filter_unique: None | (Callable[[Iterable[pywikibot.Page]],
-                            Iterable[pywikibot.Page]]) = None,
-    **kwargs: Any
+    _filter_unique: None
+    | (Callable[[Iterable[pywikibot.Page]], Iterable[pywikibot.Page]]) = None,
+    **kwargs: Any,
 ) -> Generator[pywikibot.Page, None, None]:
     """Generate recent changes pages, including duplicates.
 
@@ -245,14 +271,15 @@ def RecentChangesPageGenerator(
 
     :param site: Site for generator results.
     """
+
     def upcast(gen):
         """Upcast pywikibot.Page type."""
         for rc in gen:
             # The title in a log entry may have been suppressed
-            if rc['type'] == 'log' and 'title' not in rc:
+            if rc["type"] == "log" and "title" not in rc:
                 continue
 
-            ns = rc['ns']
+            ns = rc["ns"]
             if ns == Namespace.USER:
                 pageclass: type[pywikibot.Page] = pywikibot.User
             elif ns == Namespace.FILE:
@@ -262,7 +289,7 @@ def RecentChangesPageGenerator(
             else:
                 pageclass = pywikibot.Page
             try:
-                yield pageclass(site, rc['title'])
+                yield pageclass(site, rc["title"])
             except ValueError:
                 if pageclass != pywikibot.FilePage:
                     raise
@@ -273,7 +300,7 @@ def RecentChangesPageGenerator(
         site = pywikibot.Site()
 
     gen = site.recentchanges(**kwargs)
-    gen.request['rcprop'] = 'title'
+    gen.request["rcprop"] = "title"
     gen = upcast(gen)
 
     if _filter_unique:
@@ -282,8 +309,7 @@ def RecentChangesPageGenerator(
 
 
 def UnconnectedPageGenerator(
-    site: BaseSite | None = None,
-    total: int | None = None
+    site: BaseSite | None = None, total: int | None = None
 ) -> Iterable[pywikibot.page.Page]:
     """Iterate Page objects for all unconnected pages to a Wikibase repository.
 
@@ -293,14 +319,14 @@ def UnconnectedPageGenerator(
     if site is None:
         site = pywikibot.Site()
     if not site.data_repository():
-        raise ValueError('The given site does not have Wikibase repository.')
+        raise ValueError("The given site does not have Wikibase repository.")
     return site.unconnected_pages(total=total)
 
 
 def FileLinksGenerator(
     referredFilePage: pywikibot.page.FilePage,  # noqa: N803
     total: int | None = None,
-    content: bool = False
+    content: bool = False,
 ) -> Iterable[pywikibot.page.Page]:
     """Yield Pages on which referredFilePage file is displayed."""
     return referredFilePage.using_pages(total=total, content=content)
@@ -309,32 +335,34 @@ def FileLinksGenerator(
 def ImagesPageGenerator(
     pageWithImages: pywikibot.page.Page,  # noqa: N803
     total: int | None = None,
-    content: bool = False
+    content: bool = False,
 ) -> Iterable[pywikibot.page.Page]:
     """Yield FilePages displayed on pageWithImages."""
     return pageWithImages.imagelinks(total=total, content=content)
 
 
-def InterwikiPageGenerator(page: pywikibot.page.Page
-                           ) -> Generator[pywikibot.page.Page, None, None]:
+def InterwikiPageGenerator(
+    page: pywikibot.page.Page,
+) -> Generator[pywikibot.page.Page, None, None]:
     """Iterate over all interwiki (non-language) links on a page."""
     return (pywikibot.Page(link) for link in page.interwiki())
 
 
-def LanguageLinksPageGenerator(page: pywikibot.page.Page,
-                               total: int | None = None
-                               ) -> Generator[pywikibot.page.Page, None, None]:
+def LanguageLinksPageGenerator(
+    page: pywikibot.page.Page, total: int | None = None
+) -> Generator[pywikibot.page.Page, None, None]:
     """Iterate over all interwiki language links on a page."""
     return (pywikibot.Page(link) for link in page.iterlanglinks(total=total))
 
 
-def CategorizedPageGenerator(category: pywikibot.page.Category,
-                             recurse: int | bool = False,
-                             start: str | None = None,
-                             total: int | None = None,
-                             content: bool = False,
-                             namespaces: NamespaceArgType = None,
-                             ) -> Generator[pywikibot.page.Page, None, None]:
+def CategorizedPageGenerator(
+    category: pywikibot.page.Category,
+    recurse: int | bool = False,
+    start: str | None = None,
+    total: int | None = None,
+    content: bool = False,
+    namespaces: NamespaceArgType = None,
+) -> Generator[pywikibot.page.Page, None, None]:
     """Yield all pages in a specific category.
 
     :param recurse: if not False or 0, also iterate articles in
@@ -357,12 +385,13 @@ def CategorizedPageGenerator(category: pywikibot.page.Category,
     )
 
 
-def SubCategoriesPageGenerator(category: pywikibot.page.Category,
-                               recurse: int | bool = False,
-                               start: str | None = None,
-                               total: int | None = None,
-                               content: bool = False,
-                               ) -> Generator[pywikibot.page.Page, None, None]:
+def SubCategoriesPageGenerator(
+    category: pywikibot.page.Category,
+    recurse: int | bool = False,
+    start: str | None = None,
+    total: int | None = None,
+    content: bool = False,
+) -> Generator[pywikibot.page.Page, None, None]:
     """Yield all subcategories in a specific category.
 
     :param recurse: if not False or 0, also iterate articles in
@@ -377,8 +406,7 @@ def SubCategoriesPageGenerator(category: pywikibot.page.Category,
         of each page (default False)
     """
     # TODO: page generator could be modified to use cmstartsortkey ...
-    for s in category.subcategories(recurse=recurse,
-                                    total=total, content=content):
+    for s in category.subcategories(recurse=recurse, total=total, content=content):
         if start is None or s.title(with_ns=False) >= start:
             yield s
 
@@ -386,7 +414,7 @@ def SubCategoriesPageGenerator(category: pywikibot.page.Category,
 def LinkedPageGenerator(
     linkingPage: pywikibot.page.Page,  # noqa: N803
     total: int | None = None,
-    content: bool = False
+    content: bool = False,
 ) -> Iterable[pywikibot.page.BasePage]:
     """Yield all pages linked from a specific page.
 
@@ -401,9 +429,9 @@ def LinkedPageGenerator(
     return linkingPage.linkedPages(total=total, content=content)
 
 
-def _yield_titles(f: codecs.StreamReaderWriter | io.StringIO,
-                  site: pywikibot.site.BaseSite
-                  ) -> Generator[pywikibot.page.Page, None, None]:
+def _yield_titles(
+    f: codecs.StreamReaderWriter | io.StringIO, site: pywikibot.site.BaseSite
+) -> Generator[pywikibot.page.Page, None, None]:
     """Yield page titles from a text stream.
 
     :param f: text stream object
@@ -418,7 +446,7 @@ def _yield_titles(f: codecs.StreamReaderWriter | io.StringIO,
         # This makes it possible to work on different wikis using a single
         # text file, but also could be dangerous because you might
         # inadvertently change pages on another wiki!
-        yield pywikibot.Page(pywikibot.Link(linkmatch['title'], site))
+        yield pywikibot.Page(pywikibot.Link(linkmatch["title"], site))
 
     if linkmatch is not None:
         return
@@ -426,15 +454,16 @@ def _yield_titles(f: codecs.StreamReaderWriter | io.StringIO,
     f.seek(0)
     for title in f:
         title = title.strip()
-        if '|' in title:
-            title = title[:title.index('|')]
+        if "|" in title:
+            title = title[: title.index("|")]
         if title:
             yield pywikibot.Page(site, title)
 
 
-def TextIOPageGenerator(source: str | None = None,
-                        site: BaseSite | None = None,
-                        ) -> Generator[pywikibot.page.Page, None, None]:
+def TextIOPageGenerator(
+    source: str | None = None,
+    site: BaseSite | None = None,
+) -> Generator[pywikibot.page.Page, None, None]:
     """Iterate pages from a list in a text file or on a webpage.
 
     The text source must contain page links between double-square-brackets or,
@@ -446,12 +475,12 @@ def TextIOPageGenerator(source: str | None = None,
     :param site: Site for generator results.
     """
     if source is None:
-        source = pywikibot.input('Please enter the filename / URL:')
+        source = pywikibot.input("Please enter the filename / URL:")
     if site is None:
         site = pywikibot.Site()
     # If source cannot be parsed as an HTTP URL, treat as local file
     if not urlparse(source).netloc:
-        with codecs.open(source, 'r', config.textfile_encoding) as local_file:
+        with codecs.open(source, "r", config.textfile_encoding) as local_file:
             yield from _yield_titles(local_file, site)
     # Else, fetch page (page should return text in same format as that expected
     # in filename, i.e. pages separated by newlines or pages enclosed in double
@@ -461,9 +490,9 @@ def TextIOPageGenerator(source: str | None = None,
             yield from _yield_titles(f, site)
 
 
-def PagesFromTitlesGenerator(iterable: Iterable[str],
-                             site: BaseSite | None = None
-                             ) -> Generator[pywikibot.page.Page, None, None]:
+def PagesFromTitlesGenerator(
+    iterable: Iterable[str], site: BaseSite | None = None
+) -> Generator[pywikibot.page.Page, None, None]:
     """Generate pages from the titles (strings) yielded by iterable.
 
     :param site: Site for generator results.
@@ -477,8 +506,7 @@ def PagesFromTitlesGenerator(iterable: Iterable[str],
 
 
 def PagesFromPageidGenerator(
-    pageids: Iterable[str],
-    site: BaseSite | None = None
+    pageids: Iterable[str], site: BaseSite | None = None
 ) -> Iterable[pywikibot.page.Page]:
     """Return a page generator from pageids.
 
@@ -496,15 +524,16 @@ def PagesFromPageidGenerator(
     return site.load_pages_from_pageids(pageids)
 
 
-def UserContributionsGenerator(username: str,
-                               namespaces: NamespaceArgType = None,
-                               site: BaseSite | None = None,
-                               total: int | None = None,
-                               _filter_unique: None | (Callable[
-                                   [Iterable[pywikibot.page.Page]],
-                                   Iterable[pywikibot.page.Page]]) =
-                               _filter_unique_pages
-                               ) -> Iterable[pywikibot.page.Page]:
+def UserContributionsGenerator(
+    username: str,
+    namespaces: NamespaceArgType = None,
+    site: BaseSite | None = None,
+    total: int | None = None,
+    _filter_unique: None
+    | (
+        Callable[[Iterable[pywikibot.page.Page]], Iterable[pywikibot.page.Page]]
+    ) = _filter_unique_pages,
+) -> Iterable[pywikibot.page.Page]:
     """Yield unique pages edited by user:username.
 
     :param total: Maximum number of pages to retrieve in total
@@ -516,19 +545,19 @@ def UserContributionsGenerator(username: str,
 
     user = pywikibot.User(site, username)
     if not (user.isAnonymous() or user.isRegistered()):
-        pywikibot.warning(
-            f'User "{user.username}" does not exist on site "{site}".')
+        pywikibot.warning(f'User "{user.username}" does not exist on site "{site}".')
 
-    gen = (contrib[0] for contrib in user.contributions(
-        namespaces=namespaces, total=total))
+    gen = (
+        contrib[0] for contrib in user.contributions(namespaces=namespaces, total=total)
+    )
     if _filter_unique:
         return _filter_unique(gen)
     return gen
 
 
-def NewimagesPageGenerator(total: int | None = None,
-                           site: BaseSite | None = None
-                           ) -> Generator[pywikibot.page.Page, None, None]:
+def NewimagesPageGenerator(
+    total: int | None = None, site: BaseSite | None = None
+) -> Generator[pywikibot.page.Page, None, None]:
     """New file generator.
 
     :param total: Maximum number of pages to retrieve in total
@@ -536,12 +565,12 @@ def NewimagesPageGenerator(total: int | None = None,
     """
     if site is None:
         site = pywikibot.Site()
-    return (entry.page()
-            for entry in site.logevents(logtype='upload', total=total))
+    return (entry.page() for entry in site.logevents(logtype="upload", total=total))
 
 
-def WikibaseItemGenerator(gen: Iterable[pywikibot.page.Page]
-                          ) -> Generator[pywikibot.page.ItemPage, None, None]:
+def WikibaseItemGenerator(
+    gen: Iterable[pywikibot.page.Page],
+) -> Generator[pywikibot.page.ItemPage, None, None]:
     """A wrapper generator used to yield Wikibase items of another generator.
 
     :param gen: Generator to wrap.
@@ -560,8 +589,7 @@ def WikibaseItemGenerator(gen: Iterable[pywikibot.page.Page]
 
 
 def AncientPagesPageGenerator(
-    total: int = 100,
-    site: BaseSite | None = None
+    total: int = 100, site: BaseSite | None = None
 ) -> Generator[pywikibot.page.Page, None, None]:
     """Ancient page generator.
 
@@ -574,8 +602,7 @@ def AncientPagesPageGenerator(
 
 
 def UnusedFilesGenerator(
-    total: int | None = None,
-    site: BaseSite | None = None
+    total: int | None = None, site: BaseSite | None = None
 ) -> Iterable[pywikibot.page.FilePage]:
     """Unused files generator.
 
@@ -588,8 +615,7 @@ def UnusedFilesGenerator(
 
 
 def WithoutInterwikiPageGenerator(
-    total: int | None = None,
-    site: BaseSite | None = None
+    total: int | None = None, site: BaseSite | None = None
 ) -> Iterable[pywikibot.page.Page]:
     """Page lacking interwikis generator.
 
@@ -602,8 +628,7 @@ def WithoutInterwikiPageGenerator(
 
 
 def UnCategorizedCategoryGenerator(
-    total: int | None = 100,
-    site: BaseSite | None = None
+    total: int | None = 100, site: BaseSite | None = None
 ) -> Iterable[pywikibot.Category]:
     """Uncategorized category generator.
 
@@ -616,8 +641,7 @@ def UnCategorizedCategoryGenerator(
 
 
 def UnCategorizedImageGenerator(
-    total: int = 100,
-    site: BaseSite | None = None
+    total: int = 100, site: BaseSite | None = None
 ) -> Iterable[pywikibot.page.FilePage]:
     """Uncategorized file generator.
 
@@ -630,8 +654,7 @@ def UnCategorizedImageGenerator(
 
 
 def UnCategorizedPageGenerator(
-    total: int = 100,
-    site: BaseSite | None = None
+    total: int = 100, site: BaseSite | None = None
 ) -> Iterable[pywikibot.page.Page]:
     """Uncategorized page generator.
 
@@ -644,8 +667,7 @@ def UnCategorizedPageGenerator(
 
 
 def UnCategorizedTemplateGenerator(
-    total: int = 100,
-    site: BaseSite | None = None
+    total: int = 100, site: BaseSite | None = None
 ) -> Iterable[pywikibot.page.Page]:
     """Uncategorized template generator.
 
@@ -658,8 +680,7 @@ def UnCategorizedTemplateGenerator(
 
 
 def LonelyPagesPageGenerator(
-    total: int | None = None,
-    site: BaseSite | None = None
+    total: int | None = None, site: BaseSite | None = None
 ) -> Iterable[pywikibot.page.Page]:
     """Lonely page generator.
 
@@ -672,8 +693,7 @@ def LonelyPagesPageGenerator(
 
 
 def UnwatchedPagesPageGenerator(
-    total: int | None = None,
-    site: BaseSite | None = None
+    total: int | None = None, site: BaseSite | None = None
 ) -> Iterable[pywikibot.page.Page]:
     """Unwatched page generator.
 
@@ -686,9 +706,7 @@ def UnwatchedPagesPageGenerator(
 
 
 def page_with_property_generator(
-    name: str,
-    total: int | None = None,
-    site: BaseSite | None = None
+    name: str, total: int | None = None, site: BaseSite | None = None
 ) -> Iterable[pywikibot.page.Page]:
     """Special:PagesWithProperty page generator.
 
@@ -702,8 +720,7 @@ def page_with_property_generator(
 
 
 def WantedPagesPageGenerator(
-    total: int = 100,
-    site: BaseSite | None = None
+    total: int = 100, site: BaseSite | None = None
 ) -> Iterable[pywikibot.page.Page]:
     """Wanted page generator.
 
@@ -716,8 +733,7 @@ def WantedPagesPageGenerator(
 
 
 def DeadendPagesPageGenerator(
-    total: int = 100,
-    site: BaseSite | None = None
+    total: int = 100, site: BaseSite | None = None
 ) -> Iterable[pywikibot.page.Page]:
     """Dead-end page generator.
 
@@ -729,9 +745,9 @@ def DeadendPagesPageGenerator(
     return site.deadendpages(total=total)
 
 
-def LongPagesPageGenerator(total: int = 100,
-                           site: BaseSite | None = None
-                           ) -> Generator[pywikibot.page.Page, None, None]:
+def LongPagesPageGenerator(
+    total: int = 100, site: BaseSite | None = None
+) -> Generator[pywikibot.page.Page, None, None]:
     """Long page generator.
 
     :param total: Maximum number of pages to retrieve in total
@@ -742,9 +758,9 @@ def LongPagesPageGenerator(total: int = 100,
     return (page for page, _ in site.longpages(total=total))
 
 
-def ShortPagesPageGenerator(total: int = 100,
-                            site: BaseSite | None = None
-                            ) -> Generator[pywikibot.page.Page, None, None]:
+def ShortPagesPageGenerator(
+    total: int = 100, site: BaseSite | None = None
+) -> Generator[pywikibot.page.Page, None, None]:
     """Short page generator.
 
     :param total: Maximum number of pages to retrieve in total
@@ -758,7 +774,7 @@ def ShortPagesPageGenerator(total: int = 100,
 def RandomPageGenerator(
     total: int | None = None,
     site: BaseSite | None = None,
-    namespaces: NamespaceArgType = None
+    namespaces: NamespaceArgType = None,
 ) -> Iterable[pywikibot.page.Page]:
     """Random page generator.
 
@@ -782,8 +798,7 @@ def RandomRedirectPageGenerator(
     """
     if site is None:
         site = pywikibot.Site()
-    return site.randompages(total=total, namespaces=namespaces,
-                            redirects=True)
+    return site.randompages(total=total, namespaces=namespaces, redirects=True)
 
 
 def LinksearchPageGenerator(
@@ -791,7 +806,7 @@ def LinksearchPageGenerator(
     namespaces: NamespaceArgType = None,
     total: int | None = None,
     site: BaseSite | None = None,
-    protocol: str | None = None
+    protocol: str | None = None,
 ) -> Iterable[pywikibot.page.Page]:
     """Yield all pages that link to a certain URL.
 
@@ -806,8 +821,9 @@ def LinksearchPageGenerator(
     """
     if site is None:
         site = pywikibot.Site()
-    return site.exturlusage(url, namespaces=namespaces, protocol=protocol,
-                            total=total, content=False)
+    return site.exturlusage(
+        url, namespaces=namespaces, protocol=protocol, total=total, content=False
+    )
 
 
 def SearchPageGenerator(
@@ -815,7 +831,7 @@ def SearchPageGenerator(
     total: int | None = None,
     namespaces: NamespaceArgType = None,
     site: BaseSite | None = None,
-    **kwargs
+    **kwargs,
 ) -> Iterable[pywikibot.page.Page]:
     r"""Yield pages from the MediaWiki internal search engine.
 
@@ -842,9 +858,9 @@ def SearchPageGenerator(
     return site.search(query, total=total, namespaces=namespaces, **kwargs)
 
 
-def LiveRCPageGenerator(site: BaseSite | None = None,
-                        total: int | None = None
-                        ) -> Generator[pywikibot.page.Page, None, None]:
+def LiveRCPageGenerator(
+    site: BaseSite | None = None, total: int | None = None
+) -> Generator[pywikibot.page.Page, None, None]:
     """Yield pages from a socket.io RC stream.
 
     Generates pages based on the EventStreams Server-Sent-Event (SSE) recent
@@ -864,15 +880,14 @@ def LiveRCPageGenerator(site: BaseSite | None = None,
 
     for entry in site_rc_listener(site, total=total):
         # The title in a log entry may have been suppressed
-        if 'title' not in entry and entry['type'] == 'log':
+        if "title" not in entry and entry["type"] == "log":
             continue
-        page = pywikibot.Page(site, entry['title'], entry['namespace'])
+        page = pywikibot.Page(site, entry["title"], entry["namespace"])
         page._rcinfo = entry  # type: ignore[attr-defined]
         yield page
 
 
 class GoogleSearchPageGenerator(GeneratorWrapper):
-
     """Page generator using Google search results.
 
     To use this generator, you need to install the googlesearch package::
@@ -892,9 +907,9 @@ class GoogleSearchPageGenerator(GeneratorWrapper):
        All other parameters are keyword only.
     """
 
-    def __init__(self, query: str = '', /, *,
-                 site: BaseSite | None = None,
-                 total: int = 10) -> None:
+    def __init__(
+        self, query: str = "", /, *, site: BaseSite | None = None, total: int = 10
+    ) -> None:
         """Initializer.
 
         :param query: the text to search for.
@@ -902,8 +917,7 @@ class GoogleSearchPageGenerator(GeneratorWrapper):
         :param total: the maximum number of changes to return, default
             is 10 which is also set by googlesearch package.
         """
-        self.query = query or pywikibot.input(
-            'Please enter the search query:')
+        self.query = query or pywikibot.input("Please enter the search query:")
         self.site = site or pywikibot.Site()
         self.limit = total
 
@@ -949,7 +963,7 @@ generator GoogleSearchPageGenerator depends on package
     pip install googlesearch-python""")
             return
 
-        pywikibot.warning('Please read http://www.google.com/accounts/TOS')
+        pywikibot.warning("Please read http://www.google.com/accounts/TOS")
         yield from googlesearch.search(query, **kwargs)
 
     @property
@@ -964,22 +978,21 @@ generator GoogleSearchPageGenerator depends on package
            URL. Also filter duplicates.
         """
         if not self.query:
-            pywikibot.warning('No query string was specified')
+            pywikibot.warning("No query string was specified")
             return
 
         # restrict query to local site
         site = self.site
-        local_query = f'{self.query} site:{site.hostname()}'
-        base = f'{site.protocol()}://{site.hostname()}{site.articlepath}'
-        pattern = re.compile(base.replace('{}', '(?P<title>.+)'))
+        local_query = f"{self.query} site:{site.hostname()}"
+        base = f"{site.protocol()}://{site.hostname()}{site.articlepath}"
+        pattern = re.compile(base.replace("{}", "(?P<title>.+)"))
 
-        for url in self.queryGoogle(local_query, num_results=self.limit,
-                                    unique=True):
+        for url in self.queryGoogle(local_query, num_results=self.limit, unique=True):
             m = pattern.fullmatch(url)
             if not m:
                 continue
 
-            page = pywikibot.Page(pywikibot.Link(m['title'], site))
+            page = pywikibot.Page(pywikibot.Link(m["title"], site))
 
             # Google may contain links in the format:
             # https://de.wikipedia.org/wiki/en:Foobar
@@ -998,9 +1011,9 @@ generator GoogleSearchPageGenerator depends on package
         self.limit = value
 
 
-def MySQLPageGenerator(query: str, site: BaseSite | None = None,
-                       verbose: bool | None = None
-                       ) -> Generator[pywikibot.page.Page, None, None]:
+def MySQLPageGenerator(
+    query: str, site: BaseSite | None = None, verbose: bool | None = None
+) -> Generator[pywikibot.page.Page, None, None]:
     """Yield a list of pages based on a MySQL query.
 
     The query should return two columns, page namespace and page title pairs
@@ -1026,9 +1039,7 @@ def MySQLPageGenerator(query: str, site: BaseSite | None = None,
     if site is None:
         site = pywikibot.Site()
 
-    row_gen = mysql.mysql_query(query,
-                                dbname=site.dbName(),
-                                verbose=verbose)
+    row_gen = mysql.mysql_query(query, dbname=site.dbName(), verbose=verbose)
 
     for row in row_gen:
         namespace_number, page_name = row
@@ -1037,11 +1048,12 @@ def MySQLPageGenerator(query: str, site: BaseSite | None = None,
         yield page
 
 
-def SupersetPageGenerator(query: str,
-                          site: BaseSite | None = None,
-                          schema_name: str | None = None,
-                          database_id: int | None = None
-                          ) -> Iterator[pywikibot.page.Page]:
+def SupersetPageGenerator(
+    query: str,
+    site: BaseSite | None = None,
+    schema_name: str | None = None,
+    database_id: int | None = None,
+) -> Iterator[pywikibot.page.Page]:
     """Generate pages that result from the given SPARQL query.
 
     Pages are generated using site in following order:
@@ -1102,14 +1114,14 @@ def SupersetPageGenerator(query: str,
 
     superset_site = None if schema_name else site
 
-    superset = SupersetQuery(site=superset_site,
-                             schema_name=schema_name,
-                             database_id=database_id)
+    superset = SupersetQuery(
+        site=superset_site, schema_name=schema_name, database_id=database_id
+    )
 
     try:
         rows = superset.query(query)
     except Exception as e:
-        pywikibot.error(f'Error executing query: {query}\n{e}')
+        pywikibot.error(f"Error executing query: {query}\n{e}")
         return
 
     sites = {}
@@ -1117,23 +1129,23 @@ def SupersetPageGenerator(query: str,
     # If there is no site then retrieve it using schema_name
     if not site:
         if not schema_name:
-            raise TypeError('Schema name or site must be provided.')
+            raise TypeError("Schema name or site must be provided.")
 
-        wikidb = re.sub('_p$', '', schema_name)
+        wikidb = re.sub("_p$", "", schema_name)
         site = pywikibot.site.APISite.fromDBName(wikidb)
 
     for row in rows:
         # If page_wikidb column in SQL result then use it to retrieve site
-        if 'page_wikidb' in row:
+        if "page_wikidb" in row:
             # remove "_p" suffix
-            wikidb = re.sub('_p$', '', row['page_wikidb'])
+            wikidb = re.sub("_p$", "", row["page_wikidb"])
 
             # Caching sites
             if wikidb not in sites:
                 try:
                     sites[wikidb] = pywikibot.site.APISite.fromDBName(wikidb)
                 except ValueError:
-                    msg = f'Cannot parse a site from {wikidb} for {row}.'
+                    msg = f"Cannot parse a site from {wikidb} for {row}."
                     pywikibot.warning(msg)
                     continue
             site = sites[wikidb]
@@ -1141,25 +1153,24 @@ def SupersetPageGenerator(query: str,
         # Generate page objects
 
         # Create page object from page_id
-        if 'page_id' in row:
-            page_ids = [row['page_id']]
+        if "page_id" in row:
+            page_ids = [row["page_id"]]
             pages = site.load_pages_from_pageids(page_ids)
             for page in pages:
                 yield page
 
         # Create page object from page_namespace + page_title
-        elif 'page_title' in rows[0] and 'page_namespace' in rows[0]:
-            page_namespace = int(row['page_namespace'])
-            page_title = row['page_title']
+        elif "page_title" in rows[0] and "page_namespace" in rows[0]:
+            page_namespace = int(row["page_namespace"])
+            page_title = row["page_title"]
             page = pywikibot.Page(site, page_title, ns=page_namespace)
             yield page
 
         else:
-            raise ValueError('The SQL result is in wrong format.')
+            raise ValueError("The SQL result is in wrong format.")
 
 
 class XMLDumpPageGenerator(abc.Iterator):  # type: ignore[type-arg]
-
     """Xml iterator that yields Page objects.
 
     .. versionadded:: 7.2
@@ -1193,7 +1204,7 @@ class XMLDumpPageGenerator(abc.Iterator):  # type: ignore[type-arg]
 
         self.start: str | None = None
         if start is not None and self.skipping:
-            self.start = start.replace('_', ' ')
+            self.start = start.replace("_", " ")
 
         self.site = site or pywikibot.Site()
         if not namespaces:
@@ -1220,28 +1231,31 @@ class XMLDumpPageGenerator(abc.Iterator):  # type: ignore[type-arg]
                 return page
 
 
-def YearPageGenerator(start: int = 1, end: int = 2050,
-                      site: BaseSite | None = None
-                      ) -> Generator[pywikibot.page.Page, None, None]:
+def YearPageGenerator(
+    start: int = 1, end: int = 2050, site: BaseSite | None = None
+) -> Generator[pywikibot.page.Page, None, None]:
     """Year page generator.
 
     :param site: Site for generator results.
     """
     if site is None:
         site = pywikibot.Site()
-    pywikibot.info(f'Starting with year {start}')
+    pywikibot.info(f"Starting with year {start}")
     for i in range(start, end + 1):
         if i % 100 == 0:
-            pywikibot.info(f'Preparing {i}...')
+            pywikibot.info(f"Preparing {i}...")
         # There is no year 0
         if i != 0:
             current_year = date.formatYear(site.lang, i)
             yield pywikibot.Page(pywikibot.Link(current_year, site))
 
 
-def DayPageGenerator(start_month: int = 1, end_month: int = 12,
-                     site: BaseSite | None = None, year: int = 2000
-                     ) -> Generator[pywikibot.page.Page, None, None]:
+def DayPageGenerator(
+    start_month: int = 1,
+    end_month: int = 12,
+    site: BaseSite | None = None,
+    year: int = 2000,
+) -> Generator[pywikibot.page.Page, None, None]:
     """Day page generator.
 
     :param site: Site for generator results.
@@ -1251,11 +1265,12 @@ def DayPageGenerator(start_month: int = 1, end_month: int = 12,
         site = pywikibot.Site()
     lang = site.lang
     first_page = pywikibot.Page(site, date.format_date(start_month, 1, lang))
-    pywikibot.info(f'Starting with {first_page.title(as_link=True)}')
+    pywikibot.info(f"Starting with {first_page.title(as_link=True)}")
     for month in range(start_month, end_month + 1):
         for day in range(1, calendar.monthrange(year, month)[1] + 1):
             yield pywikibot.Page(
-                pywikibot.Link(date.format_date(month, day, lang), site))
+                pywikibot.Link(date.format_date(month, day, lang), site)
+            )
 
 
 def WikidataPageFromItemGenerator(
@@ -1269,28 +1284,33 @@ def WikidataPageFromItemGenerator(
     """
     repo = site.data_repository()
     for batch in batched(gen, 50):
-        req = {'ids': [item.id for item in batch],
-               'sitefilter': site.dbName(),
-               'action': 'wbgetentities',
-               'props': 'sitelinks'}
+        req = {
+            "ids": [item.id for item in batch],
+            "sitefilter": site.dbName(),
+            "action": "wbgetentities",
+            "props": "sitelinks",
+        }
 
         wbrequest = repo.simple_request(**req)
         wbdata = wbrequest.submit()
-        entities = (item for item in wbdata['entities'].values() if
-                    'sitelinks' in item and site.dbName() in item['sitelinks'])
-        sitelinks = (item['sitelinks'][site.dbName()]['title']
-                     for item in entities)
+        entities = (
+            item
+            for item in wbdata["entities"].values()
+            if "sitelinks" in item and site.dbName() in item["sitelinks"]
+        )
+        sitelinks = (item["sitelinks"][site.dbName()]["title"] for item in entities)
         for sitelink in sitelinks:
             yield pywikibot.Page(site, sitelink)
 
 
-def WikidataSPARQLPageGenerator(query: str,
-                                site: BaseSite | None = None,
-                                item_name: str = 'item',
-                                endpoint: str | None = None,
-                                entity_url: str | None = None,
-                                result_type: Any = set
-                                ) -> Iterator[pywikibot.page.Page]:
+def WikidataSPARQLPageGenerator(
+    query: str,
+    site: BaseSite | None = None,
+    item_name: str = "item",
+    endpoint: str | None = None,
+    entity_url: str | None = None,
+    result_type: Any = set,
+) -> Iterator[pywikibot.page.Page]:
     """Generate pages that result from the given SPARQL query.
 
     :param query: the SPARQL query string.
@@ -1306,13 +1326,11 @@ def WikidataSPARQLPageGenerator(query: str,
     if site is None:
         site = pywikibot.Site()
     repo = site.data_repository()
-    dependencies = {'endpoint': endpoint, 'entity_url': entity_url}
+    dependencies = {"endpoint": endpoint, "entity_url": entity_url}
     if not endpoint or not entity_url:
-        dependencies['repo'] = repo
+        dependencies["repo"] = repo
     query_object = sparql.SparqlQuery(**dependencies)  # type: ignore[arg-type]
-    data = query_object.get_items(query,
-                                  item_name=item_name,
-                                  result_type=result_type)
+    data = query_object.get_items(query, item_name=item_name, result_type=result_type)
     entities = (repo.get_entity_for_entity_id(entity) for entity in data)
     if isinstance(site, pywikibot.site.DataSite):
         return entities
@@ -1342,11 +1360,10 @@ def WikibaseSearchItemPageGenerator(
     repo = site.data_repository()
 
     data = repo.search_entities(text, language, total=total)
-    return (pywikibot.ItemPage(repo, item['id']) for item in data)
+    return (pywikibot.ItemPage(repo, item["id"]) for item in data)
 
 
 class PetScanPageGenerator(GeneratorWrapper):
-
     """Queries PetScan to generate pages.
 
     .. seealso:: https://petscan.wmflabs.org/
@@ -1361,7 +1378,7 @@ class PetScanPageGenerator(GeneratorWrapper):
         subset_combination: bool = True,
         namespaces: Iterable[int | pywikibot.site.Namespace] | None = None,
         site: BaseSite | None = None,
-        extra_options: dict[Any, Any] | None = None
+        extra_options: dict[Any, Any] | None = None,
     ) -> None:
         """Initializer.
 
@@ -1379,12 +1396,17 @@ class PetScanPageGenerator(GeneratorWrapper):
             site = pywikibot.Site()
 
         self.site = site
-        self.opts = self.buildQuery(categories, subset_combination,
-                                    namespaces, extra_options)
+        self.opts = self.buildQuery(
+            categories, subset_combination, namespaces, extra_options
+        )
 
-    def buildQuery(self, categories: Sequence[str], subset_combination: bool,
-                   namespaces: Iterable[int | pywikibot.site.Namespace] | None,
-                   extra_options: dict[Any, Any] | None) -> dict[str, Any]:
+    def buildQuery(
+        self,
+        categories: Sequence[str],
+        subset_combination: bool,
+        namespaces: Iterable[int | pywikibot.site.Namespace] | None,
+        extra_options: dict[Any, Any] | None,
+    ) -> dict[str, Any]:
         """Get the querystring options to query PetScan.
 
         :param categories: List of categories (as strings)
@@ -1398,17 +1420,17 @@ class PetScanPageGenerator(GeneratorWrapper):
         extra_options = extra_options or {}
 
         query = {
-            'language': self.site.code,
-            'project': self.site.hostname().split('.')[-2],
-            'combination': 'subset' if subset_combination else 'union',
-            'categories': '\r\n'.join(categories),
-            'format': 'json',
-            'doit': ''
+            "language": self.site.code,
+            "project": self.site.hostname().split(".")[-2],
+            "combination": "subset" if subset_combination else "union",
+            "categories": "\r\n".join(categories),
+            "format": "json",
+            "doit": "",
         }
 
         if namespaces:
             for namespace in namespaces:
-                query[f'ns[{int(namespace)}]'] = 1
+                query[f"ns[{int(namespace)}]"] = 1
 
         query_final = query.copy()
         query_final.update(extra_options)
@@ -1424,23 +1446,22 @@ class PetScanPageGenerator(GeneratorWrapper):
         :raises ServerError: Either ReadTimeout or server status error
         :raises APIError: error response from petscan
         """
-        url = 'https://petscan.wmflabs.org'
+        url = "https://petscan.wmflabs.org"
 
         try:
             req = http.fetch(url, params=self.opts)
         except ReadTimeout:
-            raise ServerError(f'received ReadTimeout from {url}')
+            raise ServerError(f"received ReadTimeout from {url}")
 
         server_err = HTTPStatus.INTERNAL_SERVER_ERROR
         if server_err <= req.status_code < server_err + 100:
-            raise ServerError(
-                f'received {req.status_code} status from {req.url}')
+            raise ServerError(f"received {req.status_code} status from {req.url}")
 
         data = req.json()
-        if 'error' in data:
-            raise APIError('Petscan', data['error'], **self.opts)
+        if "error" in data:
+            raise APIError("Petscan", data["error"], **self.opts)
 
-        raw_pages = data['*'][0]['a']['*']
+        raw_pages = data["*"][0]["a"]["*"]
         yield from raw_pages
 
     @property
@@ -1451,12 +1472,12 @@ class PetScanPageGenerator(GeneratorWrapper):
            changed from iterator method to generator property
         """
         for raw_page in self.query():
-            yield pywikibot.Page(self.site, raw_page['title'],
-                                 int(raw_page['namespace']))
+            yield pywikibot.Page(
+                self.site, raw_page["title"], int(raw_page["namespace"])
+            )
 
 
 class PagePilePageGenerator(GeneratorWrapper):
-
     """Queries PagePile to generate pages.
 
     .. seealso:: https://pagepile.toolforge.org/
@@ -1476,12 +1497,7 @@ class PagePilePageGenerator(GeneratorWrapper):
         :param id: int
         :return: Dictionary of querystring parameters to use in the query
         """
-        query = {
-            'id': id,
-            'action': 'get_data',
-            'format': 'json',
-            'doit': ''
-        }
+        query = {"id": id, "action": "get_data", "format": "json", "doit": ""}
 
         return query
 
@@ -1491,16 +1507,16 @@ class PagePilePageGenerator(GeneratorWrapper):
         :raises ServerError: Either ReadTimeout or server status error
         :raises APIError: error response from petscan
         """
-        url = 'https://pagepile.toolforge.org/api.php'
+        url = "https://pagepile.toolforge.org/api.php"
 
         req = http.fetch(url, params=self.opts)
 
         data = req.json()
-        if 'error' in data:
-            raise APIError('PagePile', data['error'], **self.opts)
+        if "error" in data:
+            raise APIError("PagePile", data["error"], **self.opts)
 
-        self.site = pywikibot.site.APISite.fromDBName(data['wiki'])
-        raw_pages = data['pages']
+        self.site = pywikibot.site.APISite.fromDBName(data["wiki"])
+        raw_pages = data["pages"]
         yield from raw_pages
 
     @property

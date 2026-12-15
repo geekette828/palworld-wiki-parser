@@ -6,11 +6,18 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from config import constants
 from typing import Dict, List, Optional
 from utils.console_utils import force_utf8_stdout
-from builders.merchant_shop import (build_all_merchant_shop_models, MerchantItemModel, MerchantShopModel)
+from builders.merchant_shop import (
+    build_all_merchant_shop_models,
+    MerchantItemModel,
+    MerchantShopModel,
+)
+
 force_utf8_stdout()
 
 # Paths
-output_file = os.path.join(constants.OUTPUT_DIRECTORY, "Wiki Formatted", "merchant_shops.txt")
+output_file = os.path.join(
+    constants.OUTPUT_DIRECTORY, "Wiki Formatted", "merchant_shops.txt"
+)
 
 
 # Merchant display name overrides
@@ -29,7 +36,6 @@ MERCHANT_NAME_OVERRIDES: Dict[str, str] = {
 }
 
 
-
 def write_text(path: str, text: str) -> None:
     directory = os.path.dirname(path)
     if directory:
@@ -37,14 +43,17 @@ def write_text(path: str, text: str) -> None:
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
 
+
 def _trim(v: object) -> str:
     return str(v or "").strip()
+
 
 def _to_int(v: object, default: int = 0) -> int:
     try:
         return int(float(v))
     except (TypeError, ValueError):
         return default
+
 
 def _render_merchant_template(
     *,
@@ -69,7 +78,7 @@ def _render_merchant_template(
         item_weight = item.get("itemWeight")
         if item_weight is not None:
             lines.append(f"  |{idx}_item_weight = {int(item_weight)}")
-        
+
         lines.append(f"  |{idx}_cost_amount = {cost_amount}")
         lines.append(f"  |{idx}_currency = {currency}")
 
@@ -82,6 +91,7 @@ def _render_merchant_template(
 
     lines.append("}}")
     return "\n".join(lines)
+
 
 def build_merchant_shops_wikitext(
     *,
@@ -125,6 +135,7 @@ def build_merchant_shops_wikitext(
 
     return "\n".join(lines).rstrip() + "\n"
 
+
 def main() -> None:
     print("🔄 Building merchant shop export text...")
 
@@ -137,6 +148,7 @@ def main() -> None:
     write_text(output_file, text)
 
     print(f"✅ Wrote: {output_file}")
+
 
 if __name__ == "__main__":
     main()

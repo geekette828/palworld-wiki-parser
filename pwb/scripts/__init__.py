@@ -24,6 +24,7 @@ The advantages of pwb.py wrapper script are:
 - find a script even if given script name does not match a filename e.g.
   due to spelling mistake
 """
+
 #
 # (C) Pywikibot team, 2021-2025
 #
@@ -34,7 +35,7 @@ from __future__ import annotations
 from pathlib import Path
 
 
-__version__ = '10.1.0'
+__version__ = "10.1.0"
 
 #: defines the entry point for pywikibot-scripts package
 base_dir = Path(__file__).parent

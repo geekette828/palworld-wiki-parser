@@ -16,9 +16,17 @@ from builders.pal_page import build_pal_page_from_files, PalPageOptions
 
 force_utf8_stdout()
 
-preview_output_directory = os.path.join(constants.OUTPUT_DIRECTORY, "Wiki Formatted", "Pal Pages")
-missing_pages_file = os.path.join(constants.OUTPUT_DIRECTORY, "Pywikibot", "Missing_Pals.txt")
-PARAM_INPUT_FILE = os.path.join(constants.INPUT_DIRECTORY, "Character", "DT_PalMonsterParameter.json",)
+preview_output_directory = os.path.join(
+    constants.OUTPUT_DIRECTORY, "Wiki Formatted", "Pal Pages"
+)
+missing_pages_file = os.path.join(
+    constants.OUTPUT_DIRECTORY, "Pywikibot", "Missing_Pals.txt"
+)
+PARAM_INPUT_FILE = os.path.join(
+    constants.INPUT_DIRECTORY,
+    "Character",
+    "DT_PalMonsterParameter.json",
+)
 
 DRY_RUN = True
 OVERWRITE_EXISTING = True
@@ -27,6 +35,7 @@ OVERWRITE_EXISTING = True
 TEST_PAGES = [
     "Lamball",
 ]
+
 
 def read_text(path: str) -> str:
     with open(path, "r", encoding="utf-8") as f:
@@ -158,18 +167,24 @@ def main() -> None:
 
     if DRY_RUN:
         if TEST_PAGES:
-            pages_to_process = [normalize_title(p) for p in TEST_PAGES if normalize_title(p)]
+            pages_to_process = [
+                normalize_title(p) for p in TEST_PAGES if normalize_title(p)
+            ]
         else:
             pages_to_process = pages_from_file
 
         if not pages_to_process:
-            print("DRY_RUN=True but no pages were provided (TEST_PAGES is empty and file had no entries).")
+            print(
+                "DRY_RUN=True but no pages were provided (TEST_PAGES is empty and file had no entries)."
+            )
             return
     else:
         pages_to_process = cli_pages if cli_pages else pages_from_file
         if not pages_to_process:
-            print("Usage: python create_page_pal.py \"Lamball\" \"Cattiva\"")
-            print(f"Or populate this file with one page title per line: {missing_pages_file}")
+            print('Usage: python create_page_pal.py "Lamball" "Cattiva"')
+            print(
+                f"Or populate this file with one page title per line: {missing_pages_file}"
+            )
             return
 
     rows = load_rows(PARAM_INPUT_FILE, source="DT_PalMonsterParameter")
@@ -209,12 +224,16 @@ def main() -> None:
             create_or_update_page(site, final_title, page_text)
 
     if missing_base:
-        missing_path = os.path.join(preview_output_directory, "missing_pal_name_map.txt")
+        missing_path = os.path.join(
+            preview_output_directory, "missing_pal_name_map.txt"
+        )
         write_text(missing_path, "\n".join(missing_base) + "\n")
         print(f"🛠️ Missing title->base mappings written to: {missing_path}")
 
     if missing_page_text:
-        missing_path = os.path.join(preview_output_directory, "missing_pal_page_entries.txt")
+        missing_path = os.path.join(
+            preview_output_directory, "missing_pal_page_entries.txt"
+        )
         write_text(missing_path, "\n".join(missing_page_text) + "\n")
         print(f"🛠️ Missing pal page builder entries written to: {missing_path}")
 

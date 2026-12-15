@@ -43,6 +43,7 @@ subdirectory.
 .. versionchanged:: 7.4
    moved to :mod:`pywikibot.scripts` folder
 """
+
 #
 # (C) Pywikibot team, 2003-2024
 #
@@ -61,9 +62,9 @@ from pywikibot.tools.threading import BoundedPoolExecutor
 
 
 def _get_consumer_token(site) -> tuple[str, str]:
-    key_msg = f'OAuth consumer key on {site.code}:{site.family}'
+    key_msg = f"OAuth consumer key on {site.code}:{site.family}"
     key = pywikibot.input(key_msg)
-    secret_msg = f'OAuth consumer secret for consumer {key}'
+    secret_msg = f"OAuth consumer secret for consumer {key}"
     secret = pywikibot.input(secret_msg, password=True)
     return key, secret
 
@@ -74,19 +75,20 @@ def _oauth_login(site) -> None:
     login_manager.login()
     identity = login_manager.identity
     if identity is None:
-        pywikibot.error(f'Invalid OAuth info for {site}.')
-    elif site.username() != identity['username']:
+        pywikibot.error(f"Invalid OAuth info for {site}.")
+    elif site.username() != identity["username"]:
         pywikibot.error(
-            'Logged in on {site} via OAuth as {wrong}, but expect as {right}'
-            .format(site=site,
-                    wrong=identity['username'], right=site.username()))
+            "Logged in on {site} via OAuth as {wrong}, but expect as {right}".format(
+                site=site, wrong=identity["username"], right=site.username()
+            )
+        )
     else:
         oauth_token = login_manager.consumer_token + login_manager.access_token
         pywikibot.info(
-            f'Logged in on {site} as {site.username()} via OAuth consumer '
-            f'{consumer_key}\nNOTE: To use OAuth, you need to copy the'
-            ' following line to your user config file:\n'
-            f'authenticate[{site.hostname()!r}] = {oauth_token}'
+            f"Logged in on {site} as {site.username()} via OAuth consumer "
+            f"{consumer_key}\nNOTE: To use OAuth, you need to copy the"
+            " following line to your user config file:\n"
+            f"authenticate[{site.hostname()!r}] = {oauth_token}"
         )
 
 
@@ -95,8 +97,10 @@ def login_one_site(code, family, oauth, logout, autocreate):
     try:
         site = pywikibot.Site(code, family)
     except SiteDefinitionError:
-        pywikibot.error(f'{family}:{code} is not a valid site, '
-                        'please remove it from your user-config')
+        pywikibot.error(
+            f"{family}:{code} is not a valid site, "
+            "please remove it from your user-config"
+        )
         return
 
     if oauth:
@@ -113,11 +117,11 @@ def login_one_site(code, family, oauth, logout, autocreate):
 
     user = site.user()
     if user:
-        pywikibot.info(f'Logged in on {site} as {user}.')
+        pywikibot.info(f"Logged in on {site} as {user}.")
     elif logout:
-        pywikibot.info(f'Logged out of {site}.')
+        pywikibot.info(f"Logged out of {site}.")
     else:
-        pywikibot.info(f'Not logged in on {site}.')
+        pywikibot.info(f"Not logged in on {site}.")
 
 
 def main(*args: str) -> None:
@@ -134,15 +138,15 @@ def main(*args: str) -> None:
     asynchronous = False
     unknown_args = []
     for arg in pywikibot.handle_args(args):
-        if arg == '-all':
+        if arg == "-all":
             logall = True
-        elif arg == '-logout':
+        elif arg == "-logout":
             logout = True
-        elif arg == '-oauth':
+        elif arg == "-oauth":
             oauth = True
-        elif arg == '-autocreate':
+        elif arg == "-autocreate":
             autocreate = True
-        elif arg == '-async':
+        elif arg == "-async":
             asynchronous = True
         else:
             unknown_args.append(arg)
@@ -157,8 +161,7 @@ def main(*args: str) -> None:
         namedict = {site.family.name: {site.code: None}}
 
     params = oauth, logout, autocreate
-    context = (nullcontext(),
-               BoundedPoolExecutor('ThreadPoolExecutor'))[asynchronous]
+    context = (nullcontext(), BoundedPoolExecutor("ThreadPoolExecutor"))[asynchronous]
     with context as executor:
         for family_name in namedict:
             for lang in namedict[family_name]:
@@ -168,9 +171,10 @@ def main(*args: str) -> None:
                     login_one_site(lang, family_name, *params)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     start = datetime.datetime.now()
     with suppress(KeyboardInterrupt):
         main()
-    pywikibot.info('\nExecution time: '
-                   f'{(datetime.datetime.now() - start).seconds} seconds')
+    pywikibot.info(
+        f"\nExecution time: {(datetime.datetime.now() - start).seconds} seconds"
+    )

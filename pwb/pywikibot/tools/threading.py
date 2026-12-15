@@ -1,4 +1,5 @@
 """Classes which can be used for threading."""
+
 #
 # (C) Pywikibot team, 2008-2024
 #
@@ -20,15 +21,14 @@ from pywikibot.tools import SPHINX_RUNNING
 
 
 __all__ = (
-    'BoundedPoolExecutor',
-    'RLock',
-    'ThreadedGenerator',
-    'ThreadList',
+    "BoundedPoolExecutor",
+    "RLock",
+    "ThreadedGenerator",
+    "ThreadList",
 )
 
 
 class RLock:
-
     """Context manager which implements extended reentrant lock objects.
 
     This RLock is implicit derived from threading.RLock but provides a
@@ -71,27 +71,25 @@ class RLock:
     def __repr__(self) -> str:
         """Representation of tools.RLock instance."""
         return repr(self._lock).replace(
-            '_thread.RLock',
-            f'{self.__module__}.{type(self).__name__}'
+            "_thread.RLock", f"{self.__module__}.{type(self).__name__}"
         )
 
     @property
     def count(self):
         """Return number of acquired locks."""
         with self._block:
-            counter = re.search(r'count=(\d+) ', repr(self))
+            counter = re.search(r"count=(\d+) ", repr(self))
             return int(counter[1])
 
     def locked(self):
         """Return true if the lock is acquired."""
         with self._block:
             status = repr(self).split(maxsplit=1)[0][1:]
-            assert status in ('locked', 'unlocked')
-            return status == 'locked'
+            assert status in ("locked", "unlocked")
+            return status == "locked"
 
 
 class ThreadedGenerator(threading.Thread):
-
     """Look-ahead generator class.
 
     Runs a generator in a separate thread and queues the results; can
@@ -115,8 +113,15 @@ class ThreadedGenerator(threading.Thread):
     .. versionadded:: 3.0
     """
 
-    def __init__(self, group=None, target=None, name: str = 'GeneratorThread',
-                 args=(), kwargs=None, qsize: int = 65536) -> None:
+    def __init__(
+        self,
+        group=None,
+        target=None,
+        name: str = "GeneratorThread",
+        args=(),
+        kwargs=None,
+        qsize: int = 65536,
+    ) -> None:
         """Initializer. Takes same keyword arguments as threading.Thread.
 
         target must be a generator function (or other callable that returns
@@ -130,8 +135,8 @@ class ThreadedGenerator(threading.Thread):
             kwargs = {}
         if target:
             self.generator = target
-        if not hasattr(self, 'generator'):
-            raise RuntimeError('No generator for ThreadedGenerator to run.')
+        if not hasattr(self, "generator"):
+            raise RuntimeError("No generator for ThreadedGenerator to run.")
         self.args, self.kwargs = args, kwargs
         super().__init__(group=group, name=name)
         self.queue = queue.Queue(qsize)
@@ -156,8 +161,9 @@ class ThreadedGenerator(threading.Thread):
 
     def run(self) -> None:
         """Run the generator and store the results on the queue."""
-        iterable = any(hasattr(self.generator, key)
-                       for key in ('__iter__', '__getitem__'))
+        iterable = any(
+            hasattr(self.generator, key) for key in ("__iter__", "__getitem__")
+        )
         if iterable and not self.args and not self.kwargs:
             self.__gen = self.generator
         else:
@@ -180,7 +186,6 @@ class ThreadedGenerator(threading.Thread):
 
 @dataclasses.dataclass(repr=False, eq=False)
 class ThreadList(list):
-
     """A simple threadpool class to limit the number of simultaneous threads.
 
     Any threading.Thread object can be added to the pool using the
@@ -239,7 +244,6 @@ class ThreadList(list):
 
 
 class BoundedPoolExecutor(futures.Executor):
-
     """A bounded Executor which limits prefetched Futures.
 
     BoundedThreadPoolExecutor behaves like other executors derived from
@@ -273,7 +277,7 @@ class BoundedPoolExecutor(futures.Executor):
         /,
         max_bound: int | None = None,
         *args: Any,
-        **kwargs: Any
+        **kwargs: Any,
     ) -> BoundedPoolExecutor:
         """Create a new BoundedPoolExecutor subclass.
 
@@ -281,19 +285,18 @@ class BoundedPoolExecutor(futures.Executor):
         given *executor*. The class name is composed of "Bounded" and
         the name of the *executor*.
         """
-        module = 'concurrent.futures'
+        module = "concurrent.futures"
         if isinstance(executor, str):
-            base = getattr(
-                importlib.import_module(module), executor)
+            base = getattr(importlib.import_module(module), executor)
         else:
             base = executor
 
         if base is futures.Executor or not issubclass(base, futures.Executor):
             raise TypeError(
-                f'expected a real subclass of {module + ".Executor"!r} or the '
-                f'class name for executor parameter, not {base.__name__!r}'
+                f"expected a real subclass of {module + '.Executor'!r} or the "
+                f"class name for executor parameter, not {base.__name__!r}"
             )
-        new = type('Bounded' + base.__name__, (cls, base), {})
+        new = type("Bounded" + base.__name__, (cls, base), {})
         return super().__new__(new)
 
     def __init__(self, executor, /, max_bound=None, *args, **kwargs) -> None:
@@ -303,7 +306,8 @@ class BoundedPoolExecutor(futures.Executor):
 
         super().__init__(*args, **kwargs)
         self._bound_semaphore = threading.BoundedSemaphore(
-            max_bound or self._max_workers)
+            max_bound or self._max_workers
+        )
 
     def submit(self, fn, /, *args, **kwargs) -> futures.Future:
         """Schedules callable *fn* to be executed as ``fn(*args, **kwargs)``.
@@ -331,21 +335,21 @@ class BoundedPoolExecutor(futures.Executor):
     if not SPHINX_RUNNING:
         submit.__doc__ = futures.Executor.submit.__doc__
 
-    def _bound(self, sep: str = '') -> str:
+    def _bound(self, sep: str = "") -> str:
         """Helper method for str and repr."""
-        if not hasattr(self, '_bound_semaphore'):
+        if not hasattr(self, "_bound_semaphore"):
             # class is not fully initialized
-            return ''
+            return ""
 
         bound = self._bound_semaphore._initial_value
-        return '' if bound == self._max_workers else f'{sep}{bound}'
+        return "" if bound == self._max_workers else f"{sep}{bound}"
 
     def __str__(self):
         """String of current BoundedPoolExecutor type.
 
         Includes *max_bound* if necessary.
         """
-        return f'{type(self).__name__}({self._bound()})'
+        return f"{type(self).__name__}({self._bound()})"
 
     def __repr__(self):
         """Representation string of BoundedPoolExecutor.
@@ -353,4 +357,4 @@ class BoundedPoolExecutor(futures.Executor):
         Includes the *executor* and *max_bound* if necessary.
         """
         base, executor = type(self).__bases__
-        return f'{base.__name__}({executor.__name__!r}{self._bound(", ")})'
+        return f"{base.__name__}({executor.__name__!r}{self._bound(', ')})"

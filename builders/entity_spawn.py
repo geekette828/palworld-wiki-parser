@@ -9,16 +9,25 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from config import constants
 from utils.json_datatable_utils import extract_datatable_rows
 from utils.english_text_utils import EnglishText
-from utils.location_utils import (convert_location_to_datamap_xy,  convert_location_to_wiki_coords,  dedupe_strings)
+from utils.location_utils import (
+    convert_location_to_datamap_xy,
+    convert_location_to_wiki_coords,
+    dedupe_strings,
+)
 
-#Paths
-BOSS_SPAWNER_PATH = os.path.join(constants.INPUT_DIRECTORY, "UI", "DT_BossSpawnerLoactionData.json")
-PALDEX_DISTRIBUTION_PATH = os.path.join(constants.INPUT_DIRECTORY, "UI", "DT_PaldexDistributionData.json")
+# Paths
+BOSS_SPAWNER_PATH = os.path.join(
+    constants.INPUT_DIRECTORY, "UI", "DT_BossSpawnerLoactionData.json"
+)
+PALDEX_DISTRIBUTION_PATH = os.path.join(
+    constants.INPUT_DIRECTORY, "UI", "DT_PaldexDistributionData.json"
+)
 
 
 _BOSS_PREFIX_RE = re.compile(r"^(?:boss_|BOSS_)", re.IGNORECASE)
 
 SpawnPointModel = Dict[str, Any]
+
 
 def _load_datatable_rows(path: str) -> Dict[str, Any]:
     with open(path, "r", encoding="utf-8") as f:
@@ -29,6 +38,7 @@ def _load_datatable_rows(path: str) -> Dict[str, Any]:
         return rows
 
     return {}
+
 
 def _load_rows_raw_rows_key(path: str) -> Dict[str, Any]:
     with open(path, "r", encoding="utf-8") as f:
@@ -48,11 +58,13 @@ def _load_rows_raw_rows_key(path: str) -> Dict[str, Any]:
 
     return {}
 
+
 def _normalize_boss_character_id(character_id: str) -> str:
     s = (character_id or "").strip()
     if s == "":
         return ""
     return _BOSS_PREFIX_RE.sub("", s).strip()
+
 
 def _load_human_production_name_map() -> Dict[str, str]:
     rows = _load_rows_raw_rows_key(constants.EN_HUMAN_NAME_FILE)
@@ -73,6 +85,7 @@ def _load_human_production_name_map() -> Dict[str, str]:
 
     return out
 
+
 def _level_to_int(v: Any) -> Optional[int]:
     if isinstance(v, int):
         return v
@@ -84,6 +97,7 @@ def _level_to_int(v: Any) -> Optional[int]:
         return int(float(str(v)))
     except Exception:
         return None
+
 
 def build_all_spawn_point_models() -> List[SpawnPointModel]:
     en = EnglishText()

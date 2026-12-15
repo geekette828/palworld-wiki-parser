@@ -1,4 +1,5 @@
 """SPARQL Query interface."""
+
 #
 # (C) Pywikibot team, 2016-2024
 #
@@ -19,12 +20,13 @@ from pywikibot.data import WaitingMixin
 from pywikibot.exceptions import Error, NoUsernameError, ServerError
 
 
-DEFAULT_HEADERS = {'cache-control': 'no-cache',
-                   'Accept': 'application/sparql-results+json'}
+DEFAULT_HEADERS = {
+    "cache-control": "no-cache",
+    "Accept": "application/sparql-results+json",
+}
 
 
 class SparqlQuery(WaitingMixin):
-
     """SPARQL Query class.
 
     This class allows to run SPARQL queries against any SPARQL endpoint.
@@ -34,11 +36,14 @@ class SparqlQuery(WaitingMixin):
        :meth:`data.WaitingMixin.wait` method.
     """
 
-    def __init__(self,
-                 endpoint: str | None = None,
-                 entity_url: str | None = None, repo=None,
-                 max_retries: int | None = None,
-                 retry_wait: float | None = None) -> None:
+    def __init__(
+        self,
+        endpoint: str | None = None,
+        entity_url: str | None = None,
+        repo=None,
+        max_retries: int | None = None,
+        retry_wait: float | None = None,
+    ) -> None:
         """Create endpoint.
 
         :param endpoint: SPARQL endpoint URL
@@ -58,18 +63,18 @@ class SparqlQuery(WaitingMixin):
         """
         # default to Wikidata
         if not repo and not endpoint:
-            repo = Site('wikidata')
+            repo = Site("wikidata")
 
         if repo:
             self.endpoint = repo.sparql_endpoint
             self.entity_url = repo.concept_base_uri
             if not self.endpoint:
-                raise Error(
-                    f'The site {repo} does not provide a sparql endpoint.')
+                raise Error(f"The site {repo} does not provide a sparql endpoint.")
         else:
             if not entity_url:
-                raise Error('If initialised with an endpoint the entity_url '
-                            'must be provided.')
+                raise Error(
+                    "If initialised with an endpoint the entity_url must be provided."
+                )
             self.endpoint = endpoint
             self.entity_url = entity_url
 
@@ -87,11 +92,9 @@ class SparqlQuery(WaitingMixin):
         """
         return self.last_response
 
-    def select(self,
-               query: str,
-               full_data: bool = False,
-               headers: dict[str, str] | None = None
-               ) -> list[dict[str, str]] | None:
+    def select(
+        self, query: str, full_data: bool = False, headers: dict[str, str] | None = None
+    ) -> list[dict[str, str]] | None:
         """Run SPARQL query and return the result.
 
         The response is assumed to be in format defined by:
@@ -104,25 +107,24 @@ class SparqlQuery(WaitingMixin):
             headers = DEFAULT_HEADERS
 
         data = self.query(query, headers=headers)
-        if not data or 'results' not in data:
+        if not data or "results" not in data:
             return None
 
         result = []
-        qvars = data['head']['vars']
-        for row in data['results']['bindings']:
+        qvars = data["head"]["vars"]
+        for row in data["results"]["bindings"]:
             values = {}
             for var in qvars:
                 if var not in row:
                     # var is not available (OPTIONAL is probably used)
                     values[var] = None
                 elif full_data:
-                    if row[var]['type'] not in VALUE_TYPES:
+                    if row[var]["type"] not in VALUE_TYPES:
                         raise ValueError(f"Unknown type: {row[var]['type']}")
-                    valtype = VALUE_TYPES[row[var]['type']]
-                    values[var] = valtype(row[var],
-                                          entity_url=self.entity_url)
+                    valtype = VALUE_TYPES[row[var]["type"]]
+                    values[var] = valtype(row[var], entity_url=self.entity_url)
                 else:
-                    values[var] = row[var]['value']
+                    values[var] = row[var]["value"]
             result.append(values)
         return result
 
@@ -144,14 +146,14 @@ class SparqlQuery(WaitingMixin):
         # force cleared
         self.last_response = None
 
-        url = f'{self.endpoint}?query={quote(query)}'
+        url = f"{self.endpoint}?query={quote(query)}"
         while True:
             try:
                 self.last_response = http.fetch(url, headers=headers)
             except Timeout:
                 pass
             except ServerError as e:
-                if not e.unicode.startswith('500'):
+                if not e.unicode.startswith("500"):
                     raise
             else:
                 break
@@ -167,20 +169,22 @@ class SparqlQuery(WaitingMixin):
             # Note: only raise error when response starts with HTML,
             # not in case the response otherwise might have it in between
             strcontent = self.last_response.content.decode()
-            if (strcontent.startswith('<!DOCTYPE html>')
-                and 'https://commons-query.wikimedia.org' in url
-                and ('Special:UserLogin' in strcontent
-                     or 'Special:OAuth' in strcontent)):
-                raise NoUsernameError(fill(
-                    'User not logged in. You need to log in to Wikimedia '
-                    'Commons and give OAUTH permission. Open '
-                    'https://commons-query.wikimedia.org with browser to '
-                    'login and give permission.'
-                ))
+            if (
+                strcontent.startswith("<!DOCTYPE html>")
+                and "https://commons-query.wikimedia.org" in url
+                and ("Special:UserLogin" in strcontent or "Special:OAuth" in strcontent)
+            ):
+                raise NoUsernameError(
+                    fill(
+                        "User not logged in. You need to log in to Wikimedia "
+                        "Commons and give OAUTH permission. Open "
+                        "https://commons-query.wikimedia.org with browser to "
+                        "login and give permission."
+                    )
+                )
         return None
 
-    def ask(self, query: str,
-            headers: dict[str, str] | None = None) -> bool:
+    def ask(self, query: str, headers: dict[str, str] | None = None) -> bool:
         """Run SPARQL ASK query and return boolean result.
 
         :param query: Query text
@@ -188,9 +192,9 @@ class SparqlQuery(WaitingMixin):
         if headers is None:
             headers = DEFAULT_HEADERS
         data = self.query(query, headers=headers)
-        return data['boolean']
+        return data["boolean"]
 
-    def get_items(self, query, item_name: str = 'item', result_type=set):
+    def get_items(self, query, item_name: str = "item", result_type=set):
         """Retrieve items which satisfy given query.
 
         Items are returned as Wikibase IDs.
@@ -211,7 +215,6 @@ class SparqlQuery(WaitingMixin):
 
 
 class SparqlNode:
-
     """Base class for SPARQL nodes."""
 
     def __init__(self, value) -> None:
@@ -223,12 +226,11 @@ class SparqlNode:
 
 
 class URI(SparqlNode):
-
     """Representation of URI result type."""
 
     def __init__(self, data: dict, entity_url, **kwargs) -> None:
         """Create URI object."""
-        super().__init__(data.get('value'))
+        super().__init__(data.get("value"))
         self.entity_url = entity_url
 
     def getID(self):  # noqa: N802
@@ -241,37 +243,35 @@ class URI(SparqlNode):
         return None
 
     def __repr__(self) -> str:
-        return '<' + self.value + '>'
+        return "<" + self.value + ">"
 
 
 class Literal(SparqlNode):
-
     """Representation of RDF literal result type."""
 
     def __init__(self, data: dict, **kwargs) -> None:
         """Create Literal object."""
-        super().__init__(data.get('value'))
-        self.type = data.get('datatype')
-        self.language = data.get('xml:lang')
+        super().__init__(data.get("value"))
+        self.type = data.get("datatype")
+        self.language = data.get("xml:lang")
 
     def __repr__(self) -> str:
         if self.type:
-            return self.value + '^^' + self.type
+            return self.value + "^^" + self.type
         if self.language:
-            return self.value + '@' + self.language
+            return self.value + "@" + self.language
         return self.value
 
 
 class Bnode(SparqlNode):
-
     """Representation of blank node."""
 
     def __init__(self, data: dict, **kwargs) -> None:
         """Create Bnode."""
-        super().__init__(data.get('value'))
+        super().__init__(data.get("value"))
 
     def __repr__(self) -> str:
-        return '_:' + self.value
+        return "_:" + self.value
 
 
-VALUE_TYPES = {'uri': URI, 'literal': Literal, 'bnode': Bnode}
+VALUE_TYPES = {"uri": URI, "literal": Literal, "bnode": Bnode}

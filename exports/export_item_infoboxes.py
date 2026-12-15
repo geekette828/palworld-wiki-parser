@@ -7,11 +7,13 @@ from config import constants
 from typing import List
 from utils.console_utils import force_utf8_stdout
 from builders.item_infobox import build_all_item_infobox_models, ItemInfoboxModel
+
 force_utf8_stdout()
 
-#Paths
-output_file = os.path.join(constants.OUTPUT_DIRECTORY, "Wiki Formatted", "item_infobox.txt")
-
+# Paths
+output_file = os.path.join(
+    constants.OUTPUT_DIRECTORY, "Wiki Formatted", "item_infobox.txt"
+)
 
 
 def write_text(path: str, text: str) -> None:
@@ -22,12 +24,16 @@ def write_text(path: str, text: str) -> None:
     with open(path, "w", encoding="utf-8", newline="\n") as f:
         f.write(text)
 
+
 def _trim(v) -> str:
     if v is None:
         return ""
     return str(v).strip()
 
-def render_item_infobox(model: ItemInfoboxModel, *, include_heading: bool = True) -> str:
+
+def render_item_infobox(
+    model: ItemInfoboxModel, *, include_heading: bool = True
+) -> str:
     """
     Render entry-point:
     Convert an infobox model into canonical wikitext.
@@ -42,25 +48,38 @@ def render_item_infobox(model: ItemInfoboxModel, *, include_heading: bool = True
     if include_heading:
         lines.append(f"## {display_name}")
 
-    lines.extend([
-        "{{Item",
-        f"|description = {model.get('description', '')}",
-        f"|type = {model.get('type', '')}",
-        f"|subtype = {model.get('subtype', '')}",
-    ])
+    lines.extend(
+        [
+            "{{Item",
+            f"|description = {model.get('description', '')}",
+            f"|type = {model.get('type', '')}",
+            f"|subtype = {model.get('subtype', '')}",
+        ]
+    )
 
     # Only include rarity/sell in the top section when not using qualities
     if not _trim(model.get("qualities")):
         lines.append(f"|rarity = {model.get('rarity', '')}")
         lines.append(f"|sell = {model.get('sell', '')}")
 
-    lines.extend([
-        f"|weight = {model.get('weight', '')}",
-        f"|technology = {model.get('technology', '')}",
-    ])
+    lines.extend(
+        [
+            f"|weight = {model.get('weight', '')}",
+            f"|technology = {model.get('technology', '')}",
+        ]
+    )
 
     # Equipment section
-    if _trim(model.get("qualities")) or _trim(model.get("durability")) or _trim(model.get("attack")) or _trim(model.get("magazine")) or _trim(model.get("health")) or _trim(model.get("defense")) or _trim(model.get("shield")) or _trim(model.get("equip_effect")):
+    if (
+        _trim(model.get("qualities"))
+        or _trim(model.get("durability"))
+        or _trim(model.get("attack"))
+        or _trim(model.get("magazine"))
+        or _trim(model.get("health"))
+        or _trim(model.get("defense"))
+        or _trim(model.get("shield"))
+        or _trim(model.get("equip_effect"))
+    ):
         lines.append("<!-- Equipment Data -->")
 
         qualities = _trim(model.get("qualities"))
@@ -84,7 +103,12 @@ def render_item_infobox(model: ItemInfoboxModel, *, include_heading: bool = True
                 lines.append(f"|equip_effect = {model.get('equip_effect', '')}")
 
     # Consumable section
-    if _trim(model.get("nutrition")) or _trim(model.get("san")) or _trim(model.get("corruption")) or _trim(model.get("consumeEffect")):
+    if (
+        _trim(model.get("nutrition"))
+        or _trim(model.get("san"))
+        or _trim(model.get("corruption"))
+        or _trim(model.get("consumeEffect"))
+    ):
         lines.append("<!-- Consumable Data -->")
         if _trim(model.get("nutrition")):
             lines.append(f"|nutrition = {model.get('nutrition', '')}")
@@ -95,11 +119,13 @@ def render_item_infobox(model: ItemInfoboxModel, *, include_heading: bool = True
         if _trim(model.get("consumeEffect")):
             lines.append(f"|consumeEffect = {model.get('consumeEffect', '')}")
 
-    lines.extend([
-        "}}",
-        "",
-        "",
-    ])
+    lines.extend(
+        [
+            "}}",
+            "",
+            "",
+        ]
+    )
 
     return "\n".join(lines)
 

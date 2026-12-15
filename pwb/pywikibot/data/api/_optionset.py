@@ -1,4 +1,5 @@
 """Object representing boolean API option."""
+
 #
 # (C) Pywikibot team, 2015-2024
 #
@@ -12,11 +13,10 @@ import pywikibot
 from pywikibot.tools import deprecate_arg
 
 
-__all__ = ['OptionSet']
+__all__ = ["OptionSet"]
 
 
 class OptionSet(MutableMapping):
-
     """A class to store a set of options which can be either enabled or not.
 
     If it is instantiated with the associated site, module and parameter it
@@ -26,12 +26,14 @@ class OptionSet(MutableMapping):
     None and after setting it, any site (even None) will fail.
     """
 
-    @deprecate_arg('dict', 'data')  # since 9.0
-    def __init__(self,
-                 site: pywikibot.site.APISite | None = None,
-                 module: str | None = None,
-                 param: str | None = None,
-                 data: dict | None = None) -> None:
+    @deprecate_arg("dict", "data")  # since 9.0
+    def __init__(
+        self,
+        site: pywikibot.site.APISite | None = None,
+        module: str | None = None,
+        param: str | None = None,
+        data: dict | None = None,
+    ) -> None:
         """Initializer.
 
         If a site is given, the module and param must be given too.
@@ -54,8 +56,7 @@ class OptionSet(MutableMapping):
         if data:
             self.from_dict(data)
 
-    def _set_site(self, site, module: str, param: str,
-                  clear_invalid: bool = False):
+    def _set_site(self, site, module: str, param: str, clear_invalid: bool = False):
         """Set the site and valid names.
 
         As soon as the site has been not None, any subsequent calls will fail,
@@ -70,15 +71,15 @@ class OptionSet(MutableMapping):
             silently removed from the options (disabled by default).
         """
         if self._site_set:
-            raise TypeError('The site cannot be set multiple times.')
+            raise TypeError("The site cannot be set multiple times.")
         # If the entries written to this are valid, it will never be
         # overwritten
         self._valid_enable = set()
         self._valid_disable = set()
         if site is None:
             return
-        for type_value in site._paraminfo.parameter(module, param)['type']:
-            if type_value[0] == '!':
+        for type_value in site._paraminfo.parameter(module, param)["type"]:
+            if type_value[0] == "!":
                 self._valid_disable.add(type_value[1:])
             else:
                 self._valid_enable.add(type_value)
@@ -86,11 +87,15 @@ class OptionSet(MutableMapping):
             self._enabled &= self._valid_enable
             self._disabled &= self._valid_disable
         else:
-            invalid_names = ((self._enabled - self._valid_enable)
-                             | (self._disabled - self._valid_disable))
+            invalid_names = (self._enabled - self._valid_enable) | (
+                self._disabled - self._valid_disable
+            )
             if invalid_names:
-                raise KeyError('OptionSet already contains invalid name(s) '
-                               '"{}"'.format('", "'.join(invalid_names)))
+                raise KeyError(
+                    'OptionSet already contains invalid name(s) "{}"'.format(
+                        '", "'.join(invalid_names)
+                    )
+                )
         self._site_set = True
 
     def from_dict(self, dictionary):
@@ -120,12 +125,14 @@ class OptionSet(MutableMapping):
             else:
                 raise ValueError(f'Dict contains invalid value "{value}"')
         invalid_names = (
-            (enabled - self._valid_enable) | (disabled - self._valid_disable)
+            (enabled - self._valid_enable)
+            | (disabled - self._valid_disable)
             | (removed - self._valid_enable - self._valid_disable)
         )
         if invalid_names and self._site_set:
-            raise ValueError('Dict contains invalid name(s) "{}"'.format(
-                '", "'.join(invalid_names)))
+            raise ValueError(
+                'Dict contains invalid name(s) "{}"'.format('", "'.join(invalid_names))
+            )
         self._enabled = enabled | (self._enabled - disabled - removed)
         self._disabled = disabled | (self._disabled - enabled - removed)
 
@@ -142,8 +149,9 @@ class OptionSet(MutableMapping):
             self._disabled.add(name)
             self._enabled.discard(name)
         elif value is None:
-            if self._site_set and (name not in self._valid_enable
-                                   or name not in self._valid_disable):
+            if self._site_set and (
+                name not in self._valid_enable or name not in self._valid_disable
+            ):
                 raise KeyError(f'Invalid name "{name}"')
             self._enabled.discard(name)
             self._disabled.discard(name)
@@ -162,8 +170,7 @@ class OptionSet(MutableMapping):
             return True
         if name in self._disabled:
             return False
-        if (self._site_set or name in self._valid_enable
-                or name in self._valid_disable):
+        if self._site_set or name in self._valid_enable or name in self._valid_disable:
             return None
         raise KeyError(f'Invalid name "{name}"')
 
@@ -180,7 +187,7 @@ class OptionSet(MutableMapping):
         """Iterate over each option as they appear in the URL."""
         yield from self._enabled
         for disabled in self._disabled:
-            yield f'!{disabled}'
+            yield f"!{disabled}"
 
     def __len__(self) -> int:
         """Return the number of enabled and disabled options."""

@@ -1,4 +1,5 @@
 """Options and Choices for :py:meth:`pywikibot.input_choice`."""
+
 #
 # (C) Pywikibot team, 2015-2024
 #
@@ -16,25 +17,25 @@ from pywikibot.backports import Iterable, Mapping, Sequence
 
 
 __all__ = (
-    'AlwaysChoice',
-    'Choice',
-    'ChoiceException',
-    'ContextOption',
-    'HighlightContextOption',
-    'IntegerOption',
-    'InteractiveReplace',
-    'LinkChoice',
-    'ListOption',
-    'MultipleChoiceList',
-    'NestedOption',
-    'Option',
-    'OutputProxyOption',
-    'QuitKeyboardInterrupt',
-    'ShowingListOption',
-    'ShowingMultipleChoiceList',
-    'StandardOption',
-    'StaticChoice',
-    'UnhandledAnswer',
+    "AlwaysChoice",
+    "Choice",
+    "ChoiceException",
+    "ContextOption",
+    "HighlightContextOption",
+    "IntegerOption",
+    "InteractiveReplace",
+    "LinkChoice",
+    "ListOption",
+    "MultipleChoiceList",
+    "NestedOption",
+    "Option",
+    "OutputProxyOption",
+    "QuitKeyboardInterrupt",
+    "ShowingListOption",
+    "ShowingMultipleChoiceList",
+    "StandardOption",
+    "StaticChoice",
+    "UnhandledAnswer",
 )
 
 
@@ -45,7 +46,6 @@ if TYPE_CHECKING:
 
 
 class Option(ABC):
-
     """A basic option for input_choice.
 
     The following methods need to be implemented:
@@ -68,8 +68,9 @@ class Option(ABC):
         self._stop = stop
 
     @staticmethod
-    def formatted(text: str, options: Iterable[Option],
-                  default: str | None = None) -> str:
+    def formatted(
+        text: str, options: Iterable[Option], default: str | None = None
+    ) -> str:
         """Create a text with the options formatted into it.
 
         This static method is used by :meth:`pywikibot.input_choice`.
@@ -82,13 +83,12 @@ class Option(ABC):
 
         :return: Text with the options formatted into it
         """
-        formatted_options = [option.format(default=default)
-                             for option in options]
+        formatted_options = [option.format(default=default) for option in options]
         # remove color highlights before fill function
         text = f"{text} ({', '.join(formatted_options)})"
-        pattern = '<<[a-z]+>>'
+        pattern = "<<[a-z]+>>"
         highlights = re.findall(pattern, text)
-        return fill(re.sub(pattern, '{}', text), width=77).format(*highlights)
+        return fill(re.sub(pattern, "{}", text), width=77).format(*highlights)
 
     @property
     def stop(self) -> bool:
@@ -122,7 +122,6 @@ class Option(ABC):
 
 
 class OutputOption(Option):
-
     """An option that never stops and can output on each question.
 
     :py:meth:`pywikibot.input_choice` uses before_question attribute to
@@ -157,11 +156,10 @@ class OutputOption(Option):
 
         .. versionadded:: 6.2
         """
-        return ''
+        return ""
 
 
 class StandardOption(Option):
-
     """An option with a description and shortcut and returning the shortcut."""
 
     def __init__(self, option: str, shortcut: str, **kwargs: Any) -> None:
@@ -181,9 +179,11 @@ class StandardOption(Option):
         if self.shortcut == default:
             shortcut = self.shortcut.upper()
         if index >= 0:
-            return (f'{self.option[:index]}[{shortcut}]'
-                    f'{self.option[index + len(self.shortcut):]}')
-        return f'{self.option} [{shortcut}]'
+            return (
+                f"{self.option[:index]}[{shortcut}]"
+                f"{self.option[index + len(self.shortcut) :]}"
+            )
+        return f"{self.option} [{shortcut}]"
 
     def result(self, value: str) -> Any:
         """Return the lowercased shortcut."""
@@ -191,16 +191,18 @@ class StandardOption(Option):
 
     def test(self, value: str) -> bool:
         """Return True whether this option applies."""
-        return (self.shortcut.lower() == value.lower()
-                or self.option.lower() == value.lower())
+        return (
+            self.shortcut.lower() == value.lower()
+            or self.option.lower() == value.lower()
+        )
 
 
 class OutputProxyOption(OutputOption, StandardOption):
-
     """An option which calls out property of the given output class."""
 
-    def __init__(self, option: str, shortcut: str, output: OutputOption,
-                 **kwargs: Any) -> None:
+    def __init__(
+        self, option: str, shortcut: str, output: OutputOption, **kwargs: Any
+    ) -> None:
         """Create a new option for the given sequence."""
         super().__init__(option, shortcut, **kwargs)
         self._outputter = output
@@ -212,15 +214,15 @@ class OutputProxyOption(OutputOption, StandardOption):
 
 
 class NestedOption(OutputOption, StandardOption):
-
     """An option containing other options.
 
     It will return True in test if this option applies but False if a sub
     option applies while handle returns the sub option.
     """
 
-    def __init__(self, option: str, shortcut: str, description: str,
-                 options: Iterable[Option]) -> None:
+    def __init__(
+        self, option: str, shortcut: str, description: str, options: Iterable[Option]
+    ) -> None:
         """Initializer."""
         super().__init__(option, shortcut, stop=False)
         self.description = description
@@ -247,11 +249,18 @@ class NestedOption(OutputOption, StandardOption):
 
 
 class ContextOption(OutputOption, StandardOption):
-
     """An option to show more and more context."""
 
-    def __init__(self, option: str, shortcut: str, text: str, context: int,
-                 delta: int = 100, start: int = 0, end: int = 0) -> None:
+    def __init__(
+        self,
+        option: str,
+        shortcut: str,
+        text: str,
+        context: int,
+        delta: int = 100,
+        start: int = 0,
+        end: int = 0,
+    ) -> None:
         """Initializer."""
         super().__init__(option, shortcut, stop=False)
         self.text = text
@@ -274,14 +283,10 @@ class ContextOption(OutputOption, StandardOption):
 
 
 class Choice(StandardOption):
-
     """A simple choice consisting of an option, shortcut and handler."""
 
     def __init__(
-        self,
-        option: str,
-        shortcut: str,
-        replacer: InteractiveReplace | None
+        self, option: str, shortcut: str, replacer: InteractiveReplace | None
     ) -> None:
         """Initializer."""
         super().__init__(option, shortcut)
@@ -303,7 +308,6 @@ class Choice(StandardOption):
 
 
 class StaticChoice(Choice):
-
     """A static choice which just returns the given value."""
 
     def __init__(self, option: str, shortcut: str, result: Any) -> None:
@@ -317,7 +321,6 @@ class StaticChoice(Choice):
 
 
 class LinkChoice(Choice):
-
     """A choice returning a mix of the link new and current link."""
 
     def __init__(
@@ -326,7 +329,7 @@ class LinkChoice(Choice):
         shortcut: str,
         replacer: InteractiveReplace | None,
         replace_section: bool,
-        replace_label: bool
+        replace_label: bool,
     ) -> None:
         """Initializer."""
         super().__init__(option, shortcut, replacer)
@@ -336,38 +339,40 @@ class LinkChoice(Choice):
     def handle(self) -> Any:
         """Handle by either applying the new section or label."""
         if not self.replacer:
-            raise ValueError('LinkChoice requires a replacer')
+            raise ValueError("LinkChoice requires a replacer")
 
         kwargs = {}
         if self._section:
-            kwargs['section'] = self.replacer._new.section
+            kwargs["section"] = self.replacer._new.section
         else:
-            kwargs['section'] = self.replacer.current_link.section
+            kwargs["section"] = self.replacer.current_link.section
         if self._label:
             if self.replacer._new.anchor is None:
-                kwargs['label'] = self.replacer._new.canonical_title()
+                kwargs["label"] = self.replacer._new.canonical_title()
                 if self.replacer._new.section:
-                    kwargs['label'] += '#' + self.replacer._new.section
+                    kwargs["label"] += "#" + self.replacer._new.section
             else:
-                kwargs['label'] = self.replacer._new.anchor
+                kwargs["label"] = self.replacer._new.anchor
         elif self.replacer.current_link.anchor is None:
-            kwargs['label'] = self.replacer.current_groups['title']
-            if self.replacer.current_groups['section']:
-                kwargs['label'] += '#' \
-                    + self.replacer.current_groups['section']
+            kwargs["label"] = self.replacer.current_groups["title"]
+            if self.replacer.current_groups["section"]:
+                kwargs["label"] += "#" + self.replacer.current_groups["section"]
         else:
-            kwargs['label'] = self.replacer.current_link.anchor
+            kwargs["label"] = self.replacer.current_link.anchor
         return pywikibot.Link.create_separated(
-            self.replacer._new.canonical_title(), self.replacer._new.site,
-            **kwargs)
+            self.replacer._new.canonical_title(), self.replacer._new.site, **kwargs
+        )
 
 
 class AlwaysChoice(Choice):
-
     """Add an option to always apply the default."""
 
-    def __init__(self, replacer: InteractiveReplace | None,
-                 option: str = 'always', shortcut: str = 'a') -> None:
+    def __init__(
+        self,
+        replacer: InteractiveReplace | None,
+        option: str = "always",
+        shortcut: str = "a",
+    ) -> None:
         """Initializer."""
         super().__init__(option, shortcut, replacer)
         self.always = False
@@ -385,25 +390,30 @@ class AlwaysChoice(Choice):
     def answer(self) -> Any:
         """Get the actual default answer instructing the replacement."""
         if not self.replacer:
-            raise ValueError('AlwaysChoice requires a replacer')
+            raise ValueError("AlwaysChoice requires a replacer")
 
         return self.replacer.handle_answer(self.replacer._default)
 
 
 class IntegerOption(Option):
-
     """An option allowing a range of integers."""
 
-    def __init__(self, minimum: int = 1, maximum: int | None = None,
-                 prefix: str = '', **kwargs: Any) -> None:
+    def __init__(
+        self,
+        minimum: int = 1,
+        maximum: int | None = None,
+        prefix: str = "",
+        **kwargs: Any,
+    ) -> None:
         """Initializer."""
         super().__init__(**kwargs)
-        if not ((minimum is None or isinstance(minimum, int))
-                and (maximum is None or isinstance(maximum, int))):
-            raise ValueError(
-                'The minimum and maximum parameters must be int or None.')
+        if not (
+            (minimum is None or isinstance(minimum, int))
+            and (maximum is None or isinstance(maximum, int))
+        ):
+            raise ValueError("The minimum and maximum parameters must be int or None.")
         if minimum is not None and maximum is not None and minimum > maximum:
-            raise ValueError('The minimum must be lower than the maximum.')
+            raise ValueError("The minimum must be lower than the maximum.")
         self._min = minimum
         self._max = maximum
         self.prefix = prefix
@@ -415,8 +425,9 @@ class IntegerOption(Option):
         except ValueError:
             return False
 
-        return ((self.minimum is None or int_value >= self.minimum)
-                and (self.maximum is None or int_value <= self.maximum))
+        return (self.minimum is None or int_value >= self.minimum) and (
+            self.maximum is None or int_value <= self.maximum
+        )
 
     @property
     def minimum(self) -> int:
@@ -434,35 +445,35 @@ class IntegerOption(Option):
 
         if default is not None and self.test(default):
             value = self.parse(default)
-            default = f'[{value}]'
+            default = f"[{value}]"
         else:
-            default = ''
+            default = ""
 
         if self.minimum is not None or self.maximum is not None:
             if default and value == self.minimum:
                 minimum = default
-                default = ''
+                default = ""
             else:
-                minimum = '' if self.minimum is None else str(self.minimum)
+                minimum = "" if self.minimum is None else str(self.minimum)
             if default and value == self.maximum:
                 maximum = default
-                default = ''
+                default = ""
             else:
-                maximum = '' if self.maximum is None else str(self.maximum)
-            default = f'-{default}-' if default else '-'
+                maximum = "" if self.maximum is None else str(self.maximum)
+            default = f"-{default}-" if default else "-"
             if self.minimum == self.maximum:
                 rng = minimum
             else:
                 rng = minimum + default + maximum
         else:
-            rng = 'any' + default
-        return f'{self.prefix}<number> [{rng}]'
+            rng = "any" + default
+        return f"{self.prefix}<number> [{rng}]"
 
     def parse(self, value: str) -> int:
         """Return integer from value with prefix removed."""
         if value.lower().startswith(self.prefix.lower()):
-            return int(value[len(self.prefix):])
-        raise ValueError('Value does not start with prefix')
+            return int(value[len(self.prefix) :])
+        raise ValueError("Value does not start with prefix")
 
     def result(self, value: str) -> Any:
         """Return a tuple with the prefix and value converted into an int."""
@@ -470,23 +481,23 @@ class IntegerOption(Option):
 
 
 class ListOption(IntegerOption):
-
     """An option to select something from a list."""
 
-    def __init__(self, sequence: Sequence[str], prefix: str = '',
-                 **kwargs: Any) -> None:
+    def __init__(
+        self, sequence: Sequence[str], prefix: str = "", **kwargs: Any
+    ) -> None:
         """Initializer."""
         self._list = sequence
         try:
             super().__init__(1, self.maximum, prefix, **kwargs)
         except ValueError:
-            raise ValueError('The sequence is empty.')
+            raise ValueError("The sequence is empty.")
         del self._max
 
     def format(self, default: str | None = None) -> str:
         """Return a string showing the range."""
         if not self._list:
-            raise ValueError('The sequence is empty.')
+            raise ValueError("The sequence is empty.")
 
         return super().format(default=default)
 
@@ -501,7 +512,6 @@ class ListOption(IntegerOption):
 
 
 class ShowingListOption(ListOption, OutputOption):
-
     """An option to show a list and select an item.
 
     .. versionadded:: 3.0
@@ -509,9 +519,14 @@ class ShowingListOption(ListOption, OutputOption):
 
     before_question = True
 
-    def __init__(self, sequence: Sequence[str], prefix: str = '',
-                 pre: str | None = None, post: str | None = None,
-                 **kwargs: Any) -> None:
+    def __init__(
+        self,
+        sequence: Sequence[str],
+        prefix: str = "",
+        pre: str | None = None,
+        post: str | None = None,
+        **kwargs: Any,
+    ) -> None:
         """Initializer.
 
         :param pre: Additional comment printed before the list.
@@ -529,19 +544,18 @@ class ShowingListOption(ListOption, OutputOption):
     @property
     def out(self) -> str:
         """Output text of the enumerated list."""
-        text = ''
+        text = ""
         if self.pre is not None:
-            text = self.pre + '\n'
+            text = self.pre + "\n"
         width = len(str(self.maximum))
         for i, item in enumerate(self._list, self.minimum):
-            text += '{:>{width}} - {}\n'.format(i, item, width=width)
+            text += "{:>{width}} - {}\n".format(i, item, width=width)
         if self.post is not None:
-            text += self.post + '\n'
+            text += self.post + "\n"
         return text
 
 
 class MultipleChoiceList(ListOption):
-
     """An option to select multiple items from a list.
 
     .. versionadded:: 3.0
@@ -550,7 +564,7 @@ class MultipleChoiceList(ListOption):
     def test(self, value: str) -> bool:
         """Return whether the values are int and in the specified range."""
         try:
-            values = [self.parse(val) for val in value.split(',')]
+            values = [self.parse(val) for val in value.split(",")]
         except ValueError:
             return False
 
@@ -566,13 +580,12 @@ class MultipleChoiceList(ListOption):
 
     def result(self, value: str) -> Any:
         """Return a tuple with the prefix and selected values as a list."""
-        values = (self.parse(val) for val in value.split(','))
+        values = (self.parse(val) for val in value.split(","))
         result = [self._list[val - 1] for val in values]
         return self.prefix, result
 
 
 class ShowingMultipleChoiceList(ShowingListOption, MultipleChoiceList):
-
     """An option to show a list and select multiple items.
 
     .. versionadded:: 3.0
@@ -580,23 +593,23 @@ class ShowingMultipleChoiceList(ShowingListOption, MultipleChoiceList):
 
 
 class HighlightContextOption(ContextOption):
-
     """Show the original region highlighted."""
 
-    color = 'lightred'
+    color = "lightred"
 
     @property
     def out(self) -> str:
         """Highlighted output section of the text."""
         start = max(0, self.start - self.context)
         end = min(len(self.text), self.end + self.context)
-        return (f'{self.text[start:self.start]}<<{self.color}>>'
-                f'{self.text[self.start:self.end]}<<default>>'
-                f'{self.text[self.end:end]}')
+        return (
+            f"{self.text[start : self.start]}<<{self.color}>>"
+            f"{self.text[self.start : self.end]}<<default>>"
+            f"{self.text[self.end : end]}"
+        )
 
 
 class UnhandledAnswer(Exception):  # noqa: N818
-
     """The given answer didn't suffice."""
 
     def __int__(self, stop: bool = False) -> None:
@@ -605,7 +618,6 @@ class UnhandledAnswer(Exception):  # noqa: N818
 
 
 class ChoiceException(StandardOption, Exception):  # noqa: N818
-
     """A choice for input_choice which result in this exception."""
 
     def result(self, value: Any) -> Any:
@@ -614,16 +626,14 @@ class ChoiceException(StandardOption, Exception):  # noqa: N818
 
 
 class QuitKeyboardInterrupt(ChoiceException, KeyboardInterrupt):  # noqa: N818
-
     """The user has cancelled processing at a prompt."""
 
     def __init__(self) -> None:
         """Constructor using the 'quit' ('q') in input_choice."""
-        super().__init__('quit', 'q')
+        super().__init__("quit", "q")
 
 
 class InteractiveReplace:
-
     """A callback class for textlib's replace_links.
 
     It shows various options which can be switched on and off:
@@ -646,11 +656,13 @@ class InteractiveReplace:
     the Choice instance returned and created by this class are too.
     """
 
-    def __init__(self,
-                 old_link: Link | Page,
-                 new_link: Link | Page | Literal[False],
-                 default: str | None = None,
-                 automatic_quit: bool = True) -> None:
+    def __init__(
+        self,
+        old_link: Link | Page,
+        new_link: Link | Page | Literal[False],
+        default: str | None = None,
+        automatic_quit: bool = True,
+    ) -> None:
         """Initializer.
 
         :param old_link: The old link which is searched. The label and section
@@ -674,12 +686,9 @@ class InteractiveReplace:
         self._default = default
         self._quit = automatic_quit
 
-        self._current_match: tuple[
-            Link | Page,
-            str,
-            Mapping[str, str],
-            tuple[int, int]
-        ] | None = None
+        self._current_match: (
+            tuple[Link | Page, str, Mapping[str, str], tuple[int, int]] | None
+        ) = None
 
         self.context = 30
         self.context_delta = 0
@@ -691,19 +700,26 @@ class InteractiveReplace:
         self.allow_replace_all = False
         # Use list to preserve order
         self._own_choices: list[tuple[str, StandardOption]] = [
-            ('skip_link', StaticChoice('Do not change', 'n', None)),
-            ('unlink', StaticChoice('Unlink', 'u', False)),
+            ("skip_link", StaticChoice("Do not change", "n", None)),
+            ("unlink", StaticChoice("Unlink", "u", False)),
         ]
         if self._new:
             self._own_choices += [
-                ('replace', LinkChoice('Change link target', 't', self,
-                                       False, False)),
-                ('replace_section', LinkChoice(
-                    'Change link target and section', 's', self, True, False)),
-                ('replace_label', LinkChoice('Change link target and label',
-                                             'l', self, False, True)),
-                ('replace_all', LinkChoice('Change complete link', 'c', self,
-                                           True, True)),
+                ("replace", LinkChoice("Change link target", "t", self, False, False)),
+                (
+                    "replace_section",
+                    LinkChoice(
+                        "Change link target and section", "s", self, True, False
+                    ),
+                ),
+                (
+                    "replace_label",
+                    LinkChoice("Change link target and label", "l", self, False, True),
+                ),
+                (
+                    "replace_all",
+                    LinkChoice("Change complete link", "c", self, True, True),
+                ),
             ]
 
         self.additional_choices: list[StandardOption] = []
@@ -716,9 +732,13 @@ class InteractiveReplace:
 
         raise ValueError(f'Invalid choice "{choice}"')
 
-    def __call__(self, link: Link | Page,
-                 text: str, groups: Mapping[str, str],
-                 rng: tuple[int, int]) -> Any:
+    def __call__(
+        self,
+        link: Link | Page,
+        text: str,
+        groups: Mapping[str, str],
+        rng: tuple[int, int],
+    ) -> Any:
         """Ask user how the selected link should be replaced."""
         if self._old == link:
             self._current_match = (link, text, groups, rng)
@@ -739,12 +759,19 @@ class InteractiveReplace:
         """Return the tuple of choices."""
         choices = []
         for name, choice in self._own_choices:
-            if getattr(self, 'allow_' + name):
+            if getattr(self, "allow_" + name):
                 choices += [choice]
         if self.context_delta > 0:
-            choices += [HighlightContextOption(
-                'more context', 'm', self.current_text, self.context,
-                self.context_delta, *self.current_range)]
+            choices += [
+                HighlightContextOption(
+                    "more context",
+                    "m",
+                    self.current_text,
+                    self.context,
+                    self.context_delta,
+                    *self.current_range,
+                )
+            ]
         choices += self.additional_choices
         return tuple(choices)
 
@@ -755,28 +782,30 @@ class InteractiveReplace:
             if isinstance(c, AlwaysChoice) and c.handle_link():
                 return c.answer
 
-        question = 'Should the link '
+        question = "Should the link "
         if self.context > 0:
             rng = self.current_range
             text = self.current_text
             # at the beginning of the link, start red color.
             # at the end of the link, reset the color to default
-            pywikibot.info(text[max(0, rng[0] - self.context): rng[0]]
-                           + f'<<lightred>>{text[rng[0]:rng[1]]}<<default>>'
-                           + text[rng[1]: rng[1] + self.context])
+            pywikibot.info(
+                text[max(0, rng[0] - self.context) : rng[0]]
+                + f"<<lightred>>{text[rng[0] : rng[1]]}<<default>>"
+                + text[rng[1] : rng[1] + self.context]
+            )
         else:
-            question += (
-                f'<<lightred>>{self._old.canonical_title()}<<default>> ')
+            question += f"<<lightred>>{self._old.canonical_title()}<<default>> "
 
         if self._new is False:
-            question += 'be unlinked?'
+            question += "be unlinked?"
         else:
-            question += (f'target to <<lightpurple>>'
-                         f'{self._new.canonical_title()}<<default>>?')
+            question += (
+                f"target to <<lightpurple>>{self._new.canonical_title()}<<default>>?"
+            )
 
-        choice = pywikibot.input_choice(question, choices,
-                                        default=self._default,
-                                        automatic_quit=self._quit)
+        choice = pywikibot.input_choice(
+            question, choices, default=self._default, automatic_quit=self._quit
+        )
 
         assert isinstance(choice, str)
         return self.handle_answer(choice)
@@ -785,26 +814,26 @@ class InteractiveReplace:
     def current_link(self) -> Link | Page:
         """Get the current link when it's handling one currently."""
         if self._current_match is None:
-            raise ValueError('No current link')
+            raise ValueError("No current link")
         return self._current_match[0]
 
     @property
     def current_text(self) -> str:
         """Get the current text when it's handling one currently."""
         if self._current_match is None:
-            raise ValueError('No current text')
+            raise ValueError("No current text")
         return self._current_match[1]
 
     @property
     def current_groups(self) -> Mapping[str, str]:
         """Get the current groups when it's handling one currently."""
         if self._current_match is None:
-            raise ValueError('No current groups')
+            raise ValueError("No current groups")
         return self._current_match[2]
 
     @property
     def current_range(self) -> tuple[int, int]:
         """Get the current range when it's handling one currently."""
         if self._current_match is None:
-            raise ValueError('No current range')
+            raise ValueError("No current range")
         return self._current_match[3]

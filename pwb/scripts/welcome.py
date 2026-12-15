@@ -170,6 +170,7 @@ using without adding or deleting.
 Some words, like "Administrator" or "Dio" (God in italian) or "Jimbo"
 aren't badwords at all but can be used for some bad-nickname.
 """
+
 #
 # (C) Pywikibot team, 2006-2025
 #
@@ -195,7 +196,7 @@ from pywikibot.bot import SingleSiteBot
 from pywikibot.exceptions import EditConflictError, Error, HiddenKeyError
 
 
-locale.setlocale(locale.LC_ALL, '')
+locale.setlocale(locale.LC_ALL, "")
 
 # Script uses the method i18n.translate() to find the right
 # page/user/summary/etc so the need to specify language and project have
@@ -212,234 +213,238 @@ locale.setlocale(locale.LC_ALL, '')
 #
 # ATTENTION: Projects not listed won't write a log to the wiki.
 LOGBOOK = {
-    'ar': 'Project:سجل الترحيب',
-    'ckb': 'Project:لۆگی بەخێرھاتن',
-    'fr': ('Wikipedia:Prise de décision/'
-           'Accueil automatique des nouveaux par un robot/log'),
-    'ga': 'Project:Log fáilte',
-    'ja': '利用者:Alexbot/Welcomebotログ',
-    'nl': 'Project:Logboek welkom',
-    'no': 'Project:Velkomstlogg',
-    'sd': 'Project:ڀليڪار دوڳي',
-    'sq': 'Project:Tung log',
-    'ur': 'Project:نوشتہ خوش آمدید',
-    'zh': 'User:Welcomebot/欢迎日志',
-    'commons': 'Project:Welcome log',
+    "ar": "Project:سجل الترحيب",
+    "ckb": "Project:لۆگی بەخێرھاتن",
+    "fr": (
+        "Wikipedia:Prise de décision/Accueil automatique des nouveaux par un robot/log"
+    ),
+    "ga": "Project:Log fáilte",
+    "ja": "利用者:Alexbot/Welcomebotログ",
+    "nl": "Project:Logboek welkom",
+    "no": "Project:Velkomstlogg",
+    "sd": "Project:ڀليڪار دوڳي",
+    "sq": "Project:Tung log",
+    "ur": "Project:نوشتہ خوش آمدید",
+    "zh": "User:Welcomebot/欢迎日志",
+    "commons": "Project:Welcome log",
 }
 # The text for the welcome message (e.g. {{welcome}}) and %s at the end
 # that is your signature (the bot has a random parameter to add different
 # sign, so in this way it will change according to your parameters).
 WELCOME = {
-    'commons': '{{subst:welcome}} %s',
-    'meta': '{{subst:Welcome}} %s',
-    'wikipedia': {
-        'am': '{{subst:Welcome}} %s',
-        'ar': '{{subst:أهلا ومرحبا}} %s',
-        'ary': '{{subst:ترحيب جديد}} %s',
-        'arz': '{{subst:اهلا و سهلا}} %s',
-        'as': '{{subst:আদৰণি}} %s',
-        'ba': '{{Hello}} %s',
-        'bn': '{{subst:স্বাগতম/বট}} %s',
-        'bs': '{{Dobrodošlica}} %s',
-        'ckb': '{{subst:بەخێرھاتن}} %s',
-        'da': '{{velkommen|%s}}',
-        'de': '{{subst:willkommen}} %s',
-        'en': '{{subst:welcome}} %s',
-        'fa': '{{subst:خوشامدید|%s}}',
-        'fr': '{{Bienvenue nouveau}} %s',
-        'ga': '{{subst:fáilte}} %s',
-        'gom': '{{subst:welcome}} %s',
-        'gor': '{{subst:Welcome}} %s',
-        'he': '{{ס:ברוך הבא}} %s',
-        'hr': '{{subst:dd}} %s',
-        'hu': '{{subst:Üdvözlet|%s}}\n',
-        'id': '{{subst:sdbot2}}\n%s',
-        'it': '<!-- inizio template di benvenuto -->\n{{subst:Benvebot}}\n%s'
-              '<!-- fine template di benvenuto -->',
-        'ja': '{{subst:Welcome/intro}}\n{{subst:welcome|%s}}',
-        'ka': '{{ახალი მომხმარებელი}}--%s',
-        'kn': '{{subst:ಸುಸ್ವಾಗತ}} %s',
-        'ko': '{{환영}}--%s\n',
-        'ml': '{{ബദൽ:സ്വാഗതം/bot}} %s',
-        'my': '{{subst:welcome}} %s',
-        'nap': '{{Bemmenuto}}%s',
-        'nl': '{{hola|bot|%s}}',
-        'no': '{{subst:bruker:jhs/vk}} %s',
-        'pdc': '{{subst:Wilkum}}%s',
-        'pt': '{{subst:bem vindo}} %s',
-        'roa-tara': '{{Bovègne}} %s',
-        'ru': '{{subst:Приветствие}}\n%s\n',
-        'sd': '{{ڀليڪار}}\n%s\n',
-        'shn': '{{subst:ႁပ်ႉတွၼ်ႈၽူႈၸႂ်ႉတိုဝ်း}} %s',
-        'sq': '{{subst:tung}} %s',
-        'sr': '{{dd}}--%s\n',
-        'ta': '{{welcome}}\n%s\n',
-        'ur': '{{نقل:خوش آمدید}}%s',
-        'vec': '{{subst:Benvegnù|%s}}',
-        'vo': '{{benokömö}} %s',
-        'zh': '{{subst:welcome|sign=%s}}',
-        'zh-yue': '{{歡迎}}--%s',
+    "commons": "{{subst:welcome}} %s",
+    "meta": "{{subst:Welcome}} %s",
+    "wikipedia": {
+        "am": "{{subst:Welcome}} %s",
+        "ar": "{{subst:أهلا ومرحبا}} %s",
+        "ary": "{{subst:ترحيب جديد}} %s",
+        "arz": "{{subst:اهلا و سهلا}} %s",
+        "as": "{{subst:আদৰণি}} %s",
+        "ba": "{{Hello}} %s",
+        "bn": "{{subst:স্বাগতম/বট}} %s",
+        "bs": "{{Dobrodošlica}} %s",
+        "ckb": "{{subst:بەخێرھاتن}} %s",
+        "da": "{{velkommen|%s}}",
+        "de": "{{subst:willkommen}} %s",
+        "en": "{{subst:welcome}} %s",
+        "fa": "{{subst:خوشامدید|%s}}",
+        "fr": "{{Bienvenue nouveau}} %s",
+        "ga": "{{subst:fáilte}} %s",
+        "gom": "{{subst:welcome}} %s",
+        "gor": "{{subst:Welcome}} %s",
+        "he": "{{ס:ברוך הבא}} %s",
+        "hr": "{{subst:dd}} %s",
+        "hu": "{{subst:Üdvözlet|%s}}\n",
+        "id": "{{subst:sdbot2}}\n%s",
+        "it": "<!-- inizio template di benvenuto -->\n{{subst:Benvebot}}\n%s"
+        "<!-- fine template di benvenuto -->",
+        "ja": "{{subst:Welcome/intro}}\n{{subst:welcome|%s}}",
+        "ka": "{{ახალი მომხმარებელი}}--%s",
+        "kn": "{{subst:ಸುಸ್ವಾಗತ}} %s",
+        "ko": "{{환영}}--%s\n",
+        "ml": "{{ബദൽ:സ്വാഗതം/bot}} %s",
+        "my": "{{subst:welcome}} %s",
+        "nap": "{{Bemmenuto}}%s",
+        "nl": "{{hola|bot|%s}}",
+        "no": "{{subst:bruker:jhs/vk}} %s",
+        "pdc": "{{subst:Wilkum}}%s",
+        "pt": "{{subst:bem vindo}} %s",
+        "roa-tara": "{{Bovègne}} %s",
+        "ru": "{{subst:Приветствие}}\n%s\n",
+        "sd": "{{ڀليڪار}}\n%s\n",
+        "shn": "{{subst:ႁပ်ႉတွၼ်ႈၽူႈၸႂ်ႉတိုဝ်း}} %s",
+        "sq": "{{subst:tung}} %s",
+        "sr": "{{dd}}--%s\n",
+        "ta": "{{welcome}}\n%s\n",
+        "ur": "{{نقل:خوش آمدید}}%s",
+        "vec": "{{subst:Benvegnù|%s}}",
+        "vo": "{{benokömö}} %s",
+        "zh": "{{subst:welcome|sign=%s}}",
+        "zh-yue": "{{歡迎}}--%s",
     },
-    'wikibooks': {
-        'es': '{{subst:bienivenido usuario}} %s',
-        'ml': '{{subst:സ്വാഗതം}}',
+    "wikibooks": {
+        "es": "{{subst:bienivenido usuario}} %s",
+        "ml": "{{subst:സ്വാഗതം}}",
     },
-    'wikinews': {
-        'fa': '{{خوشامد۲|%s}}',
-        'it': '{{subst:benvenuto}}',
-        'zh': '{{subst:welcome}} %s',
+    "wikinews": {
+        "fa": "{{خوشامد۲|%s}}",
+        "it": "{{subst:benvenuto}}",
+        "zh": "{{subst:welcome}} %s",
     },
-    'wikiquote': {
-        'ml': '{{subst:സ്വാഗതം}}',
+    "wikiquote": {
+        "ml": "{{subst:സ്വാഗതം}}",
     },
-    'wikisource': {
-        'as': '{{subst:আদৰণি}} %s',
-        'bn': '{{subst:স্বাগতম}} %s',
-        'ml': '{{subst:സ്വാഗതം}}',
-        'mr': '{{subst:Welcome}} %s',
+    "wikisource": {
+        "as": "{{subst:আদৰণি}} %s",
+        "bn": "{{subst:স্বাগতম}} %s",
+        "ml": "{{subst:സ്വാഗതം}}",
+        "mr": "{{subst:Welcome}} %s",
     },
-    'wiktionary': {
-        'bn': '{{subst:স্বাগতম|%s}}',
-        'fa': '{{جا:خوشامد|%s}}',
-        'it': '{{subst:Utente:Filnik/Benve|firma=%s}}',
-        'ml': '{{subst:സ്വാഗതം}}',
-        'ur': '{{جا:خوش آمدید}}%s',
+    "wiktionary": {
+        "bn": "{{subst:স্বাগতম|%s}}",
+        "fa": "{{جا:خوشامد|%s}}",
+        "it": "{{subst:Utente:Filnik/Benve|firma=%s}}",
+        "ml": "{{subst:സ്വാഗതം}}",
+        "ur": "{{جا:خوش آمدید}}%s",
     },
-    'wikiversity': {
-        'de': '{{subst:Willkommen|%s}}',
-        'el': '{{subst:καλωσόρισμα}} %s',
-        'en': '{{subst:Welcome}}\n\n{{subst:Talktome}} %s',
-        'es': '{{subst:bienvenido usuario}} %s',
-        'fr': '{{Bienvenue}} %s',
-        'it': '{{subst:Benvenuto}} %s',
+    "wikiversity": {
+        "de": "{{subst:Willkommen|%s}}",
+        "el": "{{subst:καλωσόρισμα}} %s",
+        "en": "{{subst:Welcome}}\n\n{{subst:Talktome}} %s",
+        "es": "{{subst:bienvenido usuario}} %s",
+        "fr": "{{Bienvenue}} %s",
+        "it": "{{subst:Benvenuto}} %s",
     },
-    'wikivoyage': {
-        'bn': '{{subst:স্বাগতম}} %s',
+    "wikivoyage": {
+        "bn": "{{subst:স্বাগতম}} %s",
     },
 }
 # The page where the bot will report users with a possibly bad username.
 REPORT_PAGE = {
-    'commons': ("Project:Administrators'noticeboard/User problems/Usernames"
-                'to be checked'),
-    'wikipedia': {
-        'am': 'User:Beria/Report',
-        'ar': 'Project:إخطار الإداريين/أسماء مستخدمين للفحص',
-        'ckb': 'Project:لۆگی بەخێرھاتن/پشکنینی ناوی بەکارھێنەران',
-        'da': 'Bruger:Broadbot/Report',
-        'en': 'Project:Administrator intervention against vandalism',
-        'fa': 'Project:تابلوی اعلانات مدیران/گزارش ربات',
-        'ga': 'Project:Log fáilte/Drochainmneacha',
-        'it': 'Project:Benvenuto_Bot/Report',
-        'ja': '利用者:Alexbot/report',
-        'nl': ('Project:Verzoekpagina voor moderatoren'
-               '/RegBlok/Te controleren gebruikersnamen'),
-        'no': 'Bruker:JhsBot II/Rapport',
-        'pdc': 'Benutzer:Xqt/Report',
-        'ru': 'Участник:LatitudeBot/Рапорт',
-        'sq': 'User:EagleBot/Report',
-        'sr': 'User:KizuleBot/Записи',
-        'ur': 'Project:تختہ اعلانات برائے منتظمین/صارف نام برائے پڑتال',
-        'zh': 'User:Welcomebot/report',
-        'zh-yue': 'User:Alexbot/report',
-    }
+    "commons": (
+        "Project:Administrators'noticeboard/User problems/Usernamesto be checked"
+    ),
+    "wikipedia": {
+        "am": "User:Beria/Report",
+        "ar": "Project:إخطار الإداريين/أسماء مستخدمين للفحص",
+        "ckb": "Project:لۆگی بەخێرھاتن/پشکنینی ناوی بەکارھێنەران",
+        "da": "Bruger:Broadbot/Report",
+        "en": "Project:Administrator intervention against vandalism",
+        "fa": "Project:تابلوی اعلانات مدیران/گزارش ربات",
+        "ga": "Project:Log fáilte/Drochainmneacha",
+        "it": "Project:Benvenuto_Bot/Report",
+        "ja": "利用者:Alexbot/report",
+        "nl": (
+            "Project:Verzoekpagina voor moderatoren"
+            "/RegBlok/Te controleren gebruikersnamen"
+        ),
+        "no": "Bruker:JhsBot II/Rapport",
+        "pdc": "Benutzer:Xqt/Report",
+        "ru": "Участник:LatitudeBot/Рапорт",
+        "sq": "User:EagleBot/Report",
+        "sr": "User:KizuleBot/Записи",
+        "ur": "Project:تختہ اعلانات برائے منتظمین/صارف نام برائے پڑتال",
+        "zh": "User:Welcomebot/report",
+        "zh-yue": "User:Alexbot/report",
+    },
 }
 # The page where the bot reads the real-time bad words page
 # (this parameter is optional).
 BAD_PAGE = {
-    'commons': 'Project:Welcome log/Bad_names',
-    'wikipedia': {
-        'am': 'User:Beria/Bad_names',
-        'ar': 'Project:سجل الترحيب/أسماء سيئة',
-        'ckb': 'Project:لۆگی بەخێرھاتن/ناوە_خراپەکان',
-        'en': 'Project:Welcome log/Bad_names',
-        'fa': 'Project:سیاهه خوشامد/نام بد',
-        'it': 'Project:Benvenuto_Bot/Lista_Badwords',
-        'ja': 'Project:不適切な名前の利用者',
-        'nl': 'Project:Logboek_welkom/Bad_names',
-        'no': 'Bruker:JhsBot/Daarlige ord',
-        'ru': 'Участник:LatitudeBot/Чёрный список',
-        'sq': 'User:Eagleal/Bad_names',
-        'sr': 'User:KizuleBot/лоша корисничка имена',
-        'zh': 'User:Welcomebot/badname',
-        'zh-yue': 'User:Welcomebot/badname',
-    }
+    "commons": "Project:Welcome log/Bad_names",
+    "wikipedia": {
+        "am": "User:Beria/Bad_names",
+        "ar": "Project:سجل الترحيب/أسماء سيئة",
+        "ckb": "Project:لۆگی بەخێرھاتن/ناوە_خراپەکان",
+        "en": "Project:Welcome log/Bad_names",
+        "fa": "Project:سیاهه خوشامد/نام بد",
+        "it": "Project:Benvenuto_Bot/Lista_Badwords",
+        "ja": "Project:不適切な名前の利用者",
+        "nl": "Project:Logboek_welkom/Bad_names",
+        "no": "Bruker:JhsBot/Daarlige ord",
+        "ru": "Участник:LatitudeBot/Чёрный список",
+        "sq": "User:Eagleal/Bad_names",
+        "sr": "User:KizuleBot/лоша корисничка имена",
+        "zh": "User:Welcomebot/badname",
+        "zh-yue": "User:Welcomebot/badname",
+    },
 }
 
-timeselected = ' ~~~~~'  # Defining the time used after the signature
+timeselected = " ~~~~~"  # Defining the time used after the signature
 
 # The text for reporting a possibly bad username
 # e.g. *[[Talk_page:Username|Username]]).
 REPORT_TEXT = {
-    'commons': '\n*{{user3|%s}}' + timeselected,
-    'wikipedia': {
-        'am': '\n*[[User talk:%s]]' + timeselected,
-        'ar': '\n*{{user13|%s}}' + timeselected,
-        'bs': '\n{{Korisnik|%s}}' + timeselected,
-        'ckb': '\n*{{بەستەرەکانی بەکارھێنەر|%s}} ' + timeselected,
-        'da': '\n*[[Bruger Diskussion:%s]] ' + timeselected,
-        'de': '\n*[[Benutzer Diskussion:%s]] ' + timeselected,
-        'en': '\n*{{Userlinks|%s}} ' + timeselected,
-        'fa': '\n*{{کاربر|%s}}' + timeselected,
-        'fr': '\n*{{u|%s}} ' + timeselected,
-        'ga': '\n*[[Plé úsáideora:%s]] ' + timeselected,
-        'it': '\n{{Reported|%s|',
-        'ja': '\n*{{User2|%s}}' + timeselected,
-        'nl': '\n*{{linkgebruiker%s}} ' + timeselected,
-        'no': '\n*{{bruker|%s}} ' + timeselected,
-        'pdc': '\n*[[Benutzer Diskussion:%s]] ' + timeselected,
-        'sq': '\n*[[User:%s]] ' + timeselected,
-        'sr': '\n*{{Корисник|%s}}' + timeselected,
-        'zh': '\n*{{User|%s}}' + timeselected
-    }
+    "commons": "\n*{{user3|%s}}" + timeselected,
+    "wikipedia": {
+        "am": "\n*[[User talk:%s]]" + timeselected,
+        "ar": "\n*{{user13|%s}}" + timeselected,
+        "bs": "\n{{Korisnik|%s}}" + timeselected,
+        "ckb": "\n*{{بەستەرەکانی بەکارھێنەر|%s}} " + timeselected,
+        "da": "\n*[[Bruger Diskussion:%s]] " + timeselected,
+        "de": "\n*[[Benutzer Diskussion:%s]] " + timeselected,
+        "en": "\n*{{Userlinks|%s}} " + timeselected,
+        "fa": "\n*{{کاربر|%s}}" + timeselected,
+        "fr": "\n*{{u|%s}} " + timeselected,
+        "ga": "\n*[[Plé úsáideora:%s]] " + timeselected,
+        "it": "\n{{Reported|%s|",
+        "ja": "\n*{{User2|%s}}" + timeselected,
+        "nl": "\n*{{linkgebruiker%s}} " + timeselected,
+        "no": "\n*{{bruker|%s}} " + timeselected,
+        "pdc": "\n*[[Benutzer Diskussion:%s]] " + timeselected,
+        "sq": "\n*[[User:%s]] " + timeselected,
+        "sr": "\n*{{Корисник|%s}}" + timeselected,
+        "zh": "\n*{{User|%s}}" + timeselected,
+    },
 }
 # Set where you load your list of signatures that the bot will load if you use
 # the random argument (this parameter is optional).
 RANDOM_SIGN = {
-    'am': 'User:Beria/Signatures',
-    'ar': 'Project:سجل الترحيب/توقيعات',
-    'ba': 'Ҡатнашыусы:Salamat bot/Ярҙам',
-    'ckb': 'Project:لۆگی بەخێرھاتن/واژوو',
-    'da': 'Wikipedia:Velkommen/Signaturer',
-    'en': 'Project:Welcome log/Sign',
-    'fa': 'Project:سیاهه خوشامد/امضاها',
-    'fr': 'Projet:Service de Parrainage Actif/Signatures',
-    'it': 'Project:Benvenuto_Bot/Firme',
+    "am": "User:Beria/Signatures",
+    "ar": "Project:سجل الترحيب/توقيعات",
+    "ba": "Ҡатнашыусы:Salamat bot/Ярҙам",
+    "ckb": "Project:لۆگی بەخێرھاتن/واژوو",
+    "da": "Wikipedia:Velkommen/Signaturer",
+    "en": "Project:Welcome log/Sign",
+    "fa": "Project:سیاهه خوشامد/امضاها",
+    "fr": "Projet:Service de Parrainage Actif/Signatures",
+    "it": "Project:Benvenuto_Bot/Firme",
     # jawiki: Don't localize. Community discussion oppose to this feature
     # [[ja:Wikipedia:Bot作業依頼/ウェルカムメッセージ貼り付け依頼]]
-    'nap': 'User:Cellistbot/Firme',
-    'roa-tara': 'Wikipedia:Bovègne Bot/Firme',
-    'ru': 'Участник:LatitudeBot/Sign',
-    'ur': 'Project:خوش آمدید/دستخطیں',
-    'vec': 'Utente:FriBot/Firme',
-    'zh': 'User:Welcomebot/欢迎日志/用户',
+    "nap": "User:Cellistbot/Firme",
+    "roa-tara": "Wikipedia:Bovègne Bot/Firme",
+    "ru": "Участник:LatitudeBot/Sign",
+    "ur": "Project:خوش آمدید/دستخطیں",
+    "vec": "Utente:FriBot/Firme",
+    "zh": "User:Welcomebot/欢迎日志/用户",
 }
 # The page where the bot reads the real-time whitelist page.
 # (this parameter is optional).
 WHITELIST = {
-    'ar': 'Project:سجل الترحيب/قائمة بيضاء',
-    'en': 'User:Filnik/whitelist',
-    'ga': 'Project:Log fáilte/Bánliosta',
-    'it': 'Project:Benvenuto_Bot/Lista_Whitewords',
-    'ru': 'Участник:LatitudeBot/Белый_список',
+    "ar": "Project:سجل الترحيب/قائمة بيضاء",
+    "en": "User:Filnik/whitelist",
+    "ga": "Project:Log fáilte/Bánliosta",
+    "it": "Project:Benvenuto_Bot/Lista_Whitewords",
+    "ru": "Участник:LatitudeBot/Белый_список",
 }
 
 # Text after the {{welcome}} template, if you want to add something
 # Default (en): nothing.
 FINAL_NEW_TEXT_ADDITIONS = {
-    'it': '\n<!-- fine template di benvenuto -->',
-    'zh': '<small>(via ~~~)</small>',
+    "it": "\n<!-- fine template di benvenuto -->",
+    "zh": "<small>(via ~~~)</small>",
 }
 
 LOGPAGE_HEADER = {
-    '_default': '{|border="2" cellpadding="4" cellspacing="0" style="margin: '
-                '0.5em 0.5em 0.5em 1em; padding: 0.5em; background: #bfcda5; '
-                'border: 1px #b6fd2c solid; border-collapse: collapse; '
-                'font-size: 95%;"',
-    'no': '[[Kategori:Velkomstlogg|{{PAGENAME}}]]\n{| class="wikitable"',
-    'it': '[[Categoria:Benvenuto log|{{subst:PAGENAME}}]]\n{|border="2" '
-          'cellpadding="4" cellspacing="0" style="margin: 0.5em 0.5em 0.5em '
-          '1em; padding: 0.5em; background: #bfcda5; border: 1px #b6fd2c '
-          'solid; border-collapse: collapse; font-size: 95%;"'
+    "_default": '{|border="2" cellpadding="4" cellspacing="0" style="margin: '
+    "0.5em 0.5em 0.5em 1em; padding: 0.5em; background: #bfcda5; "
+    "border: 1px #b6fd2c solid; border-collapse: collapse; "
+    'font-size: 95%;"',
+    "no": '[[Kategori:Velkomstlogg|{{PAGENAME}}]]\n{| class="wikitable"',
+    "it": '[[Categoria:Benvenuto log|{{subst:PAGENAME}}]]\n{|border="2" '
+    'cellpadding="4" cellspacing="0" style="margin: 0.5em 0.5em 0.5em '
+    "1em; padding: 0.5em; background: #bfcda5; border: 1px #b6fd2c "
+    'solid; border-collapse: collapse; font-size: 95%;"',
 }
 
 # Ok, that's all. What is below, is the rest of code, now the code is fixed
@@ -448,43 +453,40 @@ LOGPAGE_HEADER = {
 
 
 class Msg(Enum):
-
     """Enum for show_status method providing message header and color."""
 
-    MSG = 'MSG', 'lightpurple'
-    IGNORE = 'NoAct', 'lightaqua'
-    MATCH = 'Match', 'lightgreen'
-    SKIP = 'Skip', 'lightyellow'
-    WARN = 'Warn', 'lightred'
-    DONE = 'Done', 'lightblue'
-    DEFAULT = 'MSG', 'lightpurple'
+    MSG = "MSG", "lightpurple"
+    IGNORE = "NoAct", "lightaqua"
+    MATCH = "Match", "lightgreen"
+    SKIP = "Skip", "lightyellow"
+    WARN = "Warn", "lightred"
+    DONE = "Done", "lightblue"
+    DEFAULT = "MSG", "lightpurple"
 
 
 class FilenameNotSet(Error):
-
     """An exception indicating that a signature filename was not specified."""
 
 
 class Global:
-
     """Container class for global settings."""
 
-    attach_edit_count = 1    # edit count that an user required to be welcomed
-    dump_to_log = 15         # number of users that are required to add the log
-    offset = None            # skip users newer than that timestamp
-    timeoffset = 0           # skip users newer than # minutes
-    recursive = True         # define if the Bot is recursive or not
-    time_recur = 3600        # seconds the bot waits before restart
+    attach_edit_count = 1  # edit count that an user required to be welcomed
+    dump_to_log = 15  # number of users that are required to add the log
+    offset = None  # skip users newer than that timestamp
+    timeoffset = 0  # skip users newer than # minutes
+    recursive = True  # define if the Bot is recursive or not
+    time_recur = 3600  # seconds the bot waits before restart
     make_welcome_log = True  # create the welcome log or not
-    confirm = False          # should bot ask to add user to bad-username list
-    welcome_auto = False     # should bot welcome auto-created users
-    filt_bad_name = False    # check if the username is ok or not
-    random_sign = False      # should signature be random or not
+    confirm = False  # should bot ask to add user to bad-username list
+    welcome_auto = False  # should bot welcome auto-created users
+    filt_bad_name = False  # check if the username is ok or not
+    random_sign = False  # should signature be random or not
     save_sign_index = False  # should save the signature index or not
-    sign_file_name = None    # File name, default: None
-    default_sign = '--~~~~'  # default signature
-    query_limit = 50         # number of users that the bot load to check
-    quiet = False            # Users without contributions aren't displayed
+    sign_file_name = None  # File name, default: None
+    default_sign = "--~~~~"  # default signature
+    query_limit = 50  # number of users that the bot load to check
+    quiet = False  # Users without contributions aren't displayed
 
 
 def get_welcome_text(site: pywikibot.site.BaseSite) -> str:
@@ -495,14 +497,14 @@ def get_welcome_text(site: pywikibot.site.BaseSite) -> str:
     msg = i18n.translate(site, WELCOME)
     if not msg:
         script = pywikibot.calledModuleName()
-        welcome = 'welcome.' if script != 'welcome' else ''
-        raise KeyError(f'{script}.py is not localized for site {site} in '
-                       f'{welcome}WELCOME dict.')
+        welcome = "welcome." if script != "welcome" else ""
+        raise KeyError(
+            f"{script}.py is not localized for site {site} in {welcome}WELCOME dict."
+        )
     return msg
 
 
 class WelcomeBot(SingleSiteBot):
-
     """Bot to add welcome messages on User pages."""
 
     def __init__(self, **kwargs) -> None:
@@ -525,51 +527,187 @@ class WelcomeBot(SingleSiteBot):
             return False
 
         # initialize blacklist
-        if not hasattr(self, '_blacklist') or force:
+        if not hasattr(self, "_blacklist") or force:
             elenco = [
-                ' ano', ' anus', 'anal ', 'babies', 'baldracca', 'balle',
-                'bastardo', 'bestiali', 'bestiale', 'bastarda', 'b.i.t.c.h.',
-                'bitch', 'boobie', 'bordello', 'breast', 'cacata', 'cacca',
-                'cachapera', 'cagata', 'cane', 'cazz', 'cazzo', 'cazzata',
-                'chiavare', 'chiavata', 'chick', 'christ ', 'cristo',
-                'clitoride', 'coione', 'cojdioonear', 'cojones', 'cojo',
-                'coglione', 'coglioni', 'cornuto', 'cula', 'culatone',
-                'culattone', 'culo', 'deficiente', 'deficente', 'dio', 'die ',
-                'died ', 'ditalino', 'ejackulate', 'enculer', 'eroticunt',
-                'fanculo', 'fellatio', 'fica ', 'ficken', 'figa', 'sfiga',
-                'fottere', 'fotter', 'fottuto', 'fuck', 'f.u.c.k.', 'funkyass',
-                'gay', 'hentai.com', 'horne', 'horney', 'virgin', 'hotties',
-                'idiot', '@alice.it', 'incest', 'jesus', 'gesu', 'gesù',
-                'kazzo', 'kill', 'leccaculo', 'lesbian', 'lesbica', 'lesbo',
-                'masturbazione', 'masturbare', 'masturbo', 'merda', 'merdata',
-                'merdoso', 'mignotta', 'minchia', 'minkia', 'minchione',
-                'mona', 'nudo', 'nuda', 'nudi', 'oral', 'sex', 'orgasmso',
-                'porc', 'pompa', 'pompino', 'porno', 'puttana', 'puzza',
-                'puzzone', 'racchia', 'sborone', 'sborrone', 'sborata',
-                'sborolata', 'sboro', 'scopata', 'scopare', 'scroto',
-                'scrotum', 'sega', 'sesso', 'shit', 'shiz', 's.h.i.t.',
-                'sadomaso', 'sodomist', 'stronzata', 'stronzo', 'succhiamelo',
-                'succhiacazzi', 'testicol', 'troia', 'universetoday.net',
-                'vaffanculo', 'vagina', 'vibrator', 'vacca', 'yiddiot',
-                'zoccola',
+                " ano",
+                " anus",
+                "anal ",
+                "babies",
+                "baldracca",
+                "balle",
+                "bastardo",
+                "bestiali",
+                "bestiale",
+                "bastarda",
+                "b.i.t.c.h.",
+                "bitch",
+                "boobie",
+                "bordello",
+                "breast",
+                "cacata",
+                "cacca",
+                "cachapera",
+                "cagata",
+                "cane",
+                "cazz",
+                "cazzo",
+                "cazzata",
+                "chiavare",
+                "chiavata",
+                "chick",
+                "christ ",
+                "cristo",
+                "clitoride",
+                "coione",
+                "cojdioonear",
+                "cojones",
+                "cojo",
+                "coglione",
+                "coglioni",
+                "cornuto",
+                "cula",
+                "culatone",
+                "culattone",
+                "culo",
+                "deficiente",
+                "deficente",
+                "dio",
+                "die ",
+                "died ",
+                "ditalino",
+                "ejackulate",
+                "enculer",
+                "eroticunt",
+                "fanculo",
+                "fellatio",
+                "fica ",
+                "ficken",
+                "figa",
+                "sfiga",
+                "fottere",
+                "fotter",
+                "fottuto",
+                "fuck",
+                "f.u.c.k.",
+                "funkyass",
+                "gay",
+                "hentai.com",
+                "horne",
+                "horney",
+                "virgin",
+                "hotties",
+                "idiot",
+                "@alice.it",
+                "incest",
+                "jesus",
+                "gesu",
+                "gesù",
+                "kazzo",
+                "kill",
+                "leccaculo",
+                "lesbian",
+                "lesbica",
+                "lesbo",
+                "masturbazione",
+                "masturbare",
+                "masturbo",
+                "merda",
+                "merdata",
+                "merdoso",
+                "mignotta",
+                "minchia",
+                "minkia",
+                "minchione",
+                "mona",
+                "nudo",
+                "nuda",
+                "nudi",
+                "oral",
+                "sex",
+                "orgasmso",
+                "porc",
+                "pompa",
+                "pompino",
+                "porno",
+                "puttana",
+                "puzza",
+                "puzzone",
+                "racchia",
+                "sborone",
+                "sborrone",
+                "sborata",
+                "sborolata",
+                "sboro",
+                "scopata",
+                "scopare",
+                "scroto",
+                "scrotum",
+                "sega",
+                "sesso",
+                "shit",
+                "shiz",
+                "s.h.i.t.",
+                "sadomaso",
+                "sodomist",
+                "stronzata",
+                "stronzo",
+                "succhiamelo",
+                "succhiacazzi",
+                "testicol",
+                "troia",
+                "universetoday.net",
+                "vaffanculo",
+                "vagina",
+                "vibrator",
+                "vacca",
+                "yiddiot",
+                "zoccola",
             ]
             elenco_others = [
-                '@', '.com', '.sex', '.org', '.uk', '.en', '.it', 'admin',
-                'administrator', 'amministratore', '@yahoo.com', '@alice.com',
-                'amministratrice', 'burocrate', 'checkuser', 'developer',
-                'http://', 'jimbo', 'mediawiki', 'on wheals', 'on wheal',
-                'on wheel', 'planante', 'razinger', 'sysop', 'troll', 'vandal',
-                ' v.f. ', 'v. fighter', 'vandal f.', 'vandal fighter',
-                'wales jimmy', 'wheels', 'wales', 'www.',
+                "@",
+                ".com",
+                ".sex",
+                ".org",
+                ".uk",
+                ".en",
+                ".it",
+                "admin",
+                "administrator",
+                "amministratore",
+                "@yahoo.com",
+                "@alice.com",
+                "amministratrice",
+                "burocrate",
+                "checkuser",
+                "developer",
+                "http://",
+                "jimbo",
+                "mediawiki",
+                "on wheals",
+                "on wheal",
+                "on wheel",
+                "planante",
+                "razinger",
+                "sysop",
+                "troll",
+                "vandal",
+                " v.f. ",
+                "v. fighter",
+                "vandal f.",
+                "vandal fighter",
+                "wales jimmy",
+                "wheels",
+                "wales",
+                "www.",
             ]
 
             # blacklist from wikipage
-            badword_page = pywikibot.Page(self.site,
-                                          i18n.translate(self.site, BAD_PAGE))
+            badword_page = pywikibot.Page(
+                self.site, i18n.translate(self.site, BAD_PAGE)
+            )
             list_loaded = []
             if badword_page.exists():
-                pywikibot.info(
-                    f'\nLoading the bad words list from {self.site}...')
+                pywikibot.info(f"\nLoading the bad words list from {self.site}...")
                 list_loaded = load_word_function(badword_page.get())
             else:
                 self.show_status(Msg.WARN)
@@ -577,16 +715,15 @@ class WelcomeBot(SingleSiteBot):
             self._blacklist = elenco + elenco_others + list_loaded
             del elenco, elenco_others, list_loaded
 
-        if not hasattr(self, '_whitelist') or force:
+        if not hasattr(self, "_whitelist") or force:
             # initialize whitelist
-            whitelist_default = ['emiliano']
+            whitelist_default = ["emiliano"]
             wtlpg = i18n.translate(self.site, WHITELIST)
             list_white = []
             if wtlpg:
                 whitelist_page = pywikibot.Page(self.site, wtlpg)
                 if whitelist_page.exists():
-                    pywikibot.info(
-                        f'\nLoading the whitelist from {self.site}...')
+                    pywikibot.info(f"\nLoading the whitelist from {self.site}...")
                     list_white = load_word_function(whitelist_page.get())
                 else:
                     self.show_status(Msg.WARN)
@@ -602,7 +739,7 @@ class WelcomeBot(SingleSiteBot):
         with suppress(UnicodeEncodeError):
             for wname in self._whitelist:
                 if wname.lower() in str(name).lower():
-                    name = name.lower().replace(wname.lower(), '')
+                    name = name.lower().replace(wname.lower(), "")
                     for bname in self._blacklist:
                         self.bname[name] = bname
                         return bname.lower() in name.lower()
@@ -616,20 +753,24 @@ class WelcomeBot(SingleSiteBot):
         """Add bad account to queue."""
         if globalvar.confirm:
             answer = pywikibot.input_choice(
-                f'{name} may have an unwanted username, do you want to report '
-                'this user?', [('Yes', 'y'), ('No', 'n'), ('All', 'a')],
-                'n', automatic_quit=False)
-            if answer in ['a', 'all']:
-                answer = 'y'
+                f"{name} may have an unwanted username, do you want to report "
+                "this user?",
+                [("Yes", "y"), ("No", "n"), ("All", "a")],
+                "n",
+                automatic_quit=False,
+            )
+            if answer in ["a", "all"]:
+                answer = "y"
                 globalvar.confirm = False
         else:
-            answer = 'y'
+            answer = "y"
 
-        if answer.lower() in ['yes', 'y'] or not globalvar.confirm:
+        if answer.lower() in ["yes", "y"] or not globalvar.confirm:
             self.show_status()
-            pywikibot.info(f'{name} is possibly an unwanted username. It will'
-                           ' be reported.')
-            if hasattr(self, '_BAQueue'):
+            pywikibot.info(
+                f"{name} is possibly an unwanted username. It will be reported."
+            )
+            if hasattr(self, "_BAQueue"):
                 self._BAQueue.append(name)
             else:
                 self._BAQueue = [name]
@@ -639,16 +780,16 @@ class WelcomeBot(SingleSiteBot):
 
     def report_bad_account(self) -> None:
         """Report bad account."""
-        rep_text = ''
+        rep_text = ""
         # name in queue is max, put detail to report page
-        pywikibot.info('Updating badname accounts to report page...')
-        rep_page = pywikibot.Page(self.site,
-                                  i18n.translate(self.site, REPORT_PAGE))
+        pywikibot.info("Updating badname accounts to report page...")
+        rep_page = pywikibot.Page(self.site, i18n.translate(self.site, REPORT_PAGE))
         if rep_page.exists():
             text_get = rep_page.get()
         else:
-            text_get = ('This is a report page for the Bad-username, '
-                        'please translate me. --~~~')
+            text_get = (
+                "This is a report page for the Bad-username, please translate me. --~~~"
+            )
         pos = 0
         # The talk page includes "_" between the two names, in this way
         # replace them to " ".
@@ -657,19 +798,18 @@ class WelcomeBot(SingleSiteBot):
             n = re.compile(re.escape(username))
             y = n.search(text_get, pos)
             if y:
-                pywikibot.info(f'{username} is already in the report page.')
+                pywikibot.info(f"{username} is already in the report page.")
             else:
                 # Adding the log.
                 rep_text += i18n.translate(self.site, REPORT_TEXT) % username
-                if self.site.code == 'it':
-                    rep_text = f'{rep_text}{self.bname[username]}}}}}'
+                if self.site.code == "it":
+                    rep_text = f"{rep_text}{self.bname[username]}}}}}"
 
-        com = i18n.twtranslate(self.site, 'welcome-bad_username')
-        if rep_text != '':
-            rep_page.put(text_get + rep_text, summary=com, force=True,
-                         minor=True)
+        com = i18n.twtranslate(self.site, "welcome-bad_username")
+        if rep_text != "":
+            rep_page.put(text_get + rep_text, summary=com, force=True, minor=True)
             self.show_status(Msg.DONE)
-            pywikibot.info('Reported')
+            pywikibot.info("Reported")
         self.BAQueue = []
 
     def makelogpage(self) -> None:
@@ -677,9 +817,10 @@ class WelcomeBot(SingleSiteBot):
         if not globalvar.make_welcome_log or not self.welcomed_users:
             return
 
-        pattern = '%d/%m/%Y' if self.site.code == 'it' else '%Y/%m/%d'
-        target = self.log_name + '/' + time.strftime(
-            pattern, time.localtime(time.time()))
+        pattern = "%d/%m/%Y" if self.site.code == "it" else "%Y/%m/%d"
+        target = (
+            self.log_name + "/" + time.strftime(pattern, time.localtime(time.time()))
+        )
 
         log_page = pywikibot.Page(self.site, target)
         if log_page.exists():
@@ -688,28 +829,31 @@ class WelcomeBot(SingleSiteBot):
             # make new log page
             self.show_status()
             pywikibot.info(
-                'Log page is not exist, getting information for page creation')
-            text = i18n.translate(self.site, LOGPAGE_HEADER,
-                                  fallback=i18n.DEFAULT_FALLBACK)
-            text += '\n!' + self.site.namespace(2)
-            text += '\n!' + str.capitalize(
-                self.site.mediawiki_message('contribslink'))
+                "Log page is not exist, getting information for page creation"
+            )
+            text = i18n.translate(
+                self.site, LOGPAGE_HEADER, fallback=i18n.DEFAULT_FALLBACK
+            )
+            text += "\n!" + self.site.namespace(2)
+            text += "\n!" + str.capitalize(self.site.mediawiki_message("contribslink"))
 
         # Adding the log... (don't take care of the variable's name...).
-        text += '\n'
-        text += '\n'.join(
-            '{{WLE|user=%s|contribs=%d}}' % (
-                user.title(as_url=True, with_ns=False), user.editCount())
-            for user in self.welcomed_users)
+        text += "\n"
+        text += "\n".join(
+            "{{WLE|user=%s|contribs=%d}}"
+            % (user.title(as_url=True, with_ns=False), user.editCount())
+            for user in self.welcomed_users
+        )
 
         # update log page.
         while True:
             try:
-                log_page.put(text, i18n.twtranslate(self.site,
-                                                    'welcome-updating'))
+                log_page.put(text, i18n.twtranslate(self.site, "welcome-updating"))
             except EditConflictError:
-                pywikibot.info('An edit conflict has occurred. '
-                               'Pausing for 10 seconds before continuing.')
+                pywikibot.info(
+                    "An edit conflict has occurred. "
+                    "Pausing for 10 seconds before continuing."
+                )
                 time.sleep(10)
             else:
                 break
@@ -721,14 +865,18 @@ class WelcomeBot(SingleSiteBot):
         while True:
             if globalvar.timeoffset != 0:
                 start = self.site.server_time() - timedelta(
-                    minutes=globalvar.timeoffset)
+                    minutes=globalvar.timeoffset
+                )
             else:
                 start = globalvar.offset
-            for ue in self.site.logevents('newusers',
-                                          total=globalvar.query_limit,
-                                          start=start):
-                if ue.action() == 'create' \
-                   or ue.action() == 'autocreate' and globalvar.welcome_auto:
+            for ue in self.site.logevents(
+                "newusers", total=globalvar.query_limit, start=start
+            ):
+                if (
+                    ue.action() == "create"
+                    or ue.action() == "autocreate"
+                    and globalvar.welcome_auto
+                ):
                     try:
                         user = ue.page()
                     except HiddenKeyError as e:
@@ -742,47 +890,55 @@ class WelcomeBot(SingleSiteBot):
 
             # Wait some seconds and repeat retrieving new users
             self.show_status()
-            strfstr = time.strftime('%d %b %Y %H:%M:%S (UTC)', time.gmtime())
-            pywikibot.info(f'Sleeping {globalvar.time_recur} seconds before '
-                           f'rerun. {strfstr}')
+            strfstr = time.strftime("%d %b %Y %H:%M:%S (UTC)", time.gmtime())
+            pywikibot.info(
+                f"Sleeping {globalvar.time_recur} seconds before rerun. {strfstr}"
+            )
             pywikibot.sleep(globalvar.time_recur)
 
     def define_sign(self, force: bool = False) -> list[str]:
         """Setup signature."""
-        if hasattr(self, '_random_signature') and not force:
+        if hasattr(self, "_random_signature") and not force:
             return self._random_signature
 
-        sign_text = ''
-        creg = re.compile(r'^\* ?(.*?)$', re.MULTILINE)
+        sign_text = ""
+        creg = re.compile(r"^\* ?(.*?)$", re.MULTILINE)
         if not globalvar.sign_file_name:
             sign_page_name = i18n.translate(self.site, RANDOM_SIGN)
             if not sign_page_name:
                 self.show_status(Msg.WARN)
-                pywikibot.info(f"{self.site} doesn't allow random signature,"
-                               ' force disable.')
+                pywikibot.info(
+                    f"{self.site} doesn't allow random signature, force disable."
+                )
                 globalvar.random_sign = False
                 return []
 
             sign_page = pywikibot.Page(self.site, sign_page_name)
             if sign_page.exists():
-                pywikibot.info('Loading signature list...')
+                pywikibot.info("Loading signature list...")
                 sign_text = sign_page.get()
             else:
-                pywikibot.info('The signature list page does not exist, '
-                               'random signature will be disabled.')
+                pywikibot.info(
+                    "The signature list page does not exist, "
+                    "random signature will be disabled."
+                )
                 globalvar.random_sign = False
         else:
             try:
                 f = codecs.open(
                     pywikibot.config.datafilepath(globalvar.sign_file_name),
-                    'r',
-                    encoding=config.console_encoding)
+                    "r",
+                    encoding=config.console_encoding,
+                )
             except LookupError:
-                f = codecs.open(pywikibot.config.datafilepath(
-                    globalvar.sign_file_name), 'r', encoding='utf-8')
+                f = codecs.open(
+                    pywikibot.config.datafilepath(globalvar.sign_file_name),
+                    "r",
+                    encoding="utf-8",
+                )
             except OSError:
-                pywikibot.error('No fileName!')
-                raise FilenameNotSet('No signature filename specified.')
+                pywikibot.error("No fileName!")
+                raise FilenameNotSet("No signature filename specified.")
 
             sign_text = f.read()
             f.close()
@@ -797,24 +953,25 @@ class WelcomeBot(SingleSiteBot):
         """
         if user.is_blocked() or user.is_locked():
             self.show_status(Msg.SKIP)
-            pywikibot.info(f'{user.username} has been blocked!')
+            pywikibot.info(f"{user.username} has been blocked!")
 
-        elif 'bot' in user.groups():
+        elif "bot" in user.groups():
             self.show_status(Msg.SKIP)
-            pywikibot.info(f'{user.username} is a bot!')
+            pywikibot.info(f"{user.username} is a bot!")
 
-        elif 'bot' in user.username.lower():
+        elif "bot" in user.username.lower():
             self.show_status(Msg.SKIP)
-            pywikibot.info(f'{user.username} might be a global bot!')
+            pywikibot.info(f"{user.username} might be a global bot!")
 
         elif user.editCount() < globalvar.attach_edit_count:
             if user.editCount() != 0:
                 self.show_status(Msg.IGNORE)
-                pywikibot.info(f'{user.username} has only {user.editCount()}'
-                               ' contributions.')
+                pywikibot.info(
+                    f"{user.username} has only {user.editCount()} contributions."
+                )
             elif not globalvar.quiet:
                 self.show_status(Msg.IGNORE)
-                pywikibot.info(f'{user.username} has no contributions.')
+                pywikibot.info(f"{user.username} has no contributions.")
         else:
             return super().skip_page(user)
 
@@ -823,11 +980,11 @@ class WelcomeBot(SingleSiteBot):
     def treat(self, user) -> None:
         """Run the bot."""
         self.show_status(Msg.MATCH)
-        pywikibot.info(f'{user.username} has enough edits to be welcomed.')
+        pywikibot.info(f"{user.username} has enough edits to be welcomed.")
         ustp = user.getUserTalkPage()
         if ustp.exists():
             self.show_status(Msg.SKIP)
-            pywikibot.info(f'{user.username} has been already welcomed.')
+            pywikibot.info(f"{user.username} has been already welcomed.")
             return
 
         if self.bad_name_filer(user.username):
@@ -836,24 +993,23 @@ class WelcomeBot(SingleSiteBot):
 
         welcome_text = self.welcome_text
         if globalvar.random_sign:
-            if self.site.family.name != 'wikinews':
+            if self.site.family.name != "wikinews":
                 welcome_text = welcome_text % choice(self.define_sign())
-            if self.site.sitename != 'wiktionary:it':
+            if self.site.sitename != "wiktionary:it":
                 welcome_text += timeselected
-        elif self.site.sitename != 'wikinews:it':
+        elif self.site.sitename != "wikinews:it":
             welcome_text = welcome_text % globalvar.default_sign
 
         final_text = i18n.translate(self.site, FINAL_NEW_TEXT_ADDITIONS)
         if final_text:
             welcome_text += final_text
-        welcome_comment = i18n.twtranslate(self.site, 'welcome-welcome')
+        welcome_comment = i18n.twtranslate(self.site, "welcome-welcome")
         try:
             # append welcomed, welcome_count++
             ustp.put(welcome_text, welcome_comment, minor=False)
         except EditConflictError:
             self.show_status(Msg.WARN)
-            pywikibot.info(
-                'An edit conflict has occurred, skipping this user.')
+            pywikibot.info("An edit conflict has occurred, skipping this user.")
         else:
             self.welcomed_users.append(user)
 
@@ -861,12 +1017,12 @@ class WelcomeBot(SingleSiteBot):
         if globalvar.make_welcome_log:
             self.show_status(Msg.DONE)
             if welcomed_count == 0:
-                count = 'No users have'
+                count = "No users have"
             elif welcomed_count == 1:
-                count = 'One user has'
+                count = "One user has"
             else:
-                count = f'{welcomed_count} users have'
-            pywikibot.info(count + ' been welcomed.')
+                count = f"{welcomed_count} users have"
+            pywikibot.info(count + " been welcomed.")
 
             if welcomed_count >= globalvar.dump_to_log:
                 self.makelogpage()
@@ -877,48 +1033,48 @@ class WelcomeBot(SingleSiteBot):
         if globalvar.make_welcome_log and welcomed_count > 0:
             self.show_status()
             if welcomed_count == 1:
-                pywikibot.info('Putting the log of the latest user...')
+                pywikibot.info("Putting the log of the latest user...")
             else:
                 pywikibot.info(
-                    f'Putting the log of the latest {welcomed_count} users...')
+                    f"Putting the log of the latest {welcomed_count} users..."
+                )
             self.makelogpage()
 
-        if hasattr(self, '_BAQueue'):
+        if hasattr(self, "_BAQueue"):
             self.show_status()
-            pywikibot.info('Putting bad name to report page...')
+            pywikibot.info("Putting bad name to report page...")
             self.report_bad_account()
 
     @staticmethod
     def show_status(message=Msg.DEFAULT) -> None:
         """Output colorized status."""
         msg, color = message.value
-        pywikibot.info(f'<<{color}>>[{msg:5}]<<default>> ', newline=False)
+        pywikibot.info(f"<<{color}>>[{msg:5}]<<default>> ", newline=False)
 
     def teardown(self) -> None:
         """Some cleanups after run operation."""
         if self.welcomed_users:
             self.show_status()
-            pywikibot.info('Put welcomed users before quit...')
+            pywikibot.info("Put welcomed users before quit...")
             self.makelogpage()
 
         # If there is the savedata, the script must save the number_user.
-        if globalvar.random_sign and globalvar.save_sign_index \
-           and self.welcomed_users:
+        if globalvar.random_sign and globalvar.save_sign_index and self.welcomed_users:
             # Filename and Pywikibot path
             # file where is stored the random signature index
             filename = pywikibot.config.datafilepath(
-                f'welcome-{self.site.family.name}-{self.site.code}.data')
-            with open(filename, 'wb') as f:
-                pickle.dump(self.welcomed_users, f,
-                            protocol=config.pickle_protocol)
+                f"welcome-{self.site.family.name}-{self.site.code}.data"
+            )
+            with open(filename, "wb") as f:
+                pickle.dump(self.welcomed_users, f, protocol=config.pickle_protocol)
 
 
 def load_word_function(raw) -> list[str]:
     """Load the badword list and the whitelist."""
-    page = re.compile(r'(?:\"|\')(.*?)(?:\"|\')(?:, |\))')
+    page = re.compile(r"(?:\"|\')(.*?)(?:\"|\')(?:, |\))")
     list_loaded = page.findall(raw)
     if not list_loaded:
-        pywikibot.info('There was no input on the real-time page.')
+        pywikibot.info("There was no input on the real-time page.")
     return list_loaded
 
 
@@ -929,17 +1085,21 @@ def _handle_offset(val) -> None:
     """Handle -offset arg."""
     if not val:
         val = pywikibot.input(
-            'Which time offset for new users would you like to use? '
-            '(yyyymmddhhmmss or yyyymmdd)')
+            "Which time offset for new users would you like to use? "
+            "(yyyymmddhhmmss or yyyymmdd)"
+        )
     try:
         globalvar.offset = pywikibot.Timestamp.fromtimestampformat(val)
     except ValueError:
         # upon request, we could check for software version here
-        raise ValueError(fill(
-            'MediaWiki has changed, -offset:# is not supported anymore, but '
-            '-offset:TIMESTAMP is, assuming TIMESTAMP is yyyymmddhhmmss or '
-            'yyyymmdd. -timeoffset is now also supported. Please read this '
-            'script source header for documentation.'))
+        raise ValueError(
+            fill(
+                "MediaWiki has changed, -offset:# is not supported anymore, but "
+                "-offset:TIMESTAMP is, assuming TIMESTAMP is yyyymmddhhmmss or "
+                "yyyymmdd. -timeoffset is now also supported. Please read this "
+                "script source header for documentation."
+            )
+        )
 
 
 def handle_args(args) -> None:
@@ -952,53 +1112,72 @@ def handle_args(args) -> None:
     """
     mapping = {
         # option: (attribute, value),
-        '-break': ('recursive', False),
-        '-nlog': ('make_welcome_log', False),
-        '-ask': ('confirm', True),
-        '-filter': ('filt_bad_name', True),
-        '-savedata': ('save_sign_index', True),
-        '-random': ('random_sign', True),
-        '-sul': ('welcome_auto', True),
-        '-quiet': ('quiet', True),
+        "-break": ("recursive", False),
+        "-nlog": ("make_welcome_log", False),
+        "-ask": ("confirm", True),
+        "-filter": ("filt_bad_name", True),
+        "-savedata": ("save_sign_index", True),
+        "-random": ("random_sign", True),
+        "-sul": ("welcome_auto", True),
+        "-quiet": ("quiet", True),
     }
 
     for arg in pywikibot.handle_args(args):
-        arg, _, val = arg.partition(':')
-        if arg == '-edit':
+        arg, _, val = arg.partition(":")
+        if arg == "-edit":
             globalvar.attach_edit_count = int(
-                val if val.isdigit() else pywikibot.input(
-                    'After how many edits would you like to welcome new users?'
-                    ' (0 is allowed)'))
-        elif arg == '-timeoffset':
+                val
+                if val.isdigit()
+                else pywikibot.input(
+                    "After how many edits would you like to welcome new users?"
+                    " (0 is allowed)"
+                )
+            )
+        elif arg == "-timeoffset":
             globalvar.timeoffset = int(
-                val if val.isdigit() else pywikibot.input(
-                    'Which time offset (in minutes) for new users would you '
-                    'like to use?'))
-        elif arg == '-time':
+                val
+                if val.isdigit()
+                else pywikibot.input(
+                    "Which time offset (in minutes) for new users would you "
+                    "like to use?"
+                )
+            )
+        elif arg == "-time":
             globalvar.time_recur = int(
-                val if val.isdigit() else pywikibot.input(
-                    'For how many seconds would you like to bot to sleep '
-                    'before checking again?'))
-        elif arg == '-offset':
+                val
+                if val.isdigit()
+                else pywikibot.input(
+                    "For how many seconds would you like to bot to sleep "
+                    "before checking again?"
+                )
+            )
+        elif arg == "-offset":
             _handle_offset(val)
-        elif arg == '-file':
+        elif arg == "-file":
             globalvar.random_sign = True
             globalvar.sign_file_name = val or pywikibot.input(
-                'Where have you saved your signatures?')
-        elif arg == '-sign':
-            globalvar.default_sign = val or pywikibot.input(
-                'Which signature to use?')
+                "Where have you saved your signatures?"
+            )
+        elif arg == "-sign":
+            globalvar.default_sign = val or pywikibot.input("Which signature to use?")
             globalvar.default_sign += timeselected
-        elif arg == '-limit':
+        elif arg == "-limit":
             globalvar.query_limit = int(
-                val if val.isdigit() else pywikibot.input(
-                    'How many of the latest new users would you like to '
-                    'load?'))
-        elif arg == '-numberlog':
+                val
+                if val.isdigit()
+                else pywikibot.input(
+                    "How many of the latest new users would you like to load?"
+                )
+            )
+        elif arg == "-numberlog":
             globalvar.dump_to_log = int(
-                val if val.isdigit() else pywikibot.input(
-                    'After how many welcomed users would you like to update '
-                    'the welcome log?'))
+                val
+                if val.isdigit()
+                else pywikibot.input(
+                    "After how many welcomed users would you like to update "
+                    "the welcome log?"
+                )
+            )
         elif arg in mapping:
             setattr(globalvar, *mapping[arg])
         else:
@@ -1013,7 +1192,8 @@ def main(*args: str) -> None:
     handle_args(args)
     if globalvar.offset and globalvar.timeoffset:
         pywikibot.warning(
-            'both -offset and -timeoffset were provided, ignoring -offset')
+            "both -offset and -timeoffset were provided, ignoring -offset"
+        )
         globalvar.offset = 0
 
     try:
@@ -1025,5 +1205,5 @@ def main(*args: str) -> None:
         bot.run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

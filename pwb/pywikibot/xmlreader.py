@@ -10,6 +10,7 @@ XmlEntry objects which can be used by other bots.
    *defusedxml* is used in favour of *xml.etree* if present to prevent
    vulnerable XML attacks. *defusedxml* 0.7.1 or higher is recommended.
 """
+
 #
 # (C) Pywikibot team, 2005-2024
 #
@@ -38,7 +39,6 @@ from pywikibot.tools import (
 
 @dataclass
 class XmlEntry:
-
     """Represent a page."""
 
     # TODO: there are more tags we can read.
@@ -57,7 +57,6 @@ class XmlEntry:
 
 
 class Headers(NamedTuple):
-
     """Represent the common info of a page.
 
     .. versionadded:: 9.0
@@ -72,7 +71,6 @@ class Headers(NamedTuple):
 
 
 class RawRev(NamedTuple):
-
     """Represent a raw revision.
 
     .. versionadded:: 9.0
@@ -84,7 +82,6 @@ class RawRev(NamedTuple):
 
 
 class XmlDump:
-
     """Represents an XML dump file.
 
     Reads the local file at initialization,
@@ -134,7 +131,7 @@ class XmlDump:
         *,
         allrevisions: bool | str | None = None,
         # when allrevisions removed, revisions can default to 'latest'
-        revisions: str = 'first_found',
+        revisions: str = "first_found",
         on_error: Callable[[ParseError], None] | None = None,
     ) -> None:
         """Initializer."""
@@ -142,28 +139,28 @@ class XmlDump:
         self.on_error = on_error
 
         self.rev_actions = {
-            'first_found': self._parse_only_first_found,
-            'latest': self._parse_only_latest,
-            'earliest': self._parse_only_earliest,
-            'all': self._parse_all,
+            "first_found": self._parse_only_first_found,
+            "latest": self._parse_only_latest,
+            "earliest": self._parse_only_earliest,
+            "all": self._parse_all,
         }
 
         if allrevisions:
             issue_deprecation_warning(
-                'allrevisions=True',
-                "revisions='all'",
-                since='9.0.0')
-            revisions = 'all'
-        elif revisions == 'first_found':
+                "allrevisions=True", "revisions='all'", since="9.0.0"
+            )
+            revisions = "all"
+        elif revisions == "first_found":
             issue_deprecation_warning(
-                'allrevisions=False returns first revision found,'
+                "allrevisions=False returns first revision found,"
                 " usually earliest. For most recent, use revisions='latest'. "
                 "For oldest, use revisions='earliest',"
                 "'allrevisions'",
-                since='9.0.0')
+                since="9.0.0",
+            )
 
         if revisions not in self.rev_actions:
-            actions = str(list(self.rev_actions.keys())).strip('[]')
+            actions = str(list(self.rev_actions.keys())).strip("[]")
             raise ValueError(f"'revisions' must be one of {actions}.")
 
         self._parse = self.rev_actions[revisions]
@@ -177,7 +174,7 @@ class XmlDump:
            given with `on_error` parameter of this instance.
         """
         with open_archive(self.filename) as source:
-            context = iterparse(source, events=('start', 'end', 'start-ns'))
+            context = iterparse(source, events=("start", "end", "start-ns"))
             root = None
 
             while True:
@@ -191,15 +188,15 @@ class XmlDump:
                         continue
                     raise
 
-                if event == 'start-ns' and elem[0] == '':
-                    self.uri = f'{{{elem[1]}}}'
+                if event == "start-ns" and elem[0] == "":
+                    self.uri = f"{{{elem[1]}}}"
                     continue
 
                 # get the root element
-                if event == 'start' and root is None:
+                if event == "start" and root is None:
                     root = elem
 
-                if not (event == 'end' and elem.tag == f'{self.uri}page'):
+                if not (event == "end" and elem.tag == f"{self.uri}page"):
                     continue
 
                 yield from self._parse(elem)
@@ -250,8 +247,8 @@ class XmlDump:
         """
         uri = self.uri
         headers = self._headers(elem)
-        for revision in elem.findall(f'{uri}revision'):
-            revid = int(revision.findtext(f'{uri}id')) if with_id else 0
+        for revision in elem.findall(f"{uri}revision"):
+            revid = int(revision.findtext(f"{uri}id")) if with_id else 0
             yield RawRev(headers, revision, revid)
 
     @staticmethod
@@ -269,17 +266,17 @@ class XmlDump:
 
         edit_restriction, move_restriction = None, None
 
-        edit_lock_match = re.search('edit=([^:]*)', restrictions)
+        edit_lock_match = re.search("edit=([^:]*)", restrictions)
         if edit_lock_match:
             edit_restriction = edit_lock_match[1]
 
-        move_lock_match = re.search('move=([^:]*)', restrictions)
+        move_lock_match = re.search("move=([^:]*)", restrictions)
         if move_lock_match:
             move_restriction = move_lock_match[1]
 
-        if restrictions == 'sysop':
-            edit_restriction = 'sysop'
-            move_restriction = 'sysop'
+        if restrictions == "sysop":
+            edit_restriction = "sysop"
+            move_restriction = "sysop"
 
         return edit_restriction, move_restriction
 
@@ -287,29 +284,27 @@ class XmlDump:
         """Extract headers from XML chunk."""
         uri = self.uri
         edit_restriction, move_restriction = self.parse_restrictions(
-            elem.findtext(f'{uri}restrictions')
+            elem.findtext(f"{uri}restrictions")
         )
 
         headers = Headers(
-            title=elem.findtext(f'{uri}title'),
-            ns=elem.findtext(f'{uri}ns'),
-            pageid=elem.findtext(f'{uri}id'),
-            isredirect=elem.findtext(f'{uri}redirect') is not None,
+            title=elem.findtext(f"{uri}title"),
+            ns=elem.findtext(f"{uri}ns"),
+            pageid=elem.findtext(f"{uri}id"),
+            isredirect=elem.findtext(f"{uri}redirect") is not None,
             edit_restriction=edit_restriction,
             move_restriction=move_restriction,
         )
 
         return headers
 
-    def _create_revision(
-            self, headers: Headers, revision: Element
-    ) -> XmlEntry:
+    def _create_revision(self, headers: Headers, revision: Element) -> XmlEntry:
         """Create a Single revision."""
         uri = self.uri
-        contributor = revision.find(f'{uri}contributor')
-        ip_editor = contributor.findtext(f'{uri}ip')
-        username = ip_editor or contributor.findtext(f'{uri}username')
-        username = username or ''  # username might be deleted
+        contributor = revision.find(f"{uri}contributor")
+        ip_editor = contributor.findtext(f"{uri}ip")
+        username = ip_editor or contributor.findtext(f"{uri}username")
+        username = username or ""  # username might be deleted
 
         xml_entry = XmlEntry(
             title=headers.title,
@@ -318,12 +313,12 @@ class XmlDump:
             editRestriction=headers.edit_restriction,
             moveRestriction=headers.move_restriction,
             isredirect=headers.isredirect,
-            text=revision.findtext(f'{uri}text'),
+            text=revision.findtext(f"{uri}text"),
             username=username,
             ipedit=bool(ip_editor),
-            timestamp=revision.findtext(f'{uri}timestamp'),
-            revisionid=revision.findtext(f'{uri}id'),
-            comment=revision.findtext(f'{uri}comment'),
+            timestamp=revision.findtext(f"{uri}timestamp"),
+            revisionid=revision.findtext(f"{uri}id"),
+            comment=revision.findtext(f"{uri}comment"),
             # could get comment, minor as well
         )
 
@@ -332,7 +327,8 @@ class XmlDump:
 
 wrapper = ModuleDeprecationWrapper(__name__)
 wrapper.add_deprecated_attr(
-    'parseRestrictions',
+    "parseRestrictions",
     XmlDump.parse_restrictions,
-    replacement_name='pywikibot.xmlreader.XmlDump.parseRestrictions',
-    since='9.0.0')
+    replacement_name="pywikibot.xmlreader.XmlDump.parseRestrictions",
+    since="9.0.0",
+)

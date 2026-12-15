@@ -10,11 +10,14 @@ from utils.json_datatable_utils import extract_datatable_rows
 from utils.english_text_utils import EnglishText
 from utils.location_utils import convert_location_to_datamap_xy, dedupe_xy_points
 
-#Paths
-PALDEX_DISTRIBUTION_PATH = os.path.join(constants.INPUT_DIRECTORY, "UI", "DT_PaldexDistributionData.json")
+# Paths
+PALDEX_DISTRIBUTION_PATH = os.path.join(
+    constants.INPUT_DIRECTORY, "UI", "DT_PaldexDistributionData.json"
+)
 
 
 PaldexDistributionMapModel = Dict[str, Any]
+
 
 def _load_datatable_rows(path: str) -> Dict[str, Any]:
     with open(path, "r", encoding="utf-8") as f:
@@ -25,6 +28,7 @@ def _load_datatable_rows(path: str) -> Dict[str, Any]:
         return rows
 
     return {}
+
 
 def build_paldex_distribution_map_model(
     pal_id: str,
@@ -80,7 +84,10 @@ def build_paldex_distribution_map_model(
         "markers": markers,
     }
 
-def build_all_paldex_distribution_map_models() -> List[Tuple[str, PaldexDistributionMapModel]]:
+
+def build_all_paldex_distribution_map_models() -> List[
+    Tuple[str, PaldexDistributionMapModel]
+]:
     rows = _load_datatable_rows(PALDEX_DISTRIBUTION_PATH)
     en = EnglishText()
 

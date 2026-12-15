@@ -1,4 +1,5 @@
 """Objects representing api tokens."""
+
 #
 # (C) Pywikibot team, 2008-2023
 #
@@ -17,7 +18,6 @@ if TYPE_CHECKING:
 
 
 class TokenWallet(Container):
-
     """Container for tokens.
 
     You should not use this container class directly; use
@@ -35,7 +35,7 @@ class TokenWallet(Container):
 
     def __getitem__(self, key: str) -> str:
         """Get token value for the given key."""
-        if self.site.user() is None and key != 'login':
+        if self.site.user() is None and key != "login":
             self.site.login()
 
         if self.site.user() != self._currentuser:
@@ -48,18 +48,27 @@ class TokenWallet(Container):
         # Redirect old tokens which were used by outdated MediaWiki versions
         # but show a FutureWarning for this usage:
         # https://www.mediawiki.org/wiki/MediaWiki_1.37/Deprecation_of_legacy_API_token_parameters
-        if key in {'edit', 'delete', 'protect', 'move', 'block', 'unblock',
-                   'email', 'import', 'options'}:
-            issue_deprecation_warning(
-                f'Token {key!r}', "'csrf'", since='8.0.0')
-            key = 'csrf'
+        if key in {
+            "edit",
+            "delete",
+            "protect",
+            "move",
+            "block",
+            "unblock",
+            "email",
+            "import",
+            "options",
+        }:
+            issue_deprecation_warning(f"Token {key!r}", "'csrf'", since="8.0.0")
+            key = "csrf"
 
         try:
             token = self._tokens[key]
         except KeyError:
             raise KeyError(
-                f'Invalid token {key!r} for user {self._currentuser!r} on '
-                f'{self.site} wiki.') from None
+                f"Invalid token {key!r} for user {self._currentuser!r} on "
+                f"{self.site} wiki."
+            ) from None
 
         self._last_token_key = key
         return token
@@ -87,9 +96,8 @@ class TokenWallet(Container):
         .. versionchanged:: 8.0
            Provide a string which looks like a valid Python expression.
         """
-        user = f', user={self._currentuser!r}' if self._currentuser else ''
-        return (f'{type(self).__name__}'
-                f'(pywikibot.Site({self.site.sitename!r}{user}))')
+        user = f", user={self._currentuser!r}" if self._currentuser else ""
+        return f"{type(self).__name__}(pywikibot.Site({self.site.sitename!r}{user}))"
 
     def clear(self):
         """Clear the self._tokens cache. Tokens are reloaded when needed.
@@ -121,13 +129,16 @@ class TokenWallet(Container):
         .. versionadded:: 8.0
         """
         # find the token types
-        types = [key
-                 for key, value in self._tokens.items() for token in tokens
-                 if value == token] or [self._last_token_key]
+        types = [
+            key
+            for key, value in self._tokens.items()
+            for token in tokens
+            if value == token
+        ] or [self._last_token_key]
         self.clear()  # clear the cache
         return [self[token_type] for token_type in types]
 
-    @deprecated('clear()', since='8.0.0')
+    @deprecated("clear()", since="8.0.0")
     def load_tokens(self, *args: Any, **kwargs: Any) -> None:
         """Clear cache to lazy load tokens when needed.
 

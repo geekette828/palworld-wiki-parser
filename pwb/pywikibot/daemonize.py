@@ -1,4 +1,5 @@
 """Module to daemonize the current process on Unix."""
+
 #
 # (C) Pywikibot team, 2007-2022
 #
@@ -15,9 +16,9 @@ from pathlib import Path
 is_daemon = False
 
 
-def daemonize(close_fd: bool = True,
-              chdir: bool = True,
-              redirect_std: str | None = None) -> None:
+def daemonize(
+    close_fd: bool = True, chdir: bool = True, redirect_std: str | None = None
+) -> None:
     """Daemonize the current process.
 
     Only works on POSIX compatible operating systems.
@@ -42,25 +43,28 @@ def daemonize(close_fd: bool = True,
                 os.close(0)
                 os.close(1)
                 os.close(2)
-                os.open('/dev/null', os.O_RDWR)
+                os.open("/dev/null", os.O_RDWR)
                 if redirect_std:
                     # R/W mode without execute flags
-                    mode = (stat.S_IRUSR | stat.S_IWUSR
-                            | stat.S_IRGRP | stat.S_IWGRP
-                            | stat.S_IROTH | stat.S_IWOTH)
-                    os.open(redirect_std,
-                            os.O_WRONLY | os.O_APPEND | os.O_CREAT,
-                            mode)
+                    mode = (
+                        stat.S_IRUSR
+                        | stat.S_IWUSR
+                        | stat.S_IRGRP
+                        | stat.S_IWGRP
+                        | stat.S_IROTH
+                        | stat.S_IWOTH
+                    )
+                    os.open(redirect_std, os.O_WRONLY | os.O_APPEND | os.O_CREAT, mode)
                 else:
                     os.dup2(0, 1)
                 os.dup2(1, 2)
             if chdir:
-                os.chdir('/')
+                os.chdir("/")
             return
 
         # Write out the pid
-        path = Path(Path(sys.argv[0]).name).with_suffix('.pid')
-        path.write_text(str(pid), encoding='uft-8')
+        path = Path(Path(sys.argv[0]).name).with_suffix(".pid")
+        path.write_text(str(pid), encoding="uft-8")
 
     # Exit to return control to the terminal
     # os._exit to prevent the cleanup to run

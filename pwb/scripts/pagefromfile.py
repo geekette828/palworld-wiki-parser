@@ -70,6 +70,7 @@ added between the existing and the new text. For example a parameter
 ``-appendtop:foo`` would add 'foo' between them. A new line can be added
 between them by specifying '\n' as a value.
 """
+
 #
 # (C) Pywikibot team, 2004-2024
 #
@@ -89,11 +90,10 @@ from pywikibot.pagegenerators import PreloadingGenerator
 from pywikibot.tools.collections import GeneratorWrapper
 
 
-CTX_ATTR = '_content_ctx'
+CTX_ATTR = "_content_ctx"
 
 
 class NoTitleError(Exception):
-
     """No title found."""
 
     def __init__(self, offset) -> None:
@@ -102,7 +102,6 @@ class NoTitleError(Exception):
 
 
 class PageFromFileRobot(SingleSiteBot, CurrentPageBot):
-
     """Responsible for writing pages to the wiki.
 
     Titles and contents are given by a PageFromFileReader.
@@ -110,14 +109,14 @@ class PageFromFileRobot(SingleSiteBot, CurrentPageBot):
     """
 
     update_options = {
-        'force': False,
-        'append': None,
-        'summary': '',
-        'minor': False,
-        'autosummary': False,
-        'nocontent': '',
-        'redirect': True,
-        'showdiff': False,
+        "force": False,
+        "append": None,
+        "summary": "",
+        "minor": False,
+        "autosummary": False,
+        "nocontent": "",
+        "redirect": True,
+        "showdiff": False,
     }
 
     def treat_page(self) -> None:
@@ -130,55 +129,58 @@ class PageFromFileRobot(SingleSiteBot, CurrentPageBot):
         if self.opt.summary:
             comment = self.opt.summary
         else:
-            comment = i18n.twtranslate(self.site, 'pagefromfile-msg')
+            comment = i18n.twtranslate(self.site, "pagefromfile-msg")
 
-        comment_top = comment + ' - ' + i18n.twtranslate(
-            self.site, 'pagefromfile-msg_top')
-        comment_bottom = comment + ' - ' + i18n.twtranslate(
-            self.site, 'pagefromfile-msg_bottom')
-        comment_force = '{} *** {} ***'.format(
-            comment, i18n.twtranslate(self.site, 'pagefromfile-msg_force'))
+        comment_top = (
+            comment + " - " + i18n.twtranslate(self.site, "pagefromfile-msg_top")
+        )
+        comment_bottom = (
+            comment + " - " + i18n.twtranslate(self.site, "pagefromfile-msg_bottom")
+        )
+        comment_force = "{} *** {} ***".format(
+            comment, i18n.twtranslate(self.site, "pagefromfile-msg_force")
+        )
 
         if page.exists():
             if not self.opt.redirect and page.isRedirectPage():
-                pywikibot.info(f'Page {title} is redirect, skipping!')
+                pywikibot.info(f"Page {title} is redirect, skipping!")
                 return
             pagecontents = page.text
             nocontent = self.opt.nocontent
-            if (nocontent
-                    and (nocontent in pagecontents
-                         or nocontent.lower() in pagecontents)):
-                pywikibot.info(f'Page has {nocontent} so it is skipped')
+            if nocontent and (
+                nocontent in pagecontents or nocontent.lower() in pagecontents
+            ):
+                pywikibot.info(f"Page has {nocontent} so it is skipped")
                 return
             if self.opt.append:
                 separator = self.opt.append[1]
-                if separator == r'\n':
-                    separator = '\n'
-                if self.opt.append[0] == 'top':
+                if separator == r"\n":
+                    separator = "\n"
+                if self.opt.append[0] == "top":
                     above, below = contents, pagecontents
                     comment = comment_top
                 else:
                     above, below = pagecontents, contents
                     comment = comment_bottom
-                pywikibot.info(f'Page {title} already exists, appending on '
-                               f'{self.opt.append[0]}!')
+                pywikibot.info(
+                    f"Page {title} already exists, appending on {self.opt.append[0]}!"
+                )
                 contents = above + separator + below
             elif self.opt.force:
-                pywikibot.info(f'Page {title} already exists, ***overwriting!')
+                pywikibot.info(f"Page {title} already exists, ***overwriting!")
                 comment = comment_force
             else:
-                pywikibot.info(f'Page {title} already exists, not adding!')
+                pywikibot.info(f"Page {title} already exists, not adding!")
                 return
         elif self.opt.autosummary:
-            comment = config.default_edit_summary = ''
+            comment = config.default_edit_summary = ""
 
-        self.put_current(contents, summary=comment,
-                         minor=self.opt.minor,
-                         show_diff=self.opt.showdiff)
+        self.put_current(
+            contents, summary=comment, minor=self.opt.minor, show_diff=self.opt.showdiff
+        )
 
 
 class PageFromFileReader(OptionHandler, GeneratorWrapper):
-
     """Generator class, responsible for reading the file.
 
     .. versionchanged:: 7.6
@@ -191,14 +193,14 @@ class PageFromFileReader(OptionHandler, GeneratorWrapper):
 
     # TODO: make config variables for these.
     available_options = {
-        'begin': '{{-start-}}',
-        'end': '{{-stop-}}',
-        'titlestart': "'''",
-        'titleend': "'''",
-        'include': False,
-        'notitle': False,
-        'textonly': False,
-        'title': None,
+        "begin": "{{-start-}}",
+        "end": "{{-stop-}}",
+        "titlestart": "'''",
+        "titleend": "'''",
+        "include": False,
+        "notitle": False,
+        "textonly": False,
+        "title": None,
     }
 
     def __init__(self, filename, site=None, **kwargs) -> None:
@@ -211,14 +213,13 @@ class PageFromFileReader(OptionHandler, GeneratorWrapper):
     def _make_regexes(self):
         """Make regex from options."""
         if self.opt.textonly:
-            pattern = '^(.*)$'
+            pattern = "^(.*)$"
         else:
-            pattern = (re.escape(self.opt.begin) + '(.*?)'
-                       + re.escape(self.opt.end))
+            pattern = re.escape(self.opt.begin) + "(.*?)" + re.escape(self.opt.end)
         page_regex = re.compile(pattern, re.DOTALL)
         title_regex = re.compile(
-            re.escape(self.opt.titlestart) + '(.*?)'
-            + re.escape(self.opt.titleend))
+            re.escape(self.opt.titlestart) + "(.*?)" + re.escape(self.opt.titleend)
+        )
         return page_regex, title_regex
 
     @property
@@ -232,8 +233,9 @@ class PageFromFileReader(OptionHandler, GeneratorWrapper):
         """
         pywikibot.info(f"\n\nReading '{self.filename}'...")
         try:
-            with codecs.open(self.filename, 'r',
-                             encoding=config.textfile_encoding) as f:
+            with codecs.open(
+                self.filename, "r", encoding=config.textfile_encoding
+            ) as f:
                 text = f.read()
 
         except OSError as e:
@@ -246,14 +248,14 @@ class PageFromFileReader(OptionHandler, GeneratorWrapper):
                 length, title, contents = self.find_page(text)
             except TypeError:
                 if not length:
-                    pywikibot.info('\nStart or end marker not found.')
+                    pywikibot.info("\nStart or end marker not found.")
                 else:
-                    pywikibot.info('End of file.')
+                    pywikibot.info("End of file.")
                 break
 
             except NoTitleError as err:
-                pywikibot.info('\nNo title found - skipping a page.')
-                text = text[err.offset:]
+                pywikibot.info("\nNo title found - skipping a page.")
+                text = text[err.offset :]
             else:
                 page = pywikibot.Page(self.site, title)
                 setattr(page, CTX_ATTR, contents.strip())
@@ -271,7 +273,7 @@ class PageFromFileReader(OptionHandler, GeneratorWrapper):
                 title = self.title_regex.search(contents)[1]
                 if self.opt.notitle:
                     # Remove title (to allow creation of redirects)
-                    contents = self.title_regex.sub('', contents, count=1)
+                    contents = self.title_regex.sub("", contents, count=1)
             except TypeError:
                 raise NoTitleError(location.end())
 
@@ -285,44 +287,43 @@ def main(*args: str) -> None:
 
     :param args: command line arguments
     """
-    filename = 'dict.txt'
+    filename = "dict.txt"
     options = {}
     r_options = {}
 
     for arg in pywikibot.handle_args(args):
-        arg, _, value = arg.partition(':')
-        option = arg.partition('-')[2]
+        arg, _, value = arg.partition(":")
+        option = arg.partition("-")[2]
         # reader options
-        if option in ('begin', 'end', 'titlestart', 'titleend', 'title'):
+        if option in ("begin", "end", "titlestart", "titleend", "title"):
             r_options[option] = value
-        elif option == 'file':
+        elif option == "file":
             filename = value
-        elif option in ('include', 'notitle', 'textonly'):
+        elif option in ("include", "notitle", "textonly"):
             r_options[option] = True
         # bot options
-        elif option == 'appendbottom':
-            options['append'] = ('bottom', value)
-        elif option == 'appendtop':
-            options['append'] = ('top', value)
-        elif option in ('force', 'minor', 'autosummary', 'showdiff'):
+        elif option == "appendbottom":
+            options["append"] = ("bottom", value)
+        elif option == "appendtop":
+            options["append"] = ("top", value)
+        elif option in ("force", "minor", "autosummary", "showdiff"):
             options[option] = True
-        elif option == 'noredirect':
-            options['redirect'] = False
-        elif option in ('nocontent', 'summary'):
+        elif option == "noredirect":
+            options["redirect"] = False
+        elif option in ("nocontent", "summary"):
             options[option] = value
         else:
-            pywikibot.info(f'Disregarding unknown argument {arg}.')
+            pywikibot.info(f"Disregarding unknown argument {arg}.")
 
-    options['always'] = 'showdiff' not in options
+    options["always"] = "showdiff" not in options
 
     # Check if self.file name exists. If not, ask for a new filename.
     # User can quit.
     failed_filename = False
     while not os.path.isfile(filename):
         pywikibot.info(f"\nFile '{filename}' does not exist. ")
-        _input = pywikibot.input(
-            'Please enter the file name [q to quit]:')
-        if _input == 'q':
+        _input = pywikibot.input("Please enter the file name [q to quit]:")
+        if _input == "q":
             failed_filename = True
             break
         filename = _input
@@ -330,7 +331,7 @@ def main(*args: str) -> None:
     # show help text from the top of this file if reader failed
     # or User quit.
     if failed_filename:
-        pywikibot.bot.suggest_help(missing_parameters=['-file'])
+        pywikibot.bot.suggest_help(missing_parameters=["-file"])
     else:
         site = pywikibot.Site()
         reader = PageFromFileReader(filename, site=site, **r_options)
@@ -339,5 +340,5 @@ def main(*args: str) -> None:
         bot.run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

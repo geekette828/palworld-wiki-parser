@@ -1,4 +1,5 @@
 """Miscellaneous helper functions for mysql queries."""
+
 #
 # (C) Pywikibot team, 2016-2022
 #
@@ -13,12 +14,12 @@ from pywikibot import config
 try:
     import pymysql
 except ImportError:
-    raise ImportError('MySQL python module not found. Please install PyMySQL.')
+    raise ImportError("MySQL python module not found. Please install PyMySQL.")
 
 
-def mysql_query(query: str, params=None,
-                dbname: str | None = None,
-                verbose: bool | None = None):
+def mysql_query(
+    query: str, params=None, dbname: str | None = None, verbose: bool | None = None
+):
     """Yield rows from a MySQL query.
 
     An example query that yields all ns0 pages might look like::
@@ -47,17 +48,16 @@ def mysql_query(query: str, params=None,
         verbose = config.verbose_output
 
     if config.db_connect_file is None:
-        credentials = {'user': config.db_username,
-                       'password': config.db_password}
+        credentials = {"user": config.db_username, "password": config.db_password}
     else:
-        credentials = {'read_default_file': config.db_connect_file}
+        credentials = {"read_default_file": config.db_connect_file}
 
     args = {
-        'host': config.db_hostname_format.format(dbname),
-        'database': config.db_name_format.format(dbname),
-        'port': config.db_port,
-        'charset': 'utf8',
-        'defer_connect': query == 'test',  # for tests
+        "host": config.db_hostname_format.format(dbname),
+        "database": config.db_name_format.format(dbname),
+        "port": config.db_port,
+        "charset": "utf8",
+        "defer_connect": query == "test",  # for tests
     }
 
     connection = pymysql.connect(**args, **credentials)
@@ -67,13 +67,12 @@ def mysql_query(query: str, params=None,
             _query = cursor.mogrify(query, params)
 
             if not isinstance(_query, str):
-                _query = str(_query, encoding='utf-8')
+                _query = str(_query, encoding="utf-8")
             _query = _query.strip()
-            _query = '\n'.join(f'    {line}'
-                               for line in _query.splitlines())
-            pywikibot.info('Executing query:\n' + _query)
+            _query = "\n".join(f"    {line}" for line in _query.splitlines())
+            pywikibot.info("Executing query:\n" + _query)
 
-        if query == 'test':  # for tests only
+        if query == "test":  # for tests only
             yield query
 
         cursor.execute(query, params)

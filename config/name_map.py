@@ -30,7 +30,7 @@ ACTIVE_SKILL_STATUS_EFFECT_MAP = {
     "Burn": "Burn",
     "Darkness": "",
     "Electric": "Electrify",
-    "Electrical": "Electrify", 
+    "Electrical": "Electrify",
     "Freeze": "Freeze",
     "IvyCling": "Ivy-Covered",
     "Muddy": "Muddy",
@@ -45,7 +45,6 @@ RARITY_NAME_MAP = {
     2: "Rare",
     3: "Epic",
     4: "Legendary",
-
     "RARITY_COMMON": "Common",
     "RARITY_UNCOMMON": "Uncommon",
     "RARITY_RARE": "Rare",

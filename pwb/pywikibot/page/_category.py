@@ -1,4 +1,5 @@
 """Object representing a MediaWiki category page."""
+
 #
 # (C) Pywikibot team, 2008-2023
 #
@@ -14,14 +15,13 @@ from pywikibot.backports import Generator
 from pywikibot.page._page import Page
 
 
-__all__ = ('Category', )
+__all__ = ("Category",)
 
 
 class Category(Page):
-
     """A page in the Category: namespace."""
 
-    def __init__(self, source, title: str = '', sort_key=None) -> None:
+    def __init__(self, source, title: str = "", sort_key=None) -> None:
         """Initializer.
 
         All parameters are the same as for Page() Initializer.
@@ -29,8 +29,7 @@ class Category(Page):
         self.sortKey = sort_key
         super().__init__(source, title, ns=14)
         if self.namespace() != 14:
-            raise ValueError(
-                f"'{self.title()}' is not in the category namespace!")
+            raise ValueError(f"'{self.title()}' is not in the category namespace!")
 
     def aslink(self, sort_key: str | None = None) -> str:
         """Return a link to place a page in this Category.
@@ -56,12 +55,12 @@ class Category(Page):
         key = sort_key or self.sortKey
         title_with_sort_key = self.title(with_section=False)
         if key is not None:
-            title_with_sort_key += '|' + key
-        return f'[[{title_with_sort_key}]]'
+            title_with_sort_key += "|" + key
+        return f"[[{title_with_sort_key}]]"
 
-    def subcategories(self, *,
-                      recurse: int | bool = False,
-                      **kwargs: Any) -> Generator[Page, None, None]:
+    def subcategories(
+        self, *, recurse: int | bool = False, **kwargs: Any
+    ) -> Generator[Page, None, None]:
         """Yield all subcategories of the current category.
 
         **Usage:**
@@ -120,23 +119,22 @@ class Category(Page):
             <pywikibot.site._generators.GeneratorsMixin.categorymembers>`
             for complete list (*member_type* excluded).
         """
-        if kwargs.pop('member_type', False):
-            raise TypeError('subcategories() got an unexpected keyword '
-                            "argument 'member_type'")
+        if kwargs.pop("member_type", False):
+            raise TypeError(
+                "subcategories() got an unexpected keyword argument 'member_type'"
+            )
 
-        if not self.categoryinfo['subcats']:
+        if not self.categoryinfo["subcats"]:
             return
 
         if not isinstance(recurse, bool) and recurse:
             recurse -= 1
 
-        yield from self.members(member_type='subcat', recurse=recurse,
-                                **kwargs)
+        yield from self.members(member_type="subcat", recurse=recurse, **kwargs)
 
-    def articles(self, *,
-                 recurse: int | bool = False,
-                 total: int | None = None,
-                 **kwargs: Any) -> Generator[Page, None, None]:
+    def articles(
+        self, *, recurse: int | bool = False, total: int | None = None, **kwargs: Any
+    ) -> Generator[Page, None, None]:
         """Yield all articles in the current category.
 
         Yields all pages in the category that are not subcategories.
@@ -176,19 +174,18 @@ class Category(Page):
             <pywikibot.site._generators.GeneratorsMixin.categorymembers>`
             for complete list (*member_type* excluded).
         """
-        if kwargs.pop('member_type', False):
+        if kwargs.pop("member_type", False):
             raise TypeError(
-                "articles() got an unexpected keyword argument 'member_type'")
+                "articles() got an unexpected keyword argument 'member_type'"
+            )
 
-        member_type = ['page', 'file']
+        member_type = ["page", "file"]
         if not recurse:
-            yield from self.members(
-                member_type=member_type, total=total, **kwargs)
+            yield from self.members(member_type=member_type, total=total, **kwargs)
             return
 
         seen = set()
-        for member in self.members(
-                member_type=member_type, recurse=recurse, **kwargs):
+        for member in self.members(member_type=member_type, recurse=recurse, **kwargs):
             if member.pageid in seen:
                 continue
 
@@ -199,10 +196,9 @@ class Category(Page):
                 if total == 0:
                     return
 
-    def members(self, *,
-                recurse: bool = False,
-                total: int | None = None,
-                **kwargs: Any) -> Generator[Page, None, None]:
+    def members(
+        self, *, recurse: bool = False, total: int | None = None, **kwargs: Any
+    ) -> Generator[Page, None, None]:
         """Yield all category contents (subcats, pages, and files).
 
         **Usage:**
@@ -254,8 +250,7 @@ class Category(Page):
                 recurse -= 1
 
             for subcat in self.subcategories():
-                for member in subcat.members(
-                        recurse=recurse, total=total, **kwargs):
+                for member in subcat.members(recurse=recurse, total=total, **kwargs):
                     yield member
                     if total is not None:
                         total -= 1
@@ -265,11 +260,11 @@ class Category(Page):
     def isEmptyCategory(self) -> bool:  # noqa: N802
         """Return True if category has no members (including subcategories)."""
         ci = self.categoryinfo
-        return sum(ci[k] for k in ['files', 'pages', 'subcats']) == 0
+        return sum(ci[k] for k in ["files", "pages", "subcats"]) == 0
 
     def isHiddenCategory(self) -> bool:  # noqa: N802
         """Return True if the category is hidden."""
-        return 'hiddencat' in self.properties()
+        return "hiddencat" in self.properties()
 
     @property
     def categoryinfo(self) -> dict[str, Any]:
@@ -283,10 +278,7 @@ class Category(Page):
         """
         return self.site.categoryinfo(self)
 
-    def newest_pages(
-        self,
-        total: int | None = None
-    ) -> Generator[Page, None, None]:
+    def newest_pages(self, total: int | None = None) -> Generator[Page, None, None]:
         """Return pages in a category ordered by the creation date.
 
         If two or more pages are created at the same time, the pages are
@@ -309,19 +301,21 @@ class Category(Page):
                subclass of it if possible. This might change so don't
                expect to only get Page instances.
         """
+
         def check_cache(latest):
             """Return the cached pages in order and not more than total."""
             cached = []
-            for timestamp in sorted((ts for ts in cache if ts > latest),
-                                    reverse=True):
+            for timestamp in sorted((ts for ts in cache if ts > latest), reverse=True):
                 # The complete list can be removed, it'll either yield all of
                 # them, or only a portion but will skip the rest anyway
-                cached += cache.pop(timestamp)[:None if total is None else
-                                               total - len(cached)]
+                cached += cache.pop(timestamp)[
+                    : None if total is None else total - len(cached)
+                ]
                 if total and len(cached) >= total:
                     break  # already got enough
-            assert total is None or len(cached) <= total, \
-                'Number of caches is more than total number requested'
+            assert total is None or len(cached) <= total, (
+                "Number of caches is more than total number requested"
+            )
             return cached
 
         # all pages which have been checked but where created before the
@@ -334,16 +328,21 @@ class Category(Page):
         # be checked before the total amount of new pages was found. In worst
         # case all pages of a category need to be checked.
         for member in pywikibot.data.api.QueryGenerator(
-            site=self.site, parameters={
-                'list': 'categorymembers', 'cmsort': 'timestamp',
-                'cmdir': 'older', 'cmprop': 'timestamp|title',
-                'cmtitle': self.title()}):
+            site=self.site,
+            parameters={
+                "list": "categorymembers",
+                "cmsort": "timestamp",
+                "cmdir": "older",
+                "cmprop": "timestamp|title",
+                "cmtitle": self.title(),
+            },
+        ):
             # TODO: Upcast to suitable class
-            page = pywikibot.Page(self.site, member['title'])
-            assert page.namespace() == member['ns'], \
-                'Namespace of the page is not consistent'
-            cached = check_cache(pywikibot.Timestamp.fromISOformat(
-                member['timestamp']))
+            page = pywikibot.Page(self.site, member["title"])
+            assert page.namespace() == member["ns"], (
+                "Namespace of the page is not consistent"
+            )
+            cached = check_cache(pywikibot.Timestamp.fromISOformat(member["timestamp"]))
             yield from cached
             if total is not None:
                 total -= len(cached)
@@ -352,6 +351,7 @@ class Category(Page):
             cache[page.oldest_revision.timestamp].append(page)
         else:
             # clear cache
-            assert total is None or total > 0, \
-                'As many items as given in total already returned'
+            assert total is None or total > 0, (
+                "As many items as given in total already returned"
+            )
             yield from check_cache(pywikibot.Timestamp.min)

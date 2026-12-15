@@ -37,6 +37,7 @@ by default:
 -always    Do not bother asking to confirm any of the changes.
 
 """
+
 #
 # (C) Pywikibot team, 2008-2024
 #
@@ -55,7 +56,6 @@ from pywikibot.tools.djvu import DjVuFile
 
 
 class DjVuTextBot(SingleSiteBot):
-
     """A bot that uploads text-layer from djvu files to Page:namespace.
 
     Works only on sites with Proofread Page extension installed.
@@ -65,17 +65,11 @@ class DjVuTextBot(SingleSiteBot):
     """
 
     update_options = {
-        'force': False,
-        'summary': '',
+        "force": False,
+        "summary": "",
     }
 
-    def __init__(
-        self,
-        djvu,
-        index,
-        pages: tuple | None = None,
-        **kwargs
-    ) -> None:
+    def __init__(self, djvu, index, pages: tuple | None = None, **kwargs) -> None:
         """Initializer.
 
         :param djvu: djvu from where to fetch the text layer
@@ -97,8 +91,7 @@ class DjVuTextBot(SingleSiteBot):
 
         # Get edit summary message if it's empty.
         if not self.opt.summary:
-            self.opt.summary = i18n.twtranslate(self._index.site,
-                                                'djvutext-creating')
+            self.opt.summary = i18n.twtranslate(self._index.site, "djvutext-creating")
 
     def page_number_gen(self):
         """Generate pages numbers from specified page intervals."""
@@ -112,7 +105,7 @@ class DjVuTextBot(SingleSiteBot):
     def generator(self):
         """Generate pages from specified page interval."""
         for page_number in self.page_number_gen():
-            title = f'{self._page_ns}:{self._prefix}/{page_number}'
+            title = f"{self._page_ns}:{self._prefix}/{page_number}"
             page = ProofreadPage(self._index.site, title)
             page.page_number = page_number  # remember page number in djvu file
             yield page
@@ -127,8 +120,8 @@ class DjVuTextBot(SingleSiteBot):
 
         if page.exists() and not self.opt.force:
             pywikibot.info(
-                f'Page {page} already exists, not adding!\n'
-                'Use -force option to overwrite the output page.'
+                f"Page {page} already exists, not adding!\n"
+                "Use -force option to overwrite the output page."
             )
         else:
             self.userPut(page, old_text, new_text, summary=self.opt.summary)
@@ -142,37 +135,37 @@ def main(*args: str) -> None:
     :param args: command line arguments
     """
     index = None
-    djvu_path = '.'  # default djvu file directory
-    pages = '1-'
+    djvu_path = "."  # default djvu file directory
+    pages = "1-"
     options = {}
 
     # Parse command line arguments.
     local_args = pywikibot.handle_args(args)
     for arg in local_args:
-        opt, _, value = arg.partition(':')
-        if opt == '-index':
+        opt, _, value = arg.partition(":")
+        if opt == "-index":
             index = value
-        elif opt == '-djvu':
+        elif opt == "-djvu":
             djvu_path = value
-        elif opt == '-pages':
+        elif opt == "-pages":
             pages = value
-        elif opt == '-summary':
-            options['summary'] = value
-        elif opt in ('-force', '-always'):
+        elif opt == "-summary":
+            options["summary"] = value
+        elif opt in ("-force", "-always"):
             options[opt[1:]] = True
         else:
-            pywikibot.info('Unknown argument ' + arg)
+            pywikibot.info("Unknown argument " + arg)
 
     # index is mandatory.
     if not index:
-        pywikibot.bot.suggest_help(missing_parameters=['-index'])
+        pywikibot.bot.suggest_help(missing_parameters=["-index"])
         return
 
     # If djvu_path is not a file, build djvu_path from dir+index.
     djvu_path = os.path.expanduser(djvu_path)
     djvu_path = os.path.abspath(djvu_path)
     if not os.path.exists(djvu_path):
-        pywikibot.error('No such file or directory: ' + djvu_path)
+        pywikibot.error("No such file or directory: " + djvu_path)
         return
 
     if os.path.isdir(djvu_path):
@@ -182,20 +175,20 @@ def main(*args: str) -> None:
     djvu = DjVuFile(djvu_path)
 
     if not djvu.has_text():
-        pywikibot.error(f'No text layer in djvu file {djvu.file}')
+        pywikibot.error(f"No text layer in djvu file {djvu.file}")
         return
 
     # Parse pages param.
-    pages = pages.split(',')
+    pages = pages.split(",")
     for i, page_interval in enumerate(pages):
-        start, sep, end = page_interval.partition('-')
+        start, sep, end = page_interval.partition("-")
         start = int(start or 1)
         end = int(end or djvu.number_of_images()) if sep else start
         pages[i] = (start, end)
 
     site = pywikibot.Site()
-    if not site.has_extension('ProofreadPage'):
-        pywikibot.error(f'Site {site} must have ProofreadPage extension.')
+    if not site.has_extension("ProofreadPage"):
+        pywikibot.error(f"Site {site} must have ProofreadPage extension.")
         return
 
     index_page = pywikibot.Page(site, index, ns=site.proofread_index_ns)
@@ -203,14 +196,14 @@ def main(*args: str) -> None:
     if not index_page.exists():
         raise NoPageError(index)
 
-    pywikibot.info(f'uploading text from {djvu.file} to {index_page}')
+    pywikibot.info(f"uploading text from {djvu.file} to {index_page}")
 
     bot = DjVuTextBot(djvu, index_page, pages=pages, site=site, **options)
     bot.run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     try:
         main()
     except Exception:
-        pywikibot.exception('Fatal error:')
+        pywikibot.exception("Fatal error:")

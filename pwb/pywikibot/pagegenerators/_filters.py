@@ -1,4 +1,5 @@
 """Page filter generators provided by the pagegenerators module."""
+
 #
 # (C) Pywikibot team, 2008-2024
 #
@@ -22,19 +23,16 @@ from pywikibot.tools.itertools import filter_unique
 if TYPE_CHECKING:
     from pywikibot.site import BaseSite, Namespace
 
-    PRELOAD_SITE_TYPE = dict[pywikibot.site.BaseSite,
-                             list[pywikibot.page.BasePage]]
+    PRELOAD_SITE_TYPE = dict[pywikibot.site.BaseSite, list[pywikibot.page.BasePage]]
     PATTERN_STR_OR_SEQ_TYPE = (
-        str
-        | Pattern[str]
-        | Sequence[str]
-        | Sequence[Pattern[str]]
+        str | Pattern[str] | Sequence[str] | Sequence[Pattern[str]]
     )
 
 
 # This is the function that will be used to de-duplicate page iterators.
 _filter_unique_pages = partial(
-    filter_unique, key=lambda page: '{}:{}:{}'.format(*page._cmpkey()))
+    filter_unique, key=lambda page: "{}:{}:{}".format(*page._cmpkey())
+)
 
 
 def _output_if(predicate: bool, msg: str) -> None:
@@ -44,10 +42,7 @@ def _output_if(predicate: bool, msg: str) -> None:
 
 def NamespaceFilterPageGenerator(
     generator: Iterable[pywikibot.page.BasePage],
-    namespaces: frozenset[Namespace]
-    | str
-    | Namespace
-    | Sequence[str | Namespace],
+    namespaces: frozenset[Namespace] | str | Namespace | Sequence[str | Namespace],
     site: BaseSite | None = None,
 ) -> Generator[pywikibot.page.BasePage, None, None]:
     """A generator yielding pages from another generator in given namespaces.
@@ -75,7 +70,7 @@ def NamespaceFilterPageGenerator(
     try:
         namespaces = site.namespaces.resolve(namespaces)
     except KeyError as e:
-        pywikibot.log('Failed resolving namespaces:')
+        pywikibot.log("Failed resolving namespaces:")
         pywikibot.error(e)
         raise
 
@@ -92,6 +87,7 @@ def PageTitleFilterPageGenerator(
         language codes are mapped to lists of page titles. Each title must
         be a valid regex as they are compared using :py:obj:`re.search`.
     """
+
     def is_ignored(page: pywikibot.page.BasePage) -> bool:
         try:
             site_ig_list = ignore_list[page.site.family.name][page.site.code]
@@ -105,7 +101,7 @@ def PageTitleFilterPageGenerator(
             continue
 
         if config.verbose_output:
-            pywikibot.info(f'Ignoring page {page.title()}')
+            pywikibot.info(f"Ignoring page {page.title()}")
 
 
 def RedirectFilterPageGenerator(
@@ -119,8 +115,8 @@ def RedirectFilterPageGenerator(
         redirects.
     :param show_filtered: Output a message for each page not yielded
     """
-    fmt = '{page} is {what} redirect page. Skipping.'
-    what = 'a' if no_redirects else 'not a'
+    fmt = "{page} is {what} redirect page. Skipping."
+    what = "a" if no_redirects else "not a"
 
     for page in generator or []:
         is_redirect = page.isRedirectPage()
@@ -133,7 +129,6 @@ def RedirectFilterPageGenerator(
 
 
 class ItemClaimFilter:
-
     """Item claim filter."""
 
     page_classes = {
@@ -142,11 +137,13 @@ class ItemClaimFilter:
     }
 
     @classmethod
-    def __filter_match(cls,
-                       page: pywikibot.page.WikibasePage,
-                       prop: str,
-                       claim: str,
-                       qualifiers: dict[str, str]) -> bool:
+    def __filter_match(
+        cls,
+        page: pywikibot.page.WikibasePage,
+        prop: str,
+        claim: str,
+        qualifiers: dict[str, str],
+    ) -> bool:
         """Return true if the page contains the claim given.
 
         :param page: the page to check
@@ -165,15 +162,18 @@ class ItemClaimFilter:
                 except NoPageError:
                     return False
 
-        def match_qualifiers(page_claim: pywikibot.page.Claim,
-                             qualifiers: dict[str, str]) -> bool:
-            return all(page_claim.has_qualifier(prop, val)
-                       for prop, val in qualifiers.items())
+        def match_qualifiers(
+            page_claim: pywikibot.page.Claim, qualifiers: dict[str, str]
+        ) -> bool:
+            return all(
+                page_claim.has_qualifier(prop, val) for prop, val in qualifiers.items()
+            )
 
-        page_claims = page.get()['claims'].get(prop, [])
+        page_claims = page.get()["claims"].get(prop, [])
         return any(
             p_cl.target_equals(claim) and match_qualifiers(p_cl, qualifiers)
-            for p_cl in page_claims)
+            for p_cl in page_claims
+        )
 
     @classmethod
     def filter(
@@ -204,10 +204,11 @@ class ItemClaimFilter:
 ItemClaimFilterPageGenerator = ItemClaimFilter.filter
 
 
-def SubpageFilterGenerator(generator: Iterable[pywikibot.page.BasePage],
-                           max_depth: int = 0,
-                           show_filtered: bool = False
-                           ) -> Generator[pywikibot.page.BasePage, None, None]:
+def SubpageFilterGenerator(
+    generator: Iterable[pywikibot.page.BasePage],
+    max_depth: int = 0,
+    show_filtered: bool = False,
+) -> Generator[pywikibot.page.BasePage, None, None]:
     """Generator which filters out subpages based on depth.
 
     It looks at the namespace of each page and checks if that namespace has
@@ -217,36 +218,36 @@ def SubpageFilterGenerator(generator: Iterable[pywikibot.page.BasePage],
     :param max_depth: Max depth of subpages to yield, at least zero
     :param show_filtered: Output a message for each page not yielded
     """
-    assert max_depth >= 0, 'Max subpage depth must be at least 0'
+    assert max_depth >= 0, "Max subpage depth must be at least 0"
 
     for page in generator:
         if page.depth <= max_depth:
             yield page
         elif show_filtered:
-            pywikibot.info(
-                f'Page {page} is a subpage that is too deep. Skipping.')
+            pywikibot.info(f"Page {page} is a subpage that is too deep. Skipping.")
 
 
 class RegexFilter:
-
     """Regex filter."""
 
     @classmethod
-    def __filter_match(cls, regex: Sequence[Pattern[str]],
-                       string: str, quantifier: str) -> bool:
+    def __filter_match(
+        cls, regex: Sequence[Pattern[str]], string: str, quantifier: str
+    ) -> bool:
         """Return True if string matches precompiled regex list.
 
         :param quantifier: a qualifier
         """
-        if quantifier == 'all':
+        if quantifier == "all":
             match = all(r.search(string) for r in regex)
         else:
             match = any(r.search(string) for r in regex)
-        return (quantifier == 'none') ^ match
+        return (quantifier == "none") ^ match
 
     @classmethod
-    def __precompile(cls, regex: PATTERN_STR_OR_SEQ_TYPE,
-                     flag: int) -> list[Pattern[str]]:
+    def __precompile(
+        cls, regex: PATTERN_STR_OR_SEQ_TYPE, flag: int
+    ) -> list[Pattern[str]]:
         """Precompile the regex list if needed."""
         if isinstance(regex, list):
             regex_list = regex
@@ -262,12 +263,13 @@ class RegexFilter:
         return regex_list
 
     @classmethod
-    def titlefilter(cls,
-                    generator: Iterable[pywikibot.page.BasePage],
-                    regex: PATTERN_STR_OR_SEQ_TYPE,
-                    quantifier: str = 'any',
-                    ignore_namespace: bool = True
-                    ) -> Generator[pywikibot.page.BasePage, None, None]:
+    def titlefilter(
+        cls,
+        generator: Iterable[pywikibot.page.BasePage],
+        regex: PATTERN_STR_OR_SEQ_TYPE,
+        quantifier: str = "any",
+        ignore_namespace: bool = True,
+    ) -> Generator[pywikibot.page.BasePage, None, None]:
         """Yield pages from another generator whose title matches regex.
 
         Uses regex option re.IGNORECASE depending on the quantifier parameter.
@@ -288,9 +290,9 @@ class RegexFilter:
         """
         # for backwards compatibility with compat for inverse parameter
         if quantifier is False:
-            quantifier = 'any'
+            quantifier = "any"
         elif quantifier is True:
-            quantifier = 'none'
+            quantifier = "none"
         reg = cls.__precompile(regex, re.IGNORECASE)
         for page in generator:
             title = page.title(with_ns=not ignore_namespace)
@@ -298,11 +300,12 @@ class RegexFilter:
                 yield page
 
     @classmethod
-    def contentfilter(cls,
-                      generator: Iterable[pywikibot.page.BasePage],
-                      regex: PATTERN_STR_OR_SEQ_TYPE,
-                      quantifier: str = 'any'
-                      ) -> Generator[pywikibot.page.BasePage, None, None]:
+    def contentfilter(
+        cls,
+        generator: Iterable[pywikibot.page.BasePage],
+        regex: PATTERN_STR_OR_SEQ_TYPE,
+        quantifier: str = "any",
+    ) -> Generator[pywikibot.page.BasePage, None, None]:
         """Yield pages from another generator whose body matches regex.
 
         Uses regex option re.IGNORECASE depending on the quantifier parameter.
@@ -310,8 +313,9 @@ class RegexFilter:
         For parameters see titlefilter above.
         """
         reg = cls.__precompile(regex, re.IGNORECASE | re.DOTALL)
-        return (page for page in generator
-                if cls.__filter_match(reg, page.text, quantifier))
+        return (
+            page for page in generator if cls.__filter_match(reg, page.text, quantifier)
+        )
 
 
 def QualityFilterPageGenerator(
@@ -377,41 +381,52 @@ def EdittimeFilterPageGenerator(
     :param first_edit_end: Only yield pages first edited before this time
     :param show_filtered: Output a message for each page not yielded
     """
-    def to_be_yielded(edit: _Edit,
-                      page: pywikibot.page.BasePage,
-                      rev: pywikibot.page.Revision,
-                      show_filtered: bool) -> bool:
+
+    def to_be_yielded(
+        edit: _Edit,
+        page: pywikibot.page.BasePage,
+        rev: pywikibot.page.Revision,
+        show_filtered: bool,
+    ) -> bool:
         if not edit.do_edit:
             return True
 
         edit_time = rev.timestamp  # type: ignore[attr-defined]
 
-        msg = (f'{type(edit).__name__} edit on {page} was on '
-               f'{edit_time.isoformat()}.\nToo {{when}}. Skipping.')
+        msg = (
+            f"{type(edit).__name__} edit on {page} was on "
+            f"{edit_time.isoformat()}.\nToo {{when}}. Skipping."
+        )
 
         if edit_time < edit.edit_start:
-            _output_if(show_filtered, msg.format(when='old'))
+            _output_if(show_filtered, msg.format(when="old"))
             return False
 
         if edit_time > edit.edit_end:
-            _output_if(show_filtered, msg.format(when='recent'))
+            _output_if(show_filtered, msg.format(when="recent"))
             return False
 
         return True
 
-    latest_edit = _Edit(last_edit_start or last_edit_end,
-                        last_edit_start or datetime.datetime.min,
-                        last_edit_end or datetime.datetime.max)
+    latest_edit = _Edit(
+        last_edit_start or last_edit_end,
+        last_edit_start or datetime.datetime.min,
+        last_edit_end or datetime.datetime.max,
+    )
 
-    first_edit = _Edit(first_edit_start or first_edit_end,
-                       first_edit_start or datetime.datetime.min,
-                       first_edit_end or datetime.datetime.max)
+    first_edit = _Edit(
+        first_edit_start or first_edit_end,
+        first_edit_start or datetime.datetime.min,
+        first_edit_end or datetime.datetime.max,
+    )
 
     for page in generator or []:
-        yield_for_last = to_be_yielded(latest_edit, page,
-                                       page.latest_revision, show_filtered)
-        yield_for_first = to_be_yielded(first_edit, page, page.oldest_revision,
-                                        show_filtered)
+        yield_for_last = to_be_yielded(
+            latest_edit, page, page.latest_revision, show_filtered
+        )
+        yield_for_first = to_be_yielded(
+            first_edit, page, page.oldest_revision, show_filtered
+        )
 
         if yield_for_last and yield_for_first:
             yield page
@@ -423,7 +438,7 @@ def UserEditFilterGenerator(
     timestamp: str | datetime.datetime | None = None,
     skip: bool = False,
     max_revision_depth: int | None = None,
-    show_filtered: bool = False
+    show_filtered: bool = False,
 ) -> Generator[pywikibot.page.BasePage, None, None]:
     """Generator which will yield Pages modified by username.
 
@@ -451,7 +466,7 @@ def UserEditFilterGenerator(
         if bool(contribs[username]) is not bool(skip):  # xor operation
             yield page
         elif show_filtered:
-            pywikibot.info(f'Skipping {page.title(as_link=True)}')
+            pywikibot.info(f"Skipping {page.title(as_link=True)}")
 
 
 def WikibaseItemFilterPageGenerator(
@@ -467,8 +482,8 @@ def WikibaseItemFilterPageGenerator(
     :param show_filtered: Output a message for each page not yielded
     :return: Wrapped generator
     """
-    why = "doesn't" if has_item else 'has'
-    msg = f'{{page}} {why} a wikidata item. Skipping.'
+    why = "doesn't" if has_item else "has"
+    msg = f"{{page}} {why} a wikidata item. Skipping."
 
     for page in generator or []:
         try:

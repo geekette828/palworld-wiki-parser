@@ -171,6 +171,7 @@ UserWarning: warnings targeted at users
    ``Server414Error`` class is deprecated; use :class:`Client414Error`
    instead.
 """
+
 #
 # (C) Pywikibot team, 2008-2023
 #
@@ -187,22 +188,18 @@ from pywikibot.tools._deprecate import _NotImplementedWarning
 
 
 class NotImplementedWarning(_NotImplementedWarning):
-
     """Feature that is no longer implemented."""
 
 
 class ArgumentDeprecationWarning(UserWarning, FutureWarning):
-
     """Command line argument that is no longer supported."""
 
 
 class FamilyMaintenanceWarning(UserWarning):
-
     """Family class is missing definitions."""
 
 
 class Error(Exception):
-
     """Pywikibot error."""
 
     def __init__(self, arg: Exception | str) -> None:
@@ -215,7 +212,6 @@ class Error(Exception):
 
 
 class APIError(Error):
-
     """The wiki site returned an error message."""
 
     def __init__(self, code: str, info: str, **kwargs: Any) -> None:
@@ -228,40 +224,43 @@ class APIError(Error):
     def __repr__(self) -> str:
         """Return internal representation."""
         return '{name}("{code}", "{info}", {other})'.format(
-            name=self.__class__.__name__, **self.__dict__)
+            name=self.__class__.__name__, **self.__dict__
+        )
 
     def __str__(self) -> str:
         """Return a string representation."""
         if self.other:
-            return '{}: {}\n[{}]'.format(
+            return "{}: {}\n[{}]".format(
                 self.code,
                 self.info,
-                ';\n '.join(
-                    f'{key}: {val}'
-                    for key, val in self.other.items()))
+                ";\n ".join(f"{key}: {val}" for key, val in self.other.items()),
+            )
 
-        return f'{self.code}: {self.info}'
+        return f"{self.code}: {self.info}"
 
 
 class APIMWError(APIError):
-
     """The API site returned an error about a MediaWiki internal exception."""
 
-    def __init__(self, mediawiki_exception_class_name: str, info: str,
-                 **kwargs: Any) -> None:
+    def __init__(
+        self, mediawiki_exception_class_name: str, info: str, **kwargs: Any
+    ) -> None:
         """Save error dict returned by MW API."""
         self.mediawiki_exception_class_name = mediawiki_exception_class_name
-        code = 'internal_api_error_' + mediawiki_exception_class_name
+        code = "internal_api_error_" + mediawiki_exception_class_name
         super().__init__(code, info, **kwargs)
 
 
 class UploadError(APIError):
-
     """Upload failed with a warning message (passed as the argument)."""
 
-    def __init__(self, code: str, message: str,
-                 file_key: str | None = None,
-                 offset: int | bool = 0) -> None:
+    def __init__(
+        self,
+        code: str,
+        message: str,
+        file_key: str | None = None,
+        offset: int | bool = 0,
+    ) -> None:
         """Create a new UploadError instance.
 
         :param file_key: The file_key of the uploaded file to reuse it later.
@@ -280,7 +279,6 @@ class UploadError(APIError):
 
 
 class PageRelatedError(Error):
-
     """Abstract Exception, used when the exception concerns a particular Page.
 
     This class should be used when the Exception concerns a particular
@@ -289,10 +287,11 @@ class PageRelatedError(Error):
 
     # Preformatted message where the page title will be inserted.
     # Override this in subclasses.
-    message = ''
+    message = ""
 
-    def __init__(self, page: pywikibot.page.BasePage,
-                 message: str | None = None) -> None:
+    def __init__(
+        self, page: pywikibot.page.BasePage, message: str | None = None
+    ) -> None:
         """Initializer.
 
         :param page: Page that caused the exception
@@ -307,7 +306,7 @@ class PageRelatedError(Error):
         self.title = page.title(as_link=True)
         self.site = page.site
 
-        if re.search(r'\{\w+\}', self.message):
+        if re.search(r"\{\w+\}", self.message):
             msg = self.message.format_map(self.__dict__)
         else:
             msg = self.message.format(page)
@@ -316,20 +315,17 @@ class PageRelatedError(Error):
 
 
 class PageSaveRelatedError(PageRelatedError):
-
     """Saving the page has failed."""
 
-    message = 'Page {} was not saved.'
+    message = "Page {} was not saved."
 
 
 class OtherPageSaveError(PageSaveRelatedError):
-
     """Saving the page has failed due to uncatchable error."""
 
-    message = 'Edit to page {title} failed:\n{reason}'
+    message = "Edit to page {title} failed:\n{reason}"
 
-    def __init__(self, page: pywikibot.page.BasePage,
-                 reason: str | Exception) -> None:
+    def __init__(self, page: pywikibot.page.BasePage, reason: str | Exception) -> None:
         """Initializer.
 
         :param reason: Details of the problem
@@ -344,51 +340,44 @@ class OtherPageSaveError(PageSaveRelatedError):
 
 
 class NoUsernameError(Error):
-
     """Username is not in user config file (user-config.py)."""
 
 
 class NoPageError(PageRelatedError):
-
     """Page does not exist."""
 
     message = "Page {} doesn't exist."
 
 
 class UnsupportedPageError(PageRelatedError):
-
     """Unsupported page due to namespace restriction."""
 
     # namespaces < 0 aren't supported (T169213)
-    message = 'Page {} is not supported due to namespace restriction.'
+    message = "Page {} is not supported due to namespace restriction."
 
 
 class NoMoveTargetError(PageRelatedError):
-
     """Expected move target page not found."""
 
-    message = 'Move target page of {} not found.'
+    message = "Move target page of {} not found."
 
 
 class NoRenameTargetError(PageRelatedError):
-
     """Expected rename target user not found.
 
     .. versionadded:: 9.4
     """
 
-    message = 'Rename target user of {} not found.'
+    message = "Rename target user of {} not found."
 
 
 class PageLoadRelatedError(PageRelatedError):
-
     """Loading the contents of a Page object has failed."""
 
-    message = 'Page {} was not loaded.'
+    message = "Page {} was not loaded."
 
 
 class InconsistentTitleError(PageLoadRelatedError):
-
     """Page receives a title inconsistent with query."""
 
     def __init__(self, page: pywikibot.page.BasePage, actual: str) -> None:
@@ -403,7 +392,6 @@ class InconsistentTitleError(PageLoadRelatedError):
 
 
 class NoSiteLinkError(PageLoadRelatedError, NoPageError):
-
     """ItemPage has no sitelink to the given site.
 
     .. versionadded:: 8.1
@@ -418,51 +406,43 @@ class NoSiteLinkError(PageLoadRelatedError, NoPageError):
         :param dbname: site identifier of the queried sitelink
 
         """
-        self.message = f'Item {{}} has no sitelink to {dbname!r}'
+        self.message = f"Item {{}} has no sitelink to {dbname!r}"
         super().__init__(page)
 
 
 class SiteDefinitionError(Error):
-
     """Site does not exist."""
 
 
 class UnknownSiteError(SiteDefinitionError):
-
     """Site does not exist in Family."""
 
 
 class UnknownFamilyError(SiteDefinitionError):
-
     """Family is not registered."""
 
 
 class UnknownExtensionError(Error, NotImplementedError):
-
     """Extension is not defined."""
 
 
 class VersionParseError(Error):
-
     """Failed to parse version information."""
 
 
 class IsRedirectPageError(PageRelatedError):
-
     """Page is a redirect page."""
 
-    message = 'Page {} is a redirect page.'
+    message = "Page {} is a redirect page."
 
 
 class IsNotRedirectPageError(PageRelatedError):
-
     """Page is not a redirect page."""
 
-    message = 'Page {} is not a redirect page.'
+    message = "Page {} is not a redirect page."
 
 
 class CircularRedirectError(PageRelatedError):
-
     """Page is a circular redirect.
 
     Exception argument is the redirect target; this may be the same title
@@ -471,23 +451,25 @@ class CircularRedirectError(PageRelatedError):
 
     """
 
-    message = 'Page {} is a circular redirect.'
+    message = "Page {} is a circular redirect."
 
 
 class InterwikiRedirectPageError(PageRelatedError):
-
     """Page is a redirect to another site.
 
     This is considered invalid in Pywikibot. See bug :phab:`T75184`.
 
     """
 
-    message = ('Page redirects to a page on another Site.\n'
-               'Page: {page}\n'
-               'Target page: {target_page} on {target_site}.')
+    message = (
+        "Page redirects to a page on another Site.\n"
+        "Page: {page}\n"
+        "Target page: {target_page} on {target_site}."
+    )
 
-    def __init__(self, page: pywikibot.page.BasePage,
-                 target_page: pywikibot.page.BasePage) -> None:
+    def __init__(
+        self, page: pywikibot.page.BasePage, target_page: pywikibot.page.BasePage
+    ) -> None:
         """Initializer.
 
         :param target_page: Target page of the redirect.
@@ -498,88 +480,77 @@ class InterwikiRedirectPageError(PageRelatedError):
 
 
 class InvalidPageError(PageLoadRelatedError):
-
     """Missing page history.
 
     .. versionadded:: 6.2
     """
 
-    message = 'Page {} is invalid.'
+    message = "Page {} is invalid."
 
 
 class InvalidTitleError(Error):
-
     """Invalid page title."""
 
 
 class LockedPageError(PageSaveRelatedError):
-
     """Page is locked."""
 
-    message = 'Page {} is locked.'
+    message = "Page {} is locked."
 
 
 class LockedNoPageError(LockedPageError):
-
     """Title is locked against creation."""
 
-    message = 'Page {} does not exist and is locked preventing creation.'
+    message = "Page {} does not exist and is locked preventing creation."
 
 
 class CascadeLockedPageError(LockedPageError):
-
     """Page is locked due to cascading protection."""
 
-    message = 'Page {} is locked due to cascading protection.'
+    message = "Page {} is locked due to cascading protection."
 
 
 class SectionError(Error):
-
     """The section specified by # does not exist."""
 
 
 class NoCreateError(PageSaveRelatedError):
-
     """Parameter nocreate doesn't allow page creation."""
 
-    message = 'Page {} could not be created due to parameter nocreate'
+    message = "Page {} could not be created due to parameter nocreate"
 
 
 class EditConflictError(PageSaveRelatedError):
-
     """There has been an edit conflict while uploading the page."""
 
-    message = 'Page {} could not be saved due to an edit conflict'
+    message = "Page {} could not be saved due to an edit conflict"
 
 
 class PageDeletedConflictError(EditConflictError):
-
     """Page was deleted since being retrieved."""
 
-    message = 'Page {} has been deleted since last retrieved.'
+    message = "Page {} has been deleted since last retrieved."
 
 
 class PageCreatedConflictError(EditConflictError):
-
     """Page was created by another user."""
 
-    message = 'Page {} has been created since last retrieved.'
+    message = "Page {} has been created since last retrieved."
 
 
 class ArticleExistsConflictError(EditConflictError):
-
     """Page already exists."""
 
-    message = ('Destination article {} already exists and is not a redirect '
-               'to the source article')
+    message = (
+        "Destination article {} already exists and is not a redirect "
+        "to the source article"
+    )
 
 
 class AbuseFilterDisallowedError(PageSaveRelatedError):
-
     """Page save failed because the AbuseFilter disallowed it."""
 
-    message = ('Edit to page {title} disallowed by the AbuseFilter.\n'
-               '{info}')
+    message = "Edit to page {title} disallowed by the AbuseFilter.\n{info}"
 
     def __init__(self, page: pywikibot.page.BasePage, info: str) -> None:
         """Initializer."""
@@ -588,11 +559,9 @@ class AbuseFilterDisallowedError(PageSaveRelatedError):
 
 
 class SpamblacklistError(PageSaveRelatedError):
-
     """Page save failed because MediaWiki detected a blacklisted spam URL."""
 
-    message = ('Edit to page {title} rejected by spam filter due to '
-               'content:\n{url}')
+    message = "Edit to page {title} rejected by spam filter due to content:\n{url}"
 
     def __init__(self, page: pywikibot.page.BasePage, url: str) -> None:
         """Initializer."""
@@ -601,14 +570,12 @@ class SpamblacklistError(PageSaveRelatedError):
 
 
 class TitleblacklistError(PageSaveRelatedError):
-
     """Page save failed because MediaWiki detected a blacklisted page title."""
 
-    message = 'Page {} is title-blacklisted.'
+    message = "Page {} is title-blacklisted."
 
 
 class ClientError(Error):
-
     """Got unexpected server response due to client issue.
 
     .. versionadded:: 8.1
@@ -616,7 +583,6 @@ class ClientError(Error):
 
 
 class Client414Error(ClientError):
-
     """Server returned with HTTP 414 code.
 
     .. versionadded:: 8.1
@@ -624,27 +590,22 @@ class Client414Error(ClientError):
 
 
 class ServerError(Error):
-
     """Got unexpected server response."""
 
 
 class FatalServerError(ServerError):
-
     """A fatal server error will not be corrected by resending the request."""
 
 
 class Server504Error(ServerError):
-
     """Server timed out with HTTP 504 code."""
 
 
 class CaptchaError(Error):
-
     """Captcha is asked and config.solve_captcha == False."""
 
 
 class AutoblockUserError(Error):
-
     """Requested action on a virtual autoblock user not valid.
 
     The class AutoblockUserError is an exception that is raised whenever
@@ -654,7 +615,6 @@ class AutoblockUserError(Error):
 
 
 class TranslationError(Error, ImportError):
-
     """Raised when no correct translation could be found.
 
     Inherits from ImportError, as this exception is now used
@@ -664,34 +624,28 @@ class TranslationError(Error, ImportError):
 
 
 class UserRightsError(Error):
-
     """Insufficient user rights to perform an action."""
 
 
 class HiddenKeyError(UserRightsError, KeyError):
-
     """Insufficient user rights to view the hidden key."""
 
 
 class NotEmailableError(PageRelatedError):
-
     """This user is not emailable."""
 
-    message = '{} is not emailable.'
+    message = "{} is not emailable."
 
 
 class PageInUseError(Error):
-
     """Page cannot be reserved for writing due to existing lock."""
 
 
 class WikiBaseError(Error):
-
     """Wikibase related error."""
 
 
 class NoWikibaseEntityError(WikiBaseError):
-
     """This entity doesn't exist."""
 
     def __init__(self, entity: pywikibot.page.WikibaseEntity) -> None:
@@ -699,31 +653,25 @@ class NoWikibaseEntityError(WikiBaseError):
 
         :param entity: Wikibase entity
         """
-        super().__init__(
-            f"Entity '{entity.id}' doesn't exist on {entity.repo}")
+        super().__init__(f"Entity '{entity.id}' doesn't exist on {entity.repo}")
         self.entity = entity
 
 
 class CoordinateGlobeUnknownError(WikiBaseError, NotImplementedError):
-
     """This globe is not implemented yet in either WikiBase or pywikibot."""
 
 
 class EntityTypeUnknownError(WikiBaseError):
-
     """The requested entity type is not recognised on this site."""
 
 
 class TimeoutError(Error):
-
     """Request failed with a timeout error."""
 
 
 class MaxlagTimeoutError(TimeoutError):
-
     """Request failed with a maxlag timeout error."""
 
 
 wrapper = ModuleDeprecationWrapper(__name__)
-wrapper.add_deprecated_attr(
-    'Server414Error', Client414Error, since='8.1.0')
+wrapper.add_deprecated_attr("Server414Error", Client414Error, since="8.1.0")

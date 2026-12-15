@@ -35,6 +35,7 @@ Furthermore, the following command line parameters are supported:
                 [[topage]] ... Argument can also be given as
                 ``-pairsfile:filename``
 """
+
 #
 # (C) Pywikibot team, 2006-2024
 #
@@ -54,11 +55,10 @@ from pywikibot.exceptions import PageRelatedError
 
 # This is required for the text that is shown when you run this script
 # with the parameter -help.
-docuReplacements = {'&params;': pagegenerators.parameterHelp}  # noqa: N816
+docuReplacements = {"&params;": pagegenerators.parameterHelp}  # noqa: N816
 
 
 class MovePagesBot(CurrentPageBot):
-
     """Page move bot.
 
     .. versionchanged:: 7.2
@@ -66,12 +66,12 @@ class MovePagesBot(CurrentPageBot):
     """
 
     update_options = {
-        'prefix': '',
-        'noredirect': False,
-        'movetalkpage': True,
-        'movesubpages': True,
-        'skipredirects': False,
-        'summary': '',
+        "prefix": "",
+        "noredirect": False,
+        "movetalkpage": True,
+        "movesubpages": True,
+        "skipredirects": False,
+        "summary": "",
     }
 
     def __init__(self, **kwargs) -> None:
@@ -83,22 +83,23 @@ class MovePagesBot(CurrentPageBot):
         """Move one page to new_page_tite."""
         msg = self.opt.summary
         if not msg:
-            msg = i18n.twtranslate(page.site, 'movepages-moving')
-        pywikibot.info(f'Moving page {page} to [[{new_page_tite}]]')
+            msg = i18n.twtranslate(page.site, "movepages-moving")
+        pywikibot.info(f"Moving page {page} to [[{new_page_tite}]]")
         try:
-            page.move(new_page_tite, reason=msg,
-                      movetalk=self.opt.movetalkpage,
-                      movesubpages=self.opt.movesubpages,
-                      noredirect=self.opt.noredirect)
+            page.move(
+                new_page_tite,
+                reason=msg,
+                movetalk=self.opt.movetalkpage,
+                movesubpages=self.opt.movesubpages,
+                noredirect=self.opt.noredirect,
+            )
         except PageRelatedError as e:
             pywikibot.error(e)
 
     def skip_page(self, page):
         """Treat only non-redirect pages if 'skipredirects' is set."""
         if self.opt.skipredirects and page.isRedirectPage():
-            pywikibot.warning(
-                f'Page {page} on {page.site} is a redirect; skipping'
-            )
+            pywikibot.warning(f"Page {page} on {page.site} is a redirect; skipping")
             return True
         return super().skip_page(page)
 
@@ -109,15 +110,15 @@ class MovePagesBot(CurrentPageBot):
         def create_new_title_change(page, new_title=None):
             """Change helper function."""
             if new_title is None:
-                return pywikibot.input('New page name:')
+                return pywikibot.input("New page name:")
             return new_title
 
         def create_new_title_append(start, end, page, namespace=None):
             """Append helper function."""
             page_title = page.title(with_ns=False)
-            new_page_tite = f'{start}{page_title}{end}'
+            new_page_tite = f"{start}{page_title}{end}"
             if namespace is not None:
-                new_page_tite = f'{namespace}:{new_page_tite}'
+                new_page_tite = f"{namespace}:{new_page_tite}"
             return new_page_tite
 
         def create_new_title_regex(regex, replacement, page, namespace=None):
@@ -125,43 +126,47 @@ class MovePagesBot(CurrentPageBot):
             page_title = page.title(with_ns=False)
             new_page_title = regex.sub(replacement, page_title)
             if namespace is not None:
-                new_page_title = f'{namespace}:{new_page_title}'
+                new_page_title = f"{namespace}:{new_page_title}"
             return new_page_title
 
         def manage_namespace(page):
             """Manage interactive choices for namespace prefix."""
             namespace = page.site.namespace(page.namespace())
-            q = pywikibot.input_yn('Do you want to remove the '
-                                   f'namespace prefix "{namespace}:"?',
-                                   automatic_quit=False)
+            q = pywikibot.input_yn(
+                f'Do you want to remove the namespace prefix "{namespace}:"?',
+                automatic_quit=False,
+            )
             return None if q else namespace
 
-        choice = pywikibot.input_choice('What do you want to do?',
-                                        [('change page name', 'c'),
-                                         ('append to page name', 'a'),
-                                         ('use a regular expression', 'r'),
-                                         ('next page', 'n')])
-        if choice == 'c':
-            handler = partial(create_new_title_change,
-                              new_title=create_new_title_change(page))
-            choices = [('yes', 'y'), ('no', 'n')]
-        elif choice == 'a':
-            start = pywikibot.input('Append this to the start:')
-            end = pywikibot.input('Append this to the end:')
+        choice = pywikibot.input_choice(
+            "What do you want to do?",
+            [
+                ("change page name", "c"),
+                ("append to page name", "a"),
+                ("use a regular expression", "r"),
+                ("next page", "n"),
+            ],
+        )
+        if choice == "c":
+            handler = partial(
+                create_new_title_change, new_title=create_new_title_change(page)
+            )
+            choices = [("yes", "y"), ("no", "n")]
+        elif choice == "a":
+            start = pywikibot.input("Append this to the start:")
+            end = pywikibot.input("Append this to the end:")
             ns = manage_namespace(page)
 
-            handler = partial(create_new_title_append,
-                              start, end, namespace=ns)
-            choices = [('yes', 'y'), ('no', 'n'), ('all', 'a')]
-        elif choice == 'r':
-            search_pattern = pywikibot.input('Enter the search pattern:')
+            handler = partial(create_new_title_append, start, end, namespace=ns)
+            choices = [("yes", "y"), ("no", "n"), ("all", "a")]
+        elif choice == "r":
+            search_pattern = pywikibot.input("Enter the search pattern:")
             regex = re.compile(search_pattern)
-            replacement = pywikibot.input('Enter the replace pattern:')
+            replacement = pywikibot.input("Enter the replace pattern:")
             ns = manage_namespace(page)
 
-            handler = partial(create_new_title_regex,
-                              regex, replacement, namespace=ns)
-            choices = [('yes', 'y'), ('no', 'n'), ('all', 'a')]
+            handler = partial(create_new_title_regex, regex, replacement, namespace=ns)
+            choices = [("yes", "y"), ("no", "n"), ("all", "a")]
         else:
             handler = None
             choices = []
@@ -174,11 +179,11 @@ class MovePagesBot(CurrentPageBot):
         def create_new_title_prefix(prefix, page):
             """Replace prefix helper function."""
             page_title = page.title(with_ns=False)
-            return f'{prefix}{page_title}'
+            return f"{prefix}{page_title}"
 
         if prefix:
             handler = partial(create_new_title_prefix, prefix)
-            choices = [('yes', 'y'), ('no', 'n'), ('all', 'a')]
+            choices = [("yes", "y"), ("no", "n"), ("all", "a")]
         else:
             handler, choices = self._select_action(page)
 
@@ -197,12 +202,12 @@ class MovePagesBot(CurrentPageBot):
             self.create_title = create_title
 
             choice = pywikibot.input_choice(
-                f'Change the page title to {create_title(page)!r}?',
-                choices)
+                f"Change the page title to {create_title(page)!r}?", choices
+            )
 
-            if choice == 'y':
+            if choice == "y":
                 pass
-            elif choice == 'a':
+            elif choice == "a":
                 self.opt.always = True
             else:
                 return
@@ -228,41 +233,41 @@ def main(*args: str) -> None:
     local_args = gen_factory.handle_args(local_args)
 
     for arg in local_args:
-        opt, _, value = arg.partition(':')
-        if not opt.startswith('-'):
+        opt, _, value = arg.partition(":")
+        if not opt.startswith("-"):
             continue
         opt = opt[1:]
-        if opt == 'pairsfile':
+        if opt == "pairsfile":
             filename = value or pywikibot.input(
-                'Enter the name of the file containing pairs:')
+                "Enter the name of the file containing pairs:"
+            )
             page_gen = [pagegenerators.TextIOPageGenerator(filename)] * 2
             for old_page, new_page in zip_longest(*page_gen, fillvalue=None):
                 if new_page is None:
-                    pywikibot.warning(
-                        f'file {filename} contains odd number of links')
+                    pywikibot.warning(f"file {filename} contains odd number of links")
                 else:
                     from_to_pairs.append([old_page.title(), new_page.title()])
-        elif opt in ('always', 'noredirect', 'skipredirects'):
+        elif opt in ("always", "noredirect", "skipredirects"):
             options[opt] = True
-        elif opt in ('notalkpage', 'nosubpages'):
-            options[opt.replace('no', 'move', 1)] = False
-        elif opt == 'from':
+        elif opt in ("notalkpage", "nosubpages"):
+            options[opt.replace("no", "move", 1)] = False
+        elif opt == "from":
             if old_name:
-                pywikibot.warning(f'-from:{old_name} without -to:')
+                pywikibot.warning(f"-from:{old_name} without -to:")
             old_name = value
-        elif opt == 'to':
+        elif opt == "to":
             if old_name:
                 from_to_pairs.append([old_name, value])
                 old_name = None
             else:
-                pywikibot.warning(f'{arg} without -from')
-        elif opt == 'prefix':
-            options[opt] = value or pywikibot.input('Enter the prefix:')
-        elif opt == 'summary':
-            options[opt] = value or pywikibot.input('Enter the summary:')
+                pywikibot.warning(f"{arg} without -from")
+        elif opt == "prefix":
+            options[opt] = value or pywikibot.input("Enter the prefix:")
+        elif opt == "summary":
+            options[opt] = value or pywikibot.input("Enter the summary:")
 
     if old_name:
-        pywikibot.warning(f'-from:{old_name} without -to:')
+        pywikibot.warning(f"-from:{old_name} without -to:")
 
     site = pywikibot.Site()
 
@@ -281,5 +286,5 @@ def main(*args: str) -> None:
         pywikibot.bot.suggest_help(missing_generator=True)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

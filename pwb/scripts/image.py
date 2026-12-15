@@ -38,6 +38,7 @@ obsolete:
     python pwb.py image Flag.jpg Flag.svg
 
 """
+
 #
 # (C) Pywikibot team, 2013-2024
 #
@@ -60,11 +61,11 @@ except ModuleNotFoundError:
 
 
 class ImageRobot(ReplaceBot):
-
     """This bot will replace or remove all occurrences of an old image."""
 
-    def __init__(self, generator, old_image: str,
-                 new_image: str = '', **kwargs) -> None:
+    def __init__(
+        self, generator, old_image: str, new_image: str = "", **kwargs
+    ) -> None:
         """Initializer.
 
         :param generator: the pages to work on
@@ -73,50 +74,59 @@ class ImageRobot(ReplaceBot):
         :param new_image: the title of the new image (without namespace), or
                           None if you want to remove the image
         """
-        self.available_options.update({
-            'summary': None,
-            'loose': False,
-        })
+        self.available_options.update(
+            {
+                "summary": None,
+                "loose": False,
+            }
+        )
 
         SingleSiteBot.__init__(self, **kwargs)
 
         self.old_image = old_image
         self.new_image = new_image
         param = {
-            'old': self.old_image,
-            'new': self.new_image,
-            'file': self.old_image,
+            "old": self.old_image,
+            "new": self.new_image,
+            "file": self.old_image,
         }
 
         summary = self.opt.summary or i18n.twtranslate(
-            self.site, 'image-replace' if self.new_image else 'image-remove',
-            param)
+            self.site, "image-replace" if self.new_image else "image-remove", param
+        )
 
         namespace = self.site.namespaces[6]
         escaped = case_escape(namespace.case, self.old_image, underscore=True)
 
         if not self.opt.loose or not self.new_image:
             image_regex = re.compile(
-                r'\[\[ *(?:{})\s*:\s*{} *(?P<parameters>\|'
-                r'(?:[^\[\]]|\[\[[^\]]+\]\]|\[[^\]]+\])*|) *\]\]'
-                .format('|'.join(ignore_case(s) for s in namespace), escaped))
+                r"\[\[ *(?:{})\s*:\s*{} *(?P<parameters>\|"
+                r"(?:[^\[\]]|\[\[[^\]]+\]\]|\[[^\]]+\])*|) *\]\]".format(
+                    "|".join(ignore_case(s) for s in namespace), escaped
+                )
+            )
         else:
-            image_regex = re.compile(r'' + escaped)
+            image_regex = re.compile(r"" + escaped)
 
         replacements = []
         if not self.opt.loose and self.new_image:
             replacements.append(
-                (image_regex,
-                 f'[[{self.site.namespaces.FILE.custom_name}:{self.new_image}'
-                 '\\g<parameters>]]')
+                (
+                    image_regex,
+                    f"[[{self.site.namespaces.FILE.custom_name}:{self.new_image}"
+                    "\\g<parameters>]]",
+                )
             )
         else:
             replacements.append((image_regex, self.new_image))
 
-        super().__init__(generator, replacements,
-                         always=self.opt.always,
-                         site=self.site,
-                         summary=summary)
+        super().__init__(
+            generator,
+            replacements,
+            always=self.opt.always,
+            site=self.site,
+            summary=summary,
+        )
 
 
 def main(*args: str) -> None:
@@ -126,17 +136,16 @@ def main(*args: str) -> None:
 
     :param args: command line arguments
     """
-    old_image = ''
-    new_image = ''
+    old_image = ""
+    new_image = ""
     options = {}
 
     for argument in pywikibot.handle_args(args):
-        arg, _, value = argument.partition(':')
-        if arg in ('-always', '-loose'):
+        arg, _, value = argument.partition(":")
+        if arg in ("-always", "-loose"):
             options[arg[1:]] = True
-        elif arg == '-summary':
-            options[arg[1:]] = value or pywikibot.input(
-                'Choose an edit summary: ')
+        elif arg == "-summary":
+            options[arg[1:]] = value or pywikibot.input("Choose an edit summary: ")
         elif old_image:
             new_image = arg
         else:
@@ -147,12 +156,11 @@ def main(*args: str) -> None:
         old_imagepage = pywikibot.FilePage(site, old_image)
         gen = old_imagepage.using_pages()
         preloading_gen = pagegenerators.PreloadingGenerator(gen)
-        bot = ImageRobot(preloading_gen, old_image, new_image,
-                         site=site, **options)
+        bot = ImageRobot(preloading_gen, old_image, new_image, site=site, **options)
         bot.run()
     else:
-        pywikibot.bot.suggest_help(missing_parameters=['old image'])
+        pywikibot.bot.suggest_help(missing_parameters=["old image"])
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

@@ -23,6 +23,7 @@ argument, which is a string indicating the debugging layer.
    - :pyhow:`Logging HOWTO<logging>`
    - :python:`Logging Cookbook<howto/logging-cookbook.html>`
 """
+
 #
 # (C) Pywikibot team, 2010-2024
 #
@@ -32,11 +33,25 @@ from __future__ import annotations
 
 
 __all__ = (
-    'CRITICAL', 'DEBUG', 'ERROR', 'INFO', 'WARNING', 'STDOUT', 'VERBOSE',
-    'INPUT',
-    'add_init_routine',
-    'logoutput', 'info', 'output', 'stdout', 'warning', 'error', 'log',
-    'critical', 'debug', 'exception',
+    "CRITICAL",
+    "DEBUG",
+    "ERROR",
+    "INFO",
+    "WARNING",
+    "STDOUT",
+    "VERBOSE",
+    "INPUT",
+    "add_init_routine",
+    "logoutput",
+    "info",
+    "output",
+    "stdout",
+    "warning",
+    "error",
+    "log",
+    "critical",
+    "debug",
+    "exception",
 )
 
 import logging
@@ -81,10 +96,7 @@ def _init() -> None:
     _init_routines[:] = []  # the global variable is used with slice operator
 
 
-def logoutput(msg: Any,
-              *args: Any,
-              level: int = INFO,
-              **kwargs: Any) -> None:
+def logoutput(msg: Any, *args: Any, level: int = INFO, **kwargs: Any) -> None:
     """Format output and send to the logging module.
 
     Dispatch helper function used by all the user-output convenience
@@ -134,26 +146,28 @@ def logoutput(msg: Any,
     # frame 2 is whatever called the convenience function
     frame = sys._getframe(2)
     module = os.path.basename(frame.f_code.co_filename)
-    newline = kwargs.pop('newline', True)
-    context = {'caller_name': frame.f_code.co_name,
-               'caller_file': module,
-               'caller_line': frame.f_lineno,
-               'newline': ('\n' if newline else '')}
-    context.update(kwargs.pop('extra', {}))
+    newline = kwargs.pop("newline", True)
+    context = {
+        "caller_name": frame.f_code.co_name,
+        "caller_file": module,
+        "caller_line": frame.f_lineno,
+        "newline": ("\n" if newline else ""),
+    }
+    context.update(kwargs.pop("extra", {}))
 
-    decoder = kwargs.pop('decoder', 'utf-8')
+    decoder = kwargs.pop("decoder", "utf-8")
     if isinstance(msg, bytes):
         try:
             msg = msg.decode(decoder)
         except UnicodeDecodeError:
-            msg = msg.decode('iso8859-1')
+            msg = msg.decode("iso8859-1")
 
-    layer = kwargs.pop('layer', '')
-    logger = logging.getLogger(('pywiki.' + layer).strip('.'))
+    layer = kwargs.pop("layer", "")
+    logger = logging.getLogger(("pywiki." + layer).strip("."))
     logger.log(level, msg, *args, extra=context, **kwargs)
 
 
-def info(msg: Any = '', *args: Any, **kwargs: Any) -> None:
+def info(msg: Any = "", *args: Any, **kwargs: Any) -> None:
     """Output a message to the user with level :const:`INFO`.
 
     ``msg`` will be sent to stderr via :mod:`pywikibot.userinterfaces`.
@@ -194,7 +208,7 @@ are interpreted as for :func:`logoutput`.
 """
 
 
-def stdout(msg: Any = '', *args: Any, **kwargs: Any) -> None:
+def stdout(msg: Any = "", *args: Any, **kwargs: Any) -> None:
     """Output script results to the user with level :const:`STDOUT`.
 
     ``msg`` will be sent to standard output (stdout) via
@@ -307,8 +321,9 @@ def debug(msg: Any, *args: Any, **kwargs: Any) -> None:
     logoutput(msg, *args, level=DEBUG, **kwargs)
 
 
-def exception(msg: Any = None, *args: Any,
-              exc_info: bool = True, **kwargs: Any) -> None:
+def exception(
+    msg: Any = None, *args: Any, exc_info: bool = True, **kwargs: Any
+) -> None:
     """Output an error traceback to the user with level :const:`ERROR`.
 
     Use directly after an 'except' statement::
@@ -350,6 +365,6 @@ def exception(msg: Any = None, *args: Any,
         exc_type, value, _tb = sys.exc_info()
         msg = str(value)
         if not exc_info:
-            msg += f' ({exc_type.__name__})'
+            msg += f" ({exc_type.__name__})"
     assert msg is not None
     error(msg, *args, exc_info=exc_info, **kwargs)

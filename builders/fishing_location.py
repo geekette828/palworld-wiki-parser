@@ -10,12 +10,15 @@ from collections import defaultdict
 from utils.json_datatable_utils import extract_datatable_rows
 from utils.english_text_utils import EnglishText
 
-#Paths
+# Paths
 FISHING_INPUT_DIR = os.path.join(constants.INPUT_DIRECTORY, "Fishing")
-FISHING_SPOT_LOTTERY_PATH = os.path.join(FISHING_INPUT_DIR, "DT_PalFishingSpotLotteryDataTable.json")
+FISHING_SPOT_LOTTERY_PATH = os.path.join(
+    FISHING_INPUT_DIR, "DT_PalFishingSpotLotteryDataTable.json"
+)
 FISH_SHADOW_PATH = os.path.join(FISHING_INPUT_DIR, "DT_PalFishShadowDataTable.json")
-FISH_POND_LOTTERY_PATH = os.path.join(FISHING_INPUT_DIR, "DT_PalFishPondLotteryDataTable.json")
-
+FISH_POND_LOTTERY_PATH = os.path.join(
+    FISHING_INPUT_DIR, "DT_PalFishPondLotteryDataTable.json"
+)
 
 
 def load_rows(path: str, *, source: str) -> dict:
@@ -30,6 +33,7 @@ def _safe_float(v: Any) -> float:
     except Exception:
         return 0.0
 
+
 def _enum_suffix(v: Any) -> str:
     s = "" if v is None else str(v).strip()
     if s == "":
@@ -37,6 +41,7 @@ def _enum_suffix(v: Any) -> str:
     if "::" in s:
         return s.split("::")[-1].strip()
     return s
+
 
 def _fmt_time_only(v: Any) -> str:
     s = "" if v is None else str(v).strip()
@@ -95,6 +100,7 @@ def _parse_spot_tier_and_water(spot_name: str) -> Tuple[str, str]:
         return (tier, "River")
 
     return (tier, "Pond")
+
 
 def _build_spot_zone_index(
     fishing_spot_rows: dict,
@@ -185,7 +191,7 @@ def _build_pond_zone_index(
 
 
 def _build_deduped_spot_index(
-    spot_by_zone: Dict[str, Dict[Tuple[str, str], List[Dict[str, Any]]]]
+    spot_by_zone: Dict[str, Dict[Tuple[str, str], List[Dict[str, Any]]]],
 ) -> Dict[Tuple[str, str, str, str], List[Tuple[str, str]]]:
     deduped: Dict[Tuple[str, str, str, str], Dict[str, Tuple[str, str]]] = {}
 
@@ -217,7 +223,7 @@ def _build_deduped_spot_index(
 
 
 def _build_deduped_pond_index(
-    pond_by_zone: Dict[str, Dict[str, List[Dict[str, Any]]]]
+    pond_by_zone: Dict[str, Dict[str, List[Dict[str, Any]]]],
 ) -> Dict[Tuple[str, str, str, str], List[Tuple[str, str]]]:
     deduped: Dict[Tuple[str, str, str, str], Dict[str, Tuple[str, str]]] = {}
 
@@ -247,11 +253,13 @@ def _build_deduped_pond_index(
 
     return out
 
+
 class FishingLocationsModel(dict):
     """
     Container for fishing location data built from game datatables.
     The builder returns structured data only. Exporters decide how to format it.
     """
+
     pass
 
 
@@ -285,7 +293,9 @@ def build_all_fishing_location_models() -> Dict[str, Any]:
     pond_deduped = _build_deduped_pond_index(pond_by_zone)
 
     # Wikiformat index: (zone, tier, water) -> (rarity_code, tod_code) -> list[entry]
-    wikiformat_index: Dict[Tuple[str, str, str], Dict[Tuple[str, str], List[Dict[str, Any]]]] = {}
+    wikiformat_index: Dict[
+        Tuple[str, str, str], Dict[Tuple[str, str], List[Dict[str, Any]]]
+    ] = {}
 
     # Representative difficulty per (zone, tier, water)
     wikiformat_difficulty: Dict[Tuple[str, str, str], str] = {}
@@ -301,7 +311,9 @@ def build_all_fishing_location_models() -> Dict[str, Any]:
             r_code = _rarity_code(lottery_name)
             t_code = _tod_code(only_time)
 
-            wikiformat_index.setdefault(key, {}).setdefault((r_code, t_code), []).extend(entries)
+            wikiformat_index.setdefault(key, {}).setdefault(
+                (r_code, t_code), []
+            ).extend(entries)
 
             if key not in wikiformat_difficulty:
                 for e in entries:

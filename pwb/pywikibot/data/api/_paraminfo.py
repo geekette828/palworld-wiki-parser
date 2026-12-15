@@ -1,4 +1,5 @@
 """Object representing API parameter information."""
+
 #
 # (C) Pywikibot team, 2014-2024
 #
@@ -15,11 +16,10 @@ from pywikibot.backports import Iterable, batched
 from pywikibot.tools import classproperty, deprecated, remove_last_args
 
 
-__all__ = ['ParamInfo']
+__all__ = ["ParamInfo"]
 
 
 class ParamInfo(Sized, Container):
-
     """API parameter information data object.
 
     Provides cache aware fetching of parameter information.
@@ -27,14 +27,12 @@ class ParamInfo(Sized, Container):
     .. seealso:: :api:`Parameter information`
     """
 
-    root_modules = frozenset(['main'])
-    init_modules = frozenset(['main', 'paraminfo'])
-    param_modules = ('list', 'meta', 'prop')
+    root_modules = frozenset(["main"])
+    init_modules = frozenset(["main", "paraminfo"])
+    param_modules = ("list", "meta", "prop")
 
-    @remove_last_args(['modules_only_mode'])
-    def __init__(self,
-                 site,
-                 preloaded_modules: set[str] | None = None) -> None:
+    @remove_last_args(["modules_only_mode"])
+    def __init__(self, site, preloaded_modules: set[str] | None = None) -> None:
         """Initializer.
 
         .. deprecated:: 8.4
@@ -60,11 +58,10 @@ class ParamInfo(Sized, Container):
         if preloaded_modules:
             self._preloaded_modules |= set(preloaded_modules)
 
-    def _add_submodules(self, name: str,
-                        modules: set[str] | dict[str, str]) -> None:
+    def _add_submodules(self, name: str, modules: set[str] | dict[str, str]) -> None:
         """Add the modules to the internal cache."""
-        assert '+' not in name
-        if name == 'main':
+        assert "+" not in name
+        if name == "main":
             # The main module behaves differently as it has no prefix
             if self._action_modules:
                 assert modules == self._action_modules
@@ -77,37 +74,37 @@ class ParamInfo(Sized, Container):
             self._modules[name] = modules
 
     def _init(self):
-        assert ('query' in self._modules) is ('main' in self._paraminfo)
+        assert ("query" in self._modules) is ("main" in self._paraminfo)
 
         # Skip if ParamInfo is already initialized
-        if 'query' in self._modules:
+        if "query" in self._modules:
             return
 
         # Assume that it will be desirable to prefetch 'query'
-        self._preloaded_modules |= {'query'}
+        self._preloaded_modules |= {"query"}
 
         self._fetch(self._preloaded_modules)
 
-        main_modules_param = self.parameter('main', 'action')
+        main_modules_param = self.parameter("main", "action")
         assert main_modules_param
-        assert 'type' in main_modules_param
-        assert isinstance(main_modules_param['type'], list)
-        assert self._action_modules == set(main_modules_param['type'])
-        assert 'query' in self._modules
-        assert 'query' in self._paraminfo
+        assert "type" in main_modules_param
+        assert isinstance(main_modules_param["type"], list)
+        assert self._action_modules == set(main_modules_param["type"])
+        assert "query" in self._modules
+        assert "query" in self._paraminfo
 
         # Retrieve all query submodules
         self._limit = 50
         for param in self.param_modules:
-            query_modules_param = self.parameter('query', param)
-            self._limit = min(query_modules_param['limit'], self._limit)
-            self._add_submodules('query', query_modules_param['submodules'])
+            query_modules_param = self.parameter("query", param)
+            self._limit = min(query_modules_param["limit"], self._limit)
+            self._add_submodules("query", query_modules_param["submodules"])
 
     @staticmethod
     def _modules_to_set(modules: Iterable | str) -> set[str]:
         """Return modules as a set."""
         if isinstance(modules, str):
-            return set(modules.split('|'))
+            return set(modules.split("|"))
         return set(modules)
 
     def fetch(self, modules: Iterable | str) -> None:
@@ -119,7 +116,7 @@ class ParamInfo(Sized, Container):
 
         :param modules: API modules to load
         """
-        if 'main' not in self._paraminfo:
+        if "main" not in self._paraminfo:
             # The first request should be 'paraminfo', so that
             # query modules can be prefixed with 'query+'
             self._init()
@@ -128,7 +125,7 @@ class ParamInfo(Sized, Container):
 
         if self._action_modules:
             # The query module may be added before the action modules have been
-            if 'query' in self._modules:
+            if "query" in self._modules:
                 # It does fetch() while initializing, and this method can't be
                 # called before it's initialized.
                 modules = self._normalize_modules(modules)
@@ -143,6 +140,7 @@ class ParamInfo(Sized, Container):
 
         :param modules: API modules to load and which haven't been loaded yet.
         """
+
         def module_generator():
             """A generator yielding batches of modules."""
             # T340617: self._limit is not set for the first modules
@@ -157,7 +155,7 @@ class ParamInfo(Sized, Container):
         if not modules:
             return
 
-        assert 'query' in self._modules or 'paraminfo' not in self._paraminfo
+        assert "query" in self._modules or "paraminfo" not in self._paraminfo
 
         # If something went wrong in a batch it can add each module to the
         # batch and the generator will on the next iteration yield each module
@@ -170,14 +168,14 @@ class ParamInfo(Sized, Container):
         # Also detecting extension based modules may help.
         for module_batch in module_generator():
             params = {
-                'action': 'paraminfo',
-                'modules': module_batch,
+                "action": "paraminfo",
+                "modules": module_batch,
             }
 
             # Request need ParamInfo to determine use_get
-            request = self.site._request(expiry=config.API_config_expiry,
-                                         use_get=True,
-                                         parameters=params)
+            request = self.site._request(
+                expiry=config.API_config_expiry, use_get=True, parameters=params
+            )
             result = request.submit()
 
             normalized_result = self.normalize_paraminfo(result)
@@ -188,8 +186,7 @@ class ParamInfo(Sized, Container):
             # Sometimes the name/path of the module is not actually the name
             # which was requested, so we need to manually determine which
             # (wrongly named) module uses which actual name. See also T105478
-            missing_modules = [m for m in module_batch
-                               if m not in normalized_result]
+            missing_modules = [m for m in module_batch if m not in normalized_result]
             if len(missing_modules) == 1 and len(normalized_result) == 1:
                 # Okay it's possible to recover
                 normalized_result = next(iter(normalized_result.values()))
@@ -198,13 +195,14 @@ class ParamInfo(Sized, Container):
                     f'("{normalized_result["path"]}") was returned as path '
                     f'even though "{missing_modules[0]}" was requested'
                 )
-                normalized_result['path'] = missing_modules[0]
-                normalized_result['name'] = missing_modules[0].rsplit('+')[0]
+                normalized_result["path"] = missing_modules[0]
+                normalized_result["name"] = missing_modules[0].rsplit("+")[0]
                 normalized_result = {missing_modules[0]: normalized_result}
             elif len(module_batch) > 1 and missing_modules:
                 # Rerequest the missing ones separately
-                pywikibot.log(f'Inconsistency in batch "{missing_modules}";'
-                              ' rerequest separately')
+                pywikibot.log(
+                    f'Inconsistency in batch "{missing_modules}"; rerequest separately'
+                )
                 failed_modules.extend(missing_modules)
 
             # Remove all modules which weren't requested, we can't be sure that
@@ -215,43 +213,44 @@ class ParamInfo(Sized, Container):
 
             self._paraminfo.update(normalized_result)
             for mod in normalized_result.values():
-                self._generate_submodules(mod['path'])
+                self._generate_submodules(mod["path"])
 
     def _generate_submodules(self, module) -> None:
         """Check and generate submodules for the given module."""
-        parameters = self._paraminfo[module].get('parameters', [])
+        parameters = self._paraminfo[module].get("parameters", [])
         submodules = set()
 
         # This is supplying submodules even if they aren't submodules
         # of the given module so skip those
         for param in parameters:
-            if module == 'main' and param['name'] == 'format' \
-               or 'submodules' not in param:
+            if (
+                module == "main"
+                and param["name"] == "format"
+                or "submodules" not in param
+            ):
                 continue
 
-            for child, submodule in param['submodules'].items():
-                if '+' in submodule:
-                    parent = submodule.rsplit('+', 1)[0]
+            for child, submodule in param["submodules"].items():
+                if "+" in submodule:
+                    parent = submodule.rsplit("+", 1)[0]
                 else:
-                    parent = 'main'
+                    parent = "main"
                 if parent == module:
                     submodules.add(child)
 
         if submodules:
             self._add_submodules(module, submodules)
 
-        if module == 'query':
+        if module == "query":
             # Verify that submodules from generator are just a subset of the
             # prop/list/meta modules.
             for param in parameters:
-                if param['name'] == 'generator':
+                if param["name"] == "generator":
                     break
             else:
-                raise RuntimeError(
-                    "'query' module has no 'generator' parameter")
+                raise RuntimeError("'query' module has no 'generator' parameter")
 
-            assert param['name'] == 'generator' \
-                and submodules >= set(param['type'])
+            assert param["name"] == "generator" and submodules >= set(param["type"])
 
     def _normalize_modules(self, modules) -> set:
         """Add query+ to any query module name not also in action modules."""
@@ -260,11 +259,14 @@ class ParamInfo(Sized, Container):
 
         assert self._action_modules
 
-        return {'query+' + mod
-                if '+' not in mod and mod in self.query_modules
-                and mod not in self._action_modules
-                else mod
-                for mod in modules}
+        return {
+            "query+" + mod
+            if "+" not in mod
+            and mod in self.query_modules
+            and mod not in self._action_modules
+            else mod
+            for mod in modules
+        }
 
     def normalize_modules(self, modules) -> set:
         """Convert the modules into module paths.
@@ -286,12 +288,12 @@ class ParamInfo(Sized, Container):
            ``normalize_paraminfo`` became a staticmethod.
         """
         result_data = {}
-        modules_data = data['paraminfo'].get('modules', [])
+        modules_data = data["paraminfo"].get("modules", [])
         for mod_data in modules_data:
-            if 'missing' in mod_data:
+            if "missing" in mod_data:
                 continue
 
-            path = mod_data['path']
+            path = mod_data["path"]
             if path not in result_data:
                 result_data[path] = mod_data
             elif result_data[path] is not False:
@@ -316,8 +318,8 @@ class ParamInfo(Sized, Container):
         self.fetch({key})
         if key in self._paraminfo:
             return self._paraminfo[key]
-        if '+' not in key:
-            return self._paraminfo['query+' + key]
+        if "+" not in key:
+            return self._paraminfo["query+" + key]
         raise KeyError(key)
 
     def __contains__(self, key) -> bool:
@@ -332,11 +334,7 @@ class ParamInfo(Sized, Container):
         """Return number of cached modules."""
         return len(self._paraminfo)
 
-    def parameter(
-        self,
-        module: str,
-        param_name: str
-    ) -> dict[str, Any] | None:
+    def parameter(self, module: str, param_name: str) -> dict[str, Any] | None:
         """Get details about one modules parameter.
 
         Returns None if the parameter does not exist.
@@ -351,19 +349,20 @@ class ParamInfo(Sized, Container):
             raise ValueError(f"paraminfo for '{module}' not loaded")
 
         try:
-            params = module['parameters']
+            params = module["parameters"]
         except KeyError:
             pywikibot.warning(f"module '{module}' has no parameters")
             return None
 
-        param_data = [param for param in params if param['name'] == param_name]
+        param_data = [param for param in params if param["name"] == param_name]
 
         if not param_data:
             return None
 
         if len(param_data) != 1:
-            raise RuntimeError(f'parameter data length is either empty or not '
-                               f'unique.\n{param_data}')
+            raise RuntimeError(
+                f"parameter data length is either empty or not unique.\n{param_data}"
+            )
         return param_data[0]
 
     @property
@@ -387,7 +386,7 @@ class ParamInfo(Sized, Container):
     @property
     def query_modules(self):
         """Set of all query module names without query+ path prefix."""
-        return self.submodules('query')
+        return self.submodules("query")
 
     def submodules(self, name: str, path: bool = False) -> set[str]:
         """Set of all submodules.
@@ -401,7 +400,7 @@ class ParamInfo(Sized, Container):
         submodules = self._modules[name]
         if path:
             # prefix submodules
-            submodules = {f'{name}+{mod}' for mod in submodules}
+            submodules = {f"{name}+{mod}" for mod in submodules}
         return submodules
 
     @property
@@ -413,13 +412,12 @@ class ParamInfo(Sized, Container):
         if not self._prefix_map:
             self._prefix_map = {
                 module: prefix
-                for module, prefix in self.attributes('prefix').items()
+                for module, prefix in self.attributes("prefix").items()
                 if prefix
             }
         return self._prefix_map.copy()
 
-    def attributes(self, attribute: str,
-                   modules: set | None = None) -> dict[str, Any]:
+    def attributes(self, attribute: str, modules: set | None = None) -> dict[str, Any]:
         """Mapping of modules with an attribute to the attribute value.
 
         It will include all modules which have that attribute set, also
@@ -434,20 +432,19 @@ class ParamInfo(Sized, Container):
             modules = self.module_paths
         self.fetch(modules)
 
-        return {mod: self[mod][attribute]
-                for mod in modules if attribute in self[mod]}
+        return {mod: self[mod][attribute] for mod in modules if attribute in self[mod]}
 
     @classproperty
-    @deprecated(since='8.4.0')
+    @deprecated(since="8.4.0")
     def paraminfo_keys(cls) -> frozenset[str]:
         """Return module types.
 
         .. deprecated:: 8.4
         """
-        return frozenset(['modules'])
+        return frozenset(["modules"])
 
     @property
-    @deprecated(since='8.4.0')
+    @deprecated(since="8.4.0")
     def preloaded_modules(self) -> frozenset[str] | set[str]:
         """Return set of preloaded modules.
 

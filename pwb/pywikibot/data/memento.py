@@ -3,6 +3,7 @@
 .. versionadded:: 7.4
 .. seealso:: https://github.com/mementoweb/py-memento-client#readme
 """
+
 #
 # (C) Shawn M. Jones, Harihar Shankar, Herbert Van de Sompel.
 #     -- Los Alamos National Laboratory, 2013
@@ -26,14 +27,13 @@ from pywikibot import config, debug, sleep, warning
 
 
 __all__ = (
-    'MementoClient',
-    'MementoClientException',
-    'get_closest_memento_url',
+    "MementoClient",
+    "MementoClientException",
+    "get_closest_memento_url",
 )
 
 
 class MementoClient(OldMementoClient):
-
     """A Memento Client.
 
     It makes it straightforward to access the Web of the past as it is
@@ -95,10 +95,13 @@ class MementoClient(OldMementoClient):
         # because it is malformed.
         super().__init__(*args, **kwargs)
 
-    def get_memento_info(self, request_uri: str,
-                         accept_datetime: datetime | None = None,
-                         timeout: int | None = None,
-                         **kwargs) -> dict:
+    def get_memento_info(
+        self,
+        request_uri: str,
+        accept_datetime: datetime | None = None,
+        timeout: int | None = None,
+        **kwargs,
+    ) -> dict:
         """Query the preferred timegate and return the closest memento uri.
 
         Given an original uri and an accept datetime, this method
@@ -116,45 +119,46 @@ class MementoClient(OldMementoClient):
             closest/prev/next/first/last mementos.
         """
         # for reading the headers of the req uri to find uri_r
-        req_uri_response = kwargs.get('req_uri_response')
+        req_uri_response = kwargs.get("req_uri_response")
         # for checking native tg uri in uri_r
-        org_response = kwargs.get('org_response')
-        tg_response = kwargs.get('tg_response')
+        org_response = kwargs.get("org_response")
+        tg_response = kwargs.get("tg_response")
         if not tg_response:
             native_tg = None
 
-            original_uri = self.get_original_uri(
-                request_uri, response=req_uri_response)
+            original_uri = self.get_original_uri(request_uri, response=req_uri_response)
 
             if self.check_native_timegate:
                 native_tg = self.get_native_timegate_uri(
-                    original_uri, accept_datetime=accept_datetime,
-                    response=org_response)
+                    original_uri, accept_datetime=accept_datetime, response=org_response
+                )
 
-            timegate_uri = native_tg if native_tg \
-                else self.timegate_uri + original_uri
+            timegate_uri = native_tg if native_tg else self.timegate_uri + original_uri
 
-            http_acc_dt = MementoClient.convert_to_http_datetime(
-                accept_datetime)
+            http_acc_dt = MementoClient.convert_to_http_datetime(accept_datetime)
 
             tg_response = MementoClient.request_head(
                 timegate_uri,
                 accept_datetime=http_acc_dt,
                 follow_redirects=True,
                 session=self.session,
-                timeout=timeout
+                timeout=timeout,
             )
 
-        return super().get_memento_info(request_uri,
-                                        accept_datetime=accept_datetime,
-                                        tg_response=tg_response,
-                                        **kwargs)
+        return super().get_memento_info(
+            request_uri,
+            accept_datetime=accept_datetime,
+            tg_response=tg_response,
+            **kwargs,
+        )
 
-    def get_native_timegate_uri(self,
-                                original_uri: str,
-                                accept_datetime: datetime | None,
-                                timeout: int | None = None,
-                                **kwargs) -> str | None:
+    def get_native_timegate_uri(
+        self,
+        original_uri: str,
+        accept_datetime: datetime | None,
+        timeout: int | None = None,
+        **kwargs,
+    ) -> str | None:
         """Check the original uri whether the timegate uri is provided.
 
         Given an original URL and an accept datetime, check the original uri
@@ -167,34 +171,43 @@ class MementoClient(OldMementoClient):
         :return: The timegate uri of the original resource, if provided,
             else None.
         """
-        org_response = kwargs.pop('response', None)
+        org_response = kwargs.pop("response", None)
         if not org_response:
             try:
                 org_response = MementoClient.request_head(
                     original_uri,
                     accept_datetime=MementoClient.convert_to_http_datetime(
-                        accept_datetime),
+                        accept_datetime
+                    ),
                     session=self.session,
-                    timeout=timeout
+                    timeout=timeout,
                 )
-            except (requests.exceptions.ConnectTimeout,
-                    requests.exceptions.ConnectionError):  # pragma: no cover
-                warning(f'Could not connect to URI {original_uri}, returning'
-                        'no native URI-G')
+            except (
+                requests.exceptions.ConnectTimeout,
+                requests.exceptions.ConnectionError,
+            ):  # pragma: no cover
+                warning(
+                    f"Could not connect to URI {original_uri}, returningno native URI-G"
+                )
                 return None
 
-            debug('Request headers sent to search for URI-G:  '
-                  + str(org_response.request.headers))
+            debug(
+                "Request headers sent to search for URI-G:  "
+                + str(org_response.request.headers)
+            )
 
-        return super().get_native_timegate_uri(original_uri, accept_datetime,
-                                               response=org_response, **kwargs)
+        return super().get_native_timegate_uri(
+            original_uri, accept_datetime, response=org_response, **kwargs
+        )
 
     @staticmethod
-    def is_timegate(uri: str,
-                    accept_datetime: str | None = None,
-                    response: requests.Response | None = None,
-                    session: requests.Session | None = None,
-                    timeout: int | None = None) -> bool:
+    def is_timegate(
+        uri: str,
+        accept_datetime: str | None = None,
+        response: requests.Response | None = None,
+        session: requests.Session | None = None,
+        timeout: int | None = None,
+    ) -> bool:
         """Checks if the given uri is a valid timegate according to the RFC.
 
         :param uri: the http uri to check.
@@ -207,23 +220,20 @@ class MementoClient(OldMementoClient):
         """
         if not response:
             if not accept_datetime:
-                accept_datetime = MementoClient.convert_to_http_datetime(
-                    datetime.now())
+                accept_datetime = MementoClient.convert_to_http_datetime(datetime.now())
 
             response = MementoClient.request_head(
-                uri,
-                accept_datetime=accept_datetime,
-                session=session,
-                timeout=timeout
+                uri, accept_datetime=accept_datetime, session=session, timeout=timeout
             )
-        return old_is_timegate(
-            uri, accept_datetime, response=response, session=session)
+        return old_is_timegate(uri, accept_datetime, response=response, session=session)
 
     @staticmethod
-    def is_memento(uri: str,
-                   response: requests.Response | None = None,
-                   session: requests.Session | None = None,
-                   timeout: int | None = None) -> bool:
+    def is_memento(
+        uri: str,
+        response: requests.Response | None = None,
+        session: requests.Session | None = None,
+        timeout: int | None = None,
+    ) -> bool:
         """Determines if the URI given is indeed a Memento.
 
         The simple case is to look for a Memento-Datetime header in the
@@ -236,10 +246,9 @@ class MementoClient(OldMementoClient):
         :return: True if a Memento, False otherwise
         """
         if not response:
-            response = MementoClient.request_head(uri,
-                                                  follow_redirects=False,
-                                                  session=session,
-                                                  timeout=timeout)
+            response = MementoClient.request_head(
+                uri, follow_redirects=False, session=session, timeout=timeout
+            )
         return old_is_memento(uri, response=response)
 
     @staticmethod
@@ -251,16 +260,17 @@ class MementoClient(OldMementoClient):
         :raises TypeError: Expecting dt parameter to be of type datetime.
         """
         if dt and not isinstance(dt, datetime):
-            raise TypeError(
-                'Expecting dt parameter to be of type datetime.')
+            raise TypeError("Expecting dt parameter to be of type datetime.")
         return old_convert_to_http_datetime(dt)
 
     @staticmethod
-    def request_head(uri: str,
-                     accept_datetime: str | None = None,
-                     follow_redirects: bool = False,
-                     session: requests.Session | None = None,
-                     timeout: int | None = None) -> requests.Response:
+    def request_head(
+        uri: str,
+        accept_datetime: str | None = None,
+        follow_redirects: bool = False,
+        session: requests.Session | None = None,
+        timeout: int | None = None,
+    ) -> requests.Response:
         """Makes HEAD requests.
 
         .. versionchanged:: 10.0
@@ -277,8 +287,7 @@ class MementoClient(OldMementoClient):
         :return: the response object.
         :raises ValueError: Only HTTP URIs are supported
         """
-        headers = {
-            'Accept-Datetime': accept_datetime} if accept_datetime else {}
+        headers = {"Accept-Datetime": accept_datetime} if accept_datetime else {}
 
         # create a session if not supplied
         session_set = False
@@ -286,13 +295,14 @@ class MementoClient(OldMementoClient):
             session = requests.Session()
             session_set = True
         try:
-            response = session.head(uri,
-                                    headers=headers,
-                                    allow_redirects=follow_redirects,
-                                    timeout=timeout or 30)
+            response = session.head(
+                uri,
+                headers=headers,
+                allow_redirects=follow_redirects,
+                timeout=timeout or 30,
+            )
         except (InvalidSchema, MissingSchema):
-            raise ValueError(
-                f'Only HTTP URIs are supported, URI {uri} unrecognized.')
+            raise ValueError(f"Only HTTP URIs are supported, URI {uri} unrecognized.")
         if session_set:
             session.close()
 
@@ -305,16 +315,17 @@ old_is_memento = OldMementoClient.is_memento
 old_convert_to_http_datetime = OldMementoClient.convert_to_http_datetime
 OldMementoClient.is_timegate = MementoClient.is_timegate
 OldMementoClient.is_memento = MementoClient.is_memento
-OldMementoClient.convert_to_http_datetime \
-    = MementoClient.convert_to_http_datetime
+OldMementoClient.convert_to_http_datetime = MementoClient.convert_to_http_datetime
 OldMementoClient.request_head = MementoClient.request_head
 
 
-def get_closest_memento_url(url: str,
-                            when: datetime | None = None,
-                            timegate_uri: str | None = None,
-                            *,
-                            timeout: int | None = None):
+def get_closest_memento_url(
+    url: str,
+    when: datetime | None = None,
+    timegate_uri: str | None = None,
+    *,
+    timeout: int | None = None,
+):
     """Get most recent memento for url.
 
     .. versionadded:: 10.0
@@ -348,13 +359,13 @@ def get_closest_memento_url(url: str,
     else:
         raise error
 
-    mementos = memento_info.get('mementos')
+    mementos = memento_info.get("mementos")
     if not mementos:
-        err_msg = 'mementos not found for {} via {}'
-    elif 'closest' not in mementos:
-        err_msg = 'closest memento not found for {} via {}'
-    elif 'uri' not in mementos['closest']:
-        err_msg = 'closest memento uri not found for {} via {}'
+        err_msg = "mementos not found for {} via {}"
+    elif "closest" not in mementos:
+        err_msg = "closest memento not found for {} via {}"
+    elif "uri" not in mementos["closest"]:
+        err_msg = "closest memento uri not found for {} via {}"
     else:
-        return mementos['closest']['uri'][0]
+        return mementos["closest"]["uri"][0]
     raise Exception(err_msg.format(url, timegate_uri))

@@ -1,4 +1,5 @@
 """Module containing various formatting related utilities."""
+
 #
 # (C) Pywikibot team, 2015-2024
 #
@@ -13,7 +14,6 @@ from pywikibot.tools import deprecated
 
 
 class SequenceOutputter:
-
     """A class formatting a list of items.
 
     It is possible to customize the appearance by changing
@@ -30,10 +30,10 @@ class SequenceOutputter:
     an order.
     """
 
-    format_string = '  {index:>{width}} - {item}'
-    separator = '\n'
-    prefix = '\n'
-    suffix = '\n'
+    format_string = "  {index:>{width}} - {item}"
+    separator = "\n"
+    prefix = "\n"
+    suffix = "\n"
 
     def __init__(self, sequence) -> None:
         """Create a new instance with a reference to the sequence."""
@@ -48,12 +48,13 @@ class SequenceOutputter:
             width = int(math.log10(len(self.sequence))) + 1
             content = self.separator.join(
                 self.format_string.format(index=i, item=item, width=width)
-                for i, item in enumerate(self.sequence, start=1))
+                for i, item in enumerate(self.sequence, start=1)
+            )
         else:
-            content = ''
+            content = ""
         return self.prefix + content + self.suffix
 
-    @deprecated('pywikibot.info(SequenceOutputter.out)', since='9.0.0')
+    @deprecated("pywikibot.info(SequenceOutputter.out)", since="9.0.0")
     def output(self) -> None:
         """Output the text of the current sequence.
 

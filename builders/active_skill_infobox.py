@@ -11,9 +11,13 @@ from config.name_map import ELEMENT_NAME_MAP, ACTIVE_SKILL_STATUS_EFFECT_MAP
 from utils.english_text_utils import EnglishText, clean_english_text
 from utils.json_datatable_utils import extract_datatable_rows
 
-#Paths
-waza_input_file = os.path.join(constants.INPUT_DIRECTORY, "Waza", "DT_WazaDataTable.json")
-item_input_file = os.path.join(constants.INPUT_DIRECTORY, "Item", "DT_ItemDataTable.json")
+# Paths
+waza_input_file = os.path.join(
+    constants.INPUT_DIRECTORY, "Waza", "DT_WazaDataTable.json"
+)
+item_input_file = os.path.join(
+    constants.INPUT_DIRECTORY, "Item", "DT_ItemDataTable.json"
+)
 en_name_file = constants.EN_SKILL_NAME_FILE
 en_description_file = constants.EN_SKILL_DESC_FILE
 
@@ -22,6 +26,7 @@ _CHARACTERNAME_TAG_RE = re.compile(r"<characterName\s+id=\|([^|]+)\|/?>", re.IGN
 
 _CACHED_WAZA_ROWS: Optional[Dict[str, Dict[str, Any]]] = None
 _CACHED_SKILL_IDS_WITH_SKILLCARDS: Optional[set[str]] = None
+
 
 class ActiveSkillInfoboxModel(TypedDict, total=False):
     skill_id: str
@@ -36,6 +41,7 @@ class ActiveSkillInfoboxModel(TypedDict, total=False):
     status2: str
     chance2: str
     fruit: bool
+
 
 def _replace_charactername_tags(text: str, english: EnglishText) -> str:
     s = str(text or "")
@@ -168,7 +174,7 @@ def _build_english_name_to_id_map(english: EnglishText) -> Dict[str, str]:
             if not key.startswith(prefix):
                 continue
 
-            skill_id = key[len(prefix):].strip()
+            skill_id = key[len(prefix) :].strip()
             if not skill_id:
                 continue
 
@@ -189,11 +195,15 @@ def _load_waza_rows() -> Dict[str, Dict[str, Any]]:
         return _CACHED_WAZA_ROWS
 
     data = _load_json(waza_input_file)
-    _CACHED_WAZA_ROWS = extract_datatable_rows(data, source=os.path.basename(waza_input_file)) or {}
+    _CACHED_WAZA_ROWS = (
+        extract_datatable_rows(data, source=os.path.basename(waza_input_file)) or {}
+    )
     return _CACHED_WAZA_ROWS
 
 
-def _find_waza_row_for_skill_id(waza_rows: Dict[str, Dict[str, Any]], skill_id: str) -> Optional[Dict[str, Any]]:
+def _find_waza_row_for_skill_id(
+    waza_rows: Dict[str, Dict[str, Any]], skill_id: str
+) -> Optional[Dict[str, Any]]:
     target = f"EPalWazaID::{skill_id}"
 
     for _, row in waza_rows.items():
@@ -209,7 +219,9 @@ def _find_waza_row_for_skill_id(waza_rows: Dict[str, Dict[str, Any]], skill_id: 
     return None
 
 
-def resolve_active_skill_id_from_name(english_skill_name: str, english: Optional[EnglishText] = None) -> str:
+def resolve_active_skill_id_from_name(
+    english_skill_name: str, english: Optional[EnglishText] = None
+) -> str:
     english = english or EnglishText()
     name_to_id = _build_english_name_to_id_map(english)
     key = _normalize_english_key(english_skill_name)
@@ -276,10 +288,14 @@ def build_active_skill_infobox_model_by_id(skill_id: str) -> ActiveSkillInfoboxM
     english = EnglishText()
     waza_rows = _load_waza_rows()
     fruit_ids = _load_skill_ids_with_skillcards()
-    return _build_active_skill_infobox_model_from_skill_id(skill_id, english=english, waza_rows=waza_rows, fruit_ids=fruit_ids)
+    return _build_active_skill_infobox_model_from_skill_id(
+        skill_id, english=english, waza_rows=waza_rows, fruit_ids=fruit_ids
+    )
 
 
-def build_active_skill_infobox_model_from_name(english_skill_name: str) -> ActiveSkillInfoboxModel:
+def build_active_skill_infobox_model_from_name(
+    english_skill_name: str,
+) -> ActiveSkillInfoboxModel:
     english = EnglishText()
     skill_id = resolve_active_skill_id_from_name(english_skill_name, english=english)
     if not skill_id:
@@ -296,7 +312,9 @@ def build_active_skill_infobox_model_from_name(english_skill_name: str) -> Activ
     )
 
 
-def build_all_active_skill_infobox_models() -> List[Tuple[str, ActiveSkillInfoboxModel]]:
+def build_all_active_skill_infobox_models() -> List[
+    Tuple[str, ActiveSkillInfoboxModel]
+]:
     english = EnglishText()
     waza_rows = _load_waza_rows()
     fruit_ids = _load_skill_ids_with_skillcards()

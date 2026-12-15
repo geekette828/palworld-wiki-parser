@@ -1,4 +1,5 @@
 """Functions for manipulating wiki-text."""
+
 #
 # (C) Pywikibot team, 2008-2024
 #
@@ -55,7 +56,8 @@ _regex_cache: dict[str, Pattern[str]] = {}
 # template in the wikitext.
 # This ensures it fallsback to a safe mode for replaceExcept, as it
 # ensures that any replacement will not occur within template text.
-NESTED_TEMPLATE_REGEX = re.compile(r"""
+NESTED_TEMPLATE_REGEX = re.compile(
+    r"""
 {{\s*(?:msg:\s*)?
   (?P<name>[^{\|#0-9][^{\|#]*?)\s*
   (?:\|(?P<params> [^{]*?
@@ -69,7 +71,9 @@ NESTED_TEMPLATE_REGEX = re.compile(r"""
 }}
 |
 (?P<unhandled_depth>{{\s*[^{\|#0-9][^{\|#]*?\s* [^{]* {{ .* }})
-""", re.VERBOSE | re.DOTALL)
+""",
+    re.VERBOSE | re.DOTALL,
+)
 
 # The following regex supports wikilinks anywhere after the first pipe
 # and correctly matches the end of the file link if the wikilink contains
@@ -126,13 +130,12 @@ def to_local_digits(phrase: str | int, lang: str) -> str:
     digits = NON_LATIN_DIGITS.get(lang)
     phrase = str(phrase)
     if digits:
-        trans = str.maketrans('0123456789', digits)
+        trans = str.maketrans("0123456789", digits)
         phrase = phrase.translate(trans)
     return phrase
 
 
-def to_latin_digits(phrase: str,
-                    langs: SequenceType[str] | str | None = None) -> str:
+def to_latin_digits(phrase: str, langs: SequenceType[str] | str | None = None) -> str:
     """Change non-latin digits to latin digits.
 
     .. versionadded:: 7.0
@@ -147,10 +150,9 @@ def to_latin_digits(phrase: str,
     elif isinstance(langs, str):
         langs = [langs]
 
-    digits = [NON_LATIN_DIGITS[key] for key in langs
-              if key in NON_LATIN_DIGITS]
+    digits = [NON_LATIN_DIGITS[key] for key in langs if key in NON_LATIN_DIGITS]
     if digits:
-        trans = str.maketrans(''.join(digits), '0123456789' * len(digits))
+        trans = str.maketrans("".join(digits), "0123456789" * len(digits))
         phrase = phrase.translate(trans)
     return phrase
 
@@ -167,17 +169,16 @@ def case_escape(case: str, string: str, *, underscore: bool = False) -> str:
     :param underscore: if True, expand the regex to detect spaces and
         underscores which are interchangeable and collapsible
     """
-    if case == 'first-letter':
-        pattern = f'(?i:{string[:1]}){re.escape(string[1:])}'
+    if case == "first-letter":
+        pattern = f"(?i:{string[:1]}){re.escape(string[1:])}"
     else:
         pattern = re.escape(string)
     if underscore:
-        pattern = re.sub(r'_|\\ ', '[_ ]+', pattern)
+        pattern = re.sub(r"_|\\ ", "[_ ]+", pattern)
     return pattern
 
 
 class MultiTemplateMatchBuilder:
-
     """Build template matcher."""
 
     def __init__(self, site) -> None:
@@ -192,25 +193,25 @@ class MultiTemplateMatchBuilder:
         namespace = self.site.namespaces[10]
         if isinstance(template, pywikibot.Page):
             if template.namespace() != 10:
-                raise ValueError(f'{template} is not a template Page object')
+                raise ValueError(f"{template} is not a template Page object")
 
             old = template.title(with_ns=False)
         elif isinstance(template, str):
             old = template
         else:
-            raise ValueError(f'{template!r} is not a valid template')
+            raise ValueError(f"{template!r} is not a valid template")
 
         pattern = case_escape(namespace.case, old)
         # namespaces may be any mixed case
         namespaces = [ignore_case(ns) for ns in namespace]
-        namespaces.append(ignore_case('msg'))
-        pattern = re.sub(r'_|\\ ', r'[_ ]', pattern)
+        namespaces.append(ignore_case("msg"))
+        pattern = re.sub(r"_|\\ ", r"[_ ]", pattern)
         templateRegexP = (
-            r'{{\s*(%(namespace)s:)?%(pattern)s'
-            r'(?P<parameters>\s*\|[^{]+?'
-            r'((({{{[^{}]+?}}}|{{[^{}]+?}}|{[^{}]*?})[^{]*?)*?)?'
-            r'|)\s*}}'
-        ) % {'namespace': ':|'.join(namespaces), 'pattern': pattern}
+            r"{{\s*(%(namespace)s:)?%(pattern)s"
+            r"(?P<parameters>\s*\|[^{]+?"
+            r"((({{{[^{}]+?}}}|{{[^{}]+?}}|{[^{}]*?})[^{]*?)*?)?"
+            r"|)\s*}}"
+        ) % {"namespace": ":|".join(namespaces), "pattern": pattern}
         templateRegex = re.compile(templateRegexP, flags)
         return templateRegex
 
@@ -226,17 +227,17 @@ def ignore_case(string: str) -> str:
     .. versionchanged:: 7.2
        `_ignore_case` becomes a public method
     """
-    return ''.join(
-        f'[{c}{s}]' if c != s else c
-        for s, c in zip(string, string.swapcase()))
+    return "".join(
+        f"[{c}{s}]" if c != s else c for s, c in zip(string, string.swapcase())
+    )
 
 
 def _tag_pattern(tag_name: str) -> str:
     """Return a tag pattern for the given tag name."""
     return (
-        rf'<{ignore_case(tag_name)}(?:>|\s+[^>]*(?<!/)>)'  # start tag
-        r'[\s\S]*?'  # contents
-        rf'</{ignore_case(tag_name)}\s*>'  # end tag
+        rf"<{ignore_case(tag_name)}(?:>|\s+[^>]*(?<!/)>)"  # start tag
+        r"[\s\S]*?"  # contents
+        rf"</{ignore_case(tag_name)}\s*>"  # end tag
     )
 
 
@@ -255,59 +256,70 @@ def _create_default_regexes() -> None:
 
     :meta public:
     """
-    _regex_cache.update({
-        # categories
-        'category': (r'\[\[ *(?:%s)\s*:.*?\]\]',
-                     lambda site: '|'.join(site.namespaces[14])),
-        'comment': re.compile(r'<!--[\s\S]*?-->'),
-        # files
-        'file': (FILE_LINK_REGEX, lambda site: '|'.join(site.namespaces[6])),
-        # section headers
-        'header': re.compile(
-            r'(?:(?<=\n)|\A)(?:<!--[\s\S]*?-->)*'
-            r'(=(?:[^\n]|<!--[\s\S]*?-->)+=)'
-            r' *(?:<!--[\s\S]*?--> *)*(?=\n|\Z)'),
-        # external links
-        'hyperlink': compileLinkR(),
-        # also finds links to foreign sites with preleading ":"
-        'interwiki': (
-            r'\[\[:?(%s)\s?:[^\]]*\]\]\s*',
-            lambda site: '|'.join(
-                ignore_case(i) for i in site.validLanguageLinks()
-                + list(site.family.obsolete.keys()))),
-        # Module invocations (currently only Lua)
-        'invoke': (
-            r'\{\{\s*\#(?:%s):[\s\S]*?\}\}',
-            lambda site: '|'.join(
-                ignore_case(mw) for mw in site.getmagicwords('invoke'))),
-        # this matches internal wikilinks, but also interwiki, categories, and
-        # images.
-        'link': re.compile(r'\[\[[^\]|]*(\|[^\]]*)?\]\]'),
-        # pagelist tag (used in Proofread extension).
-        'pagelist': re.compile(r'<{}[\s\S]*?/>'
-                               .format(ignore_case('pagelist'))),
-        # Wikibase property inclusions
-        'property': (
-            r'\{\{\s*\#(?:%s):\s*[Pp]\d+.*?\}\}',
-            lambda site: '|'.join(
-                ignore_case(mw) for mw in site.getmagicwords('property'))),
-        # lines that start with a colon or more will be indented
-        'startcolon': re.compile(r'(?:(?<=\n)|\A):(.*?)(?=\n|\Z)'),
-        # lines that start with a space are shown in a monospace font and
-        # have whitespace preserved.
-        'startspace': re.compile(r'(?:(?<=\n)|\A) (.*?)(?=\n|\Z)'),
-        # tables often have whitespace that is used to improve wiki
-        # source code readability.
-        # TODO: handle nested tables.
-        'table': re.compile(
-            r'(?:(?<=\n)|\A){\|[\S\s]*?\n\|}|%s' % _tag_pattern('table')),
-        'template': NESTED_TEMPLATE_REGEX,
-    })
+    _regex_cache.update(
+        {
+            # categories
+            "category": (
+                r"\[\[ *(?:%s)\s*:.*?\]\]",
+                lambda site: "|".join(site.namespaces[14]),
+            ),
+            "comment": re.compile(r"<!--[\s\S]*?-->"),
+            # files
+            "file": (FILE_LINK_REGEX, lambda site: "|".join(site.namespaces[6])),
+            # section headers
+            "header": re.compile(
+                r"(?:(?<=\n)|\A)(?:<!--[\s\S]*?-->)*"
+                r"(=(?:[^\n]|<!--[\s\S]*?-->)+=)"
+                r" *(?:<!--[\s\S]*?--> *)*(?=\n|\Z)"
+            ),
+            # external links
+            "hyperlink": compileLinkR(),
+            # also finds links to foreign sites with preleading ":"
+            "interwiki": (
+                r"\[\[:?(%s)\s?:[^\]]*\]\]\s*",
+                lambda site: "|".join(
+                    ignore_case(i)
+                    for i in site.validLanguageLinks()
+                    + list(site.family.obsolete.keys())
+                ),
+            ),
+            # Module invocations (currently only Lua)
+            "invoke": (
+                r"\{\{\s*\#(?:%s):[\s\S]*?\}\}",
+                lambda site: "|".join(
+                    ignore_case(mw) for mw in site.getmagicwords("invoke")
+                ),
+            ),
+            # this matches internal wikilinks, but also interwiki, categories, and
+            # images.
+            "link": re.compile(r"\[\[[^\]|]*(\|[^\]]*)?\]\]"),
+            # pagelist tag (used in Proofread extension).
+            "pagelist": re.compile(r"<{}[\s\S]*?/>".format(ignore_case("pagelist"))),
+            # Wikibase property inclusions
+            "property": (
+                r"\{\{\s*\#(?:%s):\s*[Pp]\d+.*?\}\}",
+                lambda site: "|".join(
+                    ignore_case(mw) for mw in site.getmagicwords("property")
+                ),
+            ),
+            # lines that start with a colon or more will be indented
+            "startcolon": re.compile(r"(?:(?<=\n)|\A):(.*?)(?=\n|\Z)"),
+            # lines that start with a space are shown in a monospace font and
+            # have whitespace preserved.
+            "startspace": re.compile(r"(?:(?<=\n)|\A) (.*?)(?=\n|\Z)"),
+            # tables often have whitespace that is used to improve wiki
+            # source code readability.
+            # TODO: handle nested tables.
+            "table": re.compile(
+                r"(?:(?<=\n)|\A){\|[\S\s]*?\n\|}|%s" % _tag_pattern("table")
+            ),
+            "template": NESTED_TEMPLATE_REGEX,
+        }
+    )
 
 
 def get_regexes(
-    keys: str | Iterable[str],
-    site: pywikibot.site.BaseSite | None = None
+    keys: str | Iterable[str], site: pywikibot.site.BaseSite | None = None
 ) -> list[Pattern[str]]:
     """Fetch compiled regexes.
 
@@ -344,40 +356,48 @@ def get_regexes(
         elif not isinstance(_regex_cache[exc], tuple):
             result.append(_regex_cache[exc])
         else:
-            if not site and exc in ('interwiki', 'property', 'invoke',
-                                    'category', 'file'):
-                raise ValueError(f'site cannot be None for the {exc!r} regex')
+            if not site and exc in (
+                "interwiki",
+                "property",
+                "invoke",
+                "category",
+                "file",
+            ):
+                raise ValueError(f"site cannot be None for the {exc!r} regex")
 
             if (exc, site) not in _regex_cache:
                 re_text, re_var = _regex_cache[exc]
                 _regex_cache[(exc, site)] = re.compile(
-                    re_text % re_var(site), re.VERBOSE)
+                    re_text % re_var(site), re.VERBOSE
+                )
 
             result.append(_regex_cache[(exc, site)])
 
         # handle aliases
-        if exc == 'source':
-            result.append(_tag_regex('syntaxhighlight'))
-        elif exc == 'syntaxhighlight':
-            result.append(_tag_regex('source'))
-        elif exc == 'chem':
-            result.append(_tag_regex('ce'))
-        elif exc == 'math':
-            result.append(_tag_regex('chem'))
-            result.append(_tag_regex('ce'))
+        if exc == "source":
+            result.append(_tag_regex("syntaxhighlight"))
+        elif exc == "syntaxhighlight":
+            result.append(_tag_regex("source"))
+        elif exc == "chem":
+            result.append(_tag_regex("ce"))
+        elif exc == "math":
+            result.append(_tag_regex("chem"))
+            result.append(_tag_regex("ce"))
 
     return result
 
 
-def replaceExcept(text: str,
-                  old: str | Pattern[str],
-                  new: str | Callable[[Match[str]], str],
-                  exceptions: SequenceType[str | Pattern[str]],
-                  caseInsensitive: bool = False,
-                  allowoverlap: bool = False,
-                  marker: str = '',
-                  site: pywikibot.site.BaseSite | None = None,
-                  count: int = 0) -> str:
+def replaceExcept(
+    text: str,
+    old: str | Pattern[str],
+    new: str | Callable[[Match[str]], str],
+    exceptions: SequenceType[str | Pattern[str]],
+    caseInsensitive: bool = False,
+    allowoverlap: bool = False,
+    marker: str = "",
+    site: pywikibot.site.BaseSite | None = None,
+    count: int = 0,
+) -> str:
     """Return text with *old* replaced by *new*, ignoring specified text types.
 
     Skip occurrences of *old* within *exceptions*; e.g. within nowiki
@@ -428,12 +448,15 @@ def replaceExcept(text: str,
         for dontTouchR in dontTouchRegexes:
             excMatch = dontTouchR.search(text, index)
             if excMatch and (
-                    nextExceptionMatch is None
-                    or excMatch.start() < nextExceptionMatch.start()):
+                nextExceptionMatch is None
+                or excMatch.start() < nextExceptionMatch.start()
+            ):
                 nextExceptionMatch = excMatch
 
-        if nextExceptionMatch is not None \
-                and nextExceptionMatch.start() <= match.start():
+        if (
+            nextExceptionMatch is not None
+            and nextExceptionMatch.start() <= match.start()
+        ):
             # an HTML comment or text in nowiki tags stands before the next
             # valid match. Skip.
             index = nextExceptionMatch.end()
@@ -449,16 +472,16 @@ def replaceExcept(text: str,
 
             # it is a little hack to make \n work. It would be better
             # to fix it previously, but better than nothing.
-            new = new.replace('\\n', '\n')
+            new = new.replace("\\n", "\n")
 
             # We cannot just insert the new string, as it may contain regex
             # group references such as \2 or \g<name>.
             # On the other hand, this approach does not work because it
             # can't handle lookahead or lookbehind (see bug T123185).
             # So we have to process the group references manually.
-            replacement = ''
+            replacement = ""
 
-            group_regex = re.compile(r'\\(\d+)|\\g<(.+?)>')
+            group_regex = re.compile(r"\\(\d+)|\\g<(.+?)>")
             last = 0
             for group_match in group_regex.finditer(new):
                 group_id = group_match[1] or group_match[2]
@@ -466,15 +489,17 @@ def replaceExcept(text: str,
                     group_id = int(group_id)
 
                 try:
-                    replacement += new[last:group_match.start()]
-                    replacement += match[group_id] or ''
+                    replacement += new[last : group_match.start()]
+                    replacement += match[group_id] or ""
                 except IndexError:
-                    raise IndexError(f'Invalid group reference: {group_id}\n'
-                                     f'Groups found: {match.groups()}')
+                    raise IndexError(
+                        f"Invalid group reference: {group_id}\n"
+                        f"Groups found: {match.groups()}"
+                    )
                 last = group_match.end()
             replacement += new[last:]
 
-        text = text[:match.start()] + replacement + text[match.end():]
+        text = text[: match.start()] + replacement + text[match.end() :]
 
         # continue the search on the remaining text
         if allowoverlap:
@@ -492,11 +517,12 @@ def replaceExcept(text: str,
     return text[:markerpos] + marker + text[markerpos:]
 
 
-def removeDisabledParts(text: str,
-                        tags: Iterable | None = None,
-                        include: Container | None = None,
-                        site: pywikibot.site.BaseSite | None = None
-                        ) -> str:
+def removeDisabledParts(
+    text: str,
+    tags: Iterable | None = None,
+    include: Container | None = None,
+    site: pywikibot.site.BaseSite | None = None,
+) -> str:
     """Return text without portions where wiki markup is disabled.
 
     Parts that will be removed by default are:
@@ -520,7 +546,7 @@ def removeDisabledParts(text: str,
     :return: text stripped from disabled parts.
     """
     if not tags:
-        tags = ['comment', 'includeonly', 'nowiki', 'pre', 'syntaxhighlight']
+        tags = ["comment", "includeonly", "nowiki", "pre", "syntaxhighlight"]
     # avoid set(tags) because sets are internally ordered using the hash
     # which for strings is salted per Python process => the output of
     # this function would likely be different per script run because
@@ -532,7 +558,7 @@ def removeDisabledParts(text: str,
         tags = [tag for tag in tags if tag not in include]
     regexes = get_regexes(tags, site)
     for regex in regexes:
-        text = regex.sub('', text)
+        text = regex.sub("", text)
     return text
 
 
@@ -555,7 +581,7 @@ def removeHTMLParts(text: str, keeptags: list[str] | None = None) -> str:
     # function
     parser = _GetDataHTML()
     if keeptags is None:
-        keeptags = ['tt', 'nowiki', 'small', 'sup']
+        keeptags = ["tt", "nowiki", "small", "sup"]
     with closing(parser):
         parser.keeptags = keeptags
         parser.feed(text)
@@ -563,7 +589,6 @@ def removeHTMLParts(text: str, keeptags: list[str] | None = None) -> str:
 
 
 class _GetDataHTML(HTMLParser):
-
     """HTML parser which removes html tags except they are listed in keeptags.
 
     The parser is used by :func:`removeHTMLParts` similar to this:
@@ -596,7 +621,7 @@ class _GetDataHTML(HTMLParser):
     :meta public:
     """
 
-    textdata = ''
+    textdata = ""
     keeptags: list[str] = []
 
     def handle_data(self, data) -> None:
@@ -606,12 +631,12 @@ class _GetDataHTML(HTMLParser):
     def handle_starttag(self, tag, attrs) -> None:
         """Add start tag to text if tag should be kept."""
         if tag in self.keeptags:
-            self.textdata += f'<{tag}>'
+            self.textdata += f"<{tag}>"
 
     def handle_endtag(self, tag) -> None:
         """Add end tag to text if tag should be kept."""
         if tag in self.keeptags:
-            self.textdata += f'</{tag}>'
+            self.textdata += f"</{tag}>"
 
 
 def isDisabled(text: str, index: int, tags=None) -> bool:
@@ -626,18 +651,17 @@ def isDisabled(text: str, index: int, tags=None) -> bool:
     return marker not in text
 
 
-def findmarker(text: str, startwith: str = '@@',
-               append: str | None = None) -> str:
+def findmarker(text: str, startwith: str = "@@", append: str | None = None) -> str:
     """Find a string which is not part of text."""
     if not append:
-        append = '@'
+        append = "@"
     mymarker = startwith
     while mymarker in text:
         mymarker += append
     return mymarker
 
 
-def expandmarker(text: str, marker: str = '', separator: str = '') -> str:
+def expandmarker(text: str, marker: str = "", separator: str = "") -> str:
     """Return a marker expanded whitespace and the separator.
 
     It searches for the first occurrence of the marker and gets the combination
@@ -660,12 +684,14 @@ def expandmarker(text: str, marker: str = '', separator: str = '') -> str:
         striploopcontinue = True
         while firstinseparator > 0 and striploopcontinue:
             striploopcontinue = False
-            if (firstinseparator >= lenseparator
-                and separator == text[firstinseparator
-                                      - lenseparator:firstinseparator]):
+            if (
+                firstinseparator >= lenseparator
+                and separator
+                == text[firstinseparator - lenseparator : firstinseparator]
+            ):
                 firstinseparator -= lenseparator
                 striploopcontinue = True
-            elif text[firstinseparator - 1] < ' ':
+            elif text[firstinseparator - 1] < " ":
                 firstinseparator -= 1
                 striploopcontinue = True
         marker = text[firstinseparator:firstinmarker] + marker
@@ -715,6 +741,7 @@ def replace_links(text: str, replace, site: pywikibot.site.BaseSite) -> str:
     :raises ValueError: Wrong replacement number
     :raises ValueError: Wrong replacement types
     """
+
     def to_link(source):
         """Return the link from source when it's a Page otherwise itself."""
         if isinstance(source, pywikibot.Page):
@@ -731,29 +758,35 @@ def replace_links(text: str, replace, site: pywikibot.site.BaseSite) -> str:
     def check_classes(replacement):
         """Normalize the replacement into a list."""
         if not isinstance(replacement, (pywikibot.Page, pywikibot.Link)):
-            raise ValueError('The replacement must be None, False, a'
-                             ' sequence, a Link or a str but is '
-                             f'"{type(replacement)}"')
+            raise ValueError(
+                "The replacement must be None, False, a"
+                " sequence, a Link or a str but is "
+                f'"{type(replacement)}"'
+            )
 
     def title_section(link) -> str:
         title = link.title
         if link.section:
-            title += '#' + link.section
+            title += "#" + link.section
         return title
 
     if not isinstance(site, pywikibot.site.BaseSite):
-        raise ValueError('The "site" argument must be a BaseSite not '
-                         f'{type(site).__name__}.')
+        raise ValueError(
+            f'The "site" argument must be a BaseSite not {type(site).__name__}.'
+        )
 
     if isinstance(replace, Sequence):
         if len(replace) != 2:
-            raise ValueError('When used as a sequence, the "replace" '
-                             'argument must contain exactly 2 items.')
+            raise ValueError(
+                'When used as a sequence, the "replace" '
+                "argument must contain exactly 2 items."
+            )
         replace_list = [to_link(replace[0]), replace[1]]
         if not isinstance(replace_list[0], pywikibot.Link):
             raise ValueError(
-                'The original value must be either str, Link or Page but is '
-                f'"{type(replace_list[0])}"')
+                "The original value must be either str, Link or Page but is "
+                f'"{type(replace_list[0])}"'
+            )
         if replace_list[1] is not False and replace_list[1] is not None:
             if isinstance(replace_list[1], str):
                 replace_list[1] = pywikibot.Page(site, replace_list[1])
@@ -762,10 +795,10 @@ def replace_links(text: str, replace, site: pywikibot.site.BaseSite) -> str:
 
     linktrail = site.linktrail()
     link_pattern = re.compile(
-        r'\[\[(?P<title>.*?)(#(?P<section>.*?))?(\|(?P<label>.*?))?\]\]'
-        rf'(?P<linktrail>{linktrail})'
+        r"\[\[(?P<title>.*?)(#(?P<section>.*?))?(\|(?P<label>.*?))?\]\]"
+        rf"(?P<linktrail>{linktrail})"
     )
-    extended_label_pattern = re.compile(fr'(.*?\]\])({linktrail})')
+    extended_label_pattern = re.compile(rf"(.*?\]\])({linktrail})")
     linktrail = re.compile(linktrail)
     curpos = 0
     # This loop will run until we have finished the current page
@@ -774,7 +807,7 @@ def replace_links(text: str, replace, site: pywikibot.site.BaseSite) -> str:
         if not m:
             break
 
-        m_title = m['title'].strip()
+        m_title = m["title"].strip()
 
         # Ignore links to sections of the same page
         if not m_title:
@@ -782,12 +815,12 @@ def replace_links(text: str, replace, site: pywikibot.site.BaseSite) -> str:
             continue
 
         # Ignore interwiki links
-        if site.isInterwikiLink(m_title) and not m_title.startswith(':'):
+        if site.isInterwikiLink(m_title) and not m_title.startswith(":"):
             curpos = m.end()
             continue
 
         groups = m.groupdict()
-        if groups['label'] and '[[' in groups['label']:
+        if groups["label"] and "[[" in groups["label"]:
             # TODO: Work on the link within the label too
             # A link within a link, extend the label to the ]] after it
             extended_match = extended_label_pattern.search(text, pos=m.end())
@@ -795,8 +828,8 @@ def replace_links(text: str, replace, site: pywikibot.site.BaseSite) -> str:
                 # TODO: Unclosed link label, what happens there?
                 curpos = m.end()
                 continue
-            groups['label'] += groups['linktrail'] + extended_match[1]
-            groups['linktrail'] = extended_match[2]
+            groups["label"] += groups["linktrail"] + extended_match[1]
+            groups["linktrail"] = extended_match[2]
             end = extended_match.end()
         else:
             end = m.end()
@@ -808,8 +841,8 @@ def replace_links(text: str, replace, site: pywikibot.site.BaseSite) -> str:
 
         try:
             link = pywikibot.Link.create_separated(
-                groups['title'], site, section=groups['section'],
-                label=groups['label'])
+                groups["title"], site, section=groups["section"], label=groups["label"]
+            )
         except (SiteDefinitionError, InvalidTitleError):
             # unrecognized iw prefix or invalid title
             curpos = end
@@ -824,23 +857,23 @@ def replace_links(text: str, replace, site: pywikibot.site.BaseSite) -> str:
 
         # The link looks like this:
         # [[page_title|new_label]]new_linktrail
-        page_title = groups['title']
-        new_label = groups['label']
+        page_title = groups["title"]
+        new_label = groups["label"]
 
         if not new_label:
             # or like this: [[page_title]]new_linktrail
             new_label = page_title
             # remove preleading ":" from the link text
-            if new_label[0] == ':':
+            if new_label[0] == ":":
                 new_label = new_label[1:]
 
-        new_linktrail = groups['linktrail']
+        new_linktrail = groups["linktrail"]
         if new_linktrail:
             new_label += new_linktrail
 
         if new_link is False:
             # unlink - we remove the section if there's any
-            assert isinstance(new_label, str), 'link text must be str.'
+            assert isinstance(new_label, str), "link text must be str."
             new_link = new_label
 
         if isinstance(new_link, str):
@@ -850,7 +883,7 @@ def replace_links(text: str, replace, site: pywikibot.site.BaseSite) -> str:
             continue
 
         if isinstance(new_link, bytes):
-            raise ValueError('The result must be str and not bytes.')
+            raise ValueError("The result must be str and not bytes.")
 
         # Verify that it's either Link, Page or str
         check_classes(new_link)
@@ -864,7 +897,7 @@ def replace_links(text: str, replace, site: pywikibot.site.BaseSite) -> str:
         new_title = new_link.canonical_title()
         # Make correct langlink if needed
         if new_link.site != site:
-            new_title = ':' + new_link.site.code + ':' + new_title
+            new_title = ":" + new_link.site.code + ":" + new_title
 
         if is_link:
             # Use link's label
@@ -873,10 +906,10 @@ def replace_links(text: str, replace, site: pywikibot.site.BaseSite) -> str:
             new_section = new_link.section
         else:
             must_piped = True
-            new_section = groups['section']
+            new_section = groups["section"]
 
         if new_section:
-            new_title += '#' + new_section
+            new_title += "#" + new_section
 
         if new_label is None:
             new_label = new_title
@@ -891,19 +924,18 @@ def replace_links(text: str, replace, site: pywikibot.site.BaseSite) -> str:
             parsed_link_title = title_section(parsed_new_label)
             new_link_title = title_section(new_link)
             # compare title, but only with parts if linktrail works
-            if not linktrail.sub('',
-                                 parsed_link_title[len(new_link_title):]):
+            if not linktrail.sub("", parsed_link_title[len(new_link_title) :]):
                 # TODO: This must also compare everything that was used as a
                 #       prefix (in case insensitive)
                 must_piped = (
                     not parsed_link_title.startswith(new_link_title)
-                    or parsed_new_label.namespace != new_link.namespace)
+                    or parsed_new_label.namespace != new_link.namespace
+                )
 
         if must_piped:
-            new_text = f'[[{new_title}|{new_label}]]'
+            new_text = f"[[{new_title}|{new_label}]]"
         else:
-            new_text = (f'[[{new_label[:len(new_title)]}]]'
-                        f'{new_label[len(new_title):]}')
+            new_text = f"[[{new_label[: len(new_title)]}]]{new_label[len(new_title) :]}"
 
         text = text[:start] + new_text + text[end:]
         # Make sure that next time around we will not find this same hit.
@@ -924,7 +956,7 @@ def add_text(text: str, add: str, *, site=None) -> str:
     :type site: pywikibot.Site
     """
     # Translating the \\n (e.g. from command line) into binary \n
-    add = add.replace('\\n', '\n')
+    add = add.replace("\\n", "\n")
 
     # Getting the categories
     categories_inside = getCategoryLinks(text, site)
@@ -936,7 +968,7 @@ def add_text(text: str, add: str, *, site=None) -> str:
     text = removeLanguageLinks(text, site)
 
     # Adding the text
-    text += '\n' + add
+    text += "\n" + add
     # Reputting the categories
     text = replaceCategoryLinks(text, categories_inside, site, add_only=True)
     # Adding the interwiki
@@ -948,7 +980,7 @@ def add_text(text: str, add: str, *, site=None) -> str:
 # -------------------------------
 
 #: Head pattern
-HEAD_PATTERN = re.compile(r'(={1,6}).+\1', re.DOTALL)
+HEAD_PATTERN = re.compile(r"(={1,6}).+\1", re.DOTALL)
 TITLE_PATTERN = re.compile("'{3}([^']+)'{3}")
 
 
@@ -959,7 +991,6 @@ class _Heading(NamedTuple):
 
 
 class Section(NamedTuple):
-
     """A namedtuple as part of :class:`Content` describing a page section.
 
     .. versionchanged:: 8.2
@@ -989,7 +1020,6 @@ class Section(NamedTuple):
 
 
 class Content(NamedTuple):
-
     """A namedtuple as result of :func:`extract_sections` holding page content.
 
     .. versionchanged:: 8.2
@@ -1009,13 +1039,13 @@ class Content(NamedTuple):
         .. versionadded:: 8.2
         """
         m = TITLE_PATTERN.search(self.header)
-        return m[1].strip() if m else ''
+        return m[1].strip() if m else ""
 
 
 def _extract_headings(text: str) -> list[_Heading]:
     """Return _Heading objects."""
     headings = []
-    heading_regex = get_regexes('header')[0]
+    heading_regex = get_regexes("header")[0]
     for match in heading_regex.finditer(text):
         start, end = match.span(1)
         if not isDisabled(text, start) and not isDisabled(text, end):
@@ -1029,10 +1059,10 @@ def _extract_sections(text: str, headings) -> list[Section]:
     if headings:
         # Assign them their contents
         for heading, next_heading in pairwise(headings):
-            content = text[heading.end:next_heading.start]
+            content = text[heading.end : next_heading.start]
             sections.append(Section(heading.text, content))
         last = headings[-1]
-        sections.append(Section(last.text, text[last.end:]))
+        sections.append(Section(last.text, text[last.end :]))
 
     return sections
 
@@ -1107,19 +1137,25 @@ def extract_sections(
     headings = _extract_headings(text)
     sections = _extract_sections(text, headings)
     # Find header and footer contents
-    header = text[:headings[0].start] if headings else text
-    cat_regex, interwiki_regex = get_regexes(['category', 'interwiki'], site)
-    langlink_pattern = interwiki_regex.pattern.replace(':?', '')
+    header = text[: headings[0].start] if headings else text
+    cat_regex, interwiki_regex = get_regexes(["category", "interwiki"], site)
+    langlink_pattern = interwiki_regex.pattern.replace(":?", "")
     last_section_content = sections[-1].content if sections else header
-    footer = re.search(fr'({langlink_pattern}|{cat_regex.pattern}|\s)*\Z',
-                       last_section_content).group().lstrip()
+    footer = (
+        re.search(
+            rf"({langlink_pattern}|{cat_regex.pattern}|\s)*\Z", last_section_content
+        )
+        .group()
+        .lstrip()
+    )
 
     if footer:
         if sections:
             sections[-1] = Section(
-                sections[-1].title, last_section_content[:-len(footer)])
+                sections[-1].title, last_section_content[: -len(footer)]
+            )
         else:
-            header = header[:-len(footer)]
+            header = header[: -len(footer)]
 
     return Content(header, sections, footer)
 
@@ -1146,10 +1182,9 @@ def extract_sections(
 #        do not find or change links of other kinds, nor any that are formatted
 #        as in-line interwiki links (e.g., "[[:es:Artículo]]".
 
+
 def getLanguageLinks(
-    text: str,
-    insite=None,
-    template_subpage: bool = False
+    text: str, insite=None, template_subpage: bool = False
 ) -> dict[pywikibot.site.BaseSite, pywikibot.Page]:
     """Return a dict of inter-language links found in text.
 
@@ -1171,7 +1206,7 @@ def getLanguageLinks(
     # and HTML comments
     include = []
     if template_subpage:
-        include = ['includeonly']
+        include = ["includeonly"]
     text = removeDisabledParts(text, include=include)
 
     # This regular expression will find every link that is possibly an
@@ -1182,16 +1217,16 @@ def getLanguageLinks(
     #       underscores.
     # TODO: There is no semantic difference between hyphens and
     #       underscores -> fold them.
-    interwikiR = re.compile(r'\[\[([a-zA-Z\-]+)\s?:([^\[\]\n]*)\]\]')
+    interwikiR = re.compile(r"\[\[([a-zA-Z\-]+)\s?:([^\[\]\n]*)\]\]")
     for lang, pagetitle in interwikiR.findall(text):
         lang = lang.lower()
         # Check if it really is in fact an interwiki link to a known
         # language, or if it's e.g. a category tag or an internal link
         lang = fam.obsolete.get(lang, lang)
         if lang in fam.langs:
-            if '|' in pagetitle:
+            if "|" in pagetitle:
                 # ignore text after the pipe
-                pagetitle = pagetitle[:pagetitle.index('|')]
+                pagetitle = pagetitle[: pagetitle.index("|")]
             # we want the actual page objects rather than the titles
             site = pywikibot.Site(code=lang, fam=fam)
             # skip language links to its own site
@@ -1202,16 +1237,20 @@ def getLanguageLinks(
             try:
                 result[page.site] = page  # need to trigger page._link.parse()
             except InvalidTitleError:
-                pywikibot.info(f'[getLanguageLinks] Text contains invalid '
-                               f'interwiki link [[{lang}:{pagetitle}]].')
+                pywikibot.info(
+                    f"[getLanguageLinks] Text contains invalid "
+                    f"interwiki link [[{lang}:{pagetitle}]]."
+                )
                 continue
             if previous_key_count == len(result):
-                pywikibot.warning(f'[getLanguageLinks] 2 or more interwiki '
-                                  f'links point to site {site}.')
+                pywikibot.warning(
+                    f"[getLanguageLinks] 2 or more interwiki "
+                    f"links point to site {site}."
+                )
     return result
 
 
-def removeLanguageLinks(text: str, site=None, marker: str = '') -> str:
+def removeLanguageLinks(text: str, site=None, marker: str = "") -> str:
     """Return text with all inter-language links removed.
 
     If a link to an unknown language is encountered, a warning
@@ -1228,22 +1267,24 @@ def removeLanguageLinks(text: str, site=None, marker: str = '') -> str:
         site = pywikibot.Site()
     # This regular expression will find every interwiki link, plus trailing
     # whitespace.
-    languages = '|'.join(site.validLanguageLinks()
-                         + list(site.family.obsolete.keys()))
+    languages = "|".join(site.validLanguageLinks() + list(site.family.obsolete.keys()))
     if not languages:
         return text
-    interwikiR = re.compile(rf'\[\[({languages})\s?:[^\[\]\n]*\]\][\s]*',
-                            re.IGNORECASE)
-    text = replaceExcept(text, interwikiR, '',
-                         ['comment', 'math', 'nowiki', 'pre',
-                          'syntaxhighlight'],
-                         marker=marker,
-                         site=site)
+    interwikiR = re.compile(rf"\[\[({languages})\s?:[^\[\]\n]*\]\][\s]*", re.IGNORECASE)
+    text = replaceExcept(
+        text,
+        interwikiR,
+        "",
+        ["comment", "math", "nowiki", "pre", "syntaxhighlight"],
+        marker=marker,
+        site=site,
+    )
     return text.strip()
 
 
-def removeLanguageLinksAndSeparator(text: str, site=None, marker: str = '',
-                                    separator: str = '') -> str:
+def removeLanguageLinksAndSeparator(
+    text: str, site=None, marker: str = "", separator: str = ""
+) -> str:
     """Return text with inter-language links and preceding separators removed.
 
     If a link to an unknown language is encountered, a warning
@@ -1259,20 +1300,22 @@ def removeLanguageLinksAndSeparator(text: str, site=None, marker: str = '',
     :return: The modified text
     """
     if separator:
-        mymarker = findmarker(text, '@L@')
+        mymarker = findmarker(text, "@L@")
         newtext = removeLanguageLinks(text, site, mymarker)
         mymarker = expandmarker(newtext, mymarker, separator)
         return newtext.replace(mymarker, marker)
     return removeLanguageLinks(text, site, marker)
 
 
-@deprecated_args(addOnly='add_only')  # since 8.0
-def replaceLanguageLinks(oldtext: str,
-                         new: dict,
-                         site: pywikibot.site.BaseSite | None = None,
-                         add_only: bool = False,
-                         template: bool = False,
-                         template_subpage: bool = False) -> str:
+@deprecated_args(addOnly="add_only")  # since 8.0
+def replaceLanguageLinks(
+    oldtext: str,
+    new: dict,
+    site: pywikibot.site.BaseSite | None = None,
+    add_only: bool = False,
+    template: bool = False,
+    template_subpage: bool = False,
+) -> str:
     """Replace inter-language links in the text with a new set of links.
 
     :param oldtext: The text that needs to be modified.
@@ -1298,16 +1341,22 @@ def replaceLanguageLinks(oldtext: str,
     if add_only:
         s2 = oldtext
     else:
-        s2 = removeLanguageLinksAndSeparator(oldtext, site=site, marker=marker,
-                                             separator=separatorstripped)
+        s2 = removeLanguageLinksAndSeparator(
+            oldtext, site=site, marker=marker, separator=separatorstripped
+        )
     s = interwikiFormat(new, insite=site)
     if not s:
-        newtext = s2.replace(marker, '')
-    elif site.code in site.family.interwiki_attop \
-            or '<!-- interwiki at top -->' in oldtext:
+        newtext = s2.replace(marker, "")
+    elif (
+        site.code in site.family.interwiki_attop
+        or "<!-- interwiki at top -->" in oldtext
+    ):
         # do not add separator if interwiki links are on one line
-        newtext = s + ('' if site.code in site.family.interwiki_on_one_line
-                       else separator) + s2.replace(marker, '').strip()
+        newtext = (
+            s
+            + ("" if site.code in site.family.interwiki_on_one_line else separator)
+            + s2.replace(marker, "").strip()
+        )
     else:
         # calculate what was after the language links on the page
         firstafter = s2.find(marker)
@@ -1317,71 +1366,78 @@ def replaceLanguageLinks(oldtext: str,
             firstafter += len(marker)
 
         # Any text in 'after' part that means we should keep it after?
-        if '</noinclude>' in s2[firstafter:]:
+        if "</noinclude>" in s2[firstafter:]:
             if separatorstripped:
                 s = separator + s
-            newtext = (s2[:firstafter].replace(marker, '')
-                       + s + s2[firstafter:])
+            newtext = s2[:firstafter].replace(marker, "") + s + s2[firstafter:]
         elif site.code in site.family.categories_last:
             cats = getCategoryLinks(s2, site=site)
-            s2 = removeCategoryLinksAndSeparator(
-                s2.replace(marker, cseparatorstripped).strip(), site) \
-                + separator + s
+            s2 = (
+                removeCategoryLinksAndSeparator(
+                    s2.replace(marker, cseparatorstripped).strip(), site
+                )
+                + separator
+                + s
+            )
             newtext = replaceCategoryLinks(s2, cats, site=site, add_only=True)
         # for Wikitravel's language links position.
         # (not supported by rewrite - no API)
-        elif site.family.name == 'wikitravel':
+        elif site.family.name == "wikitravel":
             s = separator + s + separator
-            newtext = (s2[:firstafter].replace(marker, '')
-                       + s + s2[firstafter:])
+            newtext = s2[:firstafter].replace(marker, "") + s + s2[firstafter:]
         elif template or template_subpage:
             if template_subpage:
-                includeOn = '<includeonly>'
-                includeOff = '</includeonly>'
+                includeOn = "<includeonly>"
+                includeOff = "</includeonly>"
             else:
-                includeOn = '<noinclude>'
-                includeOff = '</noinclude>'
-                separator = ''
+                includeOn = "<noinclude>"
+                includeOff = "</noinclude>"
+                separator = ""
             # Do we have a noinclude at the end of the template?
             parts = s2.split(includeOff)
             lastpart = parts[-1]
-            if re.match(fr'\s*{marker}', lastpart):
+            if re.match(rf"\s*{marker}", lastpart):
                 # Put the langlinks back into the noinclude's
-                regexp = re.compile(fr'{includeOff}\s*{marker}')
+                regexp = re.compile(rf"{includeOff}\s*{marker}")
                 # replace via lambda due to T330021
                 newtext = regexp.sub(lambda m: s + includeOff, s2)
             else:
                 # Put the langlinks at the end, inside noinclude's
-                newtext = (s2.replace(marker, '').strip()
-                           + separator
-                           + f'{includeOn}\n{s}{includeOff}\n')
+                newtext = (
+                    s2.replace(marker, "").strip()
+                    + separator
+                    + f"{includeOn}\n{s}{includeOff}\n"
+                )
         else:
-            newtext = s2.replace(marker, '').strip() + separator + s
+            newtext = s2.replace(marker, "").strip() + separator + s
 
     # special parts above interwiki
     above_interwiki = []
 
-    if site.sitename == 'wikipedia:nn':
+    if site.sitename == "wikipedia:nn":
         comment = re.compile(
-            r'<!--interwiki \(no(\/nb)?, *sv, *da first; then other languages '
-            r'alphabetically by name\)-->')
+            r"<!--interwiki \(no(\/nb)?, *sv, *da first; then other languages "
+            r"alphabetically by name\)-->"
+        )
         above_interwiki.append(comment)
 
-    if site.family.name == 'wikipedia' and site.code in ('ba', 'crh', 'krc'):
-        comment = re.compile(r'<!-- [Ii]nterwikis -->')
+    if site.family.name == "wikipedia" and site.code in ("ba", "crh", "krc"):
+        comment = re.compile(r"<!-- [Ii]nterwikis -->")
         above_interwiki.append(comment)
 
     if above_interwiki:
-        interwiki = get_regexes('interwiki', site)[0]
+        interwiki = get_regexes("interwiki", site)[0]
         first_interwiki = interwiki.search(newtext)
         for reg in above_interwiki:
             special = reg.search(newtext)
             if special and not isDisabled(newtext, special.start()):
-                newtext = (newtext[:special.start()].strip()
-                           + newtext[special.end():])
-                newtext = (newtext[:first_interwiki.start()].strip()
-                           + special.group() + '\n'
-                           + newtext[first_interwiki.start():])
+                newtext = newtext[: special.start()].strip() + newtext[special.end() :]
+                newtext = (
+                    newtext[: first_interwiki.start()].strip()
+                    + special.group()
+                    + "\n"
+                    + newtext[first_interwiki.start() :]
+                )
 
     return newtext.strip()
 
@@ -1399,7 +1455,7 @@ def interwikiFormat(links: dict, insite=None) -> str:
         in insite
     """
     if not links:
-        return ''
+        return ""
 
     if insite is None:
         insite = pywikibot.Site()
@@ -1410,15 +1466,14 @@ def interwikiFormat(links: dict, insite=None) -> str:
         if isinstance(links[site], pywikibot.Link):
             links[site] = pywikibot.Page(links[site])
         if not isinstance(links[site], pywikibot.Page):
-            raise ValueError('links dict must contain Page or Link objects')
+            raise ValueError("links dict must contain Page or Link objects")
 
-        title = links[site].title(as_link=True, force_interwiki=True,
-                                  insite=insite)
-        link = title.replace('[[:', '[[')
+        title = links[site].title(as_link=True, force_interwiki=True, insite=insite)
+        link = title.replace("[[:", "[[")
         s.append(link)
 
-    sep = ' ' if insite.code in insite.family.interwiki_on_one_line else '\n'
-    return sep.join(s) + '\n'
+    sep = " " if insite.code in insite.family.interwiki_on_one_line else "\n"
+    return sep.join(s) + "\n"
 
 
 def interwikiSort(sites, insite=None):
@@ -1449,9 +1504,10 @@ def interwikiSort(sites, insite=None):
 # Functions dealing with category links
 # -------------------------------------
 
-def getCategoryLinks(text: str, site=None,
-                     include: list[str] | None = None,
-                     expand_text: bool = False) -> list[pywikibot.Category]:
+
+def getCategoryLinks(
+    text: str, site=None, include: list[str] | None = None, expand_text: bool = False
+) -> list[pywikibot.Category]:
     """Return a list of category links found in text.
 
     :param include: list of tags which should not be removed by
@@ -1464,35 +1520,35 @@ def getCategoryLinks(text: str, site=None,
     # Ignore category links within nowiki tags, pre tags, includeonly tags,
     # and HTML comments
     text = removeDisabledParts(text, include=include or [])
-    catNamespace = '|'.join(site.namespaces.CATEGORY)
+    catNamespace = "|".join(site.namespaces.CATEGORY)
     R = re.compile(
-        rf'\[\[\s*(?P<namespace>{catNamespace})\s*:\s*(?P<rest>.+?)\]\]', re.I
+        rf"\[\[\s*(?P<namespace>{catNamespace})\s*:\s*(?P<rest>.+?)\]\]", re.I
     )
     for match in R.finditer(text):
-        match_rest = match['rest']
-        if expand_text and '{{' in match_rest:
+        match_rest = match["rest"]
+        if expand_text and "{{" in match_rest:
             rest = site.expand_text(match_rest)
         else:
             rest = match_rest
-        if '|' in rest:
-            title, sortKey = rest.split('|', 1)
+        if "|" in rest:
+            title, sortKey = rest.split("|", 1)
         else:
             title, sortKey = rest, None
         try:
-            cat = pywikibot.Category(site,
-                                     f"{match['namespace']}:{title}",
-                                     sort_key=sortKey)
+            cat = pywikibot.Category(
+                site, f"{match['namespace']}:{title}", sort_key=sortKey
+            )
         except InvalidTitleError:
             # Category title extracted contains invalid characters
             # Likely due to on-the-fly category name creation, see T154309
-            pywikibot.warning(f'Invalid category title extracted: {title}')
+            pywikibot.warning(f"Invalid category title extracted: {title}")
         else:
             result.append(cat)
 
     return result
 
 
-def removeCategoryLinks(text: str, site=None, marker: str = '') -> str:
+def removeCategoryLinks(text: str, site=None, marker: str = "") -> str:
     """Return text with all category links removed.
 
     :param text: The text that needs to be modified.
@@ -1508,22 +1564,25 @@ def removeCategoryLinks(text: str, site=None, marker: str = '') -> str:
     # ASCII letters and hyphens.
     if site is None:
         site = pywikibot.Site()
-    catNamespace = '|'.join(site.namespaces.CATEGORY)
-    categoryR = re.compile(rf'\[\[\s*({catNamespace})\s*:.*?\]\]\s*', re.I)
-    text = replaceExcept(text, categoryR, '',
-                         ['comment', 'includeonly', 'math', 'nowiki', 'pre',
-                          'syntaxhighlight'],
-                         marker=marker,
-                         site=site)
+    catNamespace = "|".join(site.namespaces.CATEGORY)
+    categoryR = re.compile(rf"\[\[\s*({catNamespace})\s*:.*?\]\]\s*", re.I)
+    text = replaceExcept(
+        text,
+        categoryR,
+        "",
+        ["comment", "includeonly", "math", "nowiki", "pre", "syntaxhighlight"],
+        marker=marker,
+        site=site,
+    )
     if marker:
         # avoid having multiple linefeeds at the end of the text
-        text = re.sub(fr'\s*{re.escape(marker)}', '\n' + marker,
-                      text.strip())
+        text = re.sub(rf"\s*{re.escape(marker)}", "\n" + marker, text.strip())
     return text.strip()
 
 
-def removeCategoryLinksAndSeparator(text: str, site=None, marker: str = '',
-                                    separator: str = '') -> str:
+def removeCategoryLinksAndSeparator(
+    text: str, site=None, marker: str = "", separator: str = ""
+) -> str:
     """Return text with category links and preceding separators removed.
 
     :param text: The text that needs to be modified.
@@ -1538,15 +1597,16 @@ def removeCategoryLinksAndSeparator(text: str, site=None, marker: str = '',
     if site is None:
         site = pywikibot.Site()
     if separator:
-        mymarker = findmarker(text, '@C@')
+        mymarker = findmarker(text, "@C@")
         newtext = removeCategoryLinks(text, site, mymarker)
         mymarker = expandmarker(newtext, mymarker, separator)
         return newtext.replace(mymarker, marker)
     return removeCategoryLinks(text, site, marker)
 
 
-def replaceCategoryInPlace(oldtext, oldcat, newcat, site=None,
-                           add_only: bool = False) -> str:
+def replaceCategoryInPlace(
+    oldtext, oldcat, newcat, site=None, add_only: bool = False
+) -> str:
     """Replace old category with new one and return the modified text.
 
     :param oldtext: Content of the old category
@@ -1559,7 +1619,7 @@ def replaceCategoryInPlace(oldtext, oldcat, newcat, site=None,
     if site is None:
         site = pywikibot.Site()
 
-    catNamespace = '|'.join(site.namespaces.CATEGORY)
+    catNamespace = "|".join(site.namespaces.CATEGORY)
     title = oldcat.title(with_ns=False)
     if not title:
         return oldtext
@@ -1567,41 +1627,49 @@ def replaceCategoryInPlace(oldtext, oldcat, newcat, site=None,
     # title might contain regex special characters
     title = case_escape(site.namespaces[14].case, title, underscore=True)
     categoryR = re.compile(
-        rf'\[\[\s*({catNamespace})\s*:\s*{title}[\s\u200e\u200f]*'
-        r'((?:\|[^]]+)?\]\])', re.IGNORECASE)
+        rf"\[\[\s*({catNamespace})\s*:\s*{title}[\s\u200e\u200f]*"
+        r"((?:\|[^]]+)?\]\])",
+        re.IGNORECASE,
+    )
     categoryRN = re.compile(
-        rf'^[^\S\n]*\[\[\s*({catNamespace})\s*:\s*{title}[\s\u200e\u200f]*'
-        r'((?:\|[^]]+)?\]\])[^\S\n]*\n', re.IGNORECASE | re.MULTILINE)
-    exceptions = ['comment', 'math', 'nowiki', 'pre', 'syntaxhighlight']
+        rf"^[^\S\n]*\[\[\s*({catNamespace})\s*:\s*{title}[\s\u200e\u200f]*"
+        r"((?:\|[^]]+)?\]\])[^\S\n]*\n",
+        re.IGNORECASE | re.MULTILINE,
+    )
+    exceptions = ["comment", "math", "nowiki", "pre", "syntaxhighlight"]
     if newcat is None:
         # First go through and try the more restrictive regex that removes
         # an entire line, if the category is the only thing on that line (this
         # prevents blank lines left over in category lists following a removal)
-        text = replaceExcept(oldtext, categoryRN, '',
-                             exceptions, site=site)
-        text = replaceExcept(text, categoryR, '',
-                             exceptions, site=site)
+        text = replaceExcept(oldtext, categoryRN, "", exceptions, site=site)
+        text = replaceExcept(text, categoryR, "", exceptions, site=site)
     elif add_only:
         text = replaceExcept(
-            oldtext, categoryR,
-            f'{oldcat.title(as_link=True, allow_interwiki=False)}\n'
-            f'{newcat.title(as_link=True, allow_interwiki=False)}',
-            exceptions, site=site
+            oldtext,
+            categoryR,
+            f"{oldcat.title(as_link=True, allow_interwiki=False)}\n"
+            f"{newcat.title(as_link=True, allow_interwiki=False)}",
+            exceptions,
+            site=site,
         )
     else:
         text = replaceExcept(
-            oldtext, categoryR,
-            f'[[{site.namespace(14)}:{newcat.title(with_ns=False)}\\2',
-            exceptions, site=site
+            oldtext,
+            categoryR,
+            f"[[{site.namespace(14)}:{newcat.title(with_ns=False)}\\2",
+            exceptions,
+            site=site,
         )
     return text
 
 
-@deprecated_args(addOnly='add_only')  # since 8.0
-def replaceCategoryLinks(oldtext: str,
-                         new: Iterable,
-                         site: pywikibot.site.BaseSite | None = None,
-                         add_only: bool = False) -> str:
+@deprecated_args(addOnly="add_only")  # since 8.0
+def replaceCategoryLinks(
+    oldtext: str,
+    new: Iterable,
+    site: pywikibot.site.BaseSite | None = None,
+    add_only: bool = False,
+) -> str:
     """Replace all existing category links with new category links.
 
     :param oldtext: The text that needs to be replaced.
@@ -1617,9 +1685,12 @@ def replaceCategoryLinks(oldtext: str,
     marker = findmarker(oldtext)
     if site is None:
         site = pywikibot.Site()
-    if re.search(r'\{\{ *(' + r'|'.join(site.getmagicwords('defaultsort'))
-                 + r')', oldtext, flags=re.IGNORECASE):
-        separator = '\n'
+    if re.search(
+        r"\{\{ *(" + r"|".join(site.getmagicwords("defaultsort")) + r")",
+        oldtext,
+        flags=re.IGNORECASE,
+    ):
+        separator = "\n"
     else:
         separator = site.family.category_text_separator
     iseparator = site.family.interwiki_text_separator
@@ -1629,10 +1700,11 @@ def replaceCategoryLinks(oldtext: str,
         cats_removed_text = oldtext
     else:
         cats_removed_text = removeCategoryLinksAndSeparator(
-            oldtext, site=site, marker=marker, separator=separatorstripped)
+            oldtext, site=site, marker=marker, separator=separatorstripped
+        )
     new_cats = categoryFormat(new, insite=site)
     if not new_cats:
-        newtext = cats_removed_text.replace(marker, '')
+        newtext = cats_removed_text.replace(marker, "")
     elif site.code in site.family.category_attop:
         newtext = new_cats + separator + cats_removed_text
     else:
@@ -1644,48 +1716,61 @@ def replaceCategoryLinks(oldtext: str,
             firstafter += len(marker)
         # Is there text in the 'after' part that means we should keep it
         # after?
-        if '</noinclude>' in cats_removed_text[firstafter:]:
+        if "</noinclude>" in cats_removed_text[firstafter:]:
             if separatorstripped:
                 new_cats = separator + new_cats
-            newtext = (cats_removed_text[:firstafter].replace(marker, '')
-                       + new_cats + cats_removed_text[firstafter:])
+            newtext = (
+                cats_removed_text[:firstafter].replace(marker, "")
+                + new_cats
+                + cats_removed_text[firstafter:]
+            )
         elif site.code in site.family.categories_last:
-            newtext = (cats_removed_text.replace(marker, '').strip()
-                       + separator + new_cats)
+            newtext = (
+                cats_removed_text.replace(marker, "").strip() + separator + new_cats
+            )
         else:
             interwiki = getLanguageLinks(cats_removed_text, insite=site)
-            langs_removed_text = removeLanguageLinksAndSeparator(
-                cats_removed_text.replace(marker, ''), site, '',
-                iseparatorstripped) + separator + new_cats
+            langs_removed_text = (
+                removeLanguageLinksAndSeparator(
+                    cats_removed_text.replace(marker, ""), site, "", iseparatorstripped
+                )
+                + separator
+                + new_cats
+            )
             newtext = replaceLanguageLinks(
-                langs_removed_text, interwiki, site, add_only=True)
+                langs_removed_text, interwiki, site, add_only=True
+            )
 
     # special parts under categories
     under_categories = []
 
-    if site.sitename == 'wikipedia:de':
-        personendaten = re.compile(r'\{\{ *Personendaten.*?\}\}',
-                                   re.IGNORECASE | re.DOTALL)
+    if site.sitename == "wikipedia:de":
+        personendaten = re.compile(
+            r"\{\{ *Personendaten.*?\}\}", re.IGNORECASE | re.DOTALL
+        )
         under_categories.append(personendaten)
 
-    if site.sitename == 'wikipedia:yi':
-        stub = re.compile(r'\{\{.*?שטומף *\}\}', re.IGNORECASE)
+    if site.sitename == "wikipedia:yi":
+        stub = re.compile(r"\{\{.*?שטומף *\}\}", re.IGNORECASE)
         under_categories.append(stub)
 
-    if site.family.name == 'wikipedia' and site.code in ('simple', 'en'):
-        stub = re.compile(r'\{\{.*?stub *\}\}', re.IGNORECASE)
+    if site.family.name == "wikipedia" and site.code in ("simple", "en"):
+        stub = re.compile(r"\{\{.*?stub *\}\}", re.IGNORECASE)
         under_categories.append(stub)
 
     if under_categories:
-        category = get_regexes('category', site)[0]
+        category = get_regexes("category", site)[0]
         last_category = list(category.finditer(newtext))[-1]
         for reg in under_categories:
             special = reg.search(newtext)
             if special and not isDisabled(newtext, special.start()):
-                newtext = (newtext[:special.start()].strip()
-                           + newtext[special.end():])
-                newtext = (newtext[:last_category.end()].strip() + '\n' * 2
-                           + special.group() + newtext[last_category.end():])
+                newtext = newtext[: special.start()].strip() + newtext[special.end() :]
+                newtext = (
+                    newtext[: last_category.end()].strip()
+                    + "\n" * 2
+                    + special.group()
+                    + newtext[last_category.end() :]
+                )
 
     return newtext.strip()
 
@@ -1701,7 +1786,7 @@ def categoryFormat(categories, insite=None) -> str:
     :return: String of categories
     """
     if not categories:
-        return ''
+        return ""
 
     if insite is None:
         insite = pywikibot.Site()
@@ -1709,31 +1794,31 @@ def categoryFormat(categories, insite=None) -> str:
     catLinks = []
     for category in categories:
         if isinstance(category, str):
-            category, separator, sortKey = category.strip('[]').partition('|')
+            category, separator, sortKey = category.strip("[]").partition("|")
             sortKey = sortKey if separator else None
             # whole word if no ":" is present
-            prefix = category.split(':', 1)[0]
+            prefix = category.split(":", 1)[0]
             if prefix not in insite.namespaces[14]:
-                category = f'{insite.namespace(14)}:{category}'
-            category = pywikibot.Category(pywikibot.Link(category,
-                                                         insite,
-                                                         default_namespace=14),
-                                          sort_key=sortKey)
+                category = f"{insite.namespace(14)}:{category}"
+            category = pywikibot.Category(
+                pywikibot.Link(category, insite, default_namespace=14), sort_key=sortKey
+            )
         # Make sure a category is casted from Page to Category.
         elif not isinstance(category, pywikibot.Category):
             category = pywikibot.Category(category)
         link = category.aslink()
         catLinks.append(link)
 
-    sep = ' ' if insite.category_on_one_line() else '\n'
+    sep = " " if insite.category_on_one_line() else "\n"
     # Some people don't like the categories sorted
     # catLinks.sort()
-    return sep.join(catLinks) + '\n'
+    return sep.join(catLinks) + "\n"
 
 
 # -------------------------------------
 # Functions dealing with external links
 # -------------------------------------
+
 
 def compileLinkR(withoutBracketed: bool = False, onlyBracketed: bool = False):
     """Return a regex that matches external links."""
@@ -1753,20 +1838,23 @@ def compileLinkR(withoutBracketed: bool = False, onlyBracketed: bool = False):
     # not allowed inside links. For example, in this wiki text:
     #       ''Please see https://www.example.org.''
     # .'' shouldn't be considered as part of the link.
-    regex = rf'(?P<url>http[s]?://[^{notInside}]*?[^{notAtEnd}]' \
-            rf'(?=[{notAtEnd}]*\'\')|http[s]?://[^{notInside}]*' \
-            rf'[^{notAtEnd}])'
+    regex = (
+        rf"(?P<url>http[s]?://[^{notInside}]*?[^{notAtEnd}]"
+        rf"(?=[{notAtEnd}]*\'\')|http[s]?://[^{notInside}]*"
+        rf"[^{notAtEnd}])"
+    )
 
     if withoutBracketed:
-        regex = r'(?<!\[)' + regex
+        regex = r"(?<!\[)" + regex
     elif onlyBracketed:
-        regex = r'\[' + regex
+        regex = r"\[" + regex
     return re.compile(regex)
 
 
 # --------------------------------
 # Functions dealing with templates
 # --------------------------------
+
 
 def extract_templates_and_params(
     text: str,
@@ -1808,6 +1896,7 @@ def extract_templates_and_params(
        *wikitextparser* package is supported; either *wikitextparser* or
        *mwparserfromhell* is strictly recommended.
     """
+
     def explicit(param):
         try:
             attr = param.showkey
@@ -1819,18 +1908,18 @@ def extract_templates_and_params(
         text = removeDisabledParts(text)
 
     parser_name = wikitextparser.__name__
-    pywikibot.debug(f'Using {parser_name!r} wikitext parser')
+    pywikibot.debug(f"Using {parser_name!r} wikitext parser")
 
     result = []
     parsed = wikitextparser.parse(text)
-    if parser_name == 'wikitextparser':
+    if parser_name == "wikitextparser":
         templates = parsed.templates
-        arguments = 'arguments'
+        arguments = "arguments"
     else:
         templates = parsed.ifilter_templates(
-            matches=lambda x: not x.name.lstrip().startswith('#'),
-            recursive=True)
-        arguments = 'params'
+            matches=lambda x: not x.name.lstrip().startswith("#"), recursive=True
+        )
+        arguments = "params"
 
     for template in templates:
         params = OrderedDict()
@@ -1873,15 +1962,16 @@ def extract_templates_and_params_regex_simple(text: str):
         name, params = match[1], match[2]
 
         # Special case for {{a}}
-        params = [] if params is None else params.split('|')
+        params = [] if params is None else params.split("|")
 
         numbered_param_identifiers = itertools.count(1)
 
         params = OrderedDict(
-            arg.split('=', 1)
-            if '=' in arg
+            arg.split("=", 1)
+            if "=" in arg
             else (str(next(numbered_param_identifiers)), arg)
-            for arg in params)
+            for arg in params
+        )
 
         result.append((name, params))
 
@@ -1896,16 +1986,17 @@ def glue_template_and_params(template_and_params) -> str:
     of the params changes).
     """
     template, params = template_and_params
-    text = ''
+    text = ""
     for items in params.items():
-        text += '|{}={}\n'.format(*items)
+        text += "|{}={}\n".format(*items)
 
-    return f'{{{{{template}\n{text}}}}}'
+    return f"{{{{{template}\n{text}}}}}"
 
 
 # --------------------------
 # Page parsing functionality
 # --------------------------
+
 
 def does_text_contain_section(pagetext: str, section: str) -> bool:
     """Determine whether the page text contains the given section title.
@@ -1921,9 +2012,9 @@ def does_text_contain_section(pagetext: str, section: str) -> bool:
     :param section: a section of a page including wikitext markups
     """
     # match preceding colon for text links
-    section = re.sub(r'\\\[\\\[(\\?:)?', r'\[\[\:?', re.escape(section))
+    section = re.sub(r"\\\[\\\[(\\?:)?", r"\[\[\:?", re.escape(section))
     # match underscores and white spaces
-    section = re.sub(r'\\?[ _]', '[ _]', section)
+    section = re.sub(r"\\?[ _]", "[ _]", section)
     m = re.search(f"=+[ ']*{section}[ ']*=+", pagetext)
     return bool(m)
 
@@ -1936,7 +2027,7 @@ def reformat_ISBNs(text: str, match_func) -> str:
     :type match_func: callable
     :return: reformatted text
     """
-    isbnR = re.compile(r'(?<=ISBN )(?P<code>[\d\-]+[\dXx])')
+    isbnR = re.compile(r"(?<=ISBN )(?P<code>[\d\-]+[\dXx])")
     return isbnR.sub(match_func, text)
 
 
@@ -1944,11 +2035,10 @@ def reformat_ISBNs(text: str, match_func) -> str:
 # Time parsing functionality (Archivebot)
 # ---------------------------------------
 
-TIMEGROUPS = ('time', 'tzinfo', 'year', 'month', 'day', 'hour', 'minute')
+TIMEGROUPS = ("time", "tzinfo", "year", "month", "day", "hour", "minute")
 
 
 class TimeStripperPatterns(NamedTuple):
-
     """Hold precompiled timestamp patterns for :class:`TimeStripper`.
 
     Attribute order is important to avoid mismatch when searching.
@@ -1964,7 +2054,6 @@ class TimeStripperPatterns(NamedTuple):
 
 
 class TimeStripper:
-
     """Find timestamp in page and return it as pywikibot.Timestamp object.
 
     .. versionchanged:: 8.0
@@ -1988,7 +2077,7 @@ class TimeStripper:
         self.origNames2monthNum = {}
         # use first_lower/first_upper for those language where month names
         # were changed: T324310, T356175
-        if self.site.lang in ('hy', 'vi'):
+        if self.site.lang in ("hy", "vi"):
             functions = [first_upper, first_lower]
         else:
             functions = [str]
@@ -1999,33 +2088,40 @@ class TimeStripper:
                 self.origNames2monthNum[func(short)] = n
                 # in some cases month in ~~~~ might end without dot even if
                 # site.months_names do not.
-                if short.endswith('.'):
+                if short.endswith("."):
                     self.origNames2monthNum[func(short[:-1])] = n
 
-        timeR = (r'(?P<time>(?P<hour>([0-1]\d|2[0-3]))[:\.h]'
-                 r'(?P<minute>[0-5]\d))')
-        timeznR = r'\((?P<tzinfo>[A-Z]+)\)'
-        yearR = r'(?P<year>(19|20)\d\d)(?:{})?'.format('\ub144')
+        timeR = (
+            r"(?P<time>(?P<hour>([0-1]\d|2[0-3]))[:\.h]"
+            r"(?P<minute>[0-5]\d))"
+        )
+        timeznR = r"\((?P<tzinfo>[A-Z]+)\)"
+        yearR = r"(?P<year>(19|20)\d\d)(?:{})?".format("\ub144")
         # if months have 'digits' as names, they need to be
         # removed; will be handled as digits in regex, adding d+{1,2}\.?
-        escaped_months = [month for month in self.origNames2monthNum if
-                          not month.strip('.').isdigit()]
+        escaped_months = [
+            month for month in self.origNames2monthNum if not month.strip(".").isdigit()
+        ]
         # match longest names first.
-        escaped_months = [re.escape(month) for
-                          month in sorted(escaped_months, reverse=True)]
+        escaped_months = [
+            re.escape(month) for month in sorted(escaped_months, reverse=True)
+        ]
         # work around for cs wiki: if month are in digits, we assume
         # that format is dd. mm. (with dot and spaces optional)
         # the last one is workaround for Korean
         if any(month.isdigit() for month in self.origNames2monthNum):
             self.is_digit_month = True
-            monthR = r'(?P<month>({})|(?:1[012]|0?[1-9])\.)' \
-                     .format('|'.join(escaped_months))
-            dayR = r'(?P<day>(3[01]|[12]\d|0?[1-9]))(?:{})' \
-                   r'?\.?\s*(?:[01]?\d\.)?'.format('\uc77c')
+            monthR = r"(?P<month>({})|(?:1[012]|0?[1-9])\.)".format(
+                "|".join(escaped_months)
+            )
+            dayR = (
+                r"(?P<day>(3[01]|[12]\d|0?[1-9]))(?:{})"
+                r"?\.?\s*(?:[01]?\d\.)?".format("\uc77c")
+            )
         else:
             self.is_digit_month = False
-            monthR = r'(?P<month>({}))'.format('|'.join(escaped_months))
-            dayR = r'(?P<day>(3[01]|[12]\d|0?[1-9]))\.?'
+            monthR = r"(?P<month>({}))".format("|".join(escaped_months))
+            dayR = r"(?P<day>(3[01]|[12]\d|0?[1-9]))\.?"
 
         self.patterns = TimeStripperPatterns(
             re.compile(timeR),
@@ -2035,16 +2131,18 @@ class TimeStripper:
             re.compile(dayR),
         )
 
-        self._hyperlink_pat = re.compile(r'\[\s*?http[s]?://[^\]]*?\]')
-        self._comment_pat = re.compile(r'<!--(.*?)-->')
+        self._hyperlink_pat = re.compile(r"\[\s*?http[s]?://[^\]]*?\]")
+        self._comment_pat = re.compile(r"<!--(.*?)-->")
         self._wikilink_pat = re.compile(
-            r'\[\[(?P<link>[^\]\|]*?)(?P<anchor>\|[^\]]*)?\]\]')
+            r"\[\[(?P<link>[^\]\|]*?)(?P<anchor>\|[^\]]*)?\]\]"
+        )
 
-        self.tzinfo = TZoneFixedOffset(self.site.siteinfo['timeoffset'],
-                                       self.site.siteinfo['timezone'])
+        self.tzinfo = TZoneFixedOffset(
+            self.site.siteinfo["timeoffset"], self.site.siteinfo["timezone"]
+        )
 
     @property
-    @deprecated('patterns.time', since='8.0.0')
+    @deprecated("patterns.time", since="8.0.0")
     def ptimeR(self):
         """Deprecated time pattern attribute.
 
@@ -2054,7 +2152,7 @@ class TimeStripper:
         return self.patterns.time
 
     @property
-    @deprecated('patterns.tzinfo', since='8.0.0')
+    @deprecated("patterns.tzinfo", since="8.0.0")
     def ptimeznR(self):
         """Deprecated tzinfo pattern attribute.
 
@@ -2064,7 +2162,7 @@ class TimeStripper:
         return self.patterns.tzinfo
 
     @property
-    @deprecated('patterns.year', since='8.0.0')
+    @deprecated("patterns.year", since="8.0.0")
     def pyearR(self):
         """Deprecated year pattern attribute.
 
@@ -2074,7 +2172,7 @@ class TimeStripper:
         return self.patterns.year
 
     @property
-    @deprecated('patterns.month', since='8.0.0')
+    @deprecated("patterns.month", since="8.0.0")
     def pmonthR(self):
         """Deprecated month pattern attribute.
 
@@ -2084,7 +2182,7 @@ class TimeStripper:
         return self.patterns.month
 
     @property
-    @deprecated('patterns.day', since='8.0.0')
+    @deprecated("patterns.day", since="8.0.0")
     def pdayR(self):
         """Deprecated day pattern attribute.
 
@@ -2094,7 +2192,7 @@ class TimeStripper:
         return self.patterns.day
 
     @property
-    @deprecated('textlib.TIMEGROUPS', since='8.0.0')
+    @deprecated("textlib.TIMEGROUPS", since="8.0.0")
     def groups(self):
         """Deprecated groups attribute.
 
@@ -2103,9 +2201,7 @@ class TimeStripper:
         """
         return TIMEGROUPS
 
-    def _last_match_and_replace(self,
-                                txt: str,
-                                pat) -> tuple[str, Match[str] | None]:
+    def _last_match_and_replace(self, txt: str, pat) -> tuple[str, Match[str] | None]:
         """Take the rightmost match and replace with marker.
 
         It does so to prevent spurious earlier matches.
@@ -2125,7 +2221,7 @@ class TimeStripper:
             to compare pos for matches reliably (absolute pos of a match
             is not altered by replacement).
             """
-            return '@' * (m.end() - m.start())
+            return "@" * (m.end() - m.start())
 
         # month and day format might be identical (e.g. see bug T71315),
         # avoid to wipe out day, after month is matched. Replace all matches
@@ -2143,14 +2239,14 @@ class TimeStripper:
     @staticmethod
     def _valid_date_dict_positions(dateDict) -> bool:
         """Check consistency of reasonable positions for groups."""
-        time_pos = dateDict['time']['start']
-        tzinfo_pos = dateDict['tzinfo']['start']
+        time_pos = dateDict["time"]["start"]
+        tzinfo_pos = dateDict["tzinfo"]["start"]
         date_pos = sorted(
-            (dateDict['day'], dateDict['month'], dateDict['year']),
-            key=lambda x: x['start'])
-        min_pos, max_pos = date_pos[0]['start'], date_pos[-1]['start']
-        max_gap = max(x[1]['start'] - x[0]['end']
-                      for x in zip(date_pos, date_pos[1:]))
+            (dateDict["day"], dateDict["month"], dateDict["year"]),
+            key=lambda x: x["start"],
+        )
+        min_pos, max_pos = date_pos[0]["start"], date_pos[-1]["start"]
+        max_gap = max(x[1]["start"] - x[0]["end"] for x in zip(date_pos, date_pos[1:]))
 
         if max_gap > TIMESTAMP_GAP_LIMIT:
             return False
@@ -2171,9 +2267,10 @@ class TimeStripper:
 
         :return: A timestamp found on the given line
         """
+
         # Try to maintain gaps that are used in _valid_date_dict_positions()
         def censor_match(match):
-            return '_' * (match.end() - match.start())
+            return "_" * (match.end() - match.start())
 
         # match date fields
         dateDict = {}
@@ -2199,7 +2296,7 @@ class TimeStripper:
             # Recursion levels can be maximum two. If a link is found, it will
             # not for sure be found in the next level.
             # Nested links are excluded by design.
-            link, anchor = wikilink['link'], wikilink['anchor']
+            link, anchor = wikilink["link"], wikilink["anchor"]
             timestamp = self.timestripper(link)
             most_recent.append(timestamp)
             if anchor:
@@ -2221,41 +2318,41 @@ class TimeStripper:
                 for group, value in match_obj.groupdict().items():
                     start, end = (match_obj.start(group), match_obj.end(group))
                     # The positions are stored for later validation
-                    dateDict[group] = {
-                        'value': value, 'start': start, 'end': end
-                    }
+                    dateDict[group] = {"value": value, "start": start, "end": end}
 
         # all fields matched -> date valid
         # groups are in a reasonable order.
-        if (all(g in dateDict for g in TIMEGROUPS)
-                and self._valid_date_dict_positions(dateDict)):
+        if all(g in dateDict for g in TIMEGROUPS) and self._valid_date_dict_positions(
+            dateDict
+        ):
             # remove 'time' key, now split in hour/minute and not needed
             # by datetime.
-            del dateDict['time']
+            del dateDict["time"]
 
             # replace month name in original language with month number
             try:
-                value = self.origNames2monthNum[dateDict['month']['value']]
+                value = self.origNames2monthNum[dateDict["month"]["value"]]
             except KeyError:
                 raise KeyError(
                     f"incorrect month name {dateDict['month']['value']!r} "
-                    f'in page in site {self.site}'
+                    f"in page in site {self.site}"
                 )
 
-            dateDict['month']['value'] = value
+            dateDict["month"]["value"] = value
 
             # convert to integers and remove the inner dict
             for k, v in dateDict.items():
-                if k == 'tzinfo':
+                if k == "tzinfo":
                     continue
                 try:
-                    dateDict[k] = int(v['value'])
+                    dateDict[k] = int(v["value"])
                 except ValueError:
-                    raise ValueError(f"Value: {v['value']} could not be "
-                                     f'converted for key: {k}.')
+                    raise ValueError(
+                        f"Value: {v['value']} could not be converted for key: {k}."
+                    )
 
             # find timezone
-            dateDict['tzinfo'] = self.tzinfo
+            dateDict["tzinfo"] = self.tzinfo
 
             timestamp = pywikibot.Timestamp(**dateDict)
         else:

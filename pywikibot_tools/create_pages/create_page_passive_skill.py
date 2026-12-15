@@ -7,25 +7,33 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "../.
 from config import constants
 from typing import Dict, List
 from pathlib import Path
-from builders.passive_skill_infobox import build_all_passive_skill_models, PassiveSkillModel
+from builders.passive_skill_infobox import (
+    build_all_passive_skill_models,
+    PassiveSkillModel,
+)
 from export_passive_skill_infoboxes import render_passive_skill_infobox
 from utils.console_utils import force_utf8_stdout
+
 force_utf8_stdout()
 
-preview_output_directory = os.path.join(constants.OUTPUT_DIRECTORY, "Wiki Formatted", "Passive Skill Pages")
-missing_pages_file = os.path.join(constants.OUTPUT_DIRECTORY, "Pywikibot", "Missing_Passive_Skills.txt")
+preview_output_directory = os.path.join(
+    constants.OUTPUT_DIRECTORY, "Wiki Formatted", "Passive Skill Pages"
+)
+missing_pages_file = os.path.join(
+    constants.OUTPUT_DIRECTORY, "Pywikibot", "Missing_Passive_Skills.txt"
+)
 
 DRY_RUN = True
 OVERWRITE_EXISTING = True
 
 # Only used when DRY_RUN = True
-TEST_PAGES = [
-    "Celestial Emperor"
-]
+TEST_PAGES = ["Celestial Emperor"]
+
 
 def read_text(path: str) -> str:
     with open(path, "r", encoding="utf-8") as f:
         return f.read()
+
 
 def write_text(path: str, text: str) -> None:
     directory = os.path.dirname(path)
@@ -34,9 +42,11 @@ def write_text(path: str, text: str) -> None:
     with open(path, "w", encoding="utf-8") as f:
         f.write(text)
 
+
 def normalize_title(s: str) -> str:
     s = str(s or "").strip()
     return " ".join(s.split())
+
 
 def read_pages_list_file(path: str) -> List[str]:
     if not os.path.exists(path):
@@ -64,6 +74,7 @@ def read_pages_list_file(path: str) -> List[str]:
 
     return deduped
 
+
 def first_effect_string(model: PassiveSkillModel) -> str | None:
     effects = model.get("effects", []) or []
     if not effects:
@@ -75,6 +86,7 @@ def first_effect_string(model: PassiveSkillModel) -> str | None:
         return None
     return f"{label}*{val}"
 
+
 def build_passive_skill_summary_from_effect(effect: str | None) -> str:
     """
     effect format: '<EffectName>*<number>%'
@@ -82,7 +94,9 @@ def build_passive_skill_summary_from_effect(effect: str | None) -> str:
     """
 
     if not effect or "*" not in effect:
-        return "is a passive skill with unique effects that influence a Pal's performance."
+        return (
+            "is a passive skill with unique effects that influence a Pal's performance."
+        )
 
     effect_name, value_part = effect.split("*", 1)
     value_part = value_part.replace("%", "").strip()
@@ -90,7 +104,9 @@ def build_passive_skill_summary_from_effect(effect: str | None) -> str:
     try:
         value = float(value_part)
     except ValueError:
-        return "is a passive skill with unique effects that influence a Pal's performance."
+        return (
+            "is a passive skill with unique effects that influence a Pal's performance."
+        )
 
     key = " ".join(effect_name.lower().split())
 
@@ -178,6 +194,7 @@ def build_passive_skill_summary_from_effect(effect: str | None) -> str:
 
     return "is a passive skill with unique effects that influence a Pal's performance."
 
+
 def build_page_text(skill_name: str, model: PassiveSkillModel) -> str:
     skill_name = normalize_title(skill_name)
 
@@ -260,6 +277,7 @@ def build_page_text(skill_name: str, model: PassiveSkillModel) -> str:
 
     return "\n".join(page_lines)
 
+
 def write_dry_run_page(title: str, text: str) -> None:
     safe_title = title.replace("/", "_")
     output_path = os.path.join(preview_output_directory, f"{safe_title}.txt")
@@ -270,6 +288,7 @@ def write_dry_run_page(title: str, text: str) -> None:
         f.write(text)
 
     print(f"📝 DRY_RUN page written: {output_path}")
+
 
 def create_or_update_page(site: pywikibot.Site, title: str, text: str) -> None:
     title = normalize_title(title)
@@ -288,6 +307,7 @@ def create_or_update_page(site: pywikibot.Site, title: str, text: str) -> None:
     page.save(summary="Create passive skill page from create-plate template.")
     print(f"✅ Page saved: {title}")
 
+
 def main() -> None:
     cli_pages = [normalize_title(a) for a in sys.argv[1:] if normalize_title(a)]
 
@@ -297,26 +317,40 @@ def main() -> None:
 
     if DRY_RUN:
         if TEST_PAGES:
-            pages_to_process = [normalize_title(p) for p in TEST_PAGES if normalize_title(p)]
+            pages_to_process = [
+                normalize_title(p) for p in TEST_PAGES if normalize_title(p)
+            ]
         else:
             pages_to_process = pages_from_file
 
         if not pages_to_process:
-            print("DRY_RUN=True but no pages were provided (TEST_PAGES is empty and file had no entries).")
+            print(
+                "DRY_RUN=True but no pages were provided (TEST_PAGES is empty and file had no entries)."
+            )
             return
     else:
         pages_to_process = cli_pages if cli_pages else pages_from_file
         if not pages_to_process:
-            print(f"Usage: python create_page_passive_skill.py \"Hooligan\" \"Celestial Emperor\"")
-            print(f"Or populate this file with one page title per line: {missing_pages_file}")
+            print(
+                f'Usage: python create_page_passive_skill.py "Hooligan" "Celestial Emperor"'
+            )
+            print(
+                f"Or populate this file with one page title per line: {missing_pages_file}"
+            )
             return
 
     models = build_all_passive_skill_models()
-    model_map: Dict[str, PassiveSkillModel] = {normalize_title(m.get("display_name", "")): m for m in models if m.get("display_name")}
+    model_map: Dict[str, PassiveSkillModel] = {
+        normalize_title(m.get("display_name", "")): m
+        for m in models
+        if m.get("display_name")
+    }
 
     missing = [p for p in pages_to_process if p not in model_map]
     if missing:
-        missing_path = os.path.join(preview_output_directory, "missing_model_entries.txt")
+        missing_path = os.path.join(
+            preview_output_directory, "missing_model_entries.txt"
+        )
         write_text(missing_path, "\n".join(missing) + "\n")
         print(f"🛠️ Missing models written to: {missing_path}")
 
@@ -340,6 +374,7 @@ def main() -> None:
         print(f"✅ DRY_RUN complete. Preview files written to: {dir_uri}")
     else:
         print("✅ Done.")
+
 
 if __name__ == "__main__":
     main()

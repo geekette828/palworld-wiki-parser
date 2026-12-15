@@ -10,6 +10,7 @@ This module requires requests-sse to be installed::
 .. versionchanged:: 10.0
    ``requests-sse`` package is required instead of ``sseclient``.
 """
+
 #
 # (C) Pywikibot team, 2017-2025
 #
@@ -45,7 +46,6 @@ install it with
 
 
 class EventStreams(GeneratorWrapper):
-
     """Generator class for Server-Sent Events (SSE) protocol.
 
     It provides access to arbitrary streams of data including recent changes.
@@ -115,7 +115,7 @@ class EventStreams(GeneratorWrapper):
        *retry* value is doubled for each consecutive connect try.
     """
 
-    @deprecated_args(last_id='last_event_id')  # since 10.0.0
+    @deprecated_args(last_id="last_event_id")  # since 10.0.0
     def __init__(self, **kwargs) -> None:
         """Initializer.
 
@@ -178,51 +178,52 @@ class EventStreams(GeneratorWrapper):
         if isinstance(EventSource, ModuleNotFoundError):
             raise ImportError(INSTALL_MSG) from EventSource
 
-        self.filter = {'all': [], 'any': [], 'none': []}
+        self.filter = {"all": [], "any": [], "none": []}
         self._total: int | None = None
-        self._canary = kwargs.pop('canary', False)
+        self._canary = kwargs.pop("canary", False)
 
         try:
-            self._site = kwargs.pop('site')
+            self._site = kwargs.pop("site")
         except KeyError:  # T335720
             self._site = Site()
 
-        self._streams = kwargs.pop('streams', None)
+        self._streams = kwargs.pop("streams", None)
         if self._streams and not isinstance(self._streams, str):
-            self._streams = ','.join(self._streams)
+            self._streams = ",".join(self._streams)
 
-        self._since = kwargs.pop('since', None)
+        self._since = kwargs.pop("since", None)
         if self._since:
             # assume this is a mw timestamp, convert it to a Timestamp object
-            if isinstance(self._since, str) and '-' not in self._since:
+            if isinstance(self._since, str) and "-" not in self._since:
                 self._since = Timestamp.fromtimestampformat(self._since)
             if isinstance(self._since, Timestamp):
                 self._since = self._since.isoformat()
 
-        self._url = kwargs.get('url') or self.url
-        kwargs.setdefault('url', self._url)
+        self._url = kwargs.get("url") or self.url
+        kwargs.setdefault("url", self._url)
 
-        retry = kwargs.pop('retry', None)
+        retry = kwargs.pop("retry", None)
         if retry:
-            kwargs['reconnection_time'] = timedelta(milliseconds=retry)
+            kwargs["reconnection_time"] = timedelta(milliseconds=retry)
 
-        kwargs.setdefault('timeout', config.socket_timeout)
+        kwargs.setdefault("timeout", config.socket_timeout)
         self.sse_kwargs = kwargs
 
     def __repr__(self) -> str:
         """Return representation string."""
         kwargs = self.sse_kwargs.copy()
         if self._site != Site():
-            kwargs['site'] = self._site
+            kwargs["site"] = self._site
         if self._streams:
-            kwargs['streams'] = self._streams
-            kwargs.pop('url')
+            kwargs["streams"] = self._streams
+            kwargs.pop("url")
         if self._since:
-            kwargs['since'] = self._since
-        if kwargs['timeout'] == config.socket_timeout:
-            kwargs.pop('timeout')
-        return '{}({})'.format(type(self).__name__, ', '.join(
-            f'{k}={v!r}' for k, v in kwargs.items()))
+            kwargs["since"] = self._since
+        if kwargs["timeout"] == config.socket_timeout:
+            kwargs.pop("timeout")
+        return "{}({})".format(
+            type(self).__name__, ", ".join(f"{k}={v!r}" for k, v in kwargs.items())
+        )
 
     @property
     @cached
@@ -233,12 +234,14 @@ class EventStreams(GeneratorWrapper):
         """
         if self._streams is None:
             raise NotImplementedError(
-                f'No streams specified for class {type(self).__name__}')
-        return '{host}{path}/{streams}{since}'.format(
+                f"No streams specified for class {type(self).__name__}"
+            )
+        return "{host}{path}/{streams}{since}".format(
             host=self._site.eventstreams_host(),
             path=self._site.eventstreams_path(),
             streams=self._streams,
-            since=f'?since={self._since}' if self._since else '')
+            since=f"?since={self._since}" if self._since else "",
+        )
 
     def set_maximum_items(self, value: int | None) -> None:
         """Set the maximum number of items to be retrieved from the stream.
@@ -251,8 +254,7 @@ class EventStreams(GeneratorWrapper):
         """
         if value is not None:
             self._total = int(value)
-            debug(f'{type(self).__name__}: Set limit (maximum_items) to '
-                  f'{self._total}.')
+            debug(f"{type(self).__name__}: Set limit (maximum_items) to {self._total}.")
 
     def register_filter(self, *args, **kwargs) -> None:
         """Register a filter.
@@ -313,6 +315,7 @@ class EventStreams(GeneratorWrapper):
         :type kwargs: str, list, tuple or other sequence
         :raise TypeError: A given args parameter is not a callable.
         """
+
         def _is(data, key=None, value=None):
             return key in data and data[key] is value
 
@@ -322,12 +325,12 @@ class EventStreams(GeneratorWrapper):
         def _in(data, key=None, value=None):
             return key in data and data[key] in value
 
-        ftype = kwargs.pop('ftype', 'all')  # set default ftype value
+        ftype = kwargs.pop("ftype", "all")  # set default ftype value
 
         # register an external filter function
         for func in args:
             if not callable(func):
-                raise TypeError(f'{func} is not a callable')
+                raise TypeError(f"{func} is not a callable")
 
             self.filter[ftype].append(func)
 
@@ -350,19 +353,19 @@ class EventStreams(GeneratorWrapper):
 
         :param data: event data dict used by filter functions
         """
-        if not self._canary and data.get('meta', {}).get('domain') == 'canary':
+        if not self._canary and data.get("meta", {}).get("domain") == "canary":
             return False  # T266798
 
-        if any(function(data) for function in self.filter['none']):
+        if any(function(data) for function in self.filter["none"]):
             return False
 
-        if not all(function(data) for function in self.filter['all']):
+        if not all(function(data) for function in self.filter["all"]):
             return False
 
-        if not self.filter['any']:
+        if not self.filter["any"]:
             return True
 
-        return any(function(data) for function in self.filter['any'])
+        return any(function(data) for function in self.filter["any"])
 
     @property
     def generator(self):
@@ -374,39 +377,37 @@ class EventStreams(GeneratorWrapper):
         n = 0
         event = None
         while self._total is None or n < self._total:
-            if not hasattr(self, 'source'):
+            if not hasattr(self, "source"):
                 self.source = EventSource(**self.sse_kwargs)
                 self.source.connect(config.max_retries)
 
             try:
                 event = next(self.source)
             except (ProtocolError, OSError, httplib.IncompleteRead) as e:
-                warning(
-                    f'Connection error: {e}.\nTry to re-establish connection.')
+                warning(f"Connection error: {e}.\nTry to re-establish connection.")
                 self.source.close()
                 del self.source
                 if event is not None:
-                    self.sse_kwargs['last_event_id'] = event.last_event_id
+                    self.sse_kwargs["last_event_id"] = event.last_event_id
                 continue
 
-            if event.type == 'message':
+            if event.type == "message":
                 if event.data:
                     try:
                         element = json.loads(event.data)
                     except ValueError as e:
-                        warning(f'Could not load json data from\n{event}\n{e}')
+                        warning(f"Could not load json data from\n{event}\n{e}")
                     else:
                         if self.streamfilter(element):
                             n += 1
                             yield element
                 # else: ignore empty message
-            elif event.type == 'error':
-                warning(f'Encountered error: {event.data}')
+            elif event.type == "error":
+                warning(f"Encountered error: {event.data}")
             else:
-                warning(f'Unknown event {event.type} occurred.')
+                warning(f"Unknown event {event.type} occurred.")
 
-        debug(f'{type(self).__name__}: Stopped iterating due to exceeding item'
-              ' limit.')
+        debug(f"{type(self).__name__}: Stopped iterating due to exceeding item limit.")
 
         self.source.close()
         del self.source
@@ -425,7 +426,7 @@ def site_rc_listener(site, total: int | None = None):
     if isinstance(EventSource, ModuleNotFoundError):
         raise ModuleNotFoundError(INSTALL_MSG) from EventSource
 
-    stream = EventStreams(streams='recentchange', site=site)
+    stream = EventStreams(streams="recentchange", site=site)
     stream.set_maximum_items(total)
     stream.register_filter(server_name=site.hostname())
     return stream

@@ -190,6 +190,7 @@ def l10n_localization_importer(root_dir=""):
     # print(result.keys())
     return result
 
+
 def recursive_model_dump(value):
     print(type(value))
     if isinstance(value, BaseModel):
@@ -197,24 +198,16 @@ def recursive_model_dump(value):
         return recursive_model_dump(value.model_dump())
 
     if isinstance(value, dict):
-        return {
-            key: recursive_model_dump(val)
-            for key, val in value.items()
-        }
+        return {key: recursive_model_dump(val) for key, val in value.items()}
 
     if isinstance(value, list):
-        return [
-            recursive_model_dump(item)
-            for item in value
-        ]
+        return [recursive_model_dump(item) for item in value]
 
     if isinstance(value, tuple):
-        return [
-            recursive_model_dump(item)
-            for item in value
-        ]
+        return [recursive_model_dump(item) for item in value]
 
     return value
+
 
 def get_blueprint(blueprint_name, root_dir="./Blueprint") -> List[UnrealAsset]:
     """Looks for a blueprint json file with the name "blueprint_name"
@@ -232,23 +225,25 @@ def get_blueprint(blueprint_name, root_dir="./Blueprint") -> List[UnrealAsset]:
 
     return None
 
-def get_blueprint_with_internal_type(blueprint_name, root_dir="./Blueprint") -> List[UnrealAsset]:
+
+def get_blueprint_with_internal_type(
+    blueprint_name, root_dir="./Blueprint"
+) -> List[UnrealAsset]:
     """Looks for a blueprint json file with the name "blueprint_name"
     in the Blueprint directory in root_dir"""
     root = Path(root_dir)
 
     for json_file in root.rglob("*.json"):
-
         with json_file.open("r", encoding="utf-8") as f:
             inputv = json.load(f)
             new = []
-            theone=False
+            theone = False
             for bptype in inputv:
-                bp=UnrealAsset(**bptype)
-                #new.append()
-                if bp.Type==blueprint_name:
+                bp = UnrealAsset(**bptype)
+                # new.append()
+                if bp.Type == blueprint_name:
                     return bp
-                    theone=True
+                    theone = True
             if theone:
                 return new
 
@@ -256,9 +251,7 @@ def get_blueprint_with_internal_type(blueprint_name, root_dir="./Blueprint") -> 
 
 
 def get_blueprint_with_internal_name(
-    blueprint_type,
-    filename,
-    root_dir="./Blueprint"
+    blueprint_type, filename, root_dir="./Blueprint"
 ) -> UnrealAsset | None:
     """Looks for a blueprint JSON file matching the relative path."""
 

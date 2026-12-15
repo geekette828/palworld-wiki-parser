@@ -36,8 +36,6 @@ def extract_datatable_rows(data: Any, *, source: str = "") -> Dict[str, dict]:
 
     if not isinstance(rows, dict):
         keys = ", ".join(data.keys())
-        raise ValueError(
-            f"{source} JSON missing 'Rows'. Top-level keys: {keys}"
-        )
+        raise ValueError(f"{source} JSON missing 'Rows'. Top-level keys: {keys}")
 
     return rows

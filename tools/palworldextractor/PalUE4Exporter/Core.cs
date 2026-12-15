@@ -2,6 +2,8 @@
 using CUE4Parse.Encryption.Aes;
 using CUE4Parse.FileProvider;
 using CUE4Parse.MappingsProvider.Usmap;
+using CUE4Parse.MappingsProvider.Jmap;
+
 using CUE4Parse.UE4.Assets.Exports.Texture;
 using CUE4Parse.UE4.Objects.Core.Misc; // for FGuid
 using CUE4Parse.UE4.Versions;
@@ -19,6 +21,9 @@ public record ExportOptions(
     string MappingsFile,
     string OutputDir,
     string[] PackagePathPrefixes,
+    string? AesKey = null,
+    //Dictionary<FGuid, string>? DynamicAesKeys = null,
+
     bool DebugOut = false);
 
 public record ExportResult(int Processed, int Failed);
@@ -34,7 +39,28 @@ public class AssetExporter
             options.ArchiveDirectory, SearchOption.AllDirectories,
             new VersionContainer(EGame.GAME_UE5_1));
         provider.Initialize();
-        provider.MappingsContainer = new FileUsmapTypeMappingsProvider(options.MappingsFile);
+
+        // Submit AES keys BEFORE Mount() — Initialize() only reads pak/utoc
+        // headers (works even when encrypted), but Mount() needs the keys
+        // to decrypt the directory index and asset data.
+        // Submit AES keys BEFORE Mount() — Initialize() only reads pak/utoc
+        // headers (works even when encrypted), but Mount() needs the keys
+        // to decrypt the directory index and asset data.
+        if (!string.IsNullOrEmpty(options.AesKey))
+        {
+            var mountedCount = await provider.SubmitKeyAsync(new FGuid(), new FAesKey(options.AesKey));
+            if (options.DebugOut)
+                Debug.WriteLine($"[AES] main key mounted {mountedCount} vfs entries");
+        }
+
+
+
+
+        provider.MappingsContainer = Path.GetExtension(options.MappingsFile)
+            .Equals(".jmap", StringComparison.OrdinalIgnoreCase)
+            ? new JmapTypeMappingsProvider(options.MappingsFile)
+            : new FileUsmapTypeMappingsProvider(options.MappingsFile);
+
         provider.Mount();
 
         Directory.CreateDirectory(options.OutputDir);

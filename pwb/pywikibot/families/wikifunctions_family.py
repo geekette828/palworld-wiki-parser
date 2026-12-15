@@ -2,6 +2,7 @@
 
 .. versionadded:: 8.4
 """
+
 #
 # (C) Pywikibot team, 2023
 #
@@ -13,8 +14,7 @@ from pywikibot import family
 
 
 class Family(family.SingleSiteFamily, family.WikimediaFamily):
-
     """Family class for Wikifunctions."""
 
-    name = 'wikifunctions'
-    domain = 'www.wikifunctions.org'
+    name = "wikifunctions"
+    domain = "www.wikifunctions.org"

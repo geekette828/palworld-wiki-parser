@@ -41,6 +41,7 @@ The following command line parameters are supported:
 
 &params;
 """
+
 #
 # (C) Pywikibot team, 2013-2024
 #
@@ -54,11 +55,10 @@ from pywikibot.bot import ConfigParserBot, WikidataBot
 from pywikibot.exceptions import CoordinateGlobeUnknownError
 
 
-docuReplacements = {'&params;': pagegenerators.parameterHelp}  # noqa: N816
+docuReplacements = {"&params;": pagegenerators.parameterHelp}  # noqa: N816
 
 
 class CoordImportRobot(ConfigParserBot, WikidataBot):
-
     """A bot to import coordinates to Wikidata.
 
     .. versionchanged:: 7.0
@@ -69,10 +69,10 @@ class CoordImportRobot(ConfigParserBot, WikidataBot):
 
     def __init__(self, **kwargs) -> None:
         """Initializer."""
-        self.available_options['create'] = False
+        self.available_options["create"] = False
         super().__init__(**kwargs)
         self.cacheSources()
-        self.prop = 'P625'
+        self.prop = "P625"
         self.create_missing_item = self.opt.create
 
     def has_coord_qualifier(self, claims) -> str | None:
@@ -94,16 +94,19 @@ class CoordImportRobot(ConfigParserBot, WikidataBot):
 
         :return: whether the item has coordinates
         """
-        claims = item.get().get('claims')
+        claims = item.get().get("claims")
         if self.prop in claims:
-            pywikibot.info(f'Item {item.title()} already contains coordinates '
-                           f'({self.prop})')
+            pywikibot.info(
+                f"Item {item.title()} already contains coordinates ({self.prop})"
+            )
             return True
 
         prop = self.has_coord_qualifier(claims)
         if prop:
-            pywikibot.info(f'Item {item.title()} already contains coordinates '
-                           f'({self.prop}) as qualifier for {prop}')
+            pywikibot.info(
+                f"Item {item.title()} already contains coordinates "
+                f"({self.prop}) as qualifier for {prop}"
+            )
             return True
         return False
 
@@ -114,8 +117,9 @@ class CoordImportRobot(ConfigParserBot, WikidataBot):
         if page is None:
             # running over items, search in linked pages
             for p in item.iterlinks():
-                if p.site.has_extension('GeoData') \
-                   and self.try_import_coordinates_from_page(p, item):
+                if p.site.has_extension(
+                    "GeoData"
+                ) and self.try_import_coordinates_from_page(p, item):
                     break
             return
 
@@ -136,14 +140,13 @@ class CoordImportRobot(ConfigParserBot, WikidataBot):
         source = self.getSource(page.site)
         if source:
             newclaim.addSource(source)
-        pywikibot.info(
-            f'Adding {coordinate.lat}, {coordinate.lon} to {item.title()}')
+        pywikibot.info(f"Adding {coordinate.lat}, {coordinate.lon} to {item.title()}")
 
         # TODO: handle exceptions using self.user_add_claim
         try:
             item.addClaim(newclaim)
         except CoordinateGlobeUnknownError as e:
-            pywikibot.info(f'Skipping unsupported globe: {e.args}')
+            pywikibot.info(f"Skipping unsupported globe: {e.args}")
             return False
 
         return True
@@ -165,7 +168,7 @@ def main(*args: str) -> None:
 
     create_new = False
     for arg in local_args:
-        if arg == '-create':
+        if arg == "-create":
             create_new = True
 
     # FIXME: this preloading preloads neither coordinates nor Wikibase items
@@ -175,5 +178,5 @@ def main(*args: str) -> None:
     coordbot.run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

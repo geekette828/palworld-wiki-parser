@@ -1,4 +1,5 @@
 """Structures holding data for Wikibase entities."""
+
 #
 # (C) Pywikibot team, 2019-2024
 #
@@ -15,16 +16,15 @@ from pywikibot.site import BaseSite
 
 
 __all__ = (
-    'AliasesDict',
-    'ClaimCollection',
-    'LanguageDict',
-    'SiteLinkCollection',
-    'SubEntityCollection',
+    "AliasesDict",
+    "ClaimCollection",
+    "LanguageDict",
+    "SiteLinkCollection",
+    "SubEntityCollection",
 )
 
 
 class BaseDataDict(MutableMapping):
-
     """Base structure holding data for a Wikibase entity.
 
     Data are mappings from a language to a value. It will be
@@ -65,7 +65,7 @@ class BaseDataDict(MutableMapping):
         return key in self._data
 
     def __repr__(self) -> str:
-        return f'{type(self)}({self._data})'
+        return f"{type(self)}({self._data})"
 
     @staticmethod
     def normalizeKey(key) -> str:
@@ -80,7 +80,6 @@ class BaseDataDict(MutableMapping):
 
 
 class LanguageDict(BaseDataDict):
-
     """A structure holding language data for a Wikibase entity.
 
     Language data are mappings from a language to a string. It can be
@@ -91,7 +90,7 @@ class LanguageDict(BaseDataDict):
     def fromJSON(cls, data, repo=None):
         """Construct a new LanguageDict from JSON."""
         if data != []:  # workaround for T222159
-            return cls({key: value['value'] for key, value in data.items()})
+            return cls({key: value["value"] for key, value in data.items()})
         return cls()
 
     @classmethod
@@ -104,7 +103,7 @@ class LanguageDict(BaseDataDict):
         norm_data = {}
         for key, value in data.items():
             if isinstance(value, str):
-                norm_data[key] = {'language': key, 'value': value}
+                norm_data[key] = {"language": key, "value": value}
             else:
                 norm_data[key] = value
         return norm_data
@@ -120,17 +119,16 @@ class LanguageDict(BaseDataDict):
         data = {}
         diffto = diffto or {}
         for key in diffto.keys() - self.keys():
-            data[key] = {'language': key, 'value': ''}
+            data[key] = {"language": key, "value": ""}
         for key in self.keys() - diffto.keys():
-            data[key] = {'language': key, 'value': self[key]}
+            data[key] = {"language": key, "value": self[key]}
         for key in self.keys() & diffto.keys():
-            if self[key] != diffto[key]['value']:
-                data[key] = {'language': key, 'value': self[key]}
+            if self[key] != diffto[key]["value"]:
+                data[key] = {"language": key, "value": self[key]}
         return data
 
 
 class AliasesDict(BaseDataDict):
-
     """A structure holding aliases for a Wikibase entity.
 
     It is a mapping from a language to a list of strings.
@@ -141,7 +139,7 @@ class AliasesDict(BaseDataDict):
         """Construct a new AliasesDict from JSON."""
         this = cls()
         for key, value in data.items():
-            this[key] = [val['value'] for val in value]
+            this[key] = [val["value"] for val in value]
         return this
 
     @classmethod
@@ -159,13 +157,14 @@ class AliasesDict(BaseDataDict):
         for key, values in data.items():
             if not isinstance(values, list):
                 raise TypeError(
-                    f'Unsupported value type {type(values).__name__!r}'
-                    f"for '{values}'; list expected.")
+                    f"Unsupported value type {type(values).__name__!r}"
+                    f"for '{values}'; list expected."
+                )
 
             strings = []
             for value in values:
                 if isinstance(value, str):
-                    strings.append({'language': key, 'value': value})
+                    strings.append({"language": key, "value": value})
                 else:
                     strings.append(value)
             norm_data[key] = strings
@@ -183,21 +182,19 @@ class AliasesDict(BaseDataDict):
         data = {}
         diffto = diffto or {}
         for lang in diffto.keys() & self.keys():
-            if (sorted(val['value'] for val in diffto[lang])
-                    != sorted(self[lang])):
-                data[lang] = [{'language': lang, 'value': i}
-                              for i in self[lang]]
+            if sorted(val["value"] for val in diffto[lang]) != sorted(self[lang]):
+                data[lang] = [{"language": lang, "value": i} for i in self[lang]]
         for lang in diffto.keys() - self.keys():
             data[lang] = [
-                {'language': lang, 'value': i['value'], 'remove': ''}
-                for i in diffto[lang]]
+                {"language": lang, "value": i["value"], "remove": ""}
+                for i in diffto[lang]
+            ]
         for lang in self.keys() - diffto.keys():
-            data[lang] = [{'language': lang, 'value': i} for i in self[lang]]
+            data[lang] = [{"language": lang, "value": i} for i in self[lang]]
         return data
 
 
 class ClaimCollection(MutableMapping):
-
     """A structure holding claims for a Wikibase entity."""
 
     def __init__(self, repo) -> None:
@@ -213,8 +210,7 @@ class ClaimCollection(MutableMapping):
         if data == []:  # workaround for T222159
             return this
         for key, claims in data.items():
-            this[key] = [pywikibot.page.Claim.fromJSON(repo, claim)
-                         for claim in claims]
+            this[key] = [pywikibot.page.Claim.fromJSON(repo, claim) for claim in claims]
         return this
 
     @classmethod
@@ -241,7 +237,7 @@ class ClaimCollection(MutableMapping):
         return key in self._data
 
     def __repr__(self) -> str:
-        return f'{type(self)}({self._data})'
+        return f"{type(self)}({self._data})"
 
     @classmethod
     def normalizeData(cls, data) -> dict:
@@ -272,40 +268,41 @@ class ClaimCollection(MutableMapping):
         diff_claims = defaultdict(list)
         props_add = set(claims)
         props_orig = set(diffto)
-        for prop in (props_orig | props_add):
+        for prop in props_orig | props_add:
             if prop not in props_orig:
                 diff_claims[prop].extend(claims[prop])
                 continue
 
             if prop not in props_add:
                 diff_claims[prop].extend(
-                    {'id': claim['id'], 'remove': ''}
-                    for claim in diffto[prop] if 'id' in claim)
+                    {"id": claim["id"], "remove": ""}
+                    for claim in diffto[prop]
+                    if "id" in claim
+                )
                 continue
 
             claim_ids = set()
-            claim_map = {json['id']: json for json in diffto[prop]
-                         if 'id' in json}
+            claim_map = {json["id"]: json for json in diffto[prop] if "id" in json}
 
             for claim, json in zip(self[prop], claims[prop]):
-                if 'id' not in json:
+                if "id" not in json:
                     diff_claims[prop].append(json)
                     continue
 
-                claim_ids.add(json['id'])
-                if json['id'] in claim_map:
+                claim_ids.add(json["id"])
+                if json["id"] in claim_map:
                     other = pywikibot.page.Claim.fromJSON(
-                        self.repo, claim_map[json['id']])
+                        self.repo, claim_map[json["id"]]
+                    )
 
-                    if claim.same_as(other, ignore_rank=False,
-                                     ignore_refs=False):
+                    if claim.same_as(other, ignore_rank=False, ignore_refs=False):
                         continue
 
                 diff_claims[prop].append(json)
 
             for claim in diffto[prop]:
-                if 'id' in claim and claim['id'] not in claim_ids:
-                    diff_claims[prop].append({'id': claim['id'], 'remove': ''})
+                if "id" in claim and claim["id"] not in claim_ids:
+                    diff_claims[prop].append({"id": claim["id"], "remove": ""})
 
         return diff_claims
 
@@ -317,7 +314,6 @@ class ClaimCollection(MutableMapping):
 
 
 class SiteLinkCollection(MutableMapping):
-
     """A structure holding SiteLinks for a Wikibase item."""
 
     def __init__(self, repo, data=None) -> None:
@@ -411,10 +407,10 @@ class SiteLinkCollection(MutableMapping):
             return obj.toJSON()
         if isinstance(obj, pywikibot.page.BaseLink):
             db_name = cls.getdbName(obj.site)
-            return {'site': db_name, 'title': obj.title}
+            return {"site": db_name, "title": obj.title}
         if isinstance(obj, pywikibot.page.Page):
             db_name = cls.getdbName(obj.site)
-            return {'site': db_name, 'title': obj.title()}
+            return {"site": db_name, "title": obj.title()}
         return obj
 
     @classmethod
@@ -432,20 +428,22 @@ class SiteLinkCollection(MutableMapping):
                 key = cls.getdbName(key)
                 json = cls._extract_json(obj)
                 if isinstance(json, str):
-                    json = {'site': key, 'title': json}
-                elif key != json['site']:
+                    json = {"site": key, "title": json}
+                elif key != json["site"]:
                     raise ValueError(
-                        "Key '{}' doesn't match the site of the value: '{}'"
-                        .format(key, json['site']))
+                        "Key '{}' doesn't match the site of the value: '{}'".format(
+                            key, json["site"]
+                        )
+                    )
                 norm_data[key] = json
         else:
             for obj in data:
                 json = cls._extract_json(obj)
                 if not isinstance(json, dict):
                     raise ValueError(
-                        "Couldn't determine the site and title of the value: "
-                        f'{json!r}')
-                db_name = json['site']
+                        f"Couldn't determine the site and title of the value: {json!r}"
+                    )
+                db_name = json["site"]
                 norm_data[db_name] = json
         return norm_data
 
@@ -457,8 +455,7 @@ class SiteLinkCollection(MutableMapping):
 
         :param diffto: JSON containing entity data
         """
-        data = {dbname: sitelink.toJSON()
-                for (dbname, sitelink) in self.items()}
+        data = {dbname: sitelink.toJSON() for (dbname, sitelink) in self.items()}
         if diffto:
             to_nuke = []
             for dbname, sitelink in data.items():
@@ -466,31 +463,30 @@ class SiteLinkCollection(MutableMapping):
                     continue
 
                 diffto_link = diffto[dbname]
-                if diffto_link.get('title') == sitelink.get('title'):
+                if diffto_link.get("title") == sitelink.get("title"):
                     # compare badges
-                    diffto_badges = diffto_link.get('badges', [])
-                    badges = sitelink.get('badges', [])
-                    tmp_badges = [''] * len(set(diffto_badges) - set(badges))
+                    diffto_badges = diffto_link.get("badges", [])
+                    badges = sitelink.get("badges", [])
+                    tmp_badges = [""] * len(set(diffto_badges) - set(badges))
                     for badge in set(badges) - set(diffto_badges):
                         tmp_badges.append(badge)
                     if tmp_badges:
-                        data[dbname]['badges'] = tmp_badges
+                        data[dbname]["badges"] = tmp_badges
                     else:
                         to_nuke.append(dbname)
 
             # find removed sitelinks
-            for dbname in (set(diffto.keys()) - set(self.keys())):
-                badges = [''] * len(diffto[dbname].get('badges', []))
-                data[dbname] = {'site': dbname, 'title': ''}
+            for dbname in set(diffto.keys()) - set(self.keys()):
+                badges = [""] * len(diffto[dbname].get("badges", []))
+                data[dbname] = {"site": dbname, "title": ""}
                 if badges:
-                    data[dbname]['badges'] = badges
+                    data[dbname]["badges"] = badges
             for dbname in to_nuke:
                 del data[dbname]
         return data
 
 
 class SubEntityCollection(MutableSequence):
-
     """Ordered collection of sub-entities indexed by their ids."""
 
     def __init__(self, repo, data=None):
@@ -511,9 +507,9 @@ class SubEntityCollection(MutableSequence):
     def _validate_isinstance(self, obj):
         if not isinstance(obj, self.type_class):
             raise TypeError(
-                f'{type(self).__name__} should only hold instances of '
-                f'{self.type_class.__name__}, instance of '
-                f'{type(obj).__name__} was provided'
+                f"{type(self).__name__} should only hold instances of "
+                f"{self.type_class.__name__}, instance of "
+                f"{type(obj).__name__} was provided"
             )
 
     def __getitem__(self, index):
@@ -521,7 +517,7 @@ class SubEntityCollection(MutableSequence):
             try:
                 index = self._by_key[index]
             except KeyError as e:
-                raise ValueError(f'No entity with id {index} was found') from e
+                raise ValueError(f"No entity with id {index} was found") from e
         return self._data[index]
 
     def __setitem__(self, index, value):
@@ -532,7 +528,7 @@ class SubEntityCollection(MutableSequence):
             try:
                 index = self._by_key[index]
             except KeyError as e:
-                raise ValueError(f'No entity with id {index} was found') from e
+                raise ValueError(f"No entity with id {index} was found") from e
         obj = self._data[index]
         del self._data[index]
         del self._by_key[obj.id]

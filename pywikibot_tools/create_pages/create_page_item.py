@@ -11,15 +11,17 @@ from builders.item_page import build_item_page_from_name_or_id, ItemPageOptions
 
 force_utf8_stdout()
 
-preview_output_directory = os.path.join(constants.OUTPUT_DIRECTORY, "Wiki Formatted", "Item Pages")
-missing_pages_file = os.path.join(constants.OUTPUT_DIRECTORY, "Pywikibot", "Missing_Items.txt")
+preview_output_directory = os.path.join(
+    constants.OUTPUT_DIRECTORY, "Wiki Formatted", "Item Pages"
+)
+missing_pages_file = os.path.join(
+    constants.OUTPUT_DIRECTORY, "Pywikibot", "Missing_Items.txt"
+)
 
 DRY_RUN = True
 OVERWRITE_EXISTING = True
 
-TEST_PAGES = [
-    "Core Eject Shotgun", "Cold Resistant Plasteel Armor", "Dazzi Hat"
-]
+TEST_PAGES = ["Core Eject Shotgun", "Cold Resistant Plasteel Armor", "Dazzi Hat"]
 
 
 def read_text(path: str) -> str:
@@ -106,18 +108,24 @@ def main() -> None:
 
     if DRY_RUN:
         if TEST_PAGES:
-            pages_to_process = [normalize_title(p) for p in TEST_PAGES if normalize_title(p)]
+            pages_to_process = [
+                normalize_title(p) for p in TEST_PAGES if normalize_title(p)
+            ]
         else:
             pages_to_process = pages_from_file
 
         if not pages_to_process:
-            print("DRY_RUN=True but no pages were provided (TEST_PAGES is empty and file had no entries).")
+            print(
+                "DRY_RUN=True but no pages were provided (TEST_PAGES is empty and file had no entries)."
+            )
             return
     else:
         pages_to_process = cli_pages if cli_pages else pages_from_file
         if not pages_to_process:
-            print("Usage: python create_page_item.py \"Baked Berries\" \"Pal Sphere\"")
-            print(f"Or populate this file with one page title per line: {missing_pages_file}")
+            print('Usage: python create_page_item.py "Baked Berries" "Pal Sphere"')
+            print(
+                f"Or populate this file with one page title per line: {missing_pages_file}"
+            )
             return
 
     site = pywikibot.Site() if not DRY_RUN else None
@@ -128,7 +136,9 @@ def main() -> None:
     options = ItemPageOptions(include_placeholders=True)
 
     for user_title in pages_to_process:
-        final_title, page_text = build_item_page_from_name_or_id(user_title, options=options)
+        final_title, page_text = build_item_page_from_name_or_id(
+            user_title, options=options
+        )
 
         if not final_title:
             missing_item_ids_or_names.append(user_title)
@@ -148,7 +158,9 @@ def main() -> None:
             create_or_update_page(site, final_title, page_text)
 
     if missing_item_ids_or_names:
-        missing_path = os.path.join(preview_output_directory, "missing_item_name_map.txt")
+        missing_path = os.path.join(
+            preview_output_directory, "missing_item_name_map.txt"
+        )
         write_text(missing_path, "\n".join(missing_item_ids_or_names) + "\n")
         print(f"🛠️ Missing name->id mappings written to: {missing_path}")
 

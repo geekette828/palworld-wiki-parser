@@ -5,6 +5,7 @@ This module includes objects:
 * FilePage: A subclass of Page representing a file description page
 * FileInfo: a structure holding imageinfo of latest revision of FilePage
 """
+
 #
 # (C) Pywikibot team, 2008-2024
 #
@@ -26,20 +27,20 @@ from pywikibot.tools import compute_file_hash
 
 
 __all__ = (
-    'FileInfo',
-    'FilePage',
+    "FileInfo",
+    "FilePage",
 )
 
 
 class FilePage(Page):
-
     """A subclass of Page representing a file description page.
 
     Supports the same interface as Page except *ns*; some added methods.
     """
 
-    def __init__(self, source, title: str = '', *,
-                 ignore_extension: bool = False) -> None:
+    def __init__(
+        self, source, title: str = "", *, ignore_extension: bool = False
+    ) -> None:
         """Initializer.
 
         .. versionchanged:: 8.4
@@ -69,10 +70,12 @@ class FilePage(Page):
             raise ValueError(f"'{self.title()}' is not in the file namespace!")
 
         title = self.title(with_ns=False, with_section=False)
-        _, sep, extension = title.rpartition('.')
+        _, sep, extension = title.rpartition(".")
         if not sep or extension.lower() not in self.site.file_extensions:
-            msg = (f'{title!r} does not have a valid extension\n'
-                   f'({", ".join(self.site.file_extensions)}).')
+            msg = (
+                f"{title!r} does not have a valid extension\n"
+                f"({', '.join(self.site.file_extensions)})."
+            )
             if not ignore_extension:
                 raise ValueError(msg)
 
@@ -87,14 +90,14 @@ class FilePage(Page):
         for file_rev in imageinfo:
             # filemissing in API response indicates most fields are missing
             # see https://gerrit.wikimedia.org/r/c/mediawiki/core/+/533482/
-            if 'filemissing' in file_rev:
-                pywikibot.warning(
-                    f"File '{self.title()}' contains missing revisions")
+            if "filemissing" in file_rev:
+                pywikibot.warning(f"File '{self.title()}' contains missing revisions")
                 continue
 
-            ts_key = pywikibot.Timestamp.fromISOformat(file_rev['timestamp'])
+            ts_key = pywikibot.Timestamp.fromISOformat(file_rev["timestamp"])
             file_revision = self._file_revisions.setdefault(
-                ts_key, FileInfo(file_rev, self))
+                ts_key, FileInfo(file_rev, self)
+            )
 
             # add new imageinfo attributes since last request.
             file_revision.update(file_rev)
@@ -159,16 +162,17 @@ class FilePage(Page):
         Caches the HTML code, so that if you run this method twice on the
         same FilePage object, the page will only be downloaded once.
         """
-        if not hasattr(self, '_imagePageHtml'):
-            path = (f'{self.site.scriptpath()}/index.php?'
-                    f'title={self.title(as_url=True)}')
+        if not hasattr(self, "_imagePageHtml"):
+            path = f"{self.site.scriptpath()}/index.php?title={self.title(as_url=True)}"
             self._imagePageHtml = http.request(self.site, path).text
         return self._imagePageHtml
 
-    def get_file_url(self,
-                     url_width: int | None = None,
-                     url_height: int | None = None,
-                     url_param: str | None = None) -> str:
+    def get_file_url(
+        self,
+        url_width: int | None = None,
+        url_height: int | None = None,
+        url_param: str | None = None,
+    ) -> str:
         """Return the url or the thumburl of the file described on this page.
 
         Fetch the information if not available.
@@ -197,9 +201,13 @@ class FilePage(Page):
             return self.latest_file_info.url
 
         # Thumburl is requested.
-        self.site.loadimageinfo(self, history=not self._file_revisions,
-                                url_width=url_width, url_height=url_height,
-                                url_param=url_param)
+        self.site.loadimageinfo(
+            self,
+            history=not self._file_revisions,
+            url_width=url_width,
+            url_height=url_height,
+            url_param=url_param,
+        )
         return self.latest_file_info.thumburl
 
     def file_is_shared(self) -> bool:
@@ -219,26 +227,29 @@ class FilePage(Page):
         except NoPageError:
             return False
 
-        if 'wikitravel_shared' in self.site.shared_image_repository():
-            return info.url.startswith('https://wikitravel.org/upload/shared/')
+        if "wikitravel_shared" in self.site.shared_image_repository():
+            return info.url.startswith("https://wikitravel.org/upload/shared/")
 
         # default to commons
-        return info.url.startswith(
-            'https://upload.wikimedia.org/wikipedia/commons/')
+        return info.url.startswith("https://upload.wikimedia.org/wikipedia/commons/")
 
     def getFileVersionHistoryTable(self) -> str:  # noqa: N802
         """Return the version history in the form of a wiki table."""
         lines = []
         for info in self.get_file_history().values():
-            dimension = '{width}×{height} px ({size} bytes)'.format(
-                **info.__dict__)
-            lines.append('| {timestamp} || {user} || {dimension} |'
-                         '| <nowiki>{comment}</nowiki>'
-                         .format(dimension=dimension, **info.__dict__))
-        return ('{| class="wikitable"\n'
-                '! {{int:filehist-datetime}} || {{int:filehist-user}} |'
-                '| {{int:filehist-dimensions}} || {{int:filehist-comment}}\n'
-                '|-\n%s\n|}\n' % '\n|-\n'.join(lines))
+            dimension = "{width}×{height} px ({size} bytes)".format(**info.__dict__)
+            lines.append(
+                "| {timestamp} || {user} || {dimension} |"
+                "| <nowiki>{comment}</nowiki>".format(
+                    dimension=dimension, **info.__dict__
+                )
+            )
+        return (
+            '{| class="wikitable"\n'
+            "! {{int:filehist-datetime}} || {{int:filehist-user}} |"
+            "| {{int:filehist-dimensions}} || {{int:filehist-comment}}\n"
+            "|-\n%s\n|}\n" % "\n|-\n".join(lines)
+        )
 
     def using_pages(self, **kwargs):
         """Yield Pages on which the file is displayed.
@@ -318,20 +329,24 @@ class FilePage(Page):
             otherwise.
         """
         filename = url = None
-        if '://' in source:
+        if "://" in source:
             url = source
         else:
             filename = source
-        return self.site.upload(self, source_filename=filename, source_url=url,
-                                **kwargs)
+        return self.site.upload(
+            self, source_filename=filename, source_url=url, **kwargs
+        )
 
-    def download(self,
-                 filename: str | PathLike | Iterable[str] | None = None,
-                 chunk_size: int = 100 * 1024,
-                 revision: FileInfo | None = None, *,
-                 url_width: int | None = None,
-                 url_height: int | None = None,
-                 url_param: str | None = None) -> bool:
+    def download(
+        self,
+        filename: str | PathLike | Iterable[str] | None = None,
+        chunk_size: int = 100 * 1024,
+        revision: FileInfo | None = None,
+        *,
+        url_width: int | None = None,
+        url_height: int | None = None,
+        url_param: str | None = None,
+    ) -> bool:
         """Download to filename file of FilePage.
 
         **Usage examples:**
@@ -392,7 +407,7 @@ class FilePage(Page):
         else:
             path = Path(*filename)
 
-        if path.stem in ('', '~', '~user'):
+        if path.stem in ("", "~", "~user"):
             path = path / self.title(as_filename=True, with_ns=False)
 
         thumb = bool(url_width or url_height or url_param)
@@ -408,14 +423,13 @@ class FilePage(Page):
         path = path.expanduser()
         req = http.fetch(url, stream=True)
         if req.status_code == HTTPStatus.OK:
-            with open(path, 'wb') as f:
+            with open(path, "wb") as f:
                 for chunk in req.iter_content(chunk_size):
                     f.write(chunk)
 
             return thumb or compute_file_hash(path) == revision.sha1
 
-        pywikibot.warning(
-            f'Unsuccessful request ({req.status_code}): {req.url}')
+        pywikibot.warning(f"Unsuccessful request ({req.status_code}): {req.url}")
         return False
 
     def globalusage(self, total=None):
@@ -441,8 +455,8 @@ class FilePage(Page):
 
         :rtype: pywikibot.page.WikibaseEntity
         """
-        if self.site.has_extension('WikibaseMediaInfo'):
-            if not hasattr(self, '_item'):
+        if self.site.has_extension("WikibaseMediaInfo"):
+            if not hasattr(self, "_item"):
                 self._item = pywikibot.MediaInfo(self.site)
                 self._item._file = self
             return self._item
@@ -451,7 +465,6 @@ class FilePage(Page):
 
 
 class FileInfo:
-
     """A structure holding imageinfo of latest rev. of FilePage.
 
     All keys of API imageinfo dictionary are mapped to FileInfo attributes.
@@ -486,7 +499,7 @@ class FileInfo:
         .. versionadded:: 8.6
         """
         for k, v in file_revision.items():
-            if k == 'timestamp':
+            if k == "timestamp":
                 v = pywikibot.Timestamp.fromISOformat(v)
             setattr(self, k, v)
 
@@ -495,7 +508,7 @@ class FileInfo:
         try:
             result = getattr(self, key)
         except AttributeError as e:
-            raise KeyError(str(e).replace('attribute', 'key')) from None
+            raise KeyError(str(e).replace("attribute", "key")) from None
         return result
 
     def __repr__(self) -> str:

@@ -19,6 +19,7 @@ by default:
 
 -usertemplate:  [str] Use a custom template to warn the uploader.
 """
+
 #
 # (C) Pywikibot team, 2007-2024
 #
@@ -40,51 +41,49 @@ from pywikibot.exceptions import Error, NoPageError, TranslationError
 
 
 template_to_the_image = {
-    'meta': '{{Orphan file}}',
-    'test': '{{Orphan file}}',
-    'ar': '{{ملف يتيم}}',
-    'ary': '{{Orphan file}}',
-    'arz': '{{فايل يتيم}}',
-    'ckb': '{{سخ-پ٥|ڕێکەوت={{subst:ڕێکەوت}}}}',
-    'en': '{{Orphan file}}',
-    'fa': '{{تصاویر بدون استفاده}}',
-    'id': '{{Berkas yatim}}',
-    'it': '{{immagine orfana}}',
-    'mk': '{{Слика сираче}}',
-    'te': '{{Orphan image}}',
-    'ur': '{{غیر مستعمل تصاویر}}',
-    'uz': '{{Yetim tasvir}}',
-    'vec': '{{Imaxine orfana}}',
-    'vi': '{{Hình mồ côi}}',
+    "meta": "{{Orphan file}}",
+    "test": "{{Orphan file}}",
+    "ar": "{{ملف يتيم}}",
+    "ary": "{{Orphan file}}",
+    "arz": "{{فايل يتيم}}",
+    "ckb": "{{سخ-پ٥|ڕێکەوت={{subst:ڕێکەوت}}}}",
+    "en": "{{Orphan file}}",
+    "fa": "{{تصاویر بدون استفاده}}",
+    "id": "{{Berkas yatim}}",
+    "it": "{{immagine orfana}}",
+    "mk": "{{Слика сираче}}",
+    "te": "{{Orphan image}}",
+    "ur": "{{غیر مستعمل تصاویر}}",
+    "uz": "{{Yetim tasvir}}",
+    "vec": "{{Imaxine orfana}}",
+    "vi": "{{Hình mồ côi}}",
 }
 
 template_to_the_user = {
-    'test': '{{User:Happy5214/Unused file notice (user)|%(title)s}}',
-    'ar': '{{subst:تنبيه صورة يتيمة|%(title)s}}',
-    'ary': '{{subst:تنبيه صورة يتيمة|%(title)s}}',
-    'arz': '{{subst:تنبيه صوره يتيمه|%(title)s}}',
-    'ckb': '{{subst:سخ-پ٥-ئاگاداری|1=%(title)s}}',
-    'fa': '{{subst:اخطار به کاربر برای تصاویر بدون استفاده|%(title)s}}',
-    'ur': '{{subst:اطلاع برائے غیر مستعمل تصاویر|%(title)s}}',
+    "test": "{{User:Happy5214/Unused file notice (user)|%(title)s}}",
+    "ar": "{{subst:تنبيه صورة يتيمة|%(title)s}}",
+    "ary": "{{subst:تنبيه صورة يتيمة|%(title)s}}",
+    "arz": "{{subst:تنبيه صوره يتيمه|%(title)s}}",
+    "ckb": "{{subst:سخ-پ٥-ئاگاداری|1=%(title)s}}",
+    "fa": "{{subst:اخطار به کاربر برای تصاویر بدون استفاده|%(title)s}}",
+    "ur": "{{subst:اطلاع برائے غیر مستعمل تصاویر|%(title)s}}",
 }
 
 
-class UnusedFilesBot(SingleSiteBot,
-                     AutomaticTWSummaryBot,
-                     ConfigParserBot,
-                     ExistingPageBot):
-
+class UnusedFilesBot(
+    SingleSiteBot, AutomaticTWSummaryBot, ConfigParserBot, ExistingPageBot
+):
     """Unused files bot.
 
     .. versionchanged:: 7.0
        UnusedFilesBot is a ConfigParserBot
     """
 
-    summary_key = 'unusedfiles-comment'
+    summary_key = "unusedfiles-comment"
     update_options = {
-        'nouserwarning': False,  # do not warn uploader
-        'filetemplate': '',
-        'usertemplate': '',
+        "nouserwarning": False,  # do not warn uploader
+        "filetemplate": "",
+        "usertemplate": "",
     }
 
     def __init__(self, **kwargs) -> None:
@@ -93,23 +92,23 @@ class UnusedFilesBot(SingleSiteBot,
 
         # handle the custom templates
         if not self.opt.filetemplate:
-            self.opt.filetemplate = i18n.translate(self.site,
-                                                   template_to_the_image)
-        elif not re.fullmatch('{{.+}}', self.opt.filetemplate):
-            self.opt.filetemplate = '{{%s}}' % self.opt.filetemplate
+            self.opt.filetemplate = i18n.translate(self.site, template_to_the_image)
+        elif not re.fullmatch("{{.+}}", self.opt.filetemplate):
+            self.opt.filetemplate = "{{%s}}" % self.opt.filetemplate
 
         if not self.opt.usertemplate:
-            self.opt.usertemplate = i18n.translate(self.site,
-                                                   template_to_the_user)
-        elif not re.fullmatch('{{.+}}', self.opt.usertemplate):
-            self.opt.usertemplate = '{{%s}}' % self.opt.usertemplate
+            self.opt.usertemplate = i18n.translate(self.site, template_to_the_user)
+        elif not re.fullmatch("{{.+}}", self.opt.usertemplate):
+            self.opt.usertemplate = "{{%s}}" % self.opt.usertemplate
 
-        if not (self.opt.filetemplate
-                and (self.opt.usertemplate or self.opt.nouserwarning)):
+        if not (
+            self.opt.filetemplate and (self.opt.usertemplate or self.opt.nouserwarning)
+        ):
             # if no templates are given
             raise TranslationError(
-                f'This script is not localized for {self.site} site;\n'
-                'try using -filetemplate:<template name>.')
+                f"This script is not localized for {self.site} site;\n"
+                "try using -filetemplate:<template name>."
+            )
 
     def skip_page(self, image: pywikibot.page.FilePage) -> bool:
         """Skip processing on repository images or if image is already tagged.
@@ -118,19 +117,22 @@ class UnusedFilesBot(SingleSiteBot,
         media rather than a local page with the same name as shared
         media.
         """
-        if not image.get_file_url() or image.file_is_shared() \
-           or 'http://' in image.text:
+        if (
+            not image.get_file_url()
+            or image.file_is_shared()
+            or "http://" in image.text
+        ):
             return True
 
         if self.opt.filetemplate in image.text:
-            pywikibot.info(f'{image} done already')
+            pywikibot.info(f"{image} done already")
             return True
 
         return super().skip_page(image)
 
     def treat(self, image) -> None:
         """Process one image page."""
-        self.append_text(image, '\n\n' + self.opt.filetemplate)
+        self.append_text(image, "\n\n" + self.opt.filetemplate)
 
         if self.opt.nouserwarning:
             return
@@ -138,12 +140,14 @@ class UnusedFilesBot(SingleSiteBot,
         uploader = image.oldest_file_info.user
         user = pywikibot.User(image.site, uploader)
         usertalkpage = user.getUserTalkPage()
-        msg2uploader = self.opt.usertemplate % {'title': image.title()}
+        msg2uploader = self.opt.usertemplate % {"title": image.title()}
         if usertalkpage.is_flow_page():
-            pywikibot.warning(f'Unsupported Flow talkpage {usertalkpage};'
-                              '\n         uploader cannot be informed.')
+            pywikibot.warning(
+                f"Unsupported Flow talkpage {usertalkpage};"
+                "\n         uploader cannot be informed."
+            )
         else:
-            self.append_text(usertalkpage, '\n\n' + msg2uploader + ' ~~~~')
+            self.append_text(usertalkpage, "\n\n" + msg2uploader + " ~~~~")
 
     def append_text(self, page, apptext):
         """Append apptext to the page."""
@@ -154,7 +158,7 @@ class UnusedFilesBot(SingleSiteBot,
         else:
             if not page.isTalkPage():
                 raise NoPageError(page)
-            text = ''
+            text = ""
 
         text += apptext
         self.current_page = page
@@ -174,13 +178,13 @@ def main(*args: str) -> None:
     local_args = pywikibot.handle_args(args)
 
     for arg in local_args:
-        arg, _, value = arg.partition(':')
-        if arg == '-limit':
+        arg, _, value = arg.partition(":")
+        if arg == "-limit":
             total = value
-        elif arg == '-filetemplate':
-            options['filetemplate'] = value
-        elif arg == '-usertemplate':
-            options['usertemplate'] = value
+        elif arg == "-filetemplate":
+            options["filetemplate"] = value
+        elif arg == "-usertemplate":
+            options["usertemplate"] = value
         else:
             options[arg[1:]] = True
 
@@ -195,5 +199,5 @@ def main(*args: str) -> None:
         pywikibot.bot.suggest_help(exception=e)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

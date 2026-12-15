@@ -1,4 +1,5 @@
 """Character based helper functions (not wiki-dependent)."""
+
 #
 # (C) Pywikibot team, 2015-2024
 #
@@ -28,9 +29,10 @@ def contains_invisible(text):
 
 def replace_invisible(text):
     """Replace invisible characters by '<codepoint>'."""
+
     def replace(match) -> str:
         codepoint = ord(match.group())
-        return f'<{codepoint:x}>'
+        return f"<{codepoint:x}>"
 
     return INVISIBLE_REGEX.sub(replace, text)
 
@@ -55,8 +57,8 @@ def string_to_ascii_html(string: str) -> str:
         if 31 < cord < 127:
             html.append(c)
         else:
-            html.append(f'&#{cord};')
-    return ''.join(html)
+            html.append(f"&#{cord};")
+    return "".join(html)
 
 
 def string2html(string: str, encoding: str) -> str:
@@ -87,8 +89,7 @@ def string2html(string: str, encoding: str) -> str:
     return string_to_ascii_html(string)
 
 
-def url2string(title: str,
-               encodings: str | Iterable[str] = 'utf-8') -> str:
+def url2string(title: str, encodings: str | Iterable[str] = "utf-8") -> str:
     """Convert URL-encoded text to unicode using several encoding.
 
     Uses the first encoding that doesn't cause an error. Raises the
@@ -123,12 +124,12 @@ def url2string(title: str,
     :raise LookupError: unknown encoding
     """
     if isinstance(encodings, str):
-        return unquote(title, encodings, errors='strict')
+        return unquote(title, encodings, errors="strict")
 
     first_exception = None
     for enc in encodings:
         try:
-            return unquote(title, enc, errors='strict')
+            return unquote(title, enc, errors="strict")
         except (UnicodeError, LookupError) as e:
             if not first_exception:
                 first_exception = e

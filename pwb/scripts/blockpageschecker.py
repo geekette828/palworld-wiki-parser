@@ -44,6 +44,7 @@ Examples::
     python pwb.py blockpageschecker -show -protectedpages:4
 
 """
+
 #
 # (C) Pywikibot team, 2007-2025
 #
@@ -70,108 +71,146 @@ from pywikibot.exceptions import Error
 # This is required for the text that is shown when you run this script
 # with the parameter -help.
 docuReplacements = {  # noqa: N816
-    '&params;': pagegenerators.parameterHelp,
+    "&params;": pagegenerators.parameterHelp,
 }
 
 # PREFERENCES
 
 template_semi_protection = {
-    'ar': [r'\{\{(?:[Tt]emplate:|قالب:|)(حماية\sجزئية)\}\}'],
-    'cs': [r'\{\{(?:[Tt]emplate:|[Šš]ablona:|)([Dd]louhodobě[ _]p|[Pp])'
-           r'olozamčeno(|[^\}]*)\}\}\s*'],
-    'fr': [r'\{\{(?:[Tt]emplate:|[Mm]odèle:|)[Ss]emi[- ]?'
-           r'protection(|[^\}]*)\}\}'],
-    'it': [r'\{\{(?:[Tt]emplate:|)[Aa]vvisobloccoparziale'
-           r'(?:|[ _]scad\|.*?|\|.*?)\}\}',
-           r'\{\{(?:[Tt]emplate:|)[Aa]bp(?:|[ _]scad\|(?:.*?))\}\}'],
-    'ja': [r'(?<!\<nowiki\>)\{\{(?:[Tt]emplate:|)半保護'
-           r'(?:[Ss]|)(?:\|.+|)\}\}(?!\<\/nowiki\>)\s*'],
-    'sr': [r'\{\{(?:[Tt]emplate:|[Зз]акључано-анон)\}\}'],
-    'ur': [r'\{\{(?:[Tt]emplate:|سانچہ:|)(نیم\sمحفوظ)\}\}']
+    "ar": [r"\{\{(?:[Tt]emplate:|قالب:|)(حماية\sجزئية)\}\}"],
+    "cs": [
+        r"\{\{(?:[Tt]emplate:|[Šš]ablona:|)([Dd]louhodobě[ _]p|[Pp])"
+        r"olozamčeno(|[^\}]*)\}\}\s*"
+    ],
+    "fr": [
+        r"\{\{(?:[Tt]emplate:|[Mm]odèle:|)[Ss]emi[- ]?"
+        r"protection(|[^\}]*)\}\}"
+    ],
+    "it": [
+        r"\{\{(?:[Tt]emplate:|)[Aa]vvisobloccoparziale"
+        r"(?:|[ _]scad\|.*?|\|.*?)\}\}",
+        r"\{\{(?:[Tt]emplate:|)[Aa]bp(?:|[ _]scad\|(?:.*?))\}\}",
+    ],
+    "ja": [
+        r"(?<!\<nowiki\>)\{\{(?:[Tt]emplate:|)半保護"
+        r"(?:[Ss]|)(?:\|.+|)\}\}(?!\<\/nowiki\>)\s*"
+    ],
+    "sr": [r"\{\{(?:[Tt]emplate:|[Зз]акључано-анон)\}\}"],
+    "ur": [r"\{\{(?:[Tt]emplate:|سانچہ:|)(نیم\sمحفوظ)\}\}"],
 }
 # Regex to get the total-protection template
 template_total_protection = {
-    'ar': [r'\{\{(?:[Tt]emplate:|قالب:|)(حماية\sكاملة)\}\}'],
-    'cs': [r'\{\{(?:[Tt]emplate:|[Šš]ablona:|)([Dd]louhodobě[ _]z|[Zz])'
-           r'amčeno(|[^\}]*)\}\}\s*'],
-    'fr': [r'\{\{(?:[Tt]emplate:|[Mm]odèle:|)[Pp]rotection(|[^\}]*)\}\}',
-           r'\{\{(?:[Tt]emplate:|[Mm]odèle:|)(?:[Pp]age|[Aa]rchive|'
-           r'[Mm]odèle) protégée?(|[^\}]*)\}\}'],
-    'it': [r'\{\{(?:[Tt]emplate:|)[Aa]vvisoblocco(?:|[ _]scad\|(?:.*?)'
-           r'|minaccia|cancellata)\}\}',
-           r'\{\{(?:[Tt]emplate:|)(?:[Cc][Tt]|[Cc]anc fatte|[Cc][Ee])\}\}',
-           r'<div class="toccolours[ _]itwiki[ _]template[ _]avviso">\s*?'
-           r'[Qq]uesta pagina'],
-    'ja': [r'(?<!\<nowiki\>)\{\{(?:[Tt]emplate:|)保護(?:性急|)'
-           r'(?:[Ss]|)(?:\|.+|)\}\}(?!\<\/nowiki\>)\s*'],
-    'sr': [r'\{\{(?:[Tt]emplate:|[Зз]акључано)\}\}'],
-    'ur': [r'\{\{(?:[Tt]emplate:|سانچہ:|)(محفوظ)\}\}']
+    "ar": [r"\{\{(?:[Tt]emplate:|قالب:|)(حماية\sكاملة)\}\}"],
+    "cs": [
+        r"\{\{(?:[Tt]emplate:|[Šš]ablona:|)([Dd]louhodobě[ _]z|[Zz])"
+        r"amčeno(|[^\}]*)\}\}\s*"
+    ],
+    "fr": [
+        r"\{\{(?:[Tt]emplate:|[Mm]odèle:|)[Pp]rotection(|[^\}]*)\}\}",
+        r"\{\{(?:[Tt]emplate:|[Mm]odèle:|)(?:[Pp]age|[Aa]rchive|"
+        r"[Mm]odèle) protégée?(|[^\}]*)\}\}",
+    ],
+    "it": [
+        r"\{\{(?:[Tt]emplate:|)[Aa]vvisoblocco(?:|[ _]scad\|(?:.*?)"
+        r"|minaccia|cancellata)\}\}",
+        r"\{\{(?:[Tt]emplate:|)(?:[Cc][Tt]|[Cc]anc fatte|[Cc][Ee])\}\}",
+        r'<div class="toccolours[ _]itwiki[ _]template[ _]avviso">\s*?'
+        r"[Qq]uesta pagina",
+    ],
+    "ja": [
+        r"(?<!\<nowiki\>)\{\{(?:[Tt]emplate:|)保護(?:性急|)"
+        r"(?:[Ss]|)(?:\|.+|)\}\}(?!\<\/nowiki\>)\s*"
+    ],
+    "sr": [r"\{\{(?:[Tt]emplate:|[Зз]акључано)\}\}"],
+    "ur": [r"\{\{(?:[Tt]emplate:|سانچہ:|)(محفوظ)\}\}"],
 }
 
 # Regex to get the semi-protection move template
 template_semi_move_protection = {
-    'it': [r'\{\{(?:[Tt]emplate:|)[Aa]vvisobloccospostamento(?:|[ _]scad\|.*?'
-           r'|\|.*?)\}\}'],
-    'ja': [r'(?<!\<nowiki\>)\{\{(?:[Tt]emplate:|)移動半保護'
-           r'(?:[Ss]|)(?:\|.+|)\}\}(?!\<\/nowiki\>)\s*'],
+    "it": [
+        r"\{\{(?:[Tt]emplate:|)[Aa]vvisobloccospostamento(?:|[ _]scad\|.*?"
+        r"|\|.*?)\}\}"
+    ],
+    "ja": [
+        r"(?<!\<nowiki\>)\{\{(?:[Tt]emplate:|)移動半保護"
+        r"(?:[Ss]|)(?:\|.+|)\}\}(?!\<\/nowiki\>)\s*"
+    ],
 }
 
 # Regex to get the total-protection move template
 template_total_move_protection = {
-    'it': [r'\{\{(?:[Tt]emplate:|)[Aa]vvisobloccospostamento(?:|[ _]scad\|.*?'
-           r'|\|.*?)\}\}'],
-    'ja': [r'(?<!\<nowiki\>)\{\{(?:[Tt]emplate:|)移動保護'
-           r'(?:[Ss]|)(?:\|.+|)\}\}(?!\<\/nowiki\>)\s*'],
+    "it": [
+        r"\{\{(?:[Tt]emplate:|)[Aa]vvisobloccospostamento(?:|[ _]scad\|.*?"
+        r"|\|.*?)\}\}"
+    ],
+    "ja": [
+        r"(?<!\<nowiki\>)\{\{(?:[Tt]emplate:|)移動保護"
+        r"(?:[Ss]|)(?:\|.+|)\}\}(?!\<\/nowiki\>)\s*"
+    ],
 }
 
 # If you use only one template for all the type of protection, put it here.
 # You may use only one template or an unique template and some other "old"
 # template that the script should still check (as on it.wikipedia)
 template_unique = {
-    'ar': [r'\{\{(?:[Tt]emplate:|قالب:|)(محمية)\}\}'],
-    'it': [r'\{\{(?:[Tt]emplate:|)[Pp]rotetta\}\}'],
+    "ar": [r"\{\{(?:[Tt]emplate:|قالب:|)(محمية)\}\}"],
+    "it": [r"\{\{(?:[Tt]emplate:|)[Pp]rotetta\}\}"],
 }
 
 # Array: 0 => Semi-block, 1 => Total Block, 2 => Semi-Move, 3 => Total-Move,
 #        4 => template-unique
 template_no_regex = {
-    'ar': ['{{حماية جزئية}}', '{{حماية كاملة}}', None, None, '{{محمية}}'],
-    'cs': ['{{Polozamčeno}}', '{{Zamčeno}}', None, None, None],
-    'fr': ['{{Semi-protection}}', '{{Protection}}', None, None, None],
-    'it': ['{{Avvisobloccoparziale}}', '{{Avvisoblocco}}', None, None,
-           '{{Protetta}}'],
-    'ja': ['{{半保護}}', '{{保護}}', '{{移動半保護}}', '{{移動保護}}', None],
-    'sr': ['{{Закључано-анон}}', '{{Закључано}}', None, None, None],
-    'ur': ['{{نیم محفوظ}}', '{{محفوظ}}', None, None, None],
+    "ar": ["{{حماية جزئية}}", "{{حماية كاملة}}", None, None, "{{محمية}}"],
+    "cs": ["{{Polozamčeno}}", "{{Zamčeno}}", None, None, None],
+    "fr": ["{{Semi-protection}}", "{{Protection}}", None, None, None],
+    "it": ["{{Avvisobloccoparziale}}", "{{Avvisoblocco}}", None, None, "{{Protetta}}"],
+    "ja": ["{{半保護}}", "{{保護}}", "{{移動半保護}}", "{{移動保護}}", None],
+    "sr": ["{{Закључано-анон}}", "{{Закључано}}", None, None, None],
+    "ur": ["{{نیم محفوظ}}", "{{محفوظ}}", None, None, None],
 }
 
 # Category where the bot will check
 category_to_check = {
-    'ar': ['تصنيف:صفحات محمية'],
-    'cs': ['Kategorie:Wikipedie:Zamčené stránky',
-           'Kategorie:Wikipedie:Polozamčené stránky',
-           'Kategorie:Wikipedie:Dlouhodobě zamčené stránky',
-           'Kategorie:Wikipedie:Dlouhodobě polozamčené stránky'],
-    'fr': ['Category:Page semi-protégée', 'Category:Page protégée',
-           'Catégorie:Article protégé'],
-    'en': ['Category:Wikipedia protected pages'],
-    'he': ['קטגוריה:ויקיפדיה: דפים מוגנים',
-           'קטגוריה:ויקיפדיה: דפים מוגנים חלקית'],
-    'it': ['Categoria:Pagine protette - scadute',
-           'Categoria:Pagine semiprotette', 'Categoria:Voci protette'],
-    'ja': ['Category:編集保護中のページ', 'Category:編集半保護中のページ',
-           'Category:移動保護中のページ'],
-    'pt': ['Category:!Páginas protegidas',
-           'Category:!Páginas semiprotegidas'],
-    'sr': ['Category:Странице закључане за анонимне кориснике',
-           'Category:Закључане странице'],
-    'ur': ['زمرہ:محفوظ شدہ صفحات'],
-    'zh': ['Category:被保护的页面', 'Category:被保護的模板',
-           'Category:暂时不能移动的页面', 'Category:被半保护的页面'],
+    "ar": ["تصنيف:صفحات محمية"],
+    "cs": [
+        "Kategorie:Wikipedie:Zamčené stránky",
+        "Kategorie:Wikipedie:Polozamčené stránky",
+        "Kategorie:Wikipedie:Dlouhodobě zamčené stránky",
+        "Kategorie:Wikipedie:Dlouhodobě polozamčené stránky",
+    ],
+    "fr": [
+        "Category:Page semi-protégée",
+        "Category:Page protégée",
+        "Catégorie:Article protégé",
+    ],
+    "en": ["Category:Wikipedia protected pages"],
+    "he": ["קטגוריה:ויקיפדיה: דפים מוגנים", "קטגוריה:ויקיפדיה: דפים מוגנים חלקית"],
+    "it": [
+        "Categoria:Pagine protette - scadute",
+        "Categoria:Pagine semiprotette",
+        "Categoria:Voci protette",
+    ],
+    "ja": [
+        "Category:編集保護中のページ",
+        "Category:編集半保護中のページ",
+        "Category:移動保護中のページ",
+    ],
+    "pt": ["Category:!Páginas protegidas", "Category:!Páginas semiprotegidas"],
+    "sr": [
+        "Category:Странице закључане за анонимне кориснике",
+        "Category:Закључане странице",
+    ],
+    "ur": ["زمرہ:محفوظ شدہ صفحات"],
+    "zh": [
+        "Category:被保护的页面",
+        "Category:被保護的模板",
+        "Category:暂时不能移动的页面",
+        "Category:被半保护的页面",
+    ],
 }
 
 # Check list to block the users that haven't set their preferences
-project_inserted = ['ar', 'cs', 'fr', 'it', 'ja', 'pt', 'sr', 'ur', 'zh']
+project_inserted = ["ar", "cs", "fr", "it", "ja", "pt", "sr", "ur", "zh"]
 
 # END PREFERENCES
 
@@ -183,7 +222,6 @@ class _ParsedTemplate(NamedTuple):
 
 
 class CheckerBot(ConfigParserBot, ExistingPageBot, SingleSiteBot):
-
     """Bot to remove stale protection templates from unprotected pages.
 
     .. versionchanged:: 7.0
@@ -191,19 +229,21 @@ class CheckerBot(ConfigParserBot, ExistingPageBot, SingleSiteBot):
     """
 
     update_options = {
-        'show': False,
-        'move': False,
+        "show": False,
+        "move": False,
     }
 
     @staticmethod
     def invoke_editor(page) -> None:
         """Ask for an editor and invoke it."""
         choice = pywikibot.input_choice(
-            'Do you want to open the page?',
-            [('with browser', 'b'), ('with gui', 'g'), ('no', 'n')], 'n')
-        if choice == 'b':
+            "Do you want to open the page?",
+            [("with browser", "b"), ("with gui", "g"), ("no", "n")],
+            "n",
+        )
+        if choice == "b":
             open_webbrowser(page)
-        elif choice == 'g':
+        elif choice == "g":
             editor = TextEditor()
             editor.edit(page.text)
 
@@ -221,19 +261,18 @@ class CheckerBot(ConfigParserBot, ExistingPageBot, SingleSiteBot):
         page = self.current_page
         if page.isRedirectPage():
             if self.opt.always:
-                pywikibot.warning(f'{page} is a redirect; skipping')
+                pywikibot.warning(f"{page} is a redirect; skipping")
             elif self.opt.show:
                 self.invoke_editor(page)
             return
 
-        newtext, key = self.parse_templates.send(
-            (page.text, page.protection()))
+        newtext, key = self.parse_templates.send((page.text, page.protection()))
         next(self.parse_templates)
 
         if not key:
             return
 
-        summary = i18n.twtranslate(self.site, 'blockpageschecker-' + key)
+        summary = i18n.twtranslate(self.site, "blockpageschecker-" + key)
         self.userPut(page, page.text, newtext, summary=summary)
 
     def skip_page(self, page):
@@ -263,7 +302,7 @@ class CheckerBot(ConfigParserBot, ExistingPageBot, SingleSiteBot):
 
         def understand_block():
             """Understand if the page is blocked has the right template."""
-            results = 'sysop-total', 'autoconfirmed-total', 'unique'
+            results = "sysop-total", "autoconfirmed-total", "unique"
             for index, template in enumerate((ttp, tsp, tu)):
                 if not template:
                     continue
@@ -271,25 +310,24 @@ class CheckerBot(ConfigParserBot, ExistingPageBot, SingleSiteBot):
                 for catch_regex in template:
                     result_catch = re.findall(catch_regex, text)
                     if result_catch:
-                        return _ParsedTemplate(
-                            results[index], catch_regex, 'modifying')
+                        return _ParsedTemplate(results[index], catch_regex, "modifying")
 
             if tsmp and ttmp and ttp != ttmp and tsp != tsmp:
                 for catch_regex in ttmp:
                     result_catch = re.findall(catch_regex, text)
                     if result_catch:
-                        return _ParsedTemplate(
-                            'sysop-move', catch_regex, 'modifying')
+                        return _ParsedTemplate("sysop-move", catch_regex, "modifying")
 
                 for catch_regex in tsmp:
                     result_catch = re.findall(catch_regex, text)
                     if result_catch:
                         return _ParsedTemplate(
-                            'autoconfirmed-move', catch_regex, 'modifying')
+                            "autoconfirmed-move", catch_regex, "modifying"
+                        )
 
             # If editable means that we have no regex, won't change anything
             # with this regex
-            return _ParsedTemplate('editable', r'\A', 'adding')
+            return _ParsedTemplate("editable", r"\A", "adding")
 
         tsp = i18n.translate(self.site, template_semi_protection)
         ttp = i18n.translate(self.site, template_total_protection)
@@ -297,8 +335,9 @@ class CheckerBot(ConfigParserBot, ExistingPageBot, SingleSiteBot):
         ttmp = i18n.translate(self.site, template_total_move_protection)
         tnr = i18n.translate(self.site, template_no_regex)
         tu = i18n.translate(self.site, template_unique)
-        missing_l10n = ('This script is not localized to use it on '
-                        f'{self.site.sitename}.\nMissing ')
+        missing_l10n = (
+            f"This script is not localized to use it on {self.site.sitename}.\nMissing "
+        )
 
         while True:
             text, restrictions = yield
@@ -315,128 +354,144 @@ class CheckerBot(ConfigParserBot, ExistingPageBot, SingleSiteBot):
             changes = -1
 
             msg_type: str | None = None
-            edit_restriction = restrictions.get('edit')
+            edit_restriction = restrictions.get("edit")
             if not edit_restriction:
                 # page is not edit-protected
                 # Deleting the template because the page doesn't need it.
                 if not (ttp or tsp):
-                    raise Error(missing_l10n
-                                + ('"template_semi_protection" '
-                                   'or "template_total_protection"'))
+                    raise Error(
+                        missing_l10n
+                        + ('"template_semi_protection" or "template_total_protection"')
+                    )
 
-                replacement = '|'.join(ttp + tsp + (tu or []))
+                replacement = "|".join(ttp + tsp + (tu or []))
                 text, changes = re.subn(
-                    f'<noinclude>({replacement})</noinclude>',
-                    '', text)
+                    f"<noinclude>({replacement})</noinclude>", "", text
+                )
                 if not changes:
-                    text, changes = re.subn(
-                        f'({replacement})', '', text)
-                msg = 'The page is editable for all'
+                    text, changes = re.subn(f"({replacement})", "", text)
+                msg = "The page is editable for all"
                 if not self.opt.move:
-                    msg += ', deleting the template..'
-                pywikibot.info(msg + '.')
-                msg_type = 'deleting'
+                    msg += ", deleting the template.."
+                pywikibot.info(msg + ".")
+                msg_type = "deleting"
 
-            elif edit_restriction[0] == 'sysop':
+            elif edit_restriction[0] == "sysop":
                 # total edit protection
-                if template_in_page.blocktype == 'sysop-total' and ttp \
-                   or template_in_page.blocktype == 'unique' and tu:
-                    msg = 'The page is protected to the sysop'
+                if (
+                    template_in_page.blocktype == "sysop-total"
+                    and ttp
+                    or template_in_page.blocktype == "unique"
+                    and tu
+                ):
+                    msg = "The page is protected to the sysop"
                     if not self.opt.move:
-                        msg += ', skipping...'
+                        msg += ", skipping..."
                     pywikibot.info(msg)
                 else:
                     if not tnr or tu and not tnr[4] or not (tu or tnr[1]):
                         raise Error(missing_l10n + '"template_no_regex"')
 
                     pywikibot.info(
-                        'The page is protected to the sysop, but the template '
-                        'seems not correct. Fixing...')
+                        "The page is protected to the sysop, but the template "
+                        "seems not correct. Fixing..."
+                    )
                     text, changes = re.subn(
-                        template_in_page.regex, tnr[(1, 4)[bool(tu)]], text)
+                        template_in_page.regex, tnr[(1, 4)[bool(tu)]], text
+                    )
                     msg_type = template_in_page.msgtype
 
             elif tsp or tu:
                 # implicitly edit semi-protection
-                if template_in_page.blocktype in ('autoconfirmed-total',
-                                                  'unique'):
-                    msg = ('The page is editable only for the autoconfirmed '
-                           'users')
+                if template_in_page.blocktype in ("autoconfirmed-total", "unique"):
+                    msg = "The page is editable only for the autoconfirmed users"
                     if not self.opt.move:
-                        msg += ', skipping...'
+                        msg += ", skipping..."
                     pywikibot.info(msg)
                 else:
                     if not tnr or tu and not tnr[4] or not (tu or tnr[1]):
                         raise Error(missing_l10n + '"template_no_regex"')
                     pywikibot.info(
-                        'The page is editable only for the autoconfirmed '
-                        'users, but the template seems not correct. Fixing...')
+                        "The page is editable only for the autoconfirmed "
+                        "users, but the template seems not correct. Fixing..."
+                    )
                     text, changes = re.subn(
-                        template_in_page.regex, tnr[(0, 4)[bool(tu)]], text)
+                        template_in_page.regex, tnr[(0, 4)[bool(tu)]], text
+                    )
                     msg_type = template_in_page.msgtype
 
             if not changes:
                 # We tried to fix edit-protection templates, but it did
                 # not work.
-                pywikibot.warning('No edit-protection template could be found')
+                pywikibot.warning("No edit-protection template could be found")
 
             if self.opt.move and changes > -1:
                 # checking move protection now
-                move_restriction = restrictions.get('move')
+                move_restriction = restrictions.get("move")
                 changes = -1
 
                 if not move_restriction:
-                    pywikibot.info('The page is movable for all, deleting the '
-                                   'template...')
+                    pywikibot.info(
+                        "The page is movable for all, deleting the template..."
+                    )
                     # Deleting the template because the page doesn't need it.
-                    replacement = '|'.join(tsmp + ttmp + (tu or []))
+                    replacement = "|".join(tsmp + ttmp + (tu or []))
                     text, changes = re.subn(
-                        f'<noinclude>({replacement})</noinclude>',
-                        '', text)
+                        f"<noinclude>({replacement})</noinclude>", "", text
+                    )
                     if not changes:
-                        text, changes = re.subn(
-                            f'({replacement})', '', text)
-                    msg_type = 'deleting'
-                elif move_restriction[0] == 'sysop':
+                        text, changes = re.subn(f"({replacement})", "", text)
+                    msg_type = "deleting"
+                elif move_restriction[0] == "sysop":
                     # move-total-protection
-                    if template_in_page.blocktype == 'sysop-move' and ttmp \
-                       or template_in_page.blocktype == 'unique' and tu:
-                        pywikibot.info('The page is protected from moving to '
-                                       'the sysop, skipping...')
+                    if (
+                        template_in_page.blocktype == "sysop-move"
+                        and ttmp
+                        or template_in_page.blocktype == "unique"
+                        and tu
+                    ):
+                        pywikibot.info(
+                            "The page is protected from moving to "
+                            "the sysop, skipping..."
+                        )
                         if tu:
                             # no changes needed, better to revert the old text.
                             text = oldtext
                     else:
                         pywikibot.info(
-                            'The page is protected from moving to the sysop, '
-                            'but the template seems not correct. Fixing...')
+                            "The page is protected from moving to the sysop, "
+                            "but the template seems not correct. Fixing..."
+                        )
                         text, changes = re.subn(
-                            template_in_page.regex, tnr[3 + bool(tu)], text)
+                            template_in_page.regex, tnr[3 + bool(tu)], text
+                        )
                         msg_type = template_in_page.msgtype
 
                 elif tsmp or tu:
                     # implicitly move semi-protection
-                    if template_in_page.blocktype in ('autoconfirmed-move',
-                                                      'unique'):
-                        pywikibot.info('The page is movable only for the '
-                                       'autoconfirmed users, skipping...')
+                    if template_in_page.blocktype in ("autoconfirmed-move", "unique"):
+                        pywikibot.info(
+                            "The page is movable only for the "
+                            "autoconfirmed users, skipping..."
+                        )
                         if tu:
                             # no changes needed, better to revert the old text.
                             text = oldtext
                     else:
                         pywikibot.info(
-                            'The page is movable only for the autoconfirmed '
-                            'users, but the template seems not correct. '
-                            'Fixing...')
-                        text, changes = re.subn(template_in_page.regex,
-                                                tnr[(2, 4)[bool(tu)]], text)
+                            "The page is movable only for the autoconfirmed "
+                            "users, but the template seems not correct. "
+                            "Fixing..."
+                        )
+                        text, changes = re.subn(
+                            template_in_page.regex, tnr[(2, 4)[bool(tu)]], text
+                        )
                         msg_type = template_in_page.msgtype
 
                 if not changes:
                     # We tried to fix move-protection templates
                     # but it did not work
-                    pywikibot.warning(
-                        'No move-protection template could be found')
+                    pywikibot.warning("No move-protection template could be found")
 
             yield text, msg_type
 
@@ -456,8 +511,10 @@ def main(*args: str) -> None:
     site = pywikibot.Site()
 
     if site.code not in project_inserted:
-        pywikibot.info('Your project is not supported by this script.\n'
-                       'You have to edit the script and add it!')
+        pywikibot.info(
+            "Your project is not supported by this script.\n"
+            "You have to edit the script and add it!"
+        )
         return
 
     # Process pagegenerators arguments
@@ -466,14 +523,15 @@ def main(*args: str) -> None:
 
     # Process local args
     for arg in local_args:
-        arg, _, value = arg.partition(':')
+        arg, _, value = arg.partition(":")
         option = arg[1:]
-        if arg in ('-always', '-move', '-show'):
+        if arg in ("-always", "-move", "-show"):
             options[option] = True
-        elif arg in ('-protectedpages', '-moveprotected'):
-            protect_type = 'move' if option.startswith('move') else 'edit'
-            generator = site.protectedpages(namespace=int(value or 0),
-                                            protect_type=protect_type)
+        elif arg in ("-protectedpages", "-moveprotected"):
+            protect_type = "move" if option.startswith("move") else "edit"
+            generator = site.protectedpages(
+                namespace=int(value or 0), protect_type=protect_type
+            )
 
     if not generator:
         generator = gen_factory.getCombinedGenerator()
@@ -495,5 +553,5 @@ def main(*args: str) -> None:
     bot.run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

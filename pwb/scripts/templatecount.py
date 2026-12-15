@@ -31,6 +31,7 @@ Lists all the category pages that transclude {{cfd}} and {{cfdu}}:
     python pwb.py templatecount -list -namespace:14 cfd cfdu
 
 """
+
 #
 # (C) Pywikibot team, 2006-2024
 #
@@ -43,7 +44,6 @@ from pywikibot.backports import Generator
 
 
 class TemplateCountRobot:
-
     """Template count bot."""
 
     @classmethod
@@ -58,18 +58,19 @@ class TemplateCountRobot:
         :param namespaces: list of namespace numbers
         :type namespaces: list
         """
-        formatstr = '{0:<10}: {1:>5}'
+        formatstr = "{0:<10}: {1:>5}"
         template_dict = cls.template_dict(templates, namespaces)
-        pywikibot.stdout('\nNumber of transclusions per template')
-        pywikibot.stdout('-' * 36)
+        pywikibot.stdout("\nNumber of transclusions per template")
+        pywikibot.stdout("-" * 36)
         total = 0
         for key in template_dict:
             count = len(template_dict[key])
             pywikibot.stdout(formatstr.format(key, count))
             total += count
-        pywikibot.stdout(formatstr.format('TOTAL', total))
+        pywikibot.stdout(formatstr.format("TOTAL", total))
         pywikibot.stdout(
-            f'Report generated on {pywikibot.Timestamp.nowutc().isoformat()}')
+            f"Report generated on {pywikibot.Timestamp.nowutc().isoformat()}"
+        )
 
     @classmethod
     def list_templates(cls, templates, namespaces) -> None:
@@ -84,22 +85,22 @@ class TemplateCountRobot:
         :type namespaces: list
         """
         template_dict = cls.template_dict(templates, namespaces)
-        pywikibot.stdout('\nList of pages transcluding templates:')
+        pywikibot.stdout("\nList of pages transcluding templates:")
         for key in templates:
-            pywikibot.info('* ' + key)
-        pywikibot.stdout('-' * 36)
+            pywikibot.info("* " + key)
+        pywikibot.stdout("-" * 36)
         total = 0
         for key in template_dict:
             for page in template_dict[key]:
                 pywikibot.stdout(page.title())
                 total += 1
-        pywikibot.info(f'Total page count: {total}')
+        pywikibot.info(f"Total page count: {total}")
         pywikibot.stdout(
-            f'Report generated on {pywikibot.Timestamp.nowutc().isoformat()}')
+            f"Report generated on {pywikibot.Timestamp.nowutc().isoformat()}"
+        )
 
     @classmethod
-    def template_dict(cls, templates, namespaces) -> dict[
-            str, list[pywikibot.Page]]:
+    def template_dict(cls, templates, namespaces) -> dict[str, list[pywikibot.Page]]:
         """Create a dict of templates and its transcluded pages.
 
         The names of the templates are the keys, and lists of pages
@@ -113,8 +114,9 @@ class TemplateCountRobot:
         return dict(cls.template_dict_generator(templates, namespaces))
 
     @staticmethod
-    def template_dict_generator(templates, namespaces) -> Generator[
-            tuple[str, list[pywikibot.Page]], None, None]:
+    def template_dict_generator(
+        templates, namespaces
+    ) -> Generator[tuple[str, list[pywikibot.Page]], None, None]:
         """Yield transclusions of each template in 'templates'.
 
         For each template in 'templates', yield a tuple
@@ -130,7 +132,8 @@ class TemplateCountRobot:
         mytpl = mysite.namespaces.TEMPLATE
         for template in templates:
             gen = pywikibot.Page(mysite, template, ns=mytpl).getReferences(
-                namespaces=namespaces, only_template_inclusion=True)
+                namespaces=namespaces, only_template_inclusion=True
+            )
             yield template, list(gen)
 
 
@@ -146,41 +149,42 @@ def main(*args: str) -> None:
     namespaces = []
 
     for arg in pywikibot.handle_args(args):
-        if arg in ('-count', '-list'):
+        if arg in ("-count", "-list"):
             operation = arg[1:]
-        elif arg.startswith('-namespace:'):
+        elif arg.startswith("-namespace:"):
             try:
-                namespaces.append(int(arg[len('-namespace:'):]))
+                namespaces.append(int(arg[len("-namespace:") :]))
             except ValueError:
-                namespaces.append(arg[len('-namespace:'):])
+                namespaces.append(arg[len("-namespace:") :])
         else:
             args_list.append(arg)
 
     if not operation:
-        pywikibot.bot.suggest_help(missing_parameters=['operation'])
+        pywikibot.bot.suggest_help(missing_parameters=["operation"])
         return
 
     robot = TemplateCountRobot()
     if not args_list:
-        args_list = ['ref', 'note', 'ref label', 'note label', 'reflist']
+        args_list = ["ref", "note", "ref label", "note label", "reflist"]
 
-    if 'reflist' in args_list:
-        pywikibot.info(
-            'NOTE: it will take a long time to count "reflist".')
+    if "reflist" in args_list:
+        pywikibot.info('NOTE: it will take a long time to count "reflist".')
         choice = pywikibot.input_choice(
-            'Proceed anyway?',
-            [('yes', 'y'), ('no', 'n'), ('skip', 's')], 'y',
-            automatic_quit=False)
-        if choice == 's':
-            args_list.remove('reflist')
-        elif choice == 'n':
+            "Proceed anyway?",
+            [("yes", "y"), ("no", "n"), ("skip", "s")],
+            "y",
+            automatic_quit=False,
+        )
+        if choice == "s":
+            args_list.remove("reflist")
+        elif choice == "n":
             return
 
-    if operation == 'count':
+    if operation == "count":
         robot.count_templates(args_list, namespaces)
-    elif operation == 'list':
+    elif operation == "list":
         robot.list_templates(args_list, namespaces)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

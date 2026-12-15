@@ -9,12 +9,16 @@ from pywikibot import pagegenerators
 from utils.console_utils import force_utf8_stdout
 from pathlib import Path
 from builders.passive_skill_infobox import build_all_passive_skill_models
+
 force_utf8_stdout()
 
 
-missing_pages_file = os.path.join(constants.OUTPUT_DIRECTORY, "Pywikibot", "Missing_Passive_Skills.txt")
+missing_pages_file = os.path.join(
+    constants.OUTPUT_DIRECTORY, "Pywikibot", "Missing_Passive_Skills.txt"
+)
 
 CATEGORY_NAME = "Passive Skills"
+
 
 def normalize_title(s: str) -> str:
     s = str(s or "").strip()
@@ -45,7 +49,11 @@ def main() -> None:
 
     print("🔍 Building passive skill name set from data-mine...")
     models = build_all_passive_skill_models()
-    data_skill_titles = {normalize_title(m.get("display_name", "")) for m in models if m.get("display_name")}
+    data_skill_titles = {
+        normalize_title(m.get("display_name", ""))
+        for m in models
+        if m.get("display_name")
+    }
 
     print(f"✅ Data-mine passive skills: {len(data_skill_titles)}")
 
@@ -56,7 +64,11 @@ def main() -> None:
     # Compare (case-insensitive) but preserve the original-cased data title in output
     category_folded = {t.casefold() for t in category_titles}
 
-    missing = [t for t in sorted(data_skill_titles, key=lambda s: s.casefold()) if t.casefold() not in category_folded]
+    missing = [
+        t
+        for t in sorted(data_skill_titles, key=lambda s: s.casefold())
+        if t.casefold() not in category_folded
+    ]
 
     ensure_directory(missing_pages_file)
     with open(missing_pages_file, "w", encoding="utf-8") as f:
@@ -64,6 +76,7 @@ def main() -> None:
 
     file_uri = Path(missing_pages_file).as_uri()
     print(f"✅ Wrote {len(missing)} missing pages to: {file_uri}")
+
 
 if __name__ == "__main__":
     main()

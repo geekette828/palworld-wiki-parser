@@ -1,4 +1,5 @@
 """Interface of various types of MediaWiki pages."""
+
 #
 # (C) Pywikibot team, 2022-2023
 #
@@ -31,27 +32,27 @@ from pywikibot.site import BaseSite as _BaseSite
 
 
 __all__ = (
-    'BaseLink',
-    'Link',
-    'SiteLink',
-    'BasePage',
-    'Page',
-    'FilePage',
-    'Category',
-    'User',
-    'WikibasePage',
-    'ItemPage',
-    'LexemePage',
-    'LexemeForm',
-    'LexemeSense',
-    'PropertyPage',
-    'Property',
-    'Claim',
-    'FileInfo',
-    'WikibaseEntity',
-    'MediaInfo',
-    'Revision',
-    'html2unicode',
+    "BaseLink",
+    "Link",
+    "SiteLink",
+    "BasePage",
+    "Page",
+    "FilePage",
+    "Category",
+    "User",
+    "WikibasePage",
+    "ItemPage",
+    "LexemePage",
+    "LexemeForm",
+    "LexemeSense",
+    "PropertyPage",
+    "Property",
+    "Claim",
+    "FileInfo",
+    "WikibaseEntity",
+    "MediaInfo",
+    "Revision",
+    "html2unicode",
 )
 
 PageSourceType = Union[

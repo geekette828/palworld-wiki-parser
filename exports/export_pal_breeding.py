@@ -7,11 +7,13 @@ from config import constants
 from typing import List
 from utils.console_utils import force_utf8_stdout
 from builders.pal_breeding import build_all_pal_breeding_models, PalBreedingModel
+
 force_utf8_stdout()
 
-#Paths
-output_file = os.path.join(constants.OUTPUT_DIRECTORY, "Wiki Formatted", "pal_breeding.txt")
-
+# Paths
+output_file = os.path.join(
+    constants.OUTPUT_DIRECTORY, "Wiki Formatted", "pal_breeding.txt"
+)
 
 
 def write_text(path: str, text: str) -> None:
@@ -42,7 +44,9 @@ def render_pal_breeding(model: PalBreedingModel, *, include_header: bool = True)
     out.append("{{Breeding")
     out.append(f"|breeding_rank = {model.get('breeding_rank', '')}")
     out.append(f"|male_probability = {model.get('male_probability', '')}")
-    out.append(f"|combi_duplicate_priority = {model.get('combi_duplicate_priority', '')}")
+    out.append(
+        f"|combi_duplicate_priority = {model.get('combi_duplicate_priority', '')}"
+    )
     out.append(f"|egg = {model.get('egg', '')}")
     out.append("|uniqueCombos = ")
     out.append("}}")

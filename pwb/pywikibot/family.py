@@ -1,4 +1,5 @@
 """Objects representing MediaWiki families."""
+
 #
 # (C) Pywikibot team, 2004-2025
 #
@@ -28,7 +29,7 @@ from pywikibot.exceptions import FamilyMaintenanceWarning, UnknownFamilyError
 from pywikibot.tools import classproperty, deprecated
 
 
-logger = logging.getLogger('pywiki.wiki.family')
+logger = logging.getLogger("pywiki.wiki.family")
 
 if TYPE_CHECKING:
     CrossnamespaceType = DefaultDict[str, dict[str, list[int]]]
@@ -37,11 +38,10 @@ if TYPE_CHECKING:
 NAME_CHARACTERS = string.ascii_letters + string.digits
 # nds_nl code alias requires "_"n
 # dash must be the last char to be reused as regex
-CODE_CHARACTERS = string.ascii_lowercase + string.digits + '_-'
+CODE_CHARACTERS = string.ascii_lowercase + string.digits + "_-"
 
 
 class Family:
-
     """Parent singleton class for all wiki families.
 
     Families are immutable and initializer is unsupported. Any class
@@ -66,29 +66,39 @@ class Family:
         """Allocator."""
         # any Family class defined in this file are abstract
         if cls in globals().values():
-            raise TypeError(f'Abstract Family class {cls.__name__} cannot be'
-                            ' instantiated;  subclass it instead')
+            raise TypeError(
+                f"Abstract Family class {cls.__name__} cannot be"
+                " instantiated;  subclass it instead"
+            )
 
         # Override classproperty
         cls.instance = super().__new__(cls)
         cls.__new__ = lambda cls: cls.instance  # shortcut
 
         # don't use hasattr() here. consider only the class itself
-        if '__init__' in cls.__dict__:
-            raise RuntimeError(fill(
-                f'Family class {cls.__module__}.{cls.__name__} cannot be'
-                ' instantiated; use __post_init__() classmethod to modify'
-                ' your family class. Refer the documentation.', width=66))
+        if "__init__" in cls.__dict__:
+            raise RuntimeError(
+                fill(
+                    f"Family class {cls.__module__}.{cls.__name__} cannot be"
+                    " instantiated; use __post_init__() classmethod to modify"
+                    " your family class. Refer the documentation.",
+                    width=66,
+                )
+            )
 
-        if '__post_init__' not in cls.__dict__:
+        if "__post_init__" not in cls.__dict__:
             pass
         elif inspect.ismethod(cls.__post_init__):  # classmethod check
             cls.__post_init__()
         else:
-            raise RuntimeError(fill(
-                f'__post_init__() method of {cls.__module__}.{cls.__name__}'
-                ' class or its superclass must be a classmethod. Please  check'
-                ' your family file.', width=66))
+            raise RuntimeError(
+                fill(
+                    f"__post_init__() method of {cls.__module__}.{cls.__name__}"
+                    " class or its superclass must be a classmethod. Please  check"
+                    " your family file.",
+                    width=66,
+                )
+            )
 
         return cls.instance
 
@@ -119,14 +129,10 @@ class Family:
     langs: dict[str, str] = {}
 
     #: A list of category redirect template names in different languages.
-    category_redirect_templates: dict[str, Sequence[str]] = {
-        '_default': []
-    }
+    category_redirect_templates: dict[str, Sequence[str]] = {"_default": []}
 
     #: A list of disambiguation template names in different languages.
-    disambiguationTemplates: dict[str, Sequence[str]] = {
-        '_default': []
-    }
+    disambiguationTemplates: dict[str, Sequence[str]] = {"_default": []}
 
     edit_restricted_templates: dict[str, tuple[str, ...]] = {}
     """A dict of tuples for different sites with names of templates that
@@ -144,10 +150,12 @@ class Family:
 
     #: A list with the name for cross-project cookies, default for
     #: wikimedia centralAuth extensions.
-    cross_projects_cookies = ['centralauth_Session',
-                              'centralauth_Token',
-                              'centralauth_User']
-    cross_projects_cookie_username = 'centralauth_User'
+    cross_projects_cookies = [
+        "centralauth_Session",
+        "centralauth_Token",
+        "centralauth_User",
+    ]
+    cross_projects_cookie_username = "centralauth_User"
 
     #: A list with the name in the cross-language flag permissions.
     cross_allowed: list[str] = []
@@ -171,7 +179,7 @@ class Family:
     """
 
     #: String used as separator between interwiki links and the text.
-    interwiki_text_separator = '\n\n'
+    interwiki_text_separator = "\n\n"
 
     # Similar for category
     category_attop: list[str] = []
@@ -185,7 +193,7 @@ class Family:
     """
 
     #: String used as separator between category links and the text
-    category_text_separator = '\n\n'
+    category_text_separator = "\n\n"
 
     categories_last: list[str] = []
     """When both at the bottom should categories come after
@@ -215,61 +223,285 @@ class Family:
     #: that equivalent articles have identical titles among the group.
     language_groups = {
         # languages using the Arabic script
-        'arab': [
-            'ar', 'ary', 'arz', 'azb', 'ckb', 'fa', 'glk', 'ks', 'lrc',
-            'mzn', 'ps', 'sd', 'ur',
+        "arab": [
+            "ar",
+            "ary",
+            "arz",
+            "azb",
+            "ckb",
+            "fa",
+            "glk",
+            "ks",
+            "lrc",
+            "mzn",
+            "ps",
+            "sd",
+            "ur",
             # languages using multiple scripts, including Arabic
-            'ha', 'kk', 'ku', 'pnb', 'ug'
+            "ha",
+            "kk",
+            "ku",
+            "pnb",
+            "ug",
         ],
         # languages that use Chinese symbols
-        'chinese': [
-            'wuu', 'zh', 'zh-classical', 'zh-yue', 'gan', 'ii',
+        "chinese": [
+            "wuu",
+            "zh",
+            "zh-classical",
+            "zh-yue",
+            "gan",
+            "ii",
             # languages using multiple/mixed scripts, including Chinese
-            'ja', 'za'
+            "ja",
+            "za",
         ],
         # languages that use the Cyrillic alphabet
-        'cyril': [
-            'ab', 'av', 'ba', 'be', 'be-tarask', 'bg', 'bxr', 'ce', 'cu',
-            'cv', 'kbd', 'koi', 'kv', 'ky', 'mk', 'lbe', 'mdf', 'mn', 'mo',
-            'myv', 'mhr', 'mrj', 'os', 'ru', 'rue', 'sah', 'tg', 'tk',
-            'udm', 'uk', 'xal',
+        "cyril": [
+            "ab",
+            "av",
+            "ba",
+            "be",
+            "be-tarask",
+            "bg",
+            "bxr",
+            "ce",
+            "cu",
+            "cv",
+            "kbd",
+            "koi",
+            "kv",
+            "ky",
+            "mk",
+            "lbe",
+            "mdf",
+            "mn",
+            "mo",
+            "myv",
+            "mhr",
+            "mrj",
+            "os",
+            "ru",
+            "rue",
+            "sah",
+            "tg",
+            "tk",
+            "udm",
+            "uk",
+            "xal",
             # languages using multiple scripts, including Cyrillic
-            'ha', 'kk', 'sh', 'sr', 'tt'
+            "ha",
+            "kk",
+            "sh",
+            "sr",
+            "tt",
         ],
         # languages that use a Greek script
-        'grec': [
-            'el', 'grc', 'pnt'
+        "grec": [
+            "el",
+            "grc",
+            "pnt",
             # languages using multiple scripts, including Greek
         ],
         # languages that use the Latin alphabet
-        'latin': [
-            'aa', 'ace', 'af', 'ak', 'als', 'an', 'ang', 'ast', 'ay', 'bar',
-            'bat-smg', 'bcl', 'bi', 'bm', 'br', 'bs', 'ca', 'cbk-zam', 'cdo',
-            'ceb', 'ch', 'cho', 'chy', 'co', 'crh', 'cs', 'csb', 'cy', 'da',
-            'de', 'diq', 'dsb', 'ee', 'eml', 'en', 'eo', 'es', 'et', 'eu',
-            'ext', 'ff', 'fi', 'fiu-vro', 'fj', 'fo', 'fr', 'frp', 'frr',
-            'fur', 'fy', 'ga', 'gag', 'gd', 'gl', 'gn', 'gv', 'hak', 'haw',
-            'hif', 'ho', 'hr', 'hsb', 'ht', 'hu', 'hz', 'ia', 'id', 'ie', 'ig',
-            'ik', 'ilo', 'io', 'is', 'it', 'jbo', 'jv', 'kaa', 'kab', 'kg',
-            'ki', 'kj', 'kl', 'kr', 'ksh', 'kw', 'la', 'lad', 'lb', 'lg', 'li',
-            'lij', 'lmo', 'ln', 'lt', 'ltg', 'lv', 'map-bms', 'mg', 'mh', 'mi',
-            'ms', 'mt', 'mus', 'mwl', 'na', 'nah', 'nap', 'nds', 'nds-nl',
-            'ng', 'nl', 'nn', 'no', 'nov', 'nrm', 'nv', 'ny', 'oc', 'om',
-            'pag', 'pam', 'pap', 'pcd', 'pdc', 'pfl', 'pih', 'pl', 'pms', 'pt',
-            'qu', 'rm', 'rn', 'ro', 'roa-rup', 'roa-tara', 'rw', 'sc', 'scn',
-            'sco', 'se', 'sg', 'simple', 'sk', 'sl', 'sm', 'sn', 'so', 'sq',
-            'srn', 'ss', 'st', 'stq', 'su', 'sv', 'sw', 'szl', 'tet', 'tl',
-            'tn', 'to', 'tpi', 'tr', 'ts', 'tum', 'tw', 'ty', 'uz', 've',
-            'vec', 'vi', 'vls', 'vo', 'wa', 'war', 'wo', 'xh', 'yo', 'zea',
-            'zh-min-nan', 'zu',
+        "latin": [
+            "aa",
+            "ace",
+            "af",
+            "ak",
+            "als",
+            "an",
+            "ang",
+            "ast",
+            "ay",
+            "bar",
+            "bat-smg",
+            "bcl",
+            "bi",
+            "bm",
+            "br",
+            "bs",
+            "ca",
+            "cbk-zam",
+            "cdo",
+            "ceb",
+            "ch",
+            "cho",
+            "chy",
+            "co",
+            "crh",
+            "cs",
+            "csb",
+            "cy",
+            "da",
+            "de",
+            "diq",
+            "dsb",
+            "ee",
+            "eml",
+            "en",
+            "eo",
+            "es",
+            "et",
+            "eu",
+            "ext",
+            "ff",
+            "fi",
+            "fiu-vro",
+            "fj",
+            "fo",
+            "fr",
+            "frp",
+            "frr",
+            "fur",
+            "fy",
+            "ga",
+            "gag",
+            "gd",
+            "gl",
+            "gn",
+            "gv",
+            "hak",
+            "haw",
+            "hif",
+            "ho",
+            "hr",
+            "hsb",
+            "ht",
+            "hu",
+            "hz",
+            "ia",
+            "id",
+            "ie",
+            "ig",
+            "ik",
+            "ilo",
+            "io",
+            "is",
+            "it",
+            "jbo",
+            "jv",
+            "kaa",
+            "kab",
+            "kg",
+            "ki",
+            "kj",
+            "kl",
+            "kr",
+            "ksh",
+            "kw",
+            "la",
+            "lad",
+            "lb",
+            "lg",
+            "li",
+            "lij",
+            "lmo",
+            "ln",
+            "lt",
+            "ltg",
+            "lv",
+            "map-bms",
+            "mg",
+            "mh",
+            "mi",
+            "ms",
+            "mt",
+            "mus",
+            "mwl",
+            "na",
+            "nah",
+            "nap",
+            "nds",
+            "nds-nl",
+            "ng",
+            "nl",
+            "nn",
+            "no",
+            "nov",
+            "nrm",
+            "nv",
+            "ny",
+            "oc",
+            "om",
+            "pag",
+            "pam",
+            "pap",
+            "pcd",
+            "pdc",
+            "pfl",
+            "pih",
+            "pl",
+            "pms",
+            "pt",
+            "qu",
+            "rm",
+            "rn",
+            "ro",
+            "roa-rup",
+            "roa-tara",
+            "rw",
+            "sc",
+            "scn",
+            "sco",
+            "se",
+            "sg",
+            "simple",
+            "sk",
+            "sl",
+            "sm",
+            "sn",
+            "so",
+            "sq",
+            "srn",
+            "ss",
+            "st",
+            "stq",
+            "su",
+            "sv",
+            "sw",
+            "szl",
+            "tet",
+            "tl",
+            "tn",
+            "to",
+            "tpi",
+            "tr",
+            "ts",
+            "tum",
+            "tw",
+            "ty",
+            "uz",
+            "ve",
+            "vec",
+            "vi",
+            "vls",
+            "vo",
+            "wa",
+            "war",
+            "wo",
+            "xh",
+            "yo",
+            "zea",
+            "zh-min-nan",
+            "zu",
             # languages using multiple scripts, including Latin
-            'az', 'chr', 'ckb', 'ha', 'iu', 'kk', 'ku', 'rmy', 'sh', 'sr',
-            'tt', 'ug', 'za'
+            "az",
+            "chr",
+            "ckb",
+            "ha",
+            "iu",
+            "kk",
+            "ku",
+            "rmy",
+            "sh",
+            "sr",
+            "tt",
+            "ug",
+            "za",
         ],
         # Scandinavian languages
-        'scand': [
-            'da', 'fo', 'is', 'nb', 'nn', 'no', 'sv'
-        ],
+        "scand": ["da", "fo", "is", "nb", "nn", "no", "sv"],
     }
 
     ldapDomain = ()
@@ -315,7 +547,7 @@ class Family:
     ``(lang, family)`` tuple.
     """
 
-    title_delimiter_and_aliases = ' _'
+    title_delimiter_and_aliases = " _"
     """Titles usually are delimited by a space and the alias is replaced
     to this delimiter; e.g. "Main page" is the title with spaces as
     delimiters but "Main_page" also works. Other families may have
@@ -347,11 +579,11 @@ class Family:
             return Family._families[fam]
 
         if fam not in config.family_files:
-            raise UnknownFamilyError(f'Family {fam} does not exist')
+            raise UnknownFamilyError(f"Family {fam} does not exist")
 
         family_file = config.family_files[fam]
 
-        if family_file.startswith(('http://', 'https://')):
+        if family_file.startswith(("http://", "https://")):
             myfamily = AutoFamily(fam, family_file)
             Family._families[fam] = myfamily
             return Family._families[fam]
@@ -361,48 +593,51 @@ class Family:
             # TODO: use more specific filter, so that family classes can use
             #     RuntimeWarning's while loading.
             with warnings.catch_warnings():
-                warnings.simplefilter('ignore', RuntimeWarning)
+                warnings.simplefilter("ignore", RuntimeWarning)
                 sys.path.append(dirname(family_file))
                 mod = import_module(splitext(basename(family_file))[0])
         except ImportError:
-            raise UnknownFamilyError(f'Family {fam} does not exist')
+            raise UnknownFamilyError(f"Family {fam} does not exist")
         cls = mod.Family.instance
         if cls.name != fam:
-            warnings.warn(f'Family name {cls.name} does not match family '
-                          f'module name {fam}',
-                          FamilyMaintenanceWarning,
-                          stacklevel=2)
+            warnings.warn(
+                f"Family name {cls.name} does not match family module name {fam}",
+                FamilyMaintenanceWarning,
+                stacklevel=2,
+            )
         # Family 'name' and the 'langs' codes must be ascii letters and digits,
         # and codes must be lower-case due to the Site loading algorithm;
         # codes can accept also underscore/dash.
         if not all(x in NAME_CHARACTERS for x in cls.name):
             warnings.warn(
-                f'Name of family {cls.name} must be ASCII letters and digits'
-                ' [a-zA-Z0-9]',
+                f"Name of family {cls.name} must be ASCII letters and digits"
+                " [a-zA-Z0-9]",
                 FamilyMaintenanceWarning,
                 stacklevel=2,
             )
         for code in cls.langs:
             if not all(x in CODE_CHARACTERS for x in code):
                 warnings.warn(
-                    f'Family {cls.name} code {code} must be ASCII lowercase'
-                    ' letters and digits [a-z0-9] or underscore/dash [_-]',
+                    f"Family {cls.name} code {code} must be ASCII lowercase"
+                    " letters and digits [a-z0-9] or underscore/dash [_-]",
                     FamilyMaintenanceWarning,
                     stacklevel=2,
                 )
         Family._families[fam] = cls
         return cls
 
-    def category_redirects(self, code, fallback: str = '_default'):
+    def category_redirects(self, code, fallback: str = "_default"):
         """Return list of category redirect templates."""
-        if not hasattr(self, '_catredirtemplates') \
-           or code not in self._catredirtemplates:
+        if (
+            not hasattr(self, "_catredirtemplates")
+            or code not in self._catredirtemplates
+        ):
             self._get_cr_templates(code, fallback)
         return self._catredirtemplates[code]
 
     def _get_cr_templates(self, code, fallback) -> None:
         """Build list of category redirect templates."""
-        if not hasattr(self, '_catredirtemplates'):
+        if not hasattr(self, "_catredirtemplates"):
             self._catredirtemplates = {}
         if code in self.category_redirect_templates:
             cr_template_tuple = self.category_redirect_templates[code]
@@ -418,8 +653,7 @@ class Family:
             cr_page = pywikibot.Page(site, cr_template, ns=tpl_ns)
             # retrieve all redirects to primary template from API,
             # add any that are not already on the list
-            for t in cr_page.backlinks(filter_redirects=True,
-                                       namespaces=tpl_ns):
+            for t in cr_page.backlinks(filter_redirects=True, namespaces=tpl_ns):
                 newtitle = t.title(with_ns=False)
                 if newtitle not in cr_template_tuple:
                     cr_set.add(newtitle)
@@ -439,7 +673,7 @@ class Family:
         """
         return self.archived_page_templates.get(code, ())
 
-    def disambig(self, code, fallback: str | None = '_default') -> list[str]:
+    def disambig(self, code, fallback: str | None = "_default") -> list[str]:
         """Return list of disambiguation templates.
 
         :raises KeyError: unknown title for disambig template
@@ -450,8 +684,7 @@ class Family:
         if fallback:
             return self.disambiguationTemplates[fallback]
 
-        raise KeyError(
-            f'ERROR: title for disambig template in language {code} unknown')
+        raise KeyError(f"ERROR: title for disambig template in language {code} unknown")
 
     def protocol(self, code: str) -> str:
         """The protocol to use to connect to the site.
@@ -465,7 +698,7 @@ class Family:
         :param code: language code
         :return: protocol that this family uses
         """
-        return 'https'
+        return "https"
 
     def verify_SSL_certificate(self, code: str) -> bool:
         """Return whether a HTTPS certificate should be verified.
@@ -502,18 +735,18 @@ class Family:
         :raises KeyError: code is not recognised
         :return: URL path without ending '/'
         """
-        return '/w'
+        return "/w"
 
     def ssl_pathprefix(self, code) -> str:
         """The path prefix for secure HTTP access."""
         # Override this ONLY if the wiki family requires a path prefix
-        return ''
+        return ""
 
     def _hostname(self, code, protocol=None):
         """Return the protocol and hostname."""
         if protocol is None:
             protocol = self.protocol(code)
-        if protocol == 'https':
+        if protocol == "https":
             host = self.ssl_hostname(code)
         else:
             host = self.hostname(code)
@@ -529,50 +762,53 @@ class Family:
         :return: The full URL ending with uri
         """
         protocol, host = self._hostname(code, protocol)
-        if protocol == 'https':
+        if protocol == "https":
             uri = self.ssl_pathprefix(code) + uri
-        return urlparse.urljoin(f'{protocol}://{host}', uri)
+        return urlparse.urljoin(f"{protocol}://{host}", uri)
 
     def path(self, code) -> str:
         """Return path to index.php."""
-        return f'{self.scriptpath(code)}/index.php'
+        return f"{self.scriptpath(code)}/index.php"
 
     def querypath(self, code) -> str:
         """Return path to query.php."""
-        return f'{self.scriptpath(code)}/query.php'
+        return f"{self.scriptpath(code)}/query.php"
 
     def apipath(self, code) -> str:
         """Return path to api.php."""
-        return f'{self.scriptpath(code)}/api.php'
+        return f"{self.scriptpath(code)}/api.php"
 
     def eventstreams_host(self, code):
         """Hostname for EventStreams.
 
         .. versionadded:: 3.0
         """
-        raise NotImplementedError('This family does not support EventStreams')
+        raise NotImplementedError("This family does not support EventStreams")
 
     def eventstreams_path(self, code):
         """Return path for EventStreams.
 
         .. versionadded:: 3.0
         """
-        raise NotImplementedError('This family does not support EventStreams')
+        raise NotImplementedError("This family does not support EventStreams")
 
     def get_address(self, code, title) -> str:
         """Return the path to title using index.php with redirects disabled."""
-        return f'{self.path(code)}?{title=!s}&redirect=no'
+        return f"{self.path(code)}?{title=!s}&redirect=no"
 
     def interface(self, code: str) -> str:
         """Return interface to use for code."""
         if code in self.interwiki_removals:
             if code in self.codes:
-                warnings.warn(f'Interwiki removal {code} is in {self} codes',
-                              FamilyMaintenanceWarning, stacklevel=2)
+                warnings.warn(
+                    f"Interwiki removal {code} is in {self} codes",
+                    FamilyMaintenanceWarning,
+                    stacklevel=2,
+                )
             if code in self.closed_wikis:
-                return 'ClosedSite'
+                return "ClosedSite"
             if code in self.removed_wikis:
-                return 'RemovedSite'
+                return "RemovedSite"
 
         return config.site_interface
 
@@ -602,15 +838,15 @@ class Family:
             family which would work with the given URL.
         """
         parsed = urlparse.urlparse(url)
-        if parsed.scheme not in {'http', 'https', ''}:
+        if parsed.scheme not in {"http", "https", ""}:
             return None
 
         path = parsed.path
         if parsed.query:
-            path += '?' + parsed.query
+            path += "?" + parsed.query
 
         # Discard $1 and everything after it
-        path, *_ = path.partition('$1')
+        path, *_ = path.partition("$1")
 
         for domain in self.domains:
             if domain in parsed.netloc:
@@ -619,21 +855,22 @@ class Family:
             return None
 
         matched_sites = set()
-        for code in chain(self.codes,
-                          getattr(self, 'test_codes', ()),
-                          getattr(self, 'closed_wikis', ()),
-                          ):
+        for code in chain(
+            self.codes,
+            getattr(self, "test_codes", ()),
+            getattr(self, "closed_wikis", ()),
+        ):
             if self._hostname(code)[1] == parsed.netloc:
                 # Use the code and family instead of the url
                 # This is only creating a Site instance if domain matches
                 site = pywikibot.Site(code, self.name)
-                pywikibot.log(f'Found candidate {site}')
+                pywikibot.log(f"Found candidate {site}")
 
                 if not path:
                     return site.code
 
                 for iw_url in site._interwiki_urls():
-                    iw_url, *_ = iw_url.partition('{}')
+                    iw_url, *_ = iw_url.partition("{}")
                     if path.startswith(iw_url):
                         matched_sites.add(site)
                         break
@@ -645,10 +882,12 @@ class Family:
             return None
 
         raise RuntimeError(
-            'Found multiple matches for URL "{}": {}'
-            .format(url, ', '.join(str(s) for s in matched_sites)))
+            'Found multiple matches for URL "{}": {}'.format(
+                url, ", ".join(str(s) for s in matched_sites)
+            )
+        )
 
-    @deprecated('config.maximum_GET_length', since='8.0.0')
+    @deprecated("config.maximum_GET_length", since="8.0.0")
     def maximum_GET_length(self, code):
         """Return the maximum URL length for GET instead of POST.
 
@@ -659,15 +898,15 @@ class Family:
 
     def dbName(self, code) -> str:
         """Return the name of the MySQL database."""
-        return f'{code}{self.name}'
+        return f"{code}{self.name}"
 
     def encoding(self, code) -> str:
         """Return the encoding for a specific language wiki."""
-        return 'utf-8'
+        return "utf-8"
 
     def encodings(self, code):
         """Return list of historical encodings for a specific language wiki."""
-        return (self.encoding(code), )
+        return (self.encoding(code),)
 
     def __eq__(self, other):
         """Compare self with other.
@@ -772,12 +1011,11 @@ class Family:
 
 
 class SingleSiteFamily(Family):
-
     """Single site family."""
 
     def __new__(cls):
         """Initializer."""
-        if not hasattr(cls, 'code'):
+        if not hasattr(cls, "code"):
             cls.code = cls.name
 
         assert cls.domain
@@ -789,7 +1027,7 @@ class SingleSiteFamily(Family):
     @classproperty
     def domains(cls):
         """Return the full domain name of the site."""
-        return (cls.domain, )
+        return (cls.domain,)
 
     def hostname(self, code):
         """Return the domain as the hostname."""
@@ -797,7 +1035,6 @@ class SingleSiteFamily(Family):
 
 
 class SubdomainFamily(Family):
-
     """Multi site wikis that are subdomains of the same top level domain."""
 
     def __new__(cls):
@@ -810,15 +1047,16 @@ class SubdomainFamily(Family):
         """Property listing family languages."""
         codes = sorted(cls.codes)
 
-        if hasattr(cls, 'test_codes'):
+        if hasattr(cls, "test_codes"):
             codes += cls.test_codes
 
         codes += cls.closed_wikis
 
         # shortcut this classproperty
-        cls.langs = {code: f'{code}.{cls.domain}' for code in codes}
-        cls.langs.update({alias: f'{code}.{cls.domain}'
-                          for alias, code in cls.code_aliases.items()})
+        cls.langs = {code: f"{code}.{cls.domain}" for code in codes}
+        cls.langs.update(
+            {alias: f"{code}.{cls.domain}" for alias, code in cls.code_aliases.items()}
+        )
 
         return cls.langs
 
@@ -829,7 +1067,6 @@ class SubdomainFamily(Family):
 
 
 class FandomFamily(Family):
-
     """Common features of Fandom families.
 
     .. versionadded:: 3.0
@@ -841,18 +1078,17 @@ class FandomFamily(Family):
         """Property listing family languages."""
         codes = sorted(cls.codes)
 
-        if hasattr(cls, 'code_aliases'):
+        if hasattr(cls, "code_aliases"):
             codes += cls.code_aliases
 
         return dict.fromkeys(codes, cls.domain)
 
     def scriptpath(self, code):
         """Return the script path for this family."""
-        return '' if code == 'en' else ('/' + code)
+        return "" if code == "en" else ("/" + code)
 
 
 class WikimediaFamily(Family):
-
     """Class for all wikimedia families.
 
     .. versionchanged:: 8.0
@@ -860,37 +1096,39 @@ class WikimediaFamily(Family):
     """
 
     multi_language_content_families = [
-        'wikibooks',
-        'wikinews',
-        'wikipedia',
-        'wikiquote',
-        'wikisource',
-        'wikiversity',
-        'wikivoyage',
-        'wiktionary',
+        "wikibooks",
+        "wikinews",
+        "wikipedia",
+        "wikiquote",
+        "wikisource",
+        "wikiversity",
+        "wikivoyage",
+        "wiktionary",
     ]
 
     wikimedia_org_content_families = [
-        'commons', 'incubator', 'species',
+        "commons",
+        "incubator",
+        "species",
     ]
 
     wikimedia_org_meta_families = [
-        'meta',
-        'outreach',
-        'strategy',
-        'wikimediachapter',
-        'wikimania',
+        "meta",
+        "outreach",
+        "strategy",
+        "wikimediachapter",
+        "wikimania",
     ]
 
     wikimedia_org_other_families = [
-        'wikitech',
+        "wikitech",
     ]
 
     other_content_families = [
-        'lingualibre',
-        'mediawiki',
-        'wikidata',
-        'wikifunctions',
+        "lingualibre",
+        "mediawiki",
+        "wikidata",
+        "wikifunctions",
     ]
 
     content_families = set(
@@ -915,38 +1153,341 @@ class WikimediaFamily(Family):
 
     # Known Wikimedia site codes
     known_codes = [
-        'aa', 'ab', 'ace', 'ady', 'af', 'ak', 'als', 'alt', 'am', 'ami', 'an',
-        'ang', 'ar', 'arc', 'ary', 'arz', 'as', 'ast', 'atj', 'av', 'avk',
-        'awa', 'ay', 'az', 'azb', 'ba', 'ban', 'bar', 'bat-smg', 'bcl', 'be',
-        'be-tarask', 'bg', 'bh', 'bi', 'bjn', 'blk', 'bm', 'bn', 'bo', 'bpy',
-        'br', 'bs', 'bug', 'bxr', 'ca', 'cbk-zam', 'cdo', 'ce', 'ceb', 'ch',
-        'cho', 'chr', 'chy', 'ckb', 'co', 'cr', 'crh', 'cs', 'csb', 'cu', 'cv',
-        'cy', 'da', 'dag', 'de', 'din', 'diq', 'dk', 'dsb', 'dty', 'dv', 'dz',
-        'ee', 'el', 'eml', 'en', 'eo', 'es', 'et', 'eu', 'ext', 'fa', 'ff',
-        'fi', 'fiu-vro', 'fj', 'fo', 'fr', 'frp', 'frr', 'fur', 'fy', 'ga',
-        'gag', 'gan', 'gcr', 'gd', 'gl', 'glk', 'gn', 'gom', 'gor', 'got',
-        'gu', 'guw', 'gv', 'ha', 'hak', 'haw', 'he', 'hi', 'hif', 'ho', 'hr',
-        'hsb', 'ht', 'hu', 'hy', 'hyw', 'hz', 'ia', 'id', 'ie', 'ig', 'ii',
-        'ik', 'ilo', 'inh', 'io', 'is', 'it', 'iu', 'ja', 'jam', 'jbo', 'jv',
-        'ka', 'kaa', 'kab', 'kbd', 'kbp', 'kcg', 'kg', 'ki', 'kj', 'kk', 'kl',
-        'km', 'kn', 'ko', 'koi', 'kr', 'krc', 'ks', 'ksh', 'ku', 'kv', 'kw',
-        'ky', 'la', 'lad', 'lb', 'lbe', 'lez', 'lfn', 'lg', 'li', 'lij', 'lld',
-        'lmo', 'ln', 'lo', 'lrc', 'lt', 'ltg', 'lv', 'mad', 'mai', 'map-bms',
-        'mdf', 'mg', 'mh', 'mhr', 'mi', 'min', 'mk', 'ml', 'mn', 'mni', 'mnw',
-        'mo', 'mr', 'mrj', 'ms', 'mt', 'mus', 'mwl', 'my', 'myv', 'mzn', 'na',
-        'nah', 'nan', 'nap', 'nb', 'nds', 'nds-nl', 'ne', 'new', 'ng', 'nia',
-        'nl', 'nn', 'no', 'nov', 'nqo', 'nrm', 'nso', 'nv', 'ny', 'oc', 'olo',
-        'om', 'or', 'os', 'pa', 'pag', 'pam', 'pap', 'pcd', 'pcm', 'pdc',
-        'pfl', 'pi', 'pih', 'pl', 'pms', 'pnb', 'pnt', 'ps', 'pt', 'pwn', 'qu',
-        'rm', 'rmy', 'rn', 'ro', 'roa-rup', 'roa-tara', 'ru', 'rue', 'rw',
-        'sa', 'sah', 'sat', 'sc', 'scn', 'sco', 'sd', 'se', 'sg', 'sh', 'shi',
-        'shn', 'si', 'simple', 'sk', 'skr', 'sl', 'sm', 'smn', 'sn', 'so',
-        'sq', 'sr', 'srn', 'ss', 'st', 'stq', 'su', 'sv', 'sw', 'szl', 'szy',
-        'ta', 'tay', 'tcy', 'te', 'tet', 'tg', 'th', 'ti', 'tk', 'tl', 'tn',
-        'to', 'tpi', 'tr', 'trv', 'ts', 'tt', 'tum', 'tw', 'ty', 'tyv', 'udm',
-        'ug', 'uk', 'ur', 'uz', 've', 'vec', 'vep', 'vi', 'vls', 'vo', 'wa',
-        'war', 'wo', 'wuu', 'xal', 'xh', 'xmf', 'yi', 'yo', 'za', 'zea', 'zh',
-        'zh-classical', 'zh-cn', 'zh-min-nan', 'zh-tw', 'zh-yue', 'zu',
+        "aa",
+        "ab",
+        "ace",
+        "ady",
+        "af",
+        "ak",
+        "als",
+        "alt",
+        "am",
+        "ami",
+        "an",
+        "ang",
+        "ar",
+        "arc",
+        "ary",
+        "arz",
+        "as",
+        "ast",
+        "atj",
+        "av",
+        "avk",
+        "awa",
+        "ay",
+        "az",
+        "azb",
+        "ba",
+        "ban",
+        "bar",
+        "bat-smg",
+        "bcl",
+        "be",
+        "be-tarask",
+        "bg",
+        "bh",
+        "bi",
+        "bjn",
+        "blk",
+        "bm",
+        "bn",
+        "bo",
+        "bpy",
+        "br",
+        "bs",
+        "bug",
+        "bxr",
+        "ca",
+        "cbk-zam",
+        "cdo",
+        "ce",
+        "ceb",
+        "ch",
+        "cho",
+        "chr",
+        "chy",
+        "ckb",
+        "co",
+        "cr",
+        "crh",
+        "cs",
+        "csb",
+        "cu",
+        "cv",
+        "cy",
+        "da",
+        "dag",
+        "de",
+        "din",
+        "diq",
+        "dk",
+        "dsb",
+        "dty",
+        "dv",
+        "dz",
+        "ee",
+        "el",
+        "eml",
+        "en",
+        "eo",
+        "es",
+        "et",
+        "eu",
+        "ext",
+        "fa",
+        "ff",
+        "fi",
+        "fiu-vro",
+        "fj",
+        "fo",
+        "fr",
+        "frp",
+        "frr",
+        "fur",
+        "fy",
+        "ga",
+        "gag",
+        "gan",
+        "gcr",
+        "gd",
+        "gl",
+        "glk",
+        "gn",
+        "gom",
+        "gor",
+        "got",
+        "gu",
+        "guw",
+        "gv",
+        "ha",
+        "hak",
+        "haw",
+        "he",
+        "hi",
+        "hif",
+        "ho",
+        "hr",
+        "hsb",
+        "ht",
+        "hu",
+        "hy",
+        "hyw",
+        "hz",
+        "ia",
+        "id",
+        "ie",
+        "ig",
+        "ii",
+        "ik",
+        "ilo",
+        "inh",
+        "io",
+        "is",
+        "it",
+        "iu",
+        "ja",
+        "jam",
+        "jbo",
+        "jv",
+        "ka",
+        "kaa",
+        "kab",
+        "kbd",
+        "kbp",
+        "kcg",
+        "kg",
+        "ki",
+        "kj",
+        "kk",
+        "kl",
+        "km",
+        "kn",
+        "ko",
+        "koi",
+        "kr",
+        "krc",
+        "ks",
+        "ksh",
+        "ku",
+        "kv",
+        "kw",
+        "ky",
+        "la",
+        "lad",
+        "lb",
+        "lbe",
+        "lez",
+        "lfn",
+        "lg",
+        "li",
+        "lij",
+        "lld",
+        "lmo",
+        "ln",
+        "lo",
+        "lrc",
+        "lt",
+        "ltg",
+        "lv",
+        "mad",
+        "mai",
+        "map-bms",
+        "mdf",
+        "mg",
+        "mh",
+        "mhr",
+        "mi",
+        "min",
+        "mk",
+        "ml",
+        "mn",
+        "mni",
+        "mnw",
+        "mo",
+        "mr",
+        "mrj",
+        "ms",
+        "mt",
+        "mus",
+        "mwl",
+        "my",
+        "myv",
+        "mzn",
+        "na",
+        "nah",
+        "nan",
+        "nap",
+        "nb",
+        "nds",
+        "nds-nl",
+        "ne",
+        "new",
+        "ng",
+        "nia",
+        "nl",
+        "nn",
+        "no",
+        "nov",
+        "nqo",
+        "nrm",
+        "nso",
+        "nv",
+        "ny",
+        "oc",
+        "olo",
+        "om",
+        "or",
+        "os",
+        "pa",
+        "pag",
+        "pam",
+        "pap",
+        "pcd",
+        "pcm",
+        "pdc",
+        "pfl",
+        "pi",
+        "pih",
+        "pl",
+        "pms",
+        "pnb",
+        "pnt",
+        "ps",
+        "pt",
+        "pwn",
+        "qu",
+        "rm",
+        "rmy",
+        "rn",
+        "ro",
+        "roa-rup",
+        "roa-tara",
+        "ru",
+        "rue",
+        "rw",
+        "sa",
+        "sah",
+        "sat",
+        "sc",
+        "scn",
+        "sco",
+        "sd",
+        "se",
+        "sg",
+        "sh",
+        "shi",
+        "shn",
+        "si",
+        "simple",
+        "sk",
+        "skr",
+        "sl",
+        "sm",
+        "smn",
+        "sn",
+        "so",
+        "sq",
+        "sr",
+        "srn",
+        "ss",
+        "st",
+        "stq",
+        "su",
+        "sv",
+        "sw",
+        "szl",
+        "szy",
+        "ta",
+        "tay",
+        "tcy",
+        "te",
+        "tet",
+        "tg",
+        "th",
+        "ti",
+        "tk",
+        "tl",
+        "tn",
+        "to",
+        "tpi",
+        "tr",
+        "trv",
+        "ts",
+        "tt",
+        "tum",
+        "tw",
+        "ty",
+        "tyv",
+        "udm",
+        "ug",
+        "uk",
+        "ur",
+        "uz",
+        "ve",
+        "vec",
+        "vep",
+        "vi",
+        "vls",
+        "vo",
+        "wa",
+        "war",
+        "wo",
+        "wuu",
+        "xal",
+        "xh",
+        "xmf",
+        "yi",
+        "yo",
+        "za",
+        "zea",
+        "zh",
+        "zh-classical",
+        "zh-cn",
+        "zh-min-nan",
+        "zh-tw",
+        "zh-yue",
+        "zu",
     ]
 
     # Code mappings which are only an alias, and there is no 'old' wiki.
@@ -954,61 +1495,57 @@ class WikimediaFamily(Family):
     # should not be relied upon.
     code_aliases = {
         # Country aliases, see T87002
-        'dk': 'da',
-        'jp': 'ja',
-
+        "dk": "da",
+        "jp": "ja",
         # Language aliases, see T86924
-        'nb': 'no',
-
+        "nb": "no",
         # Closed wiki redirection aliases
-        'mo': 'ro',
-
+        "mo": "ro",
         # Incomplete language code change, see T86915
-        'minnan': 'zh-min-nan',
-        'nan': 'zh-min-nan',
-
-        'zh-tw': 'zh',
-        'zh-cn': 'zh',
-
+        "minnan": "zh-min-nan",
+        "nan": "zh-min-nan",
+        "zh-tw": "zh",
+        "zh-cn": "zh",
         # Miss-spelling
-        'nds_nl': 'nds-nl',
-
+        "nds_nl": "nds-nl",
         # Renamed, see T11823
-        'be-x-old': 'be-tarask',
+        "be-x-old": "be-tarask",
     }
 
     # WikimediaFamily uses Wikibase for the category name containing
     # disambiguation pages for the various languages. We need the
     # Wikibase code and item number:
-    disambcatname = {'wikidata': 'Q1982926'}
+    disambcatname = {"wikidata": "Q1982926"}
 
     # UrlShortener extension is only usable on metawiki, and this wiki can
     # process links to all WM domains.
-    shared_urlshortner_wiki = ('meta', 'meta')
+    shared_urlshortner_wiki = ("meta", "meta")
 
     @classproperty
     def domain(cls):
         """Domain property."""
-        if cls.name in (cls.multi_language_content_families
-                        + cls.other_content_families):
-            return cls.name + '.org'
+        if cls.name in (
+            cls.multi_language_content_families + cls.other_content_families
+        ):
+            return cls.name + ".org"
         if cls.name in cls.wikimedia_org_families:
-            return 'wikimedia.org'
+            return "wikimedia.org"
 
         raise NotImplementedError(
-            f"Family {cls.name} needs to define property 'domain'")
+            f"Family {cls.name} needs to define property 'domain'"
+        )
 
     def shared_image_repository(self, code):
         """Return Wikimedia Commons as the shared image repository."""
-        return ('commons', 'commons')
+        return ("commons", "commons")
 
     def eventstreams_host(self, code) -> str:
         """Return 'https://stream.wikimedia.org' as the stream hostname."""
-        return 'https://stream.wikimedia.org'
+        return "https://stream.wikimedia.org"
 
     def eventstreams_path(self, code) -> str:
         """Return path for EventStreams."""
-        return '/v2/stream'
+        return "/v2/stream"
 
     @property
     def languages_by_size(self) -> list[str]:
@@ -1024,23 +1561,22 @@ class WikimediaFamily(Family):
         """
         if self.name not in self.multi_language_content_families:
             raise NotImplementedError(
-                f'languages_by_size is not implemented for {self.name} family')
+                f"languages_by_size is not implemented for {self.name} family"
+            )
 
-        exceptions = {
-            'wikiversity': ['beta']
-        }
+        exceptions = {"wikiversity": ["beta"]}
 
         ws = wikistats.WikiStats()
         table = ws.languages_by_size(self.name)
-        assert type(self.obsolete).__name__ == 'mappingproxy', (
-            f'obsolete attribute is of type {type(self.obsolete).__name__} but'
-            ' mappingproxy was expected'
+        assert type(self.obsolete).__name__ == "mappingproxy", (
+            f"obsolete attribute is of type {type(self.obsolete).__name__} but"
+            " mappingproxy was expected"
         )
 
         lbs = [
-            code for code in table
-            if not (code in self.obsolete
-                    or code in exceptions.get(self.name, []))
+            code
+            for code in table
+            if not (code in self.obsolete or code in exceptions.get(self.name, []))
         ]
 
         # add codes missing by wikistats
@@ -1049,17 +1585,15 @@ class WikimediaFamily(Family):
 
 
 class WikimediaOrgFamily(SingleSiteFamily, WikimediaFamily):
-
     """Single site family for sites hosted at ``*.wikimedia.org``."""
 
     @classproperty
     def domain(cls) -> str:
         """Return the parents domain with a subdomain prefix."""
-        return f'{cls.name}.wikimedia.org'
+        return f"{cls.name}.wikimedia.org"
 
 
 class WikibaseFamily(Family):
-
     """A base class for a Wikibase Family.
 
     .. versionadded:: 8.2
@@ -1067,7 +1601,7 @@ class WikibaseFamily(Family):
 
     def interface(self, code) -> str:
         """Return 'DataSite' for Wikibase family."""
-        return 'DataSite'
+        return "DataSite"
 
     def entity_sources(self, code: str) -> dict[str, tuple[str, str]]:
         """Provide repository site information for entity types.
@@ -1090,7 +1624,6 @@ class WikibaseFamily(Family):
 
 
 class DefaultWikibaseFamily(WikibaseFamily):
-
     """A base class for a Wikimedia Wikibase Family.
 
     This class holds defaults for :meth:`calendarmodel`,
@@ -1104,51 +1637,51 @@ class DefaultWikibaseFamily(WikibaseFamily):
 
     def calendarmodel(self, code) -> str:
         """Default calendar model for WbTime datatype."""
-        return 'http://www.wikidata.org/entity/Q1985727'
+        return "http://www.wikidata.org/entity/Q1985727"
 
     def default_globe(self, code) -> str:
         """Default globe for Coordinate datatype."""
-        return 'earth'
+        return "earth"
 
     def globes(self, code):
         """Supported globes for Coordinate datatype."""
         return {
-            'ariel': 'http://www.wikidata.org/entity/Q3343',
-            'bennu': 'http://www.wikidata.org/entity/Q11558',
-            'callisto': 'http://www.wikidata.org/entity/Q3134',
-            'ceres': 'http://www.wikidata.org/entity/Q596',
-            'deimos': 'http://www.wikidata.org/entity/Q7548',
-            'dione': 'http://www.wikidata.org/entity/Q15040',
-            'earth': 'http://www.wikidata.org/entity/Q2',
-            'enceladus': 'http://www.wikidata.org/entity/Q3303',
-            'eros': 'http://www.wikidata.org/entity/Q16711',
-            'europa': 'http://www.wikidata.org/entity/Q3143',
-            'ganymede': 'http://www.wikidata.org/entity/Q3169',
-            'gaspra': 'http://www.wikidata.org/entity/Q158244',
-            'hyperion': 'http://www.wikidata.org/entity/Q15037',
-            'iapetus': 'http://www.wikidata.org/entity/Q17958',
-            'io': 'http://www.wikidata.org/entity/Q3123',
-            'jupiter': 'http://www.wikidata.org/entity/Q319',
-            'lutetia': 'http://www.wikidata.org/entity/Q107556',
-            'mars': 'http://www.wikidata.org/entity/Q111',
-            'mercury': 'http://www.wikidata.org/entity/Q308',
-            'mimas': 'http://www.wikidata.org/entity/Q15034',
-            'miranda': 'http://www.wikidata.org/entity/Q3352',
-            'moon': 'http://www.wikidata.org/entity/Q405',
-            'oberon': 'http://www.wikidata.org/entity/Q3332',
-            'phobos': 'http://www.wikidata.org/entity/Q7547',
-            'phoebe': 'http://www.wikidata.org/entity/Q17975',
-            'pluto': 'http://www.wikidata.org/entity/Q339',
-            'rhea': 'http://www.wikidata.org/entity/Q15050',
-            'ryugu': 'http://www.wikidata.org/entity/Q1385178',
-            'steins': 'http://www.wikidata.org/entity/Q150249',
-            'tethys': 'http://www.wikidata.org/entity/Q15047',
-            'titan': 'http://www.wikidata.org/entity/Q2565',
-            'titania': 'http://www.wikidata.org/entity/Q3322',
-            'triton': 'http://www.wikidata.org/entity/Q3359',
-            'umbriel': 'http://www.wikidata.org/entity/Q3338',
-            'venus': 'http://www.wikidata.org/entity/Q313',
-            'vesta': 'http://www.wikidata.org/entity/Q3030',
+            "ariel": "http://www.wikidata.org/entity/Q3343",
+            "bennu": "http://www.wikidata.org/entity/Q11558",
+            "callisto": "http://www.wikidata.org/entity/Q3134",
+            "ceres": "http://www.wikidata.org/entity/Q596",
+            "deimos": "http://www.wikidata.org/entity/Q7548",
+            "dione": "http://www.wikidata.org/entity/Q15040",
+            "earth": "http://www.wikidata.org/entity/Q2",
+            "enceladus": "http://www.wikidata.org/entity/Q3303",
+            "eros": "http://www.wikidata.org/entity/Q16711",
+            "europa": "http://www.wikidata.org/entity/Q3143",
+            "ganymede": "http://www.wikidata.org/entity/Q3169",
+            "gaspra": "http://www.wikidata.org/entity/Q158244",
+            "hyperion": "http://www.wikidata.org/entity/Q15037",
+            "iapetus": "http://www.wikidata.org/entity/Q17958",
+            "io": "http://www.wikidata.org/entity/Q3123",
+            "jupiter": "http://www.wikidata.org/entity/Q319",
+            "lutetia": "http://www.wikidata.org/entity/Q107556",
+            "mars": "http://www.wikidata.org/entity/Q111",
+            "mercury": "http://www.wikidata.org/entity/Q308",
+            "mimas": "http://www.wikidata.org/entity/Q15034",
+            "miranda": "http://www.wikidata.org/entity/Q3352",
+            "moon": "http://www.wikidata.org/entity/Q405",
+            "oberon": "http://www.wikidata.org/entity/Q3332",
+            "phobos": "http://www.wikidata.org/entity/Q7547",
+            "phoebe": "http://www.wikidata.org/entity/Q17975",
+            "pluto": "http://www.wikidata.org/entity/Q339",
+            "rhea": "http://www.wikidata.org/entity/Q15050",
+            "ryugu": "http://www.wikidata.org/entity/Q1385178",
+            "steins": "http://www.wikidata.org/entity/Q150249",
+            "tethys": "http://www.wikidata.org/entity/Q15047",
+            "titan": "http://www.wikidata.org/entity/Q2565",
+            "titania": "http://www.wikidata.org/entity/Q3322",
+            "triton": "http://www.wikidata.org/entity/Q3359",
+            "umbriel": "http://www.wikidata.org/entity/Q3338",
+            "venus": "http://www.wikidata.org/entity/Q313",
+            "vesta": "http://www.wikidata.org/entity/Q3030",
         }
 
 
@@ -1168,12 +1701,12 @@ def AutoFamily(name: str, url: str) -> SingleSiteFamily:
 
     def scriptpath(self, code):
         """Extract the script path from the URL."""
-        if self.url.path.endswith('/api.php'):
-            return removesuffix(self.url.path, '/api.php')
+        if self.url.path.endswith("/api.php"):
+            return removesuffix(self.url.path, "/api.php")
 
         # AutoFamily refers to the variable set below, not the function
         # but the reference must be given here
         return super(AutoFamily, self).scriptpath(code)
 
-    AutoFamily = type('AutoFamily', (SingleSiteFamily,), locals())
+    AutoFamily = type("AutoFamily", (SingleSiteFamily,), locals())
     return AutoFamily()

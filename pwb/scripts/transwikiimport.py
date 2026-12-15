@@ -137,6 +137,7 @@ administrator, transwiki importer or importer.
 
 .. versionadded:: 8.2
 """
+
 #
 # (C) Pywikibot team, 2023-2024
 #
@@ -150,7 +151,7 @@ from pywikibot.bot import suggest_help
 from pywikibot.data import api
 
 
-docuReplacements = {'&params;': pagegenerators.parameterHelp}  # noqa: N816
+docuReplacements = {"&params;": pagegenerators.parameterHelp}  # noqa: N816
 
 
 def api_query(site, params: dict[str, str]):
@@ -169,11 +170,11 @@ def main(*args: str) -> None:
     """
     local_args = pywikibot.handle_args(args)
 
-    interwikisource = ''
-    correspondingnamespace = 'all'
-    rootpage = ''
-    tags = ''
-    summary = 'Importing page from '
+    interwikisource = ""
+    correspondingnamespace = "all"
+    rootpage = ""
+    tags = ""
+    summary = "Importing page from "
     overwrite = False
     target = False
     fullhistory = False
@@ -182,49 +183,52 @@ def main(*args: str) -> None:
     gen_args = []
 
     for arg in local_args:
-        if arg.startswith('-interwikisource'):
-            interwikisource = arg[len('-interwikisource:'):]
+        if arg.startswith("-interwikisource"):
+            interwikisource = arg[len("-interwikisource:") :]
             summary += interwikisource
-        elif arg.startswith('-correspondingnamespace'):
-            correspondingnamespace = arg[len('-correspondingnamespace:'):]
-        elif arg.startswith('-rootpage'):
-            rootpage = arg[len('-rootpage:'):]
-        elif arg.startswith('-tags'):
-            tags = arg[len('-tags:'):]
-        elif arg.startswith('-summary'):
-            summary = arg[len('-summary:'):]
-        elif arg == '-overwrite':
+        elif arg.startswith("-correspondingnamespace"):
+            correspondingnamespace = arg[len("-correspondingnamespace:") :]
+        elif arg.startswith("-rootpage"):
+            rootpage = arg[len("-rootpage:") :]
+        elif arg.startswith("-tags"):
+            tags = arg[len("-tags:") :]
+        elif arg.startswith("-summary"):
+            summary = arg[len("-summary:") :]
+        elif arg == "-overwrite":
             overwrite = True
-        elif arg == '-target':
+        elif arg == "-target":
             target = True
-        elif arg == '-fullhistory':
+        elif arg == "-fullhistory":
             fullhistory = True
-        elif arg == '-includealltemplates':
+        elif arg == "-includealltemplates":
             includealltemplates = True
-        elif arg == '-assignknownusers':
+        elif arg == "-assignknownusers":
             assignknownusers = True
         else:
             gen_args.append(arg)
 
     tosite = pywikibot.Site()
-    csrf = tosite.tokens['csrf']
+    csrf = tosite.tokens["csrf"]
     fromsite = pywikibot.Site().interwiki(interwikisource)
-    additional_text = ('Target site not different from source site.'
-                       if fromsite == tosite else '')
+    additional_text = (
+        "Target site not different from source site." if fromsite == tosite else ""
+    )
 
-    gen_factory = pagegenerators.GeneratorFactory(site=tosite if target
-                                                  else fromsite)
+    gen_factory = pagegenerators.GeneratorFactory(site=tosite if target else fromsite)
     unknown_args = [arg for arg in gen_args if not gen_factory.handle_arg(arg)]
 
     gen = gen_factory.getCombinedGenerator()
 
-    if suggest_help(missing_generator=not gen,
-                    additional_text=additional_text,
-                    unknown_parameters=unknown_args):
+    if suggest_help(
+        missing_generator=not gen,
+        additional_text=additional_text,
+        unknown_parameters=unknown_args,
+    ):
         return
 
-    gen_args = ' '.join(gen_args)
-    pywikibot.info("""
+    gen_args = " ".join(gen_args)
+    pywikibot.info(
+        """
     Page transfer configuration
     ---------------------------
     Source: {fromsite}
@@ -233,73 +237,81 @@ def main(*args: str) -> None:
     Generator of pages to transfer: {gen_args}
     {target}
     Prefix for transferred pages: {rootpage}
-    """.format(fromsite=fromsite, tosite=tosite, gen_args=gen_args,
-               rootpage=rootpage if rootpage else '(none)',
-               target='from target site\n' if target else ''))
+    """.format(
+            fromsite=fromsite,
+            tosite=tosite,
+            gen_args=gen_args,
+            rootpage=rootpage if rootpage else "(none)",
+            target="from target site\n" if target else "",
+        )
+    )
 
-    if correspondingnamespace != 'all' and rootpage:
-        pywikibot.info('Both the correspondingnamespace and the rootpage are '
-                       'set! Exiting.')
+    if correspondingnamespace != "all" and rootpage:
+        pywikibot.info(
+            "Both the correspondingnamespace and the rootpage are set! Exiting."
+        )
     elif target and rootpage:
-        pywikibot.info('Both the target and the rootpage are set! Exiting.')
+        pywikibot.info("Both the target and the rootpage are set! Exiting.")
     else:
         params = {
-            'action': 'import',
-            'token': csrf,
-            'interwikisource': interwikisource,
-            'fullhistory': fullhistory,
-            'assignknownusers': assignknownusers,
-            'templates': includealltemplates,
-            'summary': summary
+            "action": "import",
+            "token": csrf,
+            "interwikisource": interwikisource,
+            "fullhistory": fullhistory,
+            "assignknownusers": assignknownusers,
+            "templates": includealltemplates,
+            "summary": summary,
         }
-        if correspondingnamespace != 'all':
-            params['namespace'] = correspondingnamespace
+        if correspondingnamespace != "all":
+            params["namespace"] = correspondingnamespace
         if rootpage:
-            params['rootpage'] = rootpage
+            params["rootpage"] = rootpage
         if tags:
-            params['tags'] = tags
+            params["tags"] = tags
 
         for page in gen:
             if target:
-                if correspondingnamespace == 'all':
-                    fromtitle = (page.namespace().canonical_prefix()
-                                 + page.title(with_ns=False))
+                if correspondingnamespace == "all":
+                    fromtitle = page.namespace().canonical_prefix() + page.title(
+                        with_ns=False
+                    )
                 else:
                     fromtitle = str(
-                        fromsite.namespaces[int(correspondingnamespace)]) \
-                        + page.title(with_ns=False)
+                        fromsite.namespaces[int(correspondingnamespace)]
+                    ) + page.title(with_ns=False)
                 targetpage = page
             else:
                 fromtitle = page.title(with_ns=True)
-                if correspondingnamespace == 'all':
-                    totitle = (page.namespace().canonical_prefix()
-                               + page.title(with_ns=False))
+                if correspondingnamespace == "all":
+                    totitle = page.namespace().canonical_prefix() + page.title(
+                        with_ns=False
+                    )
                 else:
                     totitle = str(
-                        tosite.namespaces[int(correspondingnamespace)]) \
-                        + page.title(with_ns=False)
+                        tosite.namespaces[int(correspondingnamespace)]
+                    ) + page.title(with_ns=False)
                 targetpage = pywikibot.Page(tosite, totitle)
 
             if not overwrite:
                 if targetpage.exists():
                     pywikibot.warning(
-                        'Skipped '
-                        f'{page.title(as_link=True, force_interwiki=True)} '
-                        f'(target page {targetpage.title(as_link=True)}'
-                        ' exists)'
+                        "Skipped "
+                        f"{page.title(as_link=True, force_interwiki=True)} "
+                        f"(target page {targetpage.title(as_link=True)}"
+                        " exists)"
                     )
                     continue
             elif not targetpage.botMayEdit():
                 pywikibot.warning(
-                    f'Target page {targetpage.title(as_link=True)} is not'
-                    ' editable by bots'
+                    f"Target page {targetpage.title(as_link=True)} is not"
+                    " editable by bots"
                 )
                 continue
 
-            params['interwikipage'] = fromtitle
+            params["interwikipage"] = fromtitle
             api_query(tosite, params)
-            pywikibot.info(f'{fromtitle} →  {targetpage}')
+            pywikibot.info(f"{fromtitle} →  {targetpage}")
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

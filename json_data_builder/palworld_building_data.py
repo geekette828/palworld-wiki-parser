@@ -155,9 +155,8 @@ def build_full_building_data_json():
     items = mega_dict["Item"]["DT_ItemDataTable"][0]
     tech_unlocks = mega_dict["Technology"]["DT_TechnologyRecipeUnlock"][0]
     building_icons = mega_dict["MapObject"]["DT_BuildObjectIconDataTable"][0]
-    
 
-    game_settings=get_blueprint("BP_PalGameSetting",blueprint_dir)[1]
+    game_settings = get_blueprint("BP_PalGameSetting", blueprint_dir)[1]
     # Post processing for mapobjectassigndata
     new_rows = defaultdict(list)
     for key, value in mapobjectassigndata.items():
@@ -169,12 +168,14 @@ def build_full_building_data_json():
 
     mapobjectassigndata = dict(new_rows)
 
-    build_object_dict={}
-    buildobjectcap = get_blueprint("DA_PalBuildObjectCapabilityData", root_dir=dataasset_dir)
+    build_object_dict = {}
+    buildobjectcap = get_blueprint(
+        "DA_PalBuildObjectCapabilityData", root_dir=dataasset_dir
+    )
     for mc in buildobjectcap[0].Properties.BuildObjectCapabilityMap:
         print(mc)
-        key=mc['Key']
-        build_object_dict[key]=mc['Value']
+        key = mc["Key"]
+        build_object_dict[key] = mc["Value"]
 
     full_building_data_json = {}
 
@@ -215,21 +216,25 @@ def build_full_building_data_json():
             "sort_id": value_object["SortId"],
             "build_cap": value_object["BuildCapacity"],
             "workload_to_build": value_object["RequiredBuildWorkAmount"],
-            "key":key,
-            "mapkey":k
+            "key": key,
+            "mapkey": k,
         }
         if mapobject["Hp"] <= 0:
             continue
-        if name in ["Moving Panels","Ancient Turret"]:
+        if name in ["Moving Panels", "Ancient Turret"]:
             continue
         if k in building_icons:
             print(building_icons[k])
-            output_building_data['icon']=building_icons[k]['SoftIcon']['AssetPathName'].split(".")[-1]
-            #input()
+            output_building_data["icon"] = building_icons[k]["SoftIcon"][
+                "AssetPathName"
+            ].split(".")[-1]
+            # input()
         elif key in building_icons:
             print(building_icons[key])
-            output_building_data['icon']=building_icons[key]['SoftIcon']['AssetPathName'].split(".")[-1]
-            #input()
+            output_building_data["icon"] = building_icons[key]["SoftIcon"][
+                "AssetPathName"
+            ].split(".")[-1]
+            # input()
 
             #
         palpower = value_object["RequiredEnergyType"].split("::")[-1]
@@ -337,8 +342,10 @@ def build_full_building_data_json():
         targetclassbp = mapobject.BlueprintClassSoft
         assetpathclass = targetclassbp["AssetPathName"].rsplit(".", 1)[-1]
         blueprint = get_blueprint(nameblueprint, root_dir=blueprint_dir)
-        if name=="Guild Chest":
-            output_building_data['storage_space']=game_settings.Properties.GuildChestSlotNum
+        if name == "Guild Chest":
+            output_building_data["storage_space"] = (
+                game_settings.Properties.GuildChestSlotNum
+            )
         if blueprint:
             print(f"Found Blueprint '{nameblueprint}' with {assetpathclass}")
             crop_data = []
@@ -353,12 +360,10 @@ def build_full_building_data_json():
                                 mapobjectfarmcrop, b.Properties.CropDataId["Key"]
                             )
                         )
-                if b.Type=='PalMapObjectFarmBlockRecipeParameterComponent':
+                if b.Type == "PalMapObjectFarmBlockRecipeParameterComponent":
                     for cropdataid in b.Properties.AvailableCropDataIds:
                         crop_data.append(
-                            build_farm_crop_data(
-                                mapobjectfarmcrop, cropdataid["Key"]
-                            )
+                            build_farm_crop_data(mapobjectfarmcrop, cropdataid["Key"])
                         )
                 if b.Type == "PalMapObjectItemConverterParameterComponent":
                     # Crafting Table Stuff
@@ -386,37 +391,45 @@ def build_full_building_data_json():
                         "clinic_assigned_san_rate": b.Properties.ClinicAssignedSanityRate,
                         "base_sick_supress_rate": b.Properties.BaseSicknessSuppressRate,
                     }
-                if b.Type=="PalMapObjectBaseCampPassiveEffectWorkSpeedParameterComponent":
+                if (
+                    b.Type
+                    == "PalMapObjectBaseCampPassiveEffectWorkSpeedParameterComponent"
+                ):
                     print(b)
                     if b.Properties:
-                        prop=b.Properties
-                        target=prop.TargetWorkSuitability
-                        work_speed_additional_rate=prop.WorkSpeedAdditionalRate
-                        output_building_data['work_bonus']={
-                            "suitability":alltext.get_string("COMMON_WORK_SUITABILITY",target.split("::")[-1]),
-                            "work_speed_additional_rate":work_speed_additional_rate
+                        prop = b.Properties
+                        target = prop.TargetWorkSuitability
+                        work_speed_additional_rate = prop.WorkSpeedAdditionalRate
+                        output_building_data["work_bonus"] = {
+                            "suitability": alltext.get_string(
+                                "COMMON_WORK_SUITABILITY", target.split("::")[-1]
+                            ),
+                            "work_speed_additional_rate": work_speed_additional_rate,
                         }
                     else:
                         print(name)
                         input()
-                if b.Type=="PalMapObjectAmusementParameterComponent":
-                    prop=b.Properties
-                    sanrate=1.0
+                if b.Type == "PalMapObjectAmusementParameterComponent":
+                    prop = b.Properties
+                    sanrate = 1.0
                     if "AffectSanityRate" in prop and prop.AffectSanityRate is not None:
-                        sanrate=prop.AffectSanityRate
-                    output_building_data["spa_data"] = {
-                        "sanity_affect_rate":sanrate
-                    }
+                        sanrate = prop.AffectSanityRate
+                    output_building_data["spa_data"] = {"sanity_affect_rate": sanrate}
                 if b.Type == "PalMapObjectFarmSkillFruitsParameterComponent":
-                    
                     crop_data.append(build_skillfruit_crop_data(b.Properties))
-                if b.Type == "PalMapObjectBaseCampPassiveEffectSanityParameterComponent":
-                    output_building_data['global_influence']={
-                        "san_decrease_suppress_rate":b.Properties.SanityDecreaseSuppressRate
+                if (
+                    b.Type
+                    == "PalMapObjectBaseCampPassiveEffectSanityParameterComponent"
+                ):
+                    output_building_data["global_influence"] = {
+                        "san_decrease_suppress_rate": b.Properties.SanityDecreaseSuppressRate
                     }
-                if b.Type == "PalMapObjectBaseCampPassiveEffectAllWorkSpeedParameterComponent":
-                    output_building_data['global_influence']={
-                        "work_speed_additional_rate":b.Properties.WorkSpeedAdditionalRate
+                if (
+                    b.Type
+                    == "PalMapObjectBaseCampPassiveEffectAllWorkSpeedParameterComponent"
+                ):
+                    output_building_data["global_influence"] = {
+                        "work_speed_additional_rate": b.Properties.WorkSpeedAdditionalRate
                     }
                 if b.Type == "PalMapObjectItemChestParameterComponent":
                     print(b)
@@ -425,12 +438,12 @@ def build_full_building_data_json():
                     else:
                         output_building_data["storage_space"] = 10
 
-                if b.Type=="PalMapObjectMedicineBoxParameterComponent":
+                if b.Type == "PalMapObjectMedicineBoxParameterComponent":
                     if b.Properties:
                         output_building_data["storage_space"] = b.Properties.SlotNum
                     else:
                         output_building_data["storage_space"] = 6
-                if b.Type=="PalMapObjectFoodBoxParameterComponent":
+                if b.Type == "PalMapObjectFoodBoxParameterComponent":
                     if b.Properties:
                         output_building_data["storage_space"] = b.Properties.SlotNum
                     else:
@@ -441,44 +454,44 @@ def build_full_building_data_json():
                         "sanity_affect_rate": b.Properties.AffectSanityRate,
                         "revive_speed_mult": b.Properties.ReviveSpeedMultiplier,
                     }
-                if b.Type=="PalMapObjectBaseCampPassiveEffectSanityWatchtowerParameterComponent":
-                    output_building_data['monitoring_stand']={
-                        "san_decrease_suppress_rate":b.Properties.SanityDecreaseSuppressRate
+                if (
+                    b.Type
+                    == "PalMapObjectBaseCampPassiveEffectSanityWatchtowerParameterComponent"
+                ):
+                    output_building_data["monitoring_stand"] = {
+                        "san_decrease_suppress_rate": b.Properties.SanityDecreaseSuppressRate
                     }
-                if b.Type=="PalMapObjectGenerateEnergyParameterComponent":
+                if b.Type == "PalMapObjectGenerateEnergyParameterComponent":
                     print(b)
-                    genrate=1.0
-                    max_energy_storage=0
+                    genrate = 1.0
+                    max_energy_storage = 0
                     if "GenerateEnergyRateByWorker" in b.Properties:
-                        genrate=b.Properties.GenerateEnergyRateByWorker
+                        genrate = b.Properties.GenerateEnergyRateByWorker
                     if "MaxEnergyStorage" in b.Properties:
-                        max_energy_storage=b.Properties.MaxEnergyStorage
-                    output_building_data['energy_production']={
-                        "energy_rate_by_worker":genrate,
-                        "max_energy_storage":max_energy_storage
-                    }
-                    
-                if b.Type=="PalMapObjectEnergyStorageParameterComponent":
-                    genrate=1.0
-                    max_energy_storage=0
-                    if "GenerateEnergyRateByWorker" in b.Properties:
-                        genrate=b.Properties.GenerateEnergyRateByWorker
-                    if "MaxEnergyStorage" in b.Properties:
-                        max_energy_storage=b.Properties.MaxEnergyStorage
-                    output_building_data['energy_production']={
-                        "energy_rate_by_worker":0,
-                        "max_energy_storage":max_energy_storage
-                    }
-                if b.Type=="BP_HeatSourceSphereComponent_C":
-                    print(name,b.Properties)
-                    output_building_data['temperature']={
-                       "heat_day":b.Properties.HeatLevel_DayTime,
-                       "heat_night":b.Properties.HeatLevel_NightTime,
-                       "heat_radius":b.Properties.SphereRadius,
+                        max_energy_storage = b.Properties.MaxEnergyStorage
+                    output_building_data["energy_production"] = {
+                        "energy_rate_by_worker": genrate,
+                        "max_energy_storage": max_energy_storage,
                     }
 
-                   
-
+                if b.Type == "PalMapObjectEnergyStorageParameterComponent":
+                    genrate = 1.0
+                    max_energy_storage = 0
+                    if "GenerateEnergyRateByWorker" in b.Properties:
+                        genrate = b.Properties.GenerateEnergyRateByWorker
+                    if "MaxEnergyStorage" in b.Properties:
+                        max_energy_storage = b.Properties.MaxEnergyStorage
+                    output_building_data["energy_production"] = {
+                        "energy_rate_by_worker": 0,
+                        "max_energy_storage": max_energy_storage,
+                    }
+                if b.Type == "BP_HeatSourceSphereComponent_C":
+                    print(name, b.Properties)
+                    output_building_data["temperature"] = {
+                        "heat_day": b.Properties.HeatLevel_DayTime,
+                        "heat_night": b.Properties.HeatLevel_NightTime,
+                        "heat_radius": b.Properties.SphereRadius,
+                    }
 
             if crop_data:
                 output_building_data["crop_data"] = crop_data
@@ -495,7 +508,7 @@ def build_full_building_data_json():
                 tech = check_technology(k, tech_unlocks, alltext)
                 if tech:
                     output_building_data["technology"] = tech
-        
+
         if (
             name is not None
             and desc is not None

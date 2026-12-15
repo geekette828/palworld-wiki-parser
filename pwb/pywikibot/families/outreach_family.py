@@ -1,4 +1,5 @@
 """Family module for Wikimedia outreach wiki."""
+
 #
 # (C) Pywikibot team, 2014-2023
 #
@@ -11,9 +12,8 @@ from pywikibot import family
 
 # Outreach wiki custom family
 class Family(family.WikimediaOrgFamily):
-
     """Family class for Wikimedia outreach wiki."""
 
-    name = 'outreach'
+    name = "outreach"
 
-    interwiki_forward = 'wikipedia'
+    interwiki_forward = "wikipedia"

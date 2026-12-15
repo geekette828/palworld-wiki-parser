@@ -64,10 +64,14 @@ def export(
     """
     cmd = [
         _EXE_PATH,
-        "--archive", archive_dir,
-        "--mappings", mappings_file,
-        "--output", output_dir,
-        "--prefix", prefix,
+        "--archive",
+        archive_dir,
+        "--mappings",
+        mappings_file,
+        "--output",
+        output_dir,
+        "--prefix",
+        prefix,
     ]
     if debug:
         cmd.append("--debug")

@@ -42,6 +42,7 @@ for tests to set the default site (see :phab:`T216825`)::
 .. versionchanged:: 9.4
    enable external scripts via entry points.
 """
+
 #
 # (C) Pywikibot team, 2012-2024
 #
@@ -74,30 +75,36 @@ def check_pwb_versions(package: str):
     """
     from packaging.version import Version
 
-    scripts_version = Version(getattr(package, '__version__', pwb.__version__))
+    scripts_version = Version(getattr(package, "__version__", pwb.__version__))
     wikibot_version = Version(pwb.__version__)
 
     if scripts_version.release > wikibot_version.release:  # pragma: no cover
-        print(f'WARNING: Pywikibot version {wikibot_version} is behind '
-              f'scripts package version {scripts_version}.\n'
-              'Your Pywikibot may need an update or be misconfigured.\n')
+        print(
+            f"WARNING: Pywikibot version {wikibot_version} is behind "
+            f"scripts package version {scripts_version}.\n"
+            "Your Pywikibot may need an update or be misconfigured.\n"
+        )
 
     # calculate previous minor release
     if wikibot_version.minor > 0:  # pragma: no cover
         prev_wikibot = Version(
-            f'{wikibot_version.major}.{wikibot_version.minor - 1}.'
-            f'{wikibot_version.micro}'
+            f"{wikibot_version.major}.{wikibot_version.minor - 1}."
+            f"{wikibot_version.micro}"
         )
 
         if scripts_version.release < prev_wikibot.release:
-            print(f'WARNING: Scripts package version {scripts_version} is '
-                  f'behind legacy Pywikibot version {prev_wikibot} and '
-                  f'current version {wikibot_version}\n'
-                  'Your scripts may need an update or be misconfigured.\n')
+            print(
+                f"WARNING: Scripts package version {scripts_version} is "
+                f"behind legacy Pywikibot version {prev_wikibot} and "
+                f"current version {wikibot_version}\n"
+                "Your scripts may need an update or be misconfigured.\n"
+            )
     elif scripts_version.release < wikibot_version.release:  # pragma: no cover
-        print(f'WARNING: Scripts package version {scripts_version} is behind '
-              f'current version {wikibot_version}\n'
-              'Your scripts may need an update or be misconfigured.\n')
+        print(
+            f"WARNING: Scripts package version {scripts_version} is behind "
+            f"current version {wikibot_version}\n"
+            "Your scripts may need an update or be misconfigured.\n"
+        )
 
     del Version
 
@@ -126,11 +133,11 @@ def run_python_file(filename: str, args: list[str], package=None):
     :type package: Optional[module]
     """
     # Create a module to serve as __main__
-    old_main_mod = sys.modules['__main__']
-    main_mod = types.ModuleType('__main__')
-    sys.modules['__main__'] = main_mod
+    old_main_mod = sys.modules["__main__"]
+    main_mod = types.ModuleType("__main__")
+    sys.modules["__main__"] = main_mod
     main_mod.__file__ = filename
-    main_mod.__builtins__ = sys.modules['builtins']
+    main_mod.__builtins__ = sys.modules["builtins"]
     if package:
         main_mod.__package__ = package.__name__
         check_pwb_versions(package)
@@ -149,20 +156,19 @@ def run_python_file(filename: str, args: list[str], package=None):
     sys.path.insert(0, os.path.dirname(filename))
 
     try:
-        with open(filename, 'rb') as f:
+        with open(filename, "rb") as f:
             source = f.read()
-        exec(compile(source, filename, 'exec', dont_inherit=True),
-             main_mod.__dict__)
+        exec(compile(source, filename, "exec", dont_inherit=True), main_mod.__dict__)
     finally:
         # Restore the old __main__
-        sys.modules['__main__'] = old_main_mod
+        sys.modules["__main__"] = old_main_mod
 
         # Restore the old argv and path
         sys.argv = old_argv
         sys.path.pop(0)
         pwb.argvu = old_argvu
 
-# end of snippet from coverage
+        # end of snippet from coverage
 
         # Restore environment values
         for key, value in environ:  # pragma: no cover
@@ -187,19 +193,19 @@ def handle_args(
     local = []
     env = []
     for index, arg in enumerate(args, start=1):
-        if arg in ('-version', '--version'):
-            fname = 'version.py'
-        elif arg in ('pwb', 'pwb.py', 'wrapper', 'wrapper.py'):
+        if arg in ("-version", "--version"):
+            fname = "version.py"
+        elif arg in ("pwb", "pwb.py", "wrapper", "wrapper.py"):
             pass
-        elif arg.startswith('-'):
+        elif arg.startswith("-"):
             local.append(arg)
-        elif arg.startswith('PYWIKIBOT_TEST_'):
-            var, _, val = arg.partition('=')
-            env.append((var, val or '1'))
+        elif arg.startswith("PYWIKIBOT_TEST_"):
+            var, _, val = arg.partition("=")
+            env.append((var, val or "1"))
         else:
             fname = arg
-            if not fname.endswith('.py'):
-                fname += '.py'
+            if not fname.endswith(".py"):
+                fname += ".py"
         if fname:
             break
     else:
@@ -214,15 +220,18 @@ def _print_requirements(requirements, script, variant):  # pragma: no cover
         return
 
     if len(requirements) > 1:
-        format_string = '\nPackages necessary for {} are {}.'
+        format_string = "\nPackages necessary for {} are {}."
     else:
-        format_string = '\nA package necessary for {} is {}.'
-    print(format_string.format(script or 'pywikibot', variant))
-    print('Please update required module{} with:\n\n'
-          .format('s' if len(requirements) > 1 else ''))
+        format_string = "\nA package necessary for {} is {}."
+    print(format_string.format(script or "pywikibot", variant))
+    print(
+        "Please update required module{} with:\n\n".format(
+            "s" if len(requirements) > 1 else ""
+        )
+    )
 
     for requirement in requirements:
-        print(f"    pip install \"{str(requirement).partition(';')[0]}\"\n")
+        print(f'    pip install "{str(requirement).partition(";")[0]}"\n')
 
 
 def check_modules(script: str | None = None) -> bool:
@@ -247,7 +256,7 @@ def check_modules(script: str | None = None) -> bool:
         from setup import dependencies
 
     for dependency in dependencies:
-        if dependency.startswith('packaging'):
+        if dependency.startswith("packaging"):
             # Ignore these dependencies because ImportError is raised in an
             # early state when they are imported in backports. They are already
             # used at this point. This is a workaround for toolforge where some
@@ -266,18 +275,18 @@ def check_modules(script: str | None = None) -> bool:
                 if instlld_vrsn not in requirement.specifier:
                     version_conflicts.append(requirement)
                     print(
-                        f'{requirement.name} version {instlld_vrsn} is '
-                        f'installed but {requirement.specifier} is required'
+                        f"{requirement.name} version {instlld_vrsn} is "
+                        f"installed but {requirement.specifier} is required"
                     )
 
     del Requirement
     del script_deps
 
-    _print_requirements(missing_requirements, script, 'missing')
-    _print_requirements(version_conflicts, script, 'outdated')
+    _print_requirements(missing_requirements, script, "missing")
+    _print_requirements(version_conflicts, script, "outdated")
 
     if version_conflicts and not missing_requirements:  # pragma: no cover
-        print('\nYou may continue on your own risk; type CTRL-C to stop.')
+        print("\nYou may continue on your own risk; type CTRL-C to stop.")
         try:
             sleep(5)
         except KeyboardInterrupt:
@@ -293,33 +302,33 @@ filename, script_args, global_args, environ = handle_args(*sys.argv)
 # directories. See config.py for details on search order.
 # Use env var to communicate to config.py pwb.py location (bug T74918).
 wrapper_dir = Path(__file__).parent
-os.environ['PYWIKIBOT_DIR_PWB'] = str(wrapper_dir)
+os.environ["PYWIKIBOT_DIR_PWB"] = str(wrapper_dir)
 
 try:
     import pywikibot as pwb
 except RuntimeError as e:  # pragma: no cover
-    os.environ['PYWIKIBOT_NO_USER_CONFIG'] = '2'
+    os.environ["PYWIKIBOT_NO_USER_CONFIG"] = "2"
     import pywikibot as pwb
 
     # user config file to be created
-    if filename is not None and not (filename.startswith('generate_')
-                                     or filename == 'version.py'):
+    if filename is not None and not (
+        filename.startswith("generate_") or filename == "version.py"
+    ):
         from pywikibot.config import user_config_file
-        if user_config_file != 'user-config.py':
+
+        if user_config_file != "user-config.py":
             # do not create a user config file if name is not default
             sys.exit(e)
 
-        print('NOTE: user-config.py was not found!')
-        print('Please follow the prompts to create it:')
-        run_python_file(
-            str(wrapper_dir.joinpath('generate_user_files.py')), [])
+        print("NOTE: user-config.py was not found!")
+        print("Please follow the prompts to create it:")
+        run_python_file(str(wrapper_dir.joinpath("generate_user_files.py")), [])
         # because we have loaded pywikibot without user-config.py loaded,
         # we need to re-start the entire process. Ask the user to do so.
-        print('Now, you have to re-execute the command to start your script.')
+        print("Now, you have to re-execute the command to start your script.")
         sys.exit(1)
 except ModuleNotFoundError as module:  # raised in textlib or backports
-    print(f'\n{module.msg}\nPlease install it with\n\n'
-          f'    pip install {module.name}')
+    print(f"\n{module.msg}\nPlease install it with\n\n    pip install {module.name}")
     sys.exit()
 
 
@@ -328,49 +337,53 @@ def find_alternates(filename, script_paths):
     from pywikibot import config, error, info, input_choice, warning
     from pywikibot.bot import QuitKeyboardInterrupt, ShowingListOption
 
-    assert config.pwb_close_matches > 0, \
-        'config.pwb_close_matches must be greater than 0'
-    assert 0.0 < config.pwb_cut_off < 1.0, \
-        'config.pwb_cut_off must be a float in range [0, 1]'
+    assert config.pwb_close_matches > 0, (
+        "config.pwb_close_matches must be greater than 0"
+    )
+    assert 0.0 < config.pwb_cut_off < 1.0, (
+        "config.pwb_cut_off must be a float in range [0, 1]"
+    )
 
-    error(f'{filename} not found! Misspelling?')
+    error(f"{filename} not found! Misspelling?")
 
     scripts = {}
 
     for folder in script_paths:
         if not folder.exists():  # pragma: no cover
-            warning(
-                f'{folder} does not exists; remove it from user_script_paths')
+            warning(f"{folder} does not exists; remove it from user_script_paths")
             continue
         for script_name in folder.iterdir():
             name, suffix = script_name.stem, script_name.suffix
-            if suffix == '.py' and not name.startswith('__'):
+            if suffix == ".py" and not name.startswith("__"):
                 scripts[name] = script_name
 
     # remove .py for better matching
     filename = filename[:-3]
-    similar_scripts = get_close_matches(filename, scripts,
-                                        config.pwb_close_matches,
-                                        config.pwb_cut_off)
+    similar_scripts = get_close_matches(
+        filename, scripts, config.pwb_close_matches, config.pwb_cut_off
+    )
     if not similar_scripts:
         return None
 
     if len(similar_scripts) == 1:
         script = similar_scripts[0]
         wait_time = config.pwb_autostart_waittime
-        info('NOTE: Starting the most similar script '
-             f'<<lightyellow>>{script}.py<<default>>\n'
-             f'      in {wait_time} seconds; type CTRL-C to stop.')
+        info(
+            "NOTE: Starting the most similar script "
+            f"<<lightyellow>>{script}.py<<default>>\n"
+            f"      in {wait_time} seconds; type CTRL-C to stop."
+        )
         try:
             sleep(wait_time)  # Wait a bit to let it be cancelled
         except KeyboardInterrupt:
             return None
     else:
-        msg = '\nThe most similar scripts are:'
-        alternatives = ShowingListOption(similar_scripts, pre=msg, post='')
+        msg = "\nThe most similar scripts are:"
+        alternatives = ShowingListOption(similar_scripts, pre=msg, post="")
         try:
-            _, script = input_choice('Which script to be run:',
-                                     alternatives, default='1')
+            _, script = input_choice(
+                "Which script to be run:", alternatives, default="1"
+            )
         except QuitKeyboardInterrupt:
             return None
         print()  # pragma: no cover
@@ -388,12 +401,13 @@ def find_filename(filename):
        Search in entry point paths
     """
     from pywikibot import config
+
     path_list = []  # paths to find misspellings
 
     def test_paths(paths, root: Path):
         """Search for filename in given paths within 'root' base directory."""
         for file_package in paths:
-            package = file_package.split('.')
+            package = file_package.split(".")
             path = [*package, filename]
             testpath = root.joinpath(*path)
             if testpath.exists():
@@ -402,14 +416,16 @@ def find_filename(filename):
         return None
 
     # search through user scripts paths
-    user_script_paths = ['']
+    user_script_paths = [""]
     if config.user_script_paths:  # pragma: no cover
         if isinstance(config.user_script_paths, list):
             user_script_paths += config.user_script_paths
         else:
-            warn("'user_script_paths' must be a list,\n"
-                 f'found: {type(config.user_script_paths).__name__}.'
-                 ' Ignoring this setting.')
+            warn(
+                "'user_script_paths' must be a list,\n"
+                f"found: {type(config.user_script_paths).__name__}."
+                " Ignoring this setting."
+            )
 
     found = test_paths(user_script_paths, Path(config.base_dir))
     if found:  # pragma: no cover
@@ -423,36 +439,37 @@ def find_filename(filename):
 
         if sys.version_info < (3, 10):
             entry_points_items = [
-                ep for ep in entry_points().get('pywikibot', [])
-                if ep.name == 'scriptspath'
+                ep
+                for ep in entry_points().get("pywikibot", [])
+                if ep.name == "scriptspath"
             ]
         else:
             entry_points_items = entry_points(
-                name='scriptspath',
-                group='pywikibot',
+                name="scriptspath",
+                group="pywikibot",
             )
 
         for ep in entry_points_items:
             path = ep.load()
-            found = test_paths([''], path)
+            found = test_paths([""], path)
             if found:
-                i18n_package = path.stem + '.i18n'
+                i18n_package = path.stem + ".i18n"
                 if importlib.import_module(i18n_package).__file__ is not None:
                     set_messages_package(i18n_package)
                 return found
 
     else:  # search in scripts folder
         script_paths = [
-            'scripts.userscripts',
-            'scripts',
-            'scripts.maintenance',
+            "scripts.userscripts",
+            "scripts",
+            "scripts.maintenance",
         ]
         found = test_paths(script_paths, wrapper_dir.parents[1])
         if found:
             return found
 
     # search for system scripts in pywikibot.scripts directory
-    found = test_paths([''], wrapper_dir)
+    found = test_paths([""], wrapper_dir)
     if found:
         return found
 
@@ -469,15 +486,17 @@ def execute():
 
     # If -nolog options are in global args, add them to
     # script args.
-    if '-nolog' in global_args:
-        script_args.append('-nolog')
+    if "-nolog" in global_args:
+        script_args.append("-nolog")
 
     if global_args:  # don't use sys.argv
         unknown_args = pwb.handle_args(global_args)
         if unknown_args:  # pragma: no cover
-            print('ERROR: unknown pwb.py argument{}: {}\n'
-                  .format('' if len(unknown_args) == 1 else 's',
-                          ', '.join(unknown_args)))
+            print(
+                "ERROR: unknown pwb.py argument{}: {}\n".format(
+                    "" if len(unknown_args) == 1 else "s", ", ".join(unknown_args)
+                )
+            )
             return False
 
     if not filename:
@@ -505,7 +524,7 @@ def execute():
     if absolute_path == cwd and cwd in file_path.parents:
         relative_filename = file_path.relative_to(absolute_path)
         # remove the filename, and use '.' instead of path separator.
-        file_package = str(relative_filename.parent).replace(os.sep, '.')
+        file_package = str(relative_filename.parent).replace(os.sep, ".")
         filename = os.path.join(os.curdir, str(relative_filename))
 
     module = None
@@ -516,11 +535,9 @@ def execute():
             try:
                 module = import_module(file_package)
             except ImportError as e:
-                warn(f'Parent module {file_package} not found: {e}',
-                     ImportWarning)
+                warn(f"Parent module {file_package} not found: {e}", ImportWarning)
 
-    help_option = any(arg.startswith('-help:') or arg == '-help'
-                      for arg in script_args)
+    help_option = any(arg.startswith("-help:") or arg == "-help" for arg in script_args)
     if site_package or check_modules(filename) or help_option:
         run_python_file(filename, script_args, module)
     return True
@@ -550,5 +567,5 @@ def run():  # pragma: no cover
         print(__doc__)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

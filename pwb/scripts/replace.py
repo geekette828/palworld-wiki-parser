@@ -160,6 +160,7 @@ talk about HTTP, where the typo has become part of the standard:
 .. Please type "python pwb.py replace -help | more" if you can't read
    the top of the help.
 """
+
 #
 # (C) Pywikibot team, 2004-2024
 #
@@ -184,8 +185,8 @@ from pywikibot.tools import chars
 # This is required for the text that is shown when you run this script
 # with the parameter -help.
 docuReplacements = {
-    '&params;': pagegenerators.parameterHelp,
-    '&fixes-help;': fixes.parameter_help,
+    "&params;": pagegenerators.parameterHelp,
+    "&fixes-help;": fixes.parameter_help,
 }
 
 
@@ -193,8 +194,7 @@ def precompile_exceptions(exceptions, use_regex, flags) -> None:
     """Compile the exceptions with the given flags."""
     if not exceptions:
         return
-    for exceptionCategory in [
-            'title', 'require-title', 'text-contains', 'inside']:
+    for exceptionCategory in ["title", "require-title", "text-contains", "inside"]:
         if exceptionCategory in exceptions:
             patterns = exceptions[exceptionCategory]
             if isinstance(patterns, str):
@@ -207,20 +207,13 @@ def precompile_exceptions(exceptions, use_regex, flags) -> None:
 
 def _get_text_exceptions(exceptions):
     """Get exceptions on text (inside exceptions)."""
-    return exceptions.get('inside-tags', []) + exceptions.get('inside', [])
+    return exceptions.get("inside-tags", []) + exceptions.get("inside", [])
 
 
 class ReplacementBase:
-
     """The replacement instructions."""
 
-    def __init__(
-        self,
-        old,
-        new,
-        edit_summary=None,
-        default_summary=True
-    ) -> None:
+    def __init__(self, old, new, edit_summary=None, default_summary=True) -> None:
         """Create a basic replacement instance."""
         self.old = old
         self.old_regex = None
@@ -243,7 +236,7 @@ class ReplacementBase:
         changes to the MediaWiki server, the edit summary includes the
         descriptions of each replacement that you applied to the page.
         """
-        return f'-{self.old} +{self.new}'
+        return f"-{self.old} +{self.new}"
 
     @property
     def container(self):
@@ -281,12 +274,18 @@ class ReplacementBase:
 
 
 class Replacement(ReplacementBase):
-
     """A single replacement with it's own data."""
 
-    def __init__(self, old, new, use_regex=None, exceptions=None,
-                 case_insensitive=None, edit_summary=None,
-                 default_summary=True) -> None:
+    def __init__(
+        self,
+        old,
+        new,
+        use_regex=None,
+        exceptions=None,
+        case_insensitive=None,
+        edit_summary=None,
+        default_summary=True,
+    ) -> None:
         """Create a single replacement entry unrelated to a fix."""
         super().__init__(old, new, edit_summary, default_summary)
         self._use_regex = use_regex
@@ -296,8 +295,8 @@ class Replacement(ReplacementBase):
     @classmethod
     def from_compiled(cls, old_regex, new, **kwargs):
         """Create instance from already compiled regex."""
-        if kwargs.get('use_regex', True) is not True:
-            raise ValueError('The use_regex parameter can only be True.')
+        if kwargs.get("use_regex", True) is not True:
+            raise ValueError("The use_regex parameter can only be True.")
         repl = cls(old_regex.pattern, new, **kwargs)
         repl.old_regex = old_regex
         return repl
@@ -323,7 +322,6 @@ class Replacement(ReplacementBase):
 
 
 class ReplacementList(list):
-
     """A list of replacements which all share some properties.
 
     The shared properties are:
@@ -335,8 +333,9 @@ class ReplacementList(list):
     are compiled only once.
     """
 
-    def __init__(self, use_regex, exceptions, case_insensitive, edit_summary,
-                 name) -> None:
+    def __init__(
+        self, use_regex, exceptions, case_insensitive, edit_summary, name
+    ) -> None:
         """Create a fix list which can contain multiple replacements."""
         super().__init__()
         self.use_regex = use_regex
@@ -354,11 +353,11 @@ class ReplacementList(list):
 
 
 class ReplacementListEntry(ReplacementBase):
-
     """A replacement entry for ReplacementList."""
 
-    def __init__(self, old, new, fix_set, edit_summary=None,
-                 default_summary=True) -> None:
+    def __init__(
+        self, old, new, fix_set, edit_summary=None, default_summary=True
+    ) -> None:
         """Create a replacement entry inside a fix set."""
         super().__init__(old, new, edit_summary, default_summary)
         self.fix_set = fix_set
@@ -409,7 +408,6 @@ class ReplacementListEntry(ReplacementBase):
 
 
 class XmlDumpReplacePageGenerator:
-
     """Iterator that will yield Pages that might contain text to replace.
 
     These pages will be retrieved from a local XML dump file.
@@ -423,12 +421,14 @@ class XmlDumpReplacePageGenerator:
     :type exceptions: dict
     """
 
-    def __init__(self,
-                 xmlFilename: str,
-                 xmlStart: str,
-                 replacements: list[tuple[Any, str]],
-                 exceptions: dict[str, Any],
-                 site) -> None:
+    def __init__(
+        self,
+        xmlFilename: str,
+        xmlStart: str,
+        replacements: list[tuple[Any, str]],
+        exceptions: dict[str, Any],
+        site,
+    ) -> None:
         """Initializer."""
         self.xmlFilename = xmlFilename
         self.replacements = replacements
@@ -437,11 +437,12 @@ class XmlDumpReplacePageGenerator:
         self.skipping = bool(xmlStart)
 
         self.excsInside = []
-        if 'inside-tags' in self.exceptions:
-            self.excsInside += self.exceptions['inside-tags']
-        if 'inside' in self.exceptions:
-            self.excsInside += self.exceptions['inside']
+        if "inside-tags" in self.exceptions:
+            self.excsInside += self.exceptions["inside-tags"]
+        if "inside" in self.exceptions:
+            self.excsInside += self.exceptions["inside"]
         from pywikibot import xmlreader
+
         if site:
             self.site = site
         else:
@@ -457,34 +458,37 @@ class XmlDumpReplacePageGenerator:
                     if entry.title != self.xmlStart:
                         continue
                     self.skipping = False
-                if self.isTitleExcepted(entry.title) \
-                        or self.isTextExcepted(entry.text):
+                if self.isTitleExcepted(entry.title) or self.isTextExcepted(entry.text):
                     continue
                 new_text = entry.text
                 for replacement in self.replacements:
                     # This doesn't do an actual replacement but just
                     # checks if at least one does apply
                     new_text = textlib.replaceExcept(
-                        new_text, replacement.old_regex, replacement.new,
+                        new_text,
+                        replacement.old_regex,
+                        replacement.new,
                         self.excsInside + replacement.get_inside_exceptions(),
-                        site=self.site)
+                        site=self.site,
+                    )
                 if new_text != entry.text:
                     yield pywikibot.Page(self.site, entry.title)
 
         except KeyboardInterrupt:
             with suppress(NameError):
                 if not self.skipping:
-                    pywikibot.info(f'To resume, use "-xmlstart:{entry.title}"'
-                                   ' on the command line.')
+                    pywikibot.info(
+                        f'To resume, use "-xmlstart:{entry.title}" on the command line.'
+                    )
 
     def isTitleExcepted(self, title) -> bool:
         """Return True if one of the exceptions applies for the given title."""
-        if 'title' in self.exceptions:
-            for exc in self.exceptions['title']:
+        if "title" in self.exceptions:
+            for exc in self.exceptions["title"]:
                 if exc.search(title):
                     return True
-        if 'require-title' in self.exceptions:
-            for req in self.exceptions['require-title']:
+        if "require-title" in self.exceptions:
+            for req in self.exceptions["require-title"]:
                 if not req.search(title):  # if not all requirements are met:
                     return True
 
@@ -492,14 +496,12 @@ class XmlDumpReplacePageGenerator:
 
     def isTextExcepted(self, text) -> bool:
         """Return True if one of the exceptions applies for the given text."""
-        if 'text-contains' in self.exceptions:
-            return any(exc.search(text)
-                       for exc in self.exceptions['text-contains'])
+        if "text-contains" in self.exceptions:
+            return any(exc.search(text) for exc in self.exceptions["text-contains"])
         return False
 
 
 class ReplaceRobot(SingleSiteBot, ExistingPageBot):
-
     """A bot that can do text replacements.
 
     :param generator: generator that yields Page objects
@@ -549,29 +551,37 @@ class ReplaceRobot(SingleSiteBot, ExistingPageBot):
 
     """
 
-    def __init__(self, generator,
-                 replacements: list[tuple[Any, str]],
-                 exceptions: dict[str, Any] | None = None,
-                 **kwargs) -> None:
+    def __init__(
+        self,
+        generator,
+        replacements: list[tuple[Any, str]],
+        exceptions: dict[str, Any] | None = None,
+        **kwargs,
+    ) -> None:
         """Initializer."""
-        self.available_options.update({
-            'addcat': None,
-            'allowoverlap': False,
-            'quiet': False,
-            'recursive': False,
-            'sleep': 0.0,
-            'summary': None,
-        })
+        self.available_options.update(
+            {
+                "addcat": None,
+                "allowoverlap": False,
+                "quiet": False,
+                "recursive": False,
+                "sleep": 0.0,
+                "summary": None,
+            }
+        )
         super().__init__(generator=generator, **kwargs)
 
         for i, replacement in enumerate(replacements):
             if isinstance(replacement, Sequence):
                 if len(replacement) != 2:
-                    raise ValueError(f'Replacement number {i} does not have '
-                                     f'exactly two elements: {replacement}')
+                    raise ValueError(
+                        f"Replacement number {i} does not have "
+                        f"exactly two elements: {replacement}"
+                    )
                 # Replacement assumes it gets strings but it's already compiled
-                replacements[i] = Replacement.from_compiled(replacement[0],
-                                                            replacement[1])
+                replacements[i] = Replacement.from_compiled(
+                    replacement[0], replacement[1]
+                )
         self.replacements = replacements
         self.exceptions = exceptions or {}
 
@@ -582,12 +592,12 @@ class ReplaceRobot(SingleSiteBot, ExistingPageBot):
         """Return True if one of the exceptions applies for the given title."""
         if exceptions is None:
             exceptions = self.exceptions
-        if 'title' in exceptions:
-            for exc in exceptions['title']:
+        if "title" in exceptions:
+            for exc in exceptions["title"]:
                 if exc.search(title):
                     return True
-        if 'require-title' in exceptions:
-            for req in exceptions['require-title']:
+        if "require-title" in exceptions:
+            for req in exceptions["require-title"]:
                 if not req.search(title):
                     return True
         return False
@@ -597,8 +607,8 @@ class ReplaceRobot(SingleSiteBot, ExistingPageBot):
         if exceptions is None:
             exceptions = self.exceptions
 
-        if 'text-contains' in exceptions:
-            return any(exc.search(text) for exc in exceptions['text-contains'])
+        if "text-contains" in exceptions:
+            return any(exc.search(text) for exc in exceptions["text-contains"])
 
         return False
 
@@ -610,24 +620,26 @@ class ReplaceRobot(SingleSiteBot, ExistingPageBot):
         for replacement in self.replacements:
             if self.opt.sleep:
                 pywikibot.sleep(self.opt.sleep)
-            if (replacement.container
-                    and replacement.container.name in skipped_containers):
+            if (
+                replacement.container
+                and replacement.container.name in skipped_containers
+            ):
                 continue
 
             if self.isTitleExcepted(page.title(), replacement.exceptions):
                 if replacement.container:
                     pywikibot.info(
                         f'Skipping fix "{replacement.container.name}" on '
-                        f'{page.title(as_link=True)} because the title is on '
-                        'the exceptions list.'
+                        f"{page.title(as_link=True)} because the title is on "
+                        "the exceptions list."
                     )
                     skipped_containers.add(replacement.container.name)
                 else:
                     pywikibot.info(
-                        'Skipping unnamed replacement '
-                        f'({replacement.description}) on '
-                        f'{page.title(as_link=True)} because the title is on'
-                        ' the exceptions list.'
+                        "Skipping unnamed replacement "
+                        f"({replacement.description}) on "
+                        f"{page.title(as_link=True)} because the title is on"
+                        " the exceptions list."
                     )
                 continue
 
@@ -636,9 +648,13 @@ class ReplaceRobot(SingleSiteBot, ExistingPageBot):
 
             old_text = new_text
             new_text = textlib.replaceExcept(
-                new_text, replacement.old_regex, replacement.new,
+                new_text,
+                replacement.old_regex,
+                replacement.new,
                 exceptions + replacement.get_inside_exceptions(),
-                allowoverlap=self.opt.allowoverlap, site=self.site)
+                allowoverlap=self.opt.allowoverlap,
+                site=self.site,
+            )
             if old_text != new_text:
                 applied.add(replacement)
 
@@ -661,15 +677,16 @@ class ReplaceRobot(SingleSiteBot, ExistingPageBot):
             if self.opt.summary:
                 msg = self.opt.summary
             else:
-                msg = i18n.twtranslate(self.site, 'replace-replacing')
-            comma = self.site.mediawiki_message('comma-separator')
+                msg = i18n.twtranslate(self.site, "replace-replacing")
+            comma = self.site.mediawiki_message("comma-separator")
             default_summary = comma.join(
-                '-{} +{}'.format(*default_summary)
-                for default_summary in default_summaries)
-            desc = {'description': f' ({default_summary})'}
+                "-{} +{}".format(*default_summary)
+                for default_summary in default_summaries
+            )
+            desc = {"description": f" ({default_summary})"}
             summary_messages.insert(0, msg % desc)
 
-        semicolon = self.site.mediawiki_message('semicolon-separator')
+        semicolon = self.site.mediawiki_message("semicolon-separator")
         return semicolon.join(summary_messages)
 
     def skip_page(self, page):
@@ -679,7 +696,7 @@ class ReplaceRobot(SingleSiteBot, ExistingPageBot):
 
         if self.isTitleExcepted(page.title()):
             pywikibot.warning(
-                f'Skipping {page} because the title is on the exceptions list.'
+                f"Skipping {page} because the title is on the exceptions list."
             )
             return True
 
@@ -703,8 +720,10 @@ class ReplaceRobot(SingleSiteBot, ExistingPageBot):
             return
 
         if self.isTextExcepted(original_text):
-            pywikibot.info(f'Skipping {page} because it contains text '
-                           f'that is on the exceptions list.')
+            pywikibot.info(
+                f"Skipping {page} because it contains text "
+                f"that is on the exceptions list."
+            )
             return
 
         applied = set()
@@ -718,7 +737,7 @@ class ReplaceRobot(SingleSiteBot, ExistingPageBot):
 
         if new_text == original_text:
             if not self.opt.quiet:
-                pywikibot.info(f'No changes were necessary in {page}')
+                pywikibot.info(f"No changes were necessary in {page}")
             return
 
         if self.opt.addcat:
@@ -727,8 +746,7 @@ class ReplaceRobot(SingleSiteBot, ExistingPageBot):
             cats = textlib.getCategoryLinks(new_text, site=page.site)
             if self.opt.addcat not in cats:
                 cats.append(self.opt.addcat)
-                new_text = textlib.replaceCategoryLinks(new_text, cats,
-                                                        site=page.site)
+                new_text = textlib.replaceCategoryLinks(new_text, cats, site=page.site)
 
         context = 0
         while True:
@@ -740,53 +758,71 @@ class ReplaceRobot(SingleSiteBot, ExistingPageBot):
                 break
 
             choice = pywikibot.input_choice(
-                'Do you want to accept these changes?',
-                [('Yes', 'y'), ('No', 'n'), ('Edit original', 'e'),
-                 ('edit Latest', 'l'), ('open in Browser', 'b'),
-                 ('More context', 'm'), ('All', 'a')],
-                default='N')
+                "Do you want to accept these changes?",
+                [
+                    ("Yes", "y"),
+                    ("No", "n"),
+                    ("Edit original", "e"),
+                    ("edit Latest", "l"),
+                    ("open in Browser", "b"),
+                    ("More context", "m"),
+                    ("All", "a"),
+                ],
+                default="N",
+            )
 
-            if choice == 'm':
+            if choice == "m":
                 context = context * 3 if context else 3
                 continue
 
-            if choice in ('e', 'l'):
+            if choice in ("e", "l"):
                 text_editor = editor.TextEditor()
-                edit_text = original_text if choice == 'e' else new_text
+                edit_text = original_text if choice == "e" else new_text
                 as_edited = text_editor.edit(edit_text)
                 # if user didn't press Cancel
                 if as_edited and as_edited != new_text:
                     new_text = as_edited
                 continue
 
-            if choice == 'b':
+            if choice == "b":
                 # open in browser and leave
                 pywikibot.bot.open_webbrowser(page)
                 try:
                     page.get(get_redirect=True, force=True)
                 except NoPageError:
-                    pywikibot.info(f'Page {page.title()} has been deleted.')
+                    pywikibot.info(f"Page {page.title()} has been deleted.")
                 else:
                     self.treat(page)
                 return
 
-            if choice == 'n':
+            if choice == "n":
                 return
 
-            if choice == 'a':
+            if choice == "a":
                 self.opt.always = True
 
             # break if choice is 'y' or 'a' to save
             break
 
-        self.save(page, original_text, new_text, applied, show_diff=False,
-                  asynchronous=not self.opt.always)
+        self.save(
+            page,
+            original_text,
+            new_text,
+            applied,
+            show_diff=False,
+            asynchronous=not self.opt.always,
+        )
 
     def save(self, page, oldtext, newtext, applied, **kwargs) -> None:
         """Save the given page."""
-        self.userPut(page, oldtext, newtext,
-                     summary=self.generate_summary(applied),
-                     ignore_save_related_errors=True, **kwargs)
+        self.userPut(
+            page,
+            oldtext,
+            newtext,
+            summary=self.generate_summary(applied),
+            ignore_save_related_errors=True,
+            **kwargs,
+        )
 
     def user_confirm(self, question) -> bool:
         """Always return True due to our own input choice."""
@@ -795,19 +831,19 @@ class ReplaceRobot(SingleSiteBot, ExistingPageBot):
 
 def prepareRegexForMySQL(pattern: str) -> str:
     """Convert regex to MySQL syntax."""
-    pattern = pattern.replace(r'\s', '[:space:]')
-    pattern = pattern.replace(r'\d', '[:digit:]')
-    pattern = pattern.replace(r'\w', '[:alnum:]')
-    pattern = pattern.replace("'", '\\' + "'")
+    pattern = pattern.replace(r"\s", "[:space:]")
+    pattern = pattern.replace(r"\d", "[:digit:]")
+    pattern = pattern.replace(r"\w", "[:alnum:]")
+    pattern = pattern.replace("'", "\\" + "'")
     return pattern
 
 
 EXC_KEYS = {
-    '-excepttitle': 'title',
-    '-requiretitle:': 'require-title',
-    '-excepttext': 'text-contains',
-    '-exceptinside': 'inside',
-    '-exceptinsidetag': 'inside-tags'
+    "-excepttitle": "title",
+    "-requiretitle:": "require-title",
+    "-excepttext": "text-contains",
+    "-exceptinside": "inside",
+    "-exceptinsidetag": "inside-tags",
 }
 """Dictionary to convert exceptions command line options to exceptions keys.
 
@@ -823,7 +859,7 @@ def handle_exceptions(*args: str) -> tuple[list[str], dict[str, str]]:
     exceptions = {key: [] for key in EXC_KEYS.values()}
     local_args = []
     for argument in args:
-        arg, _, value = argument.partition(':')
+        arg, _, value = argument.partition(":")
         if arg in EXC_KEYS:
             exceptions[EXC_KEYS[arg]].append(value)
         else:
@@ -840,21 +876,24 @@ def handle_pairsfile(filename: str) -> list[str] | None:
     """
     if not filename:
         filename = pywikibot.input(
-            'Please enter the filename to read replacements from:')
+            "Please enter the filename to read replacements from:"
+        )
 
     try:
         # use utf-8-sig to ignore BOM
-        content = Path(filename).read_text(encoding='utf-8-sig')
+        content = Path(filename).read_text(encoding="utf-8-sig")
         if not content:
-            raise OSError(f'{filename} is empty.')
+            raise OSError(f"{filename} is empty.")
     except OSError as e:
-        pywikibot.error(f'Error loading {filename}: {e}')
+        pywikibot.error(f"Error loading {filename}: {e}")
         return None
 
     replacements = content.splitlines()
     if len(replacements) % 2:
-        pywikibot.error(f'{filename} contains an incomplete pattern '
-                        f'replacement pair:\n{replacements}')
+        pywikibot.error(
+            f"{filename} contains an incomplete pattern "
+            f"replacement pair:\n{replacements}"
+        )
         return None
 
     return replacements
@@ -866,36 +905,41 @@ def handle_manual() -> list[str]:
     .. versionadded:: 7.0
     """
     pairs = []
-    old = pywikibot.input('Please enter the text that should be replaced:')
+    old = pywikibot.input("Please enter the text that should be replaced:")
     while old:
-        new = pywikibot.input('Please enter the new text:')
+        new = pywikibot.input("Please enter the new text:")
         pairs += [old, new]
         old = pywikibot.input(
-            'Please enter another text that should be replaced,\n'
-            'or press Enter to start:')
+            "Please enter another text that should be replaced,\n"
+            "or press Enter to start:"
+        )
     return pairs
 
 
-def handle_sql(sql: str,
-               replacements: list[Pattern],
-               exceptions: list[Pattern]) -> Generator:
+def handle_sql(
+    sql: str, replacements: list[Pattern], exceptions: list[Pattern]
+) -> Generator:
     """Handle default sql query.
 
     .. versionadded:: 7.0
     """
     if not sql:
-        where_clause = 'WHERE ({})'.format(' OR '.join(
-            f"old_text RLIKE '{prepareRegexForMySQL(repl.old_regex.pattern)}'"
-
-            for repl in replacements))
+        where_clause = "WHERE ({})".format(
+            " OR ".join(
+                f"old_text RLIKE '{prepareRegexForMySQL(repl.old_regex.pattern)}'"
+                for repl in replacements
+            )
+        )
 
         if exceptions:
-            except_clause = 'AND NOT ({})'.format(' OR '.join(
-                f"old_text RLIKE '{prepareRegexForMySQL(exc.pattern)}'"
-
-                for exc in exceptions))
+            except_clause = "AND NOT ({})".format(
+                " OR ".join(
+                    f"old_text RLIKE '{prepareRegexForMySQL(exc.pattern)}'"
+                    for exc in exceptions
+                )
+            )
         else:
-            except_clause = ''
+            except_clause = ""
 
         sql = f"""
 SELECT page_namespace, page_title
@@ -921,7 +965,7 @@ def main(*args: str) -> None:  # noqa: C901
     options = {}
     gen = None
     # summary message
-    edit_summary = ''
+    edit_summary = ""
     # Array which will collect commandline parameters.
     # First element is original text, second element is replacement text.
     preload = True  # preload pages
@@ -946,46 +990,46 @@ def main(*args: str) -> None:  # noqa: C901
     manual_input = False
 
     # Read commandline parameters.
-    genFactory = pagegenerators.GeneratorFactory(
-        disabled_options=['mysqlquery'])
+    genFactory = pagegenerators.GeneratorFactory(disabled_options=["mysqlquery"])
     local_args = pywikibot.handle_args(args)
     local_args = genFactory.handle_args(local_args)
     local_args, exceptions = handle_exceptions(*local_args)
 
     for arg in local_args:
-        opt, _, value = arg.partition(':')
-        if opt == '-regex':
+        opt, _, value = arg.partition(":")
+        if opt == "-regex":
             regex = True
-        elif opt == '-xmlstart':
+        elif opt == "-xmlstart":
             xmlStart = value or pywikibot.input(
-                'Please enter the dumped article to start with:')
-        elif opt == '-xml':
-            xmlFilename = value or i18n.input('pywikibot-enter-xml-filename')
-        elif opt == '-mysqlquery':
+                "Please enter the dumped article to start with:"
+            )
+        elif opt == "-xml":
+            xmlFilename = value or i18n.input("pywikibot-enter-xml-filename")
+        elif opt == "-mysqlquery":
             sql_query = value
-        elif opt == '-fix':
+        elif opt == "-fix":
             fixes_set.append(value)
-        elif opt == '-sleep':
-            options['sleep'] = float(value)
-        elif opt in ('-allowoverlap', '-always', '-quiet', '-recursive'):
+        elif opt == "-sleep":
+            options["sleep"] = float(value)
+        elif opt in ("-allowoverlap", "-always", "-quiet", "-recursive"):
             options[opt[1:]] = True
-        elif opt == '-nocase':
+        elif opt == "-nocase":
             flags |= re.IGNORECASE
-        elif opt == '-dotall':
+        elif opt == "-dotall":
             flags |= re.DOTALL
-        elif opt == '-multiline':
+        elif opt == "-multiline":
             flags |= re.MULTILINE
-        elif opt == '-addcat':
-            options['addcat'] = value
-        elif opt == '-summary':
+        elif opt == "-addcat":
+            options["addcat"] = value
+        elif opt == "-summary":
             edit_summary = value
-        elif opt == '-automaticsummary':
+        elif opt == "-automaticsummary":
             edit_summary = True
-        elif opt == '-manualinput':
+        elif opt == "-manualinput":
             manual_input = True
-        elif opt == '-pairsfile':
+        elif opt == "-pairsfile":
             file_replacements = handle_pairsfile(value)
-        elif opt == '-nopreload':
+        elif opt == "-nopreload":
             preload = False
         else:
             commandline_replacements.append(arg)
@@ -994,8 +1038,10 @@ def main(*args: str) -> None:  # noqa: C901
         return
 
     if len(commandline_replacements) % 2:
-        pywikibot.error('Incomplete command line pattern replacement pair:\n'
-                        f'{commandline_replacements}')
+        pywikibot.error(
+            "Incomplete command line pattern replacement pair:\n"
+            f"{commandline_replacements}"
+        )
         return
 
     commandline_replacements += file_replacements
@@ -1010,8 +1056,8 @@ def main(*args: str) -> None:  # noqa: C901
         if not single_summary:
             single_summary = i18n.twtranslate(
                 site,
-                'replace-replacing',
-                {'description': f' (-{replacement.old} +{replacement.new})'}
+                "replace-replacing",
+                {"description": f" (-{replacement.old} +{replacement.new})"},
             )
         replacements.append(replacement)
 
@@ -1022,68 +1068,78 @@ def main(*args: str) -> None:  # noqa: C901
         try:
             fix = fixes.fixes[fix_name]
         except KeyError:
-            pywikibot.info('Available predefined fixes are: {}'
-                           .format(', '.join(fixes.fixes.keys())))
+            pywikibot.info(
+                "Available predefined fixes are: {}".format(
+                    ", ".join(fixes.fixes.keys())
+                )
+            )
             if not fixes.user_fixes_loaded:
-                pywikibot.info(f'The user fixes file could not be found: '
-                               f'{fixes.filename}')
+                pywikibot.info(
+                    f"The user fixes file could not be found: {fixes.filename}"
+                )
             return
 
         if not isinstance(fix, dict):
             pywikibot.error(
-                f'fixes[{fix_name!r}] is a {type(fix).__name__}, not a dict')
+                f"fixes[{fix_name!r}] is a {type(fix).__name__}, not a dict"
+            )
             if type(fix) is tuple:
-                pywikibot.info('Maybe a trailing comma in your user-fixes.py?')
+                pywikibot.info("Maybe a trailing comma in your user-fixes.py?")
             pywikibot.debug(fix)
             return
 
-        if not fix['replacements']:
-            pywikibot.warning(f'No replacements defined for fix {fix_name!r}')
+        if not fix["replacements"]:
+            pywikibot.warning(f"No replacements defined for fix {fix_name!r}")
             continue
-        if 'msg' in fix:
-            if isinstance(fix['msg'], str):
-                set_summary = i18n.twtranslate(site, str(fix['msg']))
+        if "msg" in fix:
+            if isinstance(fix["msg"], str):
+                set_summary = i18n.twtranslate(site, str(fix["msg"]))
             else:
-                set_summary = i18n.translate(site, fix['msg'], fallback=True)
+                set_summary = i18n.translate(site, fix["msg"], fallback=True)
         else:
             set_summary = None
-        if not generators_given and 'generator' in fix:
-            gen_args = fix['generator']
+        if not generators_given and "generator" in fix:
+            gen_args = fix["generator"]
             if isinstance(gen_args, str):
                 genFactory.handle_arg(gen_args)
             else:
                 genFactory.handle_args(gen_args)
-        replacement_set = ReplacementList(fix.get('regex'),
-                                          fix.get('exceptions'),
-                                          fix.get('nocase'),
-                                          set_summary,
-                                          name=fix_name)
+        replacement_set = ReplacementList(
+            fix.get("regex"),
+            fix.get("exceptions"),
+            fix.get("nocase"),
+            set_summary,
+            name=fix_name,
+        )
         # Whether some replacements have a summary, if so only show which
         # have none, otherwise just mention the complete fix
         missing_fix_summaries = []
-        for index, replacement in enumerate(fix['replacements'], start=1):
+        for index, replacement in enumerate(fix["replacements"], start=1):
             summary = None if len(replacement) < 3 else replacement[2]
             if not set_summary and not summary:
-                missing_fix_summaries.append(
-                    f'"{fix_name}" (replacement #{index})')
+                missing_fix_summaries.append(f'"{fix_name}" (replacement #{index})')
             if chars.contains_invisible(replacement[0]):
                 pywikibot.warning(
-                    'The old string '
+                    "The old string "
                     f'"{chars.replace_invisible(replacement[0])}"'
-                    ' contains formatting characters like U+200E'
+                    " contains formatting characters like U+200E"
                 )
-            if (not callable(replacement[1])
-                    and chars.contains_invisible(replacement[1])):
+            if not callable(replacement[1]) and chars.contains_invisible(
+                replacement[1]
+            ):
                 pywikibot.warning(
-                    'The new string '
+                    "The new string "
                     f'"{chars.replace_invisible(replacement[1])}"'
-                    ' contains formatting characters like U+200E')
-            replacement_set.append(ReplacementListEntry(
-                old=replacement[0],
-                new=replacement[1],
-                fix_set=replacement_set,
-                edit_summary=summary,
-            ))
+                    " contains formatting characters like U+200E"
+                )
+            replacement_set.append(
+                ReplacementListEntry(
+                    old=replacement[0],
+                    new=replacement[1],
+                    fix_set=replacement_set,
+                    edit_summary=summary,
+                )
+            )
 
         # Exceptions specified via 'fix' shall be merged to those via CLI.
         if replacement_set:
@@ -1095,29 +1151,34 @@ def main(*args: str) -> None:  # noqa: C901
                     else:
                         exceptions[k] = v
 
-        if len(fix['replacements']) == len(missing_fix_summaries):
-            missing_fixes_summaries.append(
-                f'"{fix_name}" (all replacements)')
+        if len(fix["replacements"]) == len(missing_fix_summaries):
+            missing_fixes_summaries.append(f'"{fix_name}" (all replacements)')
         else:
             missing_fixes_summaries += missing_fix_summaries
 
-    if ((not edit_summary or edit_summary is True)
-            and (missing_fixes_summaries or single_summary)):
+    if (not edit_summary or edit_summary is True) and (
+        missing_fixes_summaries or single_summary
+    ):
         if single_summary:
-            pywikibot.info('The summary message for the command line '
-                           'replacements will be something like: '
-                           + single_summary)
+            pywikibot.info(
+                "The summary message for the command line "
+                "replacements will be something like: " + single_summary
+            )
         if missing_fixes_summaries:
-            pywikibot.info('The summary will not be used when the fix has '
-                           'one defined but the following fix(es) do(es) '
-                           'not have a summary defined: {}'
-                           .format(', '.join(missing_fixes_summaries)))
+            pywikibot.info(
+                "The summary will not be used when the fix has "
+                "one defined but the following fix(es) do(es) "
+                "not have a summary defined: {}".format(
+                    ", ".join(missing_fixes_summaries)
+                )
+            )
         if edit_summary is not True:
             edit_summary = pywikibot.input(
-                'Press Enter to use this automatic message, or enter a '
-                'description of the\nchanges your bot will make:')
+                "Press Enter to use this automatic message, or enter a "
+                "description of the\nchanges your bot will make:"
+            )
         else:
-            edit_summary = ''
+            edit_summary = ""
 
     # Pre-compile all regular expressions here to save time later
     for replacement in replacements:
@@ -1126,19 +1187,21 @@ def main(*args: str) -> None:  # noqa: C901
     precompile_exceptions(exceptions, regex, flags)
 
     if xmlFilename:
-        gen = XmlDumpReplacePageGenerator(xmlFilename, xmlStart,
-                                          replacements, exceptions, site)
+        gen = XmlDumpReplacePageGenerator(
+            xmlFilename, xmlStart, replacements, exceptions, site
+        )
     elif sql_query is not None:
         # Only -excepttext option is considered by the query. Other
         # exceptions are taken into account by the ReplaceRobot
-        gen = handle_sql(sql_query, replacements, exceptions['text-contains'])
+        gen = handle_sql(sql_query, replacements, exceptions["text-contains"])
 
     gen = genFactory.getCombinedGenerator(gen, preload=preload)
-    bot = ReplaceRobot(gen, replacements, exceptions, site=site,
-                       summary=edit_summary, **options)
+    bot = ReplaceRobot(
+        gen, replacements, exceptions, site=site, summary=edit_summary, **options
+    )
     site.login()
     bot.run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

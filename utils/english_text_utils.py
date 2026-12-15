@@ -16,6 +16,7 @@ _UICOMMON_TAG_RE = re.compile(
     re.IGNORECASE,
 )
 
+
 def _load_json(path: str) -> Any:
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
@@ -75,7 +76,7 @@ class EnglishText:
             if v:
                 return v
         return ""
-    
+
     def get_first_casefold(self, file_path: str, keys: list) -> str:
         # Exact pass first (fast path)
         v = self.get_first(file_path, keys)
@@ -97,10 +98,13 @@ class EnglishText:
             return ""
 
         # First try the normal exact keys
-        v = self.get_first(constants.EN_PAL_NAME_FILE, [
-            f"PAL_NAME_{pal_id}",
-            f"PAL_{pal_id}",
-        ])
+        v = self.get_first(
+            constants.EN_PAL_NAME_FILE,
+            [
+                f"PAL_NAME_{pal_id}",
+                f"PAL_{pal_id}",
+            ],
+        )
         if v:
             return v
 
@@ -121,10 +125,13 @@ class EnglishText:
 
     def get_item_name(self, item_id: str) -> str:
         item_id = str(item_id).strip()
-        return self.get_first(constants.EN_ITEM_NAME_FILE, [
-            f"ITEM_NAME_{item_id}",
-            f"ITEM_{item_id}",
-        ])
+        return self.get_first(
+            constants.EN_ITEM_NAME_FILE,
+            [
+                f"ITEM_NAME_{item_id}",
+                f"ITEM_{item_id}",
+            ],
+        )
 
     def get_passive_name(self, passive_id: str) -> str:
         return self.get(constants.EN_SKILL_NAME_FILE, f"PASSIVE_{passive_id}")
@@ -134,15 +141,17 @@ class EnglishText:
         if not skill_id:
             return ""
 
-        return self.get_first_casefold(constants.EN_SKILL_NAME_FILE, [
-            f"ACTION_SKILL_{skill_id}",
-            f"COOP_{skill_id}",
-            f"ACTIVE_{skill_id}",
-        ])
+        return self.get_first_casefold(
+            constants.EN_SKILL_NAME_FILE,
+            [
+                f"ACTION_SKILL_{skill_id}",
+                f"COOP_{skill_id}",
+                f"ACTIVE_{skill_id}",
+            ],
+        )
 
     def get_skill_desc(self, key: str) -> str:
         return self.get(constants.EN_SKILL_DESC_FILE, key)
-
 
     def audit_keys(
         self,
@@ -176,8 +185,7 @@ class EnglishText:
         os.makedirs(constants.DEBUG_DIRECTORY, exist_ok=True)
 
         output_path = os.path.join(
-            constants.DEBUG_DIRECTORY,
-            f"english_audit_{name}.txt"
+            constants.DEBUG_DIRECTORY, f"english_audit_{name}.txt"
         )
 
         with open(output_path, "w", encoding="utf-8") as f:
@@ -197,6 +205,7 @@ class EnglishText:
 
         return missing
 
+
 def _format_effect_value_token(v: Any) -> str:
     """
     For inserting into {EffectValue#} placeholders (WITHOUT adding %).
@@ -214,7 +223,10 @@ def _format_effect_value_token(v: Any) -> str:
 
     return str(n).rstrip("0").rstrip(".")
 
-def substitute_effectvalue_placeholders(text: str, row: Optional[Dict[str, Any]]) -> str:
+
+def substitute_effectvalue_placeholders(
+    text: str, row: Optional[Dict[str, Any]]
+) -> str:
     """
     Replace {EffectValue1}, {EffectValue2}, ... with row['EffectValue#'].
     If row is None, leaves placeholders unchanged.
@@ -228,6 +240,7 @@ def substitute_effectvalue_placeholders(text: str, row: Optional[Dict[str, Any]]
         return _format_effect_value_token(row.get(key))
 
     return _EFFECTVALUE_TOKEN_RE.sub(repl, str(text))
+
 
 def strip_palworld_markup(text: str) -> str:
     """
@@ -247,7 +260,7 @@ def strip_palworld_markup(text: str) -> str:
         key = (m.group("key") or "").strip()
 
         if key.startswith("COMMON_ELEMENT_NAME_"):
-            raw = key[len("COMMON_ELEMENT_NAME_"):].strip()
+            raw = key[len("COMMON_ELEMENT_NAME_") :].strip()
             return ELEMENT_NAME_MAP.get(raw, raw)
 
         # Any other uiCommon token is "junk" for now
@@ -264,6 +277,7 @@ def strip_palworld_markup(text: str) -> str:
     s = _GENERIC_TAG_RE.sub("", s)
 
     return s.strip()
+
 
 def clean_english_text(text: str, row: Optional[Dict[str, Any]] = None) -> str:
     """

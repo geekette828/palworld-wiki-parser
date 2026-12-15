@@ -1,4 +1,5 @@
 """Objects representing interwiki map of MediaWiki site."""
+
 #
 # (C) Pywikibot team, 2015-2024
 #
@@ -10,7 +11,6 @@ import pywikibot
 
 
 class _IWEntry:
-
     """An entry of the _InterwikiMap with a lazy loading site."""
 
     def __init__(self, local, url, prefix=None) -> None:
@@ -24,14 +24,14 @@ class _IWEntry:
         if self._site is None:
             try:
                 self._site = pywikibot.Site(
-                    url=self.url, fam=None if self.local else self.prefix)
+                    url=self.url, fam=None if self.local else self.prefix
+                )
             except Exception as e:
                 self._site = e
         return self._site
 
 
 class _InterwikiMap:
-
     """A representation of the interwiki map of a site."""
 
     def __init__(self, site) -> None:
@@ -54,10 +54,10 @@ class _InterwikiMap:
         # _iw_sites is a local cache to return an APISite instance depending
         # on the interwiki prefix of that site
         if self._map is None:
-            self._map = {iw['prefix']: _IWEntry('local' in iw,
-                                                iw['url'],
-                                                iw['prefix'])
-                         for iw in self._site.siteinfo['interwikimap']}
+            self._map = {
+                iw["prefix"]: _IWEntry("local" in iw, iw["url"], iw["prefix"])
+                for iw in self._site.siteinfo["interwikimap"]
+            }
         return self._map
 
     def __getitem__(self, prefix):
@@ -75,13 +75,15 @@ class _InterwikiMap:
             return self._iw_sites[prefix]
         if isinstance(self._iw_sites[prefix].site, Exception):
             raise self._iw_sites[prefix].site
-        raise TypeError(f'_iw_sites[{prefix}] is wrong type: '
-                        f'{type(self._iw_sites[prefix].site)}')
+        raise TypeError(
+            f"_iw_sites[{prefix}] is wrong type: {type(self._iw_sites[prefix].site)}"
+        )
 
     def get_by_url(self, url: str) -> set[str]:
         """Return a set of prefixes applying to the URL.
 
         :param url: URL for the interwiki
         """
-        return {prefix for prefix, iw_entry in self._iw_sites.items()
-                if iw_entry.url == url}
+        return {
+            prefix for prefix, iw_entry in self._iw_sites.items() if iw_entry.url == url
+        }

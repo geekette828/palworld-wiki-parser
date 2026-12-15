@@ -40,6 +40,13 @@ internal class Program
             Description = "Package path prefix to export.",
             Required = true
         };
+        var aesKeyOption = new Option<string>(
+            "--aes-key",
+            "-k")
+        {
+            Description = "AES-256 decryption key for encrypted paks (hex, e.g. 0x1234ABCD...). Omit if the paks are not encrypted.",
+            Required = false
+        };
 
         var debugOption = new Option<bool>(
             "--debug")
@@ -54,6 +61,9 @@ internal class Program
         root.Options.Add(mappingsOption);
         root.Options.Add(outputOption);
         root.Options.Add(prefixOption);
+
+        root.Options.Add(aesKeyOption);
+
         root.Options.Add(debugOption);
 
         root.SetAction(async parseResult =>
@@ -62,6 +72,9 @@ internal class Program
             var mappings = parseResult.GetValue(mappingsOption)!;
             var output = parseResult.GetValue(outputOption)!;
             var prefix = parseResult.GetValue(prefixOption)!;
+
+            var aesKey = parseResult.GetValue(aesKeyOption);
+
             var debug = parseResult.GetValue(debugOption);
 
             var exporter = new AssetExporter();
@@ -111,6 +124,9 @@ internal class Program
                     mappings.FullName,
                     output.FullName,
                         [prefix],
+
+                    AesKey: string.IsNullOrWhiteSpace(aesKey) ? null : aesKey,
+
                     debug),
                 progress);
 

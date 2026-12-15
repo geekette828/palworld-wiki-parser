@@ -1,4 +1,5 @@
 """Classes and functions for working with the Echo extension."""
+
 #
 # (C) Pywikibot team, 2014-2022
 #
@@ -12,7 +13,6 @@ import pywikibot
 
 
 class Notification:
-
     """A notification issued by the Echo extension."""
 
     def __init__(self, site: pywikibot.site.BaseSite) -> None:
@@ -30,35 +30,38 @@ class Notification:
         self.revid = None
 
     @classmethod
-    def fromJSON(cls,  # noqa: N802
-                 site: pywikibot.site.BaseSite,
-                 data: dict[str, Any]) -> Notification:
+    def fromJSON(
+        cls,  # noqa: N802
+        site: pywikibot.site.BaseSite,
+        data: dict[str, Any],
+    ) -> Notification:
         """Construct a Notification object from our API's JSON data."""
         notif = cls(site)
 
-        notif.event_id = int(data['id'])
-        notif.type = data['type']
-        notif.category = data['category']
+        notif.event_id = int(data["id"])
+        notif.type = data["type"]
+        notif.category = data["category"]
         notif.timestamp = pywikibot.Timestamp.fromtimestampformat(
-            data['timestamp']['mw'])
+            data["timestamp"]["mw"]
+        )
 
         try:
-            notif.page = pywikibot.Page(site, data['title']['full'])
+            notif.page = pywikibot.Page(site, data["title"]["full"])
         except KeyError:
             notif.page = None
 
         try:
-            notif.agent = pywikibot.User(site, data['agent']['name'])
+            notif.agent = pywikibot.User(site, data["agent"]["name"])
         except KeyError:
             notif.agent = None
 
         try:
-            notif.read = pywikibot.Timestamp.fromtimestampformat(data['read'])
+            notif.read = pywikibot.Timestamp.fromtimestampformat(data["read"])
         except KeyError:
             notif.read = False
 
-        notif.content = data.get('*')
-        notif.revid = data.get('revid')
+        notif.content = data.get("*")
+        notif.revid = data.get("revid")
         return notif
 
     def mark_as_read(self) -> bool:

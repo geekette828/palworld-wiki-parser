@@ -7,11 +7,13 @@ from config import constants
 from typing import Any, Dict, List, Tuple
 from utils.console_utils import force_utf8_stdout
 from builders.entity_spawn import build_all_spawn_point_models, SpawnPointModel
+
 force_utf8_stdout()
 
-#Paths
-OUTPUT_FILE_PATH = os.path.join(constants.OUTPUT_DIRECTORY, "Wiki Formatted", "entity_location_map.txt")
-
+# Paths
+OUTPUT_FILE_PATH = os.path.join(
+    constants.OUTPUT_DIRECTORY, "Wiki Formatted", "entity_location_map.txt"
+)
 
 
 def write_text(path: str, text: str) -> None:

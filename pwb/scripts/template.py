@@ -99,6 +99,7 @@ all user talk pages (namespace #3):
 
     python pwb.py template test1 test2 "space test" -subst -ns:3 -always
 """
+
 #
 # (C) Pywikibot team, 2003-2024
 #
@@ -123,14 +124,13 @@ except ModuleNotFoundError:
 
 
 class TemplateRobot(ReplaceBot):
-
     """This bot will replace, remove or subst all occurrences of a template."""
 
     update_options = {
-        'addcat': None,
-        'remove': False,
-        'subst': False,
-        'summary': '',
+        "addcat": None,
+        "remove": False,
+        "subst": False,
+        "summary": "",
     }
 
     def __init__(self, generator, templates: dict, **kwargs) -> None:
@@ -148,16 +148,18 @@ class TemplateRobot(ReplaceBot):
 
         # get edit summary message if it's empty
         if not self.opt.summary:
-            comma = self.site.mediawiki_message('comma-separator')
-            params = {'list': comma.join(self.templates.keys()),
-                      'num': len(self.templates)}
+            comma = self.site.mediawiki_message("comma-separator")
+            params = {
+                "list": comma.join(self.templates.keys()),
+                "num": len(self.templates),
+            }
 
             if self.opt.remove:
-                tw_key = 'template-removing'
+                tw_key = "template-removing"
             elif self.opt.subst:
-                tw_key = 'template-substituting'
+                tw_key = "template-substituting"
             else:
-                tw_key = 'template-changing'
+                tw_key = "template-changing"
             self.opt.summary = i18n.twtranslate(self.site, tw_key, params)
 
         replacements = []
@@ -167,44 +169,55 @@ class TemplateRobot(ReplaceBot):
             template_regex = builder.pattern(old)
 
             if self.opt.subst and self.opt.remove:
-                replacements.append((template_regex,
-                                     r'{{subst:%s\g<parameters>}}' % new))
-                exceptions['inside-tags'] = ['ref', 'gallery', 'poem',
-                                             'pagelist', ]
+                replacements.append(
+                    (template_regex, r"{{subst:%s\g<parameters>}}" % new)
+                )
+                exceptions["inside-tags"] = [
+                    "ref",
+                    "gallery",
+                    "poem",
+                    "pagelist",
+                ]
             elif self.opt.subst:
                 replacements.append(
-                    (template_regex, r'{{%s:%s\g<parameters>}}' %
-                     (self.opt.subst, old)))
-                exceptions['inside-tags'] = ['ref', 'gallery', 'poem',
-                                             'pagelist', ]
+                    (template_regex, r"{{%s:%s\g<parameters>}}" % (self.opt.subst, old))
+                )
+                exceptions["inside-tags"] = [
+                    "ref",
+                    "gallery",
+                    "poem",
+                    "pagelist",
+                ]
             elif self.opt.remove:
                 separate_line_regex = re.compile(
-                    fr'^[*#:]* *{template_regex.pattern} *\n',
-                    re.DOTALL | re.MULTILINE)
-                replacements.append((separate_line_regex, ''))
+                    rf"^[*#:]* *{template_regex.pattern} *\n", re.DOTALL | re.MULTILINE
+                )
+                replacements.append((separate_line_regex, ""))
 
-                spaced_regex = re.compile(
-                    fr' +{template_regex.pattern} +',
-                    re.DOTALL)
-                replacements.append((spaced_regex, ' '))
+                spaced_regex = re.compile(rf" +{template_regex.pattern} +", re.DOTALL)
+                replacements.append((spaced_regex, " "))
 
-                replacements.append((template_regex, ''))
+                replacements.append((template_regex, ""))
             else:
                 template = pywikibot.Page(self.site, new, ns=10)
                 if not template.exists():
                     pywikibot.warning(f'Template "{new}" does not exist.')
-                    if not pywikibot.input_yn('Do you want to proceed anyway?',
-                                              default=False,
-                                              automatic_quit=False):
+                    if not pywikibot.input_yn(
+                        "Do you want to proceed anyway?",
+                        default=False,
+                        automatic_quit=False,
+                    ):
                         continue
-                replacements.append((template_regex,
-                                     r'{{%s\g<parameters>}}' % new))
+                replacements.append((template_regex, r"{{%s\g<parameters>}}" % new))
 
         super().__init__(
-            generator, replacements, exceptions,
+            generator,
+            replacements,
+            exceptions,
             always=self.opt.always,
             addcat=self.opt.addcat,
-            summary=self.opt.summary)
+            summary=self.opt.summary,
+        )
 
 
 def main(*args: str) -> None:
@@ -228,76 +241,75 @@ def main(*args: str) -> None:
     site = pywikibot.Site()
     gen_factory = pagegenerators.GeneratorFactory()
     for arg in local_args:
-        if arg == '-remove':
-            options['remove'] = True
-        elif arg.startswith('-subst'):
-            options['subst'] = arg[len('-subst:'):] + 'subst'
-            assert options['subst'] in ('subst', 'safesubst')
-        elif arg == '-assubst':
-            options['subst'] = 'subst'
-            options['remove'] = True
-        elif arg == '-always':
-            options['always'] = True
-        elif arg.startswith('-xml'):
+        if arg == "-remove":
+            options["remove"] = True
+        elif arg.startswith("-subst"):
+            options["subst"] = arg[len("-subst:") :] + "subst"
+            assert options["subst"] in ("subst", "safesubst")
+        elif arg == "-assubst":
+            options["subst"] = "subst"
+            options["remove"] = True
+        elif arg == "-always":
+            options["always"] = True
+        elif arg.startswith("-xml"):
             if len(arg) == 4:
-                xmlfilename = pywikibot.input(
-                    "Please enter the XML dump's filename: ")
+                xmlfilename = pywikibot.input("Please enter the XML dump's filename: ")
             else:
                 xmlfilename = arg[5:]
-        elif arg.startswith('-addcat:'):
-            options['addcat'] = arg[len('-addcat:'):]
-        elif arg.startswith('-summary:'):
-            options['summary'] = arg[len('-summary:'):]
-        elif arg.startswith('-onlyuser:'):
-            user = arg[len('-onlyuser:'):]
-        elif arg.startswith('-skipuser:'):
-            user = arg[len('-skipuser:'):]
+        elif arg.startswith("-addcat:"):
+            options["addcat"] = arg[len("-addcat:") :]
+        elif arg.startswith("-summary:"):
+            options["summary"] = arg[len("-summary:") :]
+        elif arg.startswith("-onlyuser:"):
+            user = arg[len("-onlyuser:") :]
+        elif arg.startswith("-skipuser:"):
+            user = arg[len("-skipuser:") :]
             skip = True
-        elif arg.startswith('-timestamp:'):
-            timestamp = arg[len('-timestamp:'):]
+        elif arg.startswith("-timestamp:"):
+            timestamp = arg[len("-timestamp:") :]
         elif not gen_factory.handle_arg(arg):
             template_name = pywikibot.Page(site, arg, ns=10)
             template_names.append(template_name.title(with_ns=False))
 
     if not template_names:
-        pywikibot.bot.suggest_help(missing_parameters=['templates'])
+        pywikibot.bot.suggest_help(missing_parameters=["templates"])
         return
 
-    if bool(options.get('subst', False)) ^ options.get('remove', False):
+    if bool(options.get("subst", False)) ^ options.get("remove", False):
         templates = dict.fromkeys(template_names)
     else:
         try:
             templates = dict(batched(template_names, 2))
         except ValueError:
-            pywikibot.info('Unless using solely -subst or -remove, you must '
-                           'give an even number of template names.')
+            pywikibot.info(
+                "Unless using solely -subst or -remove, you must "
+                "give an even number of template names."
+            )
             return
 
-    old_templates = [pywikibot.Page(site, template_name, ns=10)
-                     for template_name in templates]
+    old_templates = [
+        pywikibot.Page(site, template_name, ns=10) for template_name in templates
+    ]
 
     if xmlfilename:
         builder = textlib.MultiTemplateMatchBuilder(site)
         predicate = builder.search_any_predicate(old_templates)
 
-        gen = XMLDumpPageGenerator(
-            xmlfilename, site=site, text_predicate=predicate)
+        gen = XMLDumpPageGenerator(xmlfilename, site=site, text_predicate=predicate)
     else:
         gen = gen_factory.getCombinedGenerator()
 
     if not gen:
         gens = (
-            t.getReferences(only_template_inclusion=True,
-                            follow_redirects=False)
+            t.getReferences(only_template_inclusion=True, follow_redirects=False)
             for t in old_templates
         )
         gen = roundrobin_generators(*gens)
-        gen = filter_unique(gen, key=lambda p: '{}:{}:{}'.format(*p._cmpkey()))
+        gen = filter_unique(gen, key=lambda p: "{}:{}:{}".format(*p._cmpkey()))
     if user:
-        gen = pagegenerators.UserEditFilterGenerator(gen, user, timestamp,
-                                                     skip,
-                                                     max_revision_depth=100,
-                                                     show_filtered=True)
+        gen = pagegenerators.UserEditFilterGenerator(
+            gen, user, timestamp, skip, max_revision_depth=100, show_filtered=True
+        )
 
     if not gen_factory.gens:
         # make sure that proper namespace filtering etc. is handled
@@ -310,5 +322,5 @@ def main(*args: str) -> None:
     bot.run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

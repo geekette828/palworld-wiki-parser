@@ -74,6 +74,7 @@ take the right parameter:
 .. versionchanged:: 8.4
    Welcome messages are imported from :mod:`scripts.welcome` script.
 """
+
 #
 # (C) Pywikibot team, 2006-2024
 #
@@ -123,28 +124,28 @@ except ModuleNotFoundError:
 # That's what you want that will be added. (i.e. the {{no source}} with the
 # right day/month/year )
 N_TXT = {
-    'commons': '{{subst:nld}}',
-    'meta': '{{No license}}',
-    'test': '{{No license}}',
-    'ar': '{{subst:ملم}}',
-    'arz': '{{subst:ملم}}',
-    'ckb': '{{subst:nld}}',
-    'de': '{{Dateiüberprüfung}}',
-    'en': '{{subst:nld}}',
-    'fa': '{{subst:حق تکثیر تصویر نامعلوم}}',
-    'fr': '{{subst:lid}}',
-    'ga': '{{subst:Ceadúnas de dhíth}}',
-    'hr': '{{Bez licence}}',
-    'hu': '{{nincslicenc|~~~~~}}',
-    'it': '{{subst:unverdata}}',
-    'ja': '{{subst:Nld}}',
-    'ko': '{{subst:nld}}',
-    'ru': '{{subst:nld}}',
-    'sd': '{{subst:اجازت نامعلوم}}',
-    'sr': '{{subst:датотека без лиценце}}',
-    'ta': '{{subst:nld}}',
-    'ur': '{{subst:حقوق نسخہ تصویر نامعلوم}}',
-    'zh': '{{subst:No license/auto}}',
+    "commons": "{{subst:nld}}",
+    "meta": "{{No license}}",
+    "test": "{{No license}}",
+    "ar": "{{subst:ملم}}",
+    "arz": "{{subst:ملم}}",
+    "ckb": "{{subst:nld}}",
+    "de": "{{Dateiüberprüfung}}",
+    "en": "{{subst:nld}}",
+    "fa": "{{subst:حق تکثیر تصویر نامعلوم}}",
+    "fr": "{{subst:lid}}",
+    "ga": "{{subst:Ceadúnas de dhíth}}",
+    "hr": "{{Bez licence}}",
+    "hu": "{{nincslicenc|~~~~~}}",
+    "it": "{{subst:unverdata}}",
+    "ja": "{{subst:Nld}}",
+    "ko": "{{subst:nld}}",
+    "ru": "{{subst:nld}}",
+    "sd": "{{subst:اجازت نامعلوم}}",
+    "sr": "{{subst:датотека без лиценце}}",
+    "ta": "{{subst:nld}}",
+    "ur": "{{subst:حقوق نسخہ تصویر نامعلوم}}",
+    "zh": "{{subst:No license/auto}}",
 }
 
 # Text that the bot will try to see if there's already or not. If there's a
@@ -154,156 +155,162 @@ N_TXT = {
 # insensitive).
 # If there's not a {{ it will work as usual (if x in Text)
 TXT_FIND = {
-    'commons': ['{{no license', '{{no license/en',
-                '{{nld', '{{no permission', '{{no permission since'],
-    'meta': ['{{no license', '{{nolicense', '{{nld'],
-    'test': ['{{no license'],
-    'ar': ['{{لت', '{{لا ترخيص'],
-    'arz': ['{{nld', '{{no license'],
-    'ckb': ['{{nld', '{{no license'],
-    'de': ['{{DÜP', '{{Düp', '{{Dateiüberprüfung'],
-    'en': ['{{nld', '{{no license'],
-    'fa': ['{{حق تکثیر تصویر نامعلوم۲'],
-    'ga': ['{{Ceadúnas de dhíth', '{{Ceadúnas de dhíth'],
-    'hr': ['{{bez licence'],
-    'hu': ['{{nincsforrás', '{{nincslicenc'],
-    'it': ['{{unverdata', '{{unverified'],
-    'ja': ['{{no source', '{{unknown',
-           '{{non free', '<!--削除についての議論が終了するまで'],
-    'ko': ['{{출처 없음', '{{라이선스 없음', '{{Unknown'],
-    'ru': ['{{no license'],
-    'sd': ['{{ناحوالا', '{{ااجازت نامعلوم', '{{Di-no'],
-    'sr': ['{{датотека без лиценце', '{{датотека без извора'],
-    'ta': ['{{no source', '{{nld', '{{no license'],
-    'ur': ['{{ناحوالہ', '{{اجازہ نامعلوم', '{{Di-no'],
-    'zh': ['{{no source', '{{unknown', '{{No license'],
+    "commons": [
+        "{{no license",
+        "{{no license/en",
+        "{{nld",
+        "{{no permission",
+        "{{no permission since",
+    ],
+    "meta": ["{{no license", "{{nolicense", "{{nld"],
+    "test": ["{{no license"],
+    "ar": ["{{لت", "{{لا ترخيص"],
+    "arz": ["{{nld", "{{no license"],
+    "ckb": ["{{nld", "{{no license"],
+    "de": ["{{DÜP", "{{Düp", "{{Dateiüberprüfung"],
+    "en": ["{{nld", "{{no license"],
+    "fa": ["{{حق تکثیر تصویر نامعلوم۲"],
+    "ga": ["{{Ceadúnas de dhíth", "{{Ceadúnas de dhíth"],
+    "hr": ["{{bez licence"],
+    "hu": ["{{nincsforrás", "{{nincslicenc"],
+    "it": ["{{unverdata", "{{unverified"],
+    "ja": [
+        "{{no source",
+        "{{unknown",
+        "{{non free",
+        "<!--削除についての議論が終了するまで",
+    ],
+    "ko": ["{{출처 없음", "{{라이선스 없음", "{{Unknown"],
+    "ru": ["{{no license"],
+    "sd": ["{{ناحوالا", "{{ااجازت نامعلوم", "{{Di-no"],
+    "sr": ["{{датотека без лиценце", "{{датотека без извора"],
+    "ta": ["{{no source", "{{nld", "{{no license"],
+    "ur": ["{{ناحوالہ", "{{اجازہ نامعلوم", "{{Di-no"],
+    "zh": ["{{no source", "{{unknown", "{{No license"],
 }
 
 # if the file has an unknown extension it will be tagged with this template.
 # In reality, there aren't unknown extension, they are only not allowed...
 DELETE_IMMEDIATELY = {
-    'commons': '{{speedy|The file has .%s as extension. '
-               'Is it ok? Please check.}}',
-    'meta': '{{Delete|The file has .%s as extension.}}',
-    'ar': '{{شطب|الملف له .%s كامتداد.}}',
-    'arz': '{{مسح|الملف له .%s كامتداد.}}',
-    'ckb': '{{سخ-مێتا|پەڕگەکە پاشگری «.%s»ی ھەیە.}}',
-    'en': '{{db-meta|The file has .%s as extension.}}',
-    'fa': '{{حذف سریع|تصویر %s اضافی است.}}',
-    'ga': '{{scrios|Tá iarmhír .%s ar an comhad seo.}}',
-    'hu': '{{azonnali|A fájlnak .%s a kiterjesztése}}',
-    'it': '{{cancella subito|motivo=Il file ha come estensione ".%s"}}',
-    'ja': '{{db|知らないファイルフォーマット %s}}',
-    'ko': '{{delete|잘못된 파일 형식 (.%s)}}',
-    'ru': '{{db-badimage}}',
-    'sr': '{{speedy|Ова датотека садржи екстензију %s. '
-               'Молим вас да проверите да ли је у складу са правилима.}}',
-    'ta': '{{delete|'
-          'இந்தக் கோப்பு .%s என்றக் கோப்பு நீட்சியைக் கொண்டுள்ளது.}}',
-    'ur': '{{سریع حذف شدگی|اس ملف میں .%s بطور توسیع موجود ہے۔ }}',
-    'zh': '{{delete|未知檔案格式%s}}',
+    "commons": "{{speedy|The file has .%s as extension. Is it ok? Please check.}}",
+    "meta": "{{Delete|The file has .%s as extension.}}",
+    "ar": "{{شطب|الملف له .%s كامتداد.}}",
+    "arz": "{{مسح|الملف له .%s كامتداد.}}",
+    "ckb": "{{سخ-مێتا|پەڕگەکە پاشگری «.%s»ی ھەیە.}}",
+    "en": "{{db-meta|The file has .%s as extension.}}",
+    "fa": "{{حذف سریع|تصویر %s اضافی است.}}",
+    "ga": "{{scrios|Tá iarmhír .%s ar an comhad seo.}}",
+    "hu": "{{azonnali|A fájlnak .%s a kiterjesztése}}",
+    "it": '{{cancella subito|motivo=Il file ha come estensione ".%s"}}',
+    "ja": "{{db|知らないファイルフォーマット %s}}",
+    "ko": "{{delete|잘못된 파일 형식 (.%s)}}",
+    "ru": "{{db-badimage}}",
+    "sr": "{{speedy|Ова датотека садржи екстензију %s. "
+    "Молим вас да проверите да ли је у складу са правилима.}}",
+    "ta": "{{delete|இந்தக் கோப்பு .%s என்றக் கோப்பு நீட்சியைக் கொண்டுள்ளது.}}",
+    "ur": "{{سریع حذف شدگی|اس ملف میں .%s بطور توسیع موجود ہے۔ }}",
+    "zh": "{{delete|未知檔案格式%s}}",
 }
 
 # That's the text that the bot will add if it doesn't find the license.
 # Note: every __botnick__ will be replaced with your bot's nickname
 # (feel free not to use if you don't need it)
 NOTHING_NOTIFICATION = {
-    'commons': "\n{{subst:User:Filnik/untagged|File:%s}}\n\n''This message "
-               "was '''added automatically by ~~~''', if you need "
-               'some help about it, please read the text above again and '
-               'follow the links in it, if you still need help ask at the '
-               '[[File:Human-help-browser.svg|18px|link=Commons:Help desk|?]] '
-               "'''[[Commons:Help desk|->]][[Commons:Help desk]]''' in any "
-               "language you like to use.'' --~~~~",
-    'meta': '{{subst:No license notice|File:%s}}',
-    'ar': '{{subst:مصدر الملف|File:%s}} --~~~~',
-    'arz': '{{subst:file source|File:%s}} --~~~~',
-    'ckb': '{{subst:سەرچاوەی پەڕگە|پەڕگە:%s}} --~~~~',
-    'en': '{{subst:file source|File:%s}} --~~~~',
-    'fa': '{{subst:اخطار نگاره|%s}}',
-    'ga': '{{subst:Foinse na híomhá|File:%s}} --~~~~',
-    'hu': '{{subst:adjforrást|Kép:%s}}\n Ezt az üzenetet ~~~ automatikusan '
-          'helyezte el a vitalapodon, kérdéseddel fordulj a gazdájához, vagy '
-          'a [[WP:KF|Kocsmafalhoz]]. --~~~~',
-    'it': '{{subst:Progetto:Coordinamento/Immagini/Bot/Messaggi/Senza licenza|'
-          '%s|~~~}} --~~~~',
-    'ja': '\n{{subst:Image copyright|File:%s}}--~~~~',
-    'ko': '\n{{subst:User:Kwjbot IV/untagged|%s}} --~~~~',
-    'ru': '{{subst:Запрос о статусе файла|Файл:%s}} --~~~~',
-    'sr': '\n{{subst:Обавештење о датотеци без лиценце|%s}} --~~~~',
-    'sd': '{{subst:تصوير جو ذريعو|File:%s}}--~~~~',
-    'ta': '\n{{subst:Di-no license-notice|படிமம்:%s}} ~~~~',
-    'ur': '{{subst:ماخذ تصویر|File:%s}}--~~~~',
-    'zh': '\n{{subst:Uploadvionotice|File:%s}} ~~~~',
+    "commons": "\n{{subst:User:Filnik/untagged|File:%s}}\n\n''This message "
+    "was '''added automatically by ~~~''', if you need "
+    "some help about it, please read the text above again and "
+    "follow the links in it, if you still need help ask at the "
+    "[[File:Human-help-browser.svg|18px|link=Commons:Help desk|?]] "
+    "'''[[Commons:Help desk|->]][[Commons:Help desk]]''' in any "
+    "language you like to use.'' --~~~~",
+    "meta": "{{subst:No license notice|File:%s}}",
+    "ar": "{{subst:مصدر الملف|File:%s}} --~~~~",
+    "arz": "{{subst:file source|File:%s}} --~~~~",
+    "ckb": "{{subst:سەرچاوەی پەڕگە|پەڕگە:%s}} --~~~~",
+    "en": "{{subst:file source|File:%s}} --~~~~",
+    "fa": "{{subst:اخطار نگاره|%s}}",
+    "ga": "{{subst:Foinse na híomhá|File:%s}} --~~~~",
+    "hu": "{{subst:adjforrást|Kép:%s}}\n Ezt az üzenetet ~~~ automatikusan "
+    "helyezte el a vitalapodon, kérdéseddel fordulj a gazdájához, vagy "
+    "a [[WP:KF|Kocsmafalhoz]]. --~~~~",
+    "it": "{{subst:Progetto:Coordinamento/Immagini/Bot/Messaggi/Senza licenza|"
+    "%s|~~~}} --~~~~",
+    "ja": "\n{{subst:Image copyright|File:%s}}--~~~~",
+    "ko": "\n{{subst:User:Kwjbot IV/untagged|%s}} --~~~~",
+    "ru": "{{subst:Запрос о статусе файла|Файл:%s}} --~~~~",
+    "sr": "\n{{subst:Обавештење о датотеци без лиценце|%s}} --~~~~",
+    "sd": "{{subst:تصوير جو ذريعو|File:%s}}--~~~~",
+    "ta": "\n{{subst:Di-no license-notice|படிமம்:%s}} ~~~~",
+    "ur": "{{subst:ماخذ تصویر|File:%s}}--~~~~",
+    "zh": "\n{{subst:Uploadvionotice|File:%s}} ~~~~",
 }
 
 # This is a list of what bots used this script in your project.
 # NOTE: YOUR bot username will be automatically added.
 BOT_LIST = {
-    'commons': ['Siebot', 'CommonsDelinker', 'Filbot', 'Sz-iwbot',
-                'ABFbot'],
-    'meta': ['MABot'],
-    'ar': ['MenoBot'],
-    'arz': ['MenoBot'],
-    'de': ['Xqbot'],
-    'en': ['OrphanBot'],
-    'fa': ['Amirobot'],
-    'ga': ['AllieBot'],
-    'it': ['Filbot', 'Nikbot', '.snoopybot.'],
-    'ja': ['Alexbot'],
-    'ko': ['Kwjbot IV'],
-    'ru': ['Rubinbot'],
-    'sr': ['KizuleBot'],
-    'ta': ['TrengarasuBOT'],
-    'ur': ['Shuaib-bot', 'Tahir-bot', 'SAMI.Bot'],
-    'zh': ['Alexbot'],
+    "commons": ["Siebot", "CommonsDelinker", "Filbot", "Sz-iwbot", "ABFbot"],
+    "meta": ["MABot"],
+    "ar": ["MenoBot"],
+    "arz": ["MenoBot"],
+    "de": ["Xqbot"],
+    "en": ["OrphanBot"],
+    "fa": ["Amirobot"],
+    "ga": ["AllieBot"],
+    "it": ["Filbot", "Nikbot", ".snoopybot."],
+    "ja": ["Alexbot"],
+    "ko": ["Kwjbot IV"],
+    "ru": ["Rubinbot"],
+    "sr": ["KizuleBot"],
+    "ta": ["TrengarasuBOT"],
+    "ur": ["Shuaib-bot", "Tahir-bot", "SAMI.Bot"],
+    "zh": ["Alexbot"],
 }
 
 # The message that the bot will add the second time that find another license
 # problem.
 SECOND_MESSAGE_WITHOUT_LICENSE = {
-    'hu': '\nSzia! Úgy tűnik a [[:Kép:%s]] képpel is hasonló a probléma, '
-          'mint az előbbivel. Kérlek olvasd el a [[WP:KÉPLIC|feltölthető '
-          'képek]]ről szóló oldalunk, és segítségért fordulj a [[WP:KF-JO|'
-          'Jogi kocsmafalhoz]]. Köszönöm --~~~~',
-    'it': ':{{subst:Progetto:Coordinamento/Immagini/Bot/Messaggi/Senza'
-          'licenza2|%s|~~~}} --~~~~',
+    "hu": "\nSzia! Úgy tűnik a [[:Kép:%s]] képpel is hasonló a probléma, "
+    "mint az előbbivel. Kérlek olvasd el a [[WP:KÉPLIC|feltölthető "
+    "képek]]ről szóló oldalunk, és segítségért fordulj a [[WP:KF-JO|"
+    "Jogi kocsmafalhoz]]. Köszönöm --~~~~",
+    "it": ":{{subst:Progetto:Coordinamento/Immagini/Bot/Messaggi/Senza"
+    "licenza2|%s|~~~}} --~~~~",
 }
 
 # You can add some settings to a wiki page. In this way, you can change them
 # without touching the code. That's useful if you are running the bot on
 # Toolserver.
 PAGE_WITH_SETTINGS = {
-    'commons': 'User:Filbot/Settings',
-    'ckb': 'User:AramBot/پەڕگەکان/ڕێکخستنەکان',
-    'it': 'Progetto:Coordinamento/Immagini/Bot/Settings#Settings',
-    'sr': 'User:KizuleBot/checkimages.py/подешавања',
-    'zh': 'User:Alexbot/cisettings#Settings',
+    "commons": "User:Filbot/Settings",
+    "ckb": "User:AramBot/پەڕگەکان/ڕێکخستنەکان",
+    "it": "Progetto:Coordinamento/Immagini/Bot/Settings#Settings",
+    "sr": "User:KizuleBot/checkimages.py/подешавања",
+    "zh": "User:Alexbot/cisettings#Settings",
 }
 
 # The bot can report some images (like the images that have the same name of an
 # image on commons) This is the page where the bot will store them.
 REPORT_PAGE = {
-    'commons': 'User:Filbot/Report',
-    'meta': 'User:MABot/Report',
-    'test': 'User:Pywikibot-test/Report',
-    'ar': 'User:MenoBot/Report',
-    'arz': 'User:MenoBot/Report',
-    'ckb': 'User:AramBot/پەڕگەکان/ڕاپۆڕت',
-    'de': 'Benutzer:Xqbot/Report',
-    'en': 'User:Filnik/Report',
-    'fa': 'کاربر:Amirobot/گزارش تصویر',
-    'ga': 'User:AllieBot/ReportImages',
-    'hu': 'User:Bdamokos/Report',
-    'it': 'Progetto:Coordinamento/Immagini/Bot/Report',
-    'ja': 'User:Alexbot/report',
-    'ko': 'User:Kwjbot IV/Report',
-    'ru': 'User:Rubinbot/Report',
-    'sd': 'واپرائيندڙ:Kaleem Bhatti/درخواست تصوير',
-    'sr': 'User:KizuleBot/checkimages.py/дневник',
-    'ta': 'User:Trengarasu/commonsimages',
-    'ur': 'صارف:محمد شعیب/درخواست تصویر',
-    'zh': 'User:Alexsh/checkimagereport',
+    "commons": "User:Filbot/Report",
+    "meta": "User:MABot/Report",
+    "test": "User:Pywikibot-test/Report",
+    "ar": "User:MenoBot/Report",
+    "arz": "User:MenoBot/Report",
+    "ckb": "User:AramBot/پەڕگەکان/ڕاپۆڕت",
+    "de": "Benutzer:Xqbot/Report",
+    "en": "User:Filnik/Report",
+    "fa": "کاربر:Amirobot/گزارش تصویر",
+    "ga": "User:AllieBot/ReportImages",
+    "hu": "User:Bdamokos/Report",
+    "it": "Progetto:Coordinamento/Immagini/Bot/Report",
+    "ja": "User:Alexbot/report",
+    "ko": "User:Kwjbot IV/Report",
+    "ru": "User:Rubinbot/Report",
+    "sd": "واپرائيندڙ:Kaleem Bhatti/درخواست تصوير",
+    "sr": "User:KizuleBot/checkimages.py/дневник",
+    "ta": "User:Trengarasu/commonsimages",
+    "ur": "صارف:محمد شعیب/درخواست تصویر",
+    "zh": "User:Alexsh/checkimagereport",
 }
 
 # If a template isn't a license but it's included on a lot of images, that can
@@ -317,64 +324,72 @@ REPORT_PAGE = {
 #            know..)
 HIDDEN_TEMPLATE = {
     # Put the other in the page on the project defined below
-    'commons': ['Template:Information'],
-    'meta': ['Template:Information'],
-    'test': ['Template:Information'],
-    'ar': ['Template:معلومات'],
-    'arz': ['Template:معلومات'],
-    'ckb': ['داڕێژە:زانیاری'],
-    'de': ['Template:Information'],
-    'en': ['Template:Information'],
-    'fa': ['الگو:اطلاعات'],
-    'fr': ['Template:Information'],
-    'ga': ['Template:Information'],
-    'hr': ['Template:Infoslika'],
-    'hu': ['Template:Információ', 'Template:Enwiki', 'Template:Azonnali'],
-    'it': ['Template:EDP', 'Template:Informazioni file',
-           'Template:Information', 'Template:Trademark',
-           'Template:Permissionotrs'],
-    'ja': ['Template:Information'],
-    'ko': ['Template:그림 정보'],
-    'ru': ['Template:Изображение',
-           'Template:Обоснование добросовестного использования'],
-    'sd': ['Template:معلومات'],
-    'sr': ['Шаблон:Информација', 'Шаблон:Non-free use rationale 2'],
-    'ta': ['Template:Information'],
-    'ur': ['Template:معلومات'],
-    'zh': ['Template:Information'],
+    "commons": ["Template:Information"],
+    "meta": ["Template:Information"],
+    "test": ["Template:Information"],
+    "ar": ["Template:معلومات"],
+    "arz": ["Template:معلومات"],
+    "ckb": ["داڕێژە:زانیاری"],
+    "de": ["Template:Information"],
+    "en": ["Template:Information"],
+    "fa": ["الگو:اطلاعات"],
+    "fr": ["Template:Information"],
+    "ga": ["Template:Information"],
+    "hr": ["Template:Infoslika"],
+    "hu": ["Template:Információ", "Template:Enwiki", "Template:Azonnali"],
+    "it": [
+        "Template:EDP",
+        "Template:Informazioni file",
+        "Template:Information",
+        "Template:Trademark",
+        "Template:Permissionotrs",
+    ],
+    "ja": ["Template:Information"],
+    "ko": ["Template:그림 정보"],
+    "ru": [
+        "Template:Изображение",
+        "Template:Обоснование добросовестного использования",
+    ],
+    "sd": ["Template:معلومات"],
+    "sr": ["Шаблон:Информација", "Шаблон:Non-free use rationale 2"],
+    "ta": ["Template:Information"],
+    "ur": ["Template:معلومات"],
+    "zh": ["Template:Information"],
 }
 
 # A page where there's a list of template to skip.
 PAGE_WITH_HIDDEN_TEMPLATES = {
-    'commons': 'User:Filbot/White_templates#White_templates',
-    'it': 'Progetto:Coordinamento/Immagini/Bot/WhiteTemplates',
-    'ko': 'User:Kwjbot_IV/whitetemplates/list',
-    'sr': 'User:KizuleBot/checkimages.py/дозвољенишаблони',
+    "commons": "User:Filbot/White_templates#White_templates",
+    "it": "Progetto:Coordinamento/Immagini/Bot/WhiteTemplates",
+    "ko": "User:Kwjbot_IV/whitetemplates/list",
+    "sr": "User:KizuleBot/checkimages.py/дозвољенишаблони",
 }
 
 # A page where there's a list of template to consider as licenses.
 PAGE_WITH_ALLOWED_TEMPLATES = {
-    'commons': 'User:Filbot/Allowed templates',
-    'de': 'Benutzer:Xqbot/Lizenzvorlagen',
-    'it': 'Progetto:Coordinamento/Immagini/Bot/AllowedTemplates',
-    'ko': 'User:Kwjbot_IV/AllowedTemplates',
-    'sr': 'User:KizuleBot/checkimages.py/дозвољенишаблони',
+    "commons": "User:Filbot/Allowed templates",
+    "de": "Benutzer:Xqbot/Lizenzvorlagen",
+    "it": "Progetto:Coordinamento/Immagini/Bot/AllowedTemplates",
+    "ko": "User:Kwjbot_IV/AllowedTemplates",
+    "sr": "User:KizuleBot/checkimages.py/дозвољенишаблони",
 }
 
 # Template added when the bot finds only an hidden template and nothing else.
 # Note: every __botnick__ will be repleaced with your bot's nickname
 # (feel free not to use if you don't need it)
 HIDDEN_TEMPALTE_NOTIFICATION = {
-    'commons': ("\n{{subst:User:Filnik/whitetemplate|File:%s}}\n\n''This "
-                'message was added automatically by ~~~, if you need '
-                'some help about it please read the text above again and '
-                'follow the links in it, if you still need help ask at the '
-                '[[File:Human-help-browser.svg|18px|link=Commons:Help desk|?]]'
-                " '''[[Commons:Help desk|→]] [[Commons:Help desk]]''' in any "
-                "language you like to use.'' --~~~~"),
-    'it': '{{subst:Progetto:Coordinamento/Immagini/Bot/Messaggi/'
-          'Template_insufficiente|%s|~~~}} --~~~~',
-    'ko': '\n{{subst:User:Kwj2772/whitetemplates|%s}} --~~~~',
+    "commons": (
+        "\n{{subst:User:Filnik/whitetemplate|File:%s}}\n\n''This "
+        "message was added automatically by ~~~, if you need "
+        "some help about it please read the text above again and "
+        "follow the links in it, if you still need help ask at the "
+        "[[File:Human-help-browser.svg|18px|link=Commons:Help desk|?]]"
+        " '''[[Commons:Help desk|→]] [[Commons:Help desk]]''' in any "
+        "language you like to use.'' --~~~~"
+    ),
+    "it": "{{subst:Progetto:Coordinamento/Immagini/Bot/Messaggi/"
+    "Template_insufficiente|%s|~~~}} --~~~~",
+    "ko": "\n{{subst:User:Kwj2772/whitetemplates|%s}} --~~~~",
 }
 
 # In this part there are the parameters for the dupe images.
@@ -383,31 +398,30 @@ HIDDEN_TEMPALTE_NOTIFICATION = {
 # dupe. put __image__ if you want only one image, __images__ if you want the
 # whole list
 DUPLICATES_TEXT = {
-    'commons': '\n{{Dupe|__image__}}',
-    'de': '{{NowCommons}}',
-    'it': '\n{{Progetto:Coordinamento/Immagini/Bot/Template duplicati|'
-          '__images__}}',
-    'ru': '{{NCT|__image__}}',
-    'sr': '{{NowCommons|__image__}}',
+    "commons": "\n{{Dupe|__image__}}",
+    "de": "{{NowCommons}}",
+    "it": "\n{{Progetto:Coordinamento/Immagini/Bot/Template duplicati|__images__}}",
+    "ru": "{{NCT|__image__}}",
+    "sr": "{{NowCommons|__image__}}",
 }
 
 # Message to put in the talk
 DUPLICATES_USER_TALK_TEXT = {
-    'it': '{{subst:Progetto:Coordinamento/Immagini/Bot/Messaggi/Duplicati|'
-          '%s|%s|~~~}} --~~~~',
+    "it": "{{subst:Progetto:Coordinamento/Immagini/Bot/Messaggi/Duplicati|"
+    "%s|%s|~~~}} --~~~~",
 }
 
 # Regex to detect the template put in the image's description to find the dupe
 DUPLICATES_REGEX = {
-    'commons': r'\{\{(?:[Tt]emplate:|)(?:[Dd]up(?:licat|)e|[Bb]ad[ _][Nn]ame)'
-               r'[|}]',
-    'de': r'\{\{[nN](?:C|ow(?: c|[cC])ommons)[\|\}',
-    'it': r'\{\{(?:[Tt]emplate:|)[Pp]rogetto:[Cc]oordinamento/Immagini/Bot/'
-          r'Template duplicati[|}]',
-    'sr': r'\{\{[nN](?:C|ow(?: c|[cC])ommons)[\|\}',
+    "commons": r"\{\{(?:[Tt]emplate:|)(?:[Dd]up(?:licat|)e|[Bb]ad[ _][Nn]ame)"
+    r"[|}]",
+    "de": r"\{\{[nN](?:C|ow(?: c|[cC])ommons)[\|\}",
+    "it": r"\{\{(?:[Tt]emplate:|)[Pp]rogetto:[Cc]oordinamento/Immagini/Bot/"
+    r"Template duplicati[|}]",
+    "sr": r"\{\{[nN](?:C|ow(?: c|[cC])ommons)[\|\}",
 }
 
-CATEGORIES_WITH_LICENSES = 'Q4481876', 'Q7451504'
+CATEGORIES_WITH_LICENSES = "Q4481876", "Q7451504"
 """Category items with the licenses; subcategories may contain other
 licenses.
 
@@ -430,26 +444,49 @@ EMAIL_SUBJECT = {
 # Format: [[user,regex], [user,regex]...] the regex is needed to match the user
 #         where to send the warning-msg
 UPLOAD_BOTS = {
-    'commons': [['File Upload Bot (Magnus Manske)',
-                 r'\|[Ss]ource=Transferred from .*?; '
-                 r'transferred to Commons by \[\[User:(.*?)\]\]']],
+    "commons": [
+        [
+            "File Upload Bot (Magnus Manske)",
+            r"\|[Ss]ource=Transferred from .*?; "
+            r"transferred to Commons by \[\[User:(.*?)\]\]",
+        ]
+    ],
 }
 
 # Service images that don't have to be deleted and/or reported has a template
 # inside them (you can let this param as None)
 SERVICE_TEMPLATES = {
-    'it': ['Template:Immagine di servizio'],
+    "it": ["Template:Immagine di servizio"],
 }
 
 # Add your project (in alphabetical order) if you want that the bot starts
 PROJECT_INSERTED = [
-    'ar', 'arz', 'commons', 'ckb', 'de', 'en', 'fa', 'ga', 'hu', 'it', 'ja',
-    'ko', 'ru', 'meta', 'sd', 'sr', 'ta', 'test', 'ur', 'zh',
+    "ar",
+    "arz",
+    "commons",
+    "ckb",
+    "de",
+    "en",
+    "fa",
+    "ga",
+    "hu",
+    "it",
+    "ja",
+    "ko",
+    "ru",
+    "meta",
+    "sd",
+    "sr",
+    "ta",
+    "test",
+    "ur",
+    "zh",
 ]
 
 # END OF CONFIGURATION.
 
-SETTINGS_REGEX = re.compile(r"""
+SETTINGS_REGEX = re.compile(
+    r"""
 <-------\ ------->\n
 \*[Nn]ame\ ?=\ ?['"](.*?)['"]\n
 \*([Ff]ind|[Ff]indonly)\ ?=\ ?(.*?)\n
@@ -458,22 +495,22 @@ SETTINGS_REGEX = re.compile(r"""
 \*[Hh]ead\ ?=\ ?['"](.*?)['"]\n
 \*[Tt]ext\ ?=\ ?['"](.*?)['"]\n
 \*[Mm]ex\ ?=\ ?['"]?([^\n]*?)['"]?\n
-""", re.DOTALL | re.VERBOSE)
+""",
+    re.DOTALL | re.VERBOSE,
+)
 
 
 class LogIsFull(Error):
-
     """Log is full and the bot cannot add other data to prevent Errors."""
 
 
 def print_with_time_zone(message) -> None:
     """Print the messages followed by the TimeZone encoded correctly."""
-    time_zone = time.strftime('%d %b %Y %H:%M:%S (UTC)', time.gmtime())
-    pywikibot.info(f'{message.rstrip()} {time_zone}')
+    time_zone = time.strftime("%d %b %Y %H:%M:%S (UTC)", time.gmtime())
+    pywikibot.info(f"{message.rstrip()} {time_zone}")
 
 
 class CheckImagesBot:
-
     """A robot to check recently uploaded files."""
 
     ignore_save_related_errors = True
@@ -486,7 +523,7 @@ class CheckImagesBot:
         sendemail_active: bool = False,
         duplicates_report: bool = False,
         log_full_error: bool = True,
-        max_user_notify=None
+        max_user_notify=None,
     ) -> None:
         """Initializer, define some instance variables."""
         self.site = site
@@ -495,28 +532,29 @@ class CheckImagesBot:
         self.rep_page = i18n.translate(self.site, REPORT_PAGE)
         if not self.rep_page:
             raise TranslationError(
-                'No report page provided in "REPORT_PAGE" dict '
-                'for your project!')
-        self.image_namespace = site.namespaces.FILE.custom_name + ':'
-        self.list_entry = f'\n* [[:{self.image_namespace}%s]] '
+                'No report page provided in "REPORT_PAGE" dict for your project!'
+            )
+        self.image_namespace = site.namespaces.FILE.custom_name + ":"
+        self.list_entry = f"\n* [[:{self.image_namespace}%s]] "
 
         # The summary of the report
-        self.com = i18n.twtranslate(self.site, 'checkimages-log-comment')
+        self.com = i18n.twtranslate(self.site, "checkimages-log-comment")
 
         hiddentemplates_raw = i18n.translate(self.site, HIDDEN_TEMPLATE)
         if not hiddentemplates_raw:
             raise TranslationError(
                 'No non-license templates provided in "HIDDEN_TEMPLATE" dict '
-                'for your project!')
+                "for your project!"
+            )
         self.hiddentemplates = {
             pywikibot.Page(self.site, tmp, ns=self.site.namespaces.TEMPLATE)
-            for tmp in hiddentemplates_raw}
-        self.page_hidden = i18n.translate(self.site,
-                                          PAGE_WITH_HIDDEN_TEMPLATES)
-        self.page_allowed = i18n.translate(self.site,
-                                           PAGE_WITH_ALLOWED_TEMPLATES)
-        self.comment = i18n.twtranslate(self.site.lang,
-                                        'checkimages-source-tag-comment')
+            for tmp in hiddentemplates_raw
+        }
+        self.page_hidden = i18n.translate(self.site, PAGE_WITH_HIDDEN_TEMPLATES)
+        self.page_allowed = i18n.translate(self.site, PAGE_WITH_ALLOWED_TEMPLATES)
+        self.comment = i18n.twtranslate(
+            self.site.lang, "checkimages-source-tag-comment"
+        )
         # Adding the bot's nickname at the notification text if needed.
         self.bots = i18n.translate(self.site, BOT_LIST)
         if self.bots:
@@ -553,45 +591,46 @@ class CheckImagesBot:
         notification2=None,
         unver: bool = True,
         comm_talk=None,
-        comm_image=None
+        comm_image=None,
     ) -> None:
         """Function to make the reports easier."""
         self.image_to_report = image_to_report
         self.newtext = newtext
         if not newtext:
             raise TranslationError(
-                'No no-license template provided in "N_TXT" dict '
-                'for your project!')
-        self.head = head or ''
+                'No no-license template provided in "N_TXT" dict for your project!'
+            )
+        self.head = head or ""
         self.notification = notification
         self.notification2 = notification2
 
         if self.notification:
-            self.notification = re.sub(r'__botnick__', self.site.username(),
-                                       notification)
+            self.notification = re.sub(
+                r"__botnick__", self.site.username(), notification
+            )
         if self.notification2:
-            self.notification2 = re.sub(r'__botnick__', self.site.username(),
-                                        notification2)
+            self.notification2 = re.sub(
+                r"__botnick__", self.site.username(), notification2
+            )
         self.comm_talk = comm_talk
         self.comm_image = comm_image or self.comment
         image_tagged = False
         try:
             image_tagged = self.tag_image(unver)
         except NoPageError:
-            pywikibot.info('The page has been deleted! Skip!')
+            pywikibot.info("The page has been deleted! Skip!")
         except EditConflictError:
-            pywikibot.info('Edit conflict! Skip!')
+            pywikibot.info("Edit conflict! Skip!")
         if image_tagged and self.notification:
             try:
                 self.put_mex_in_talk()
             except EditConflictError:
-                pywikibot.info('Edit Conflict! Retrying...')
+                pywikibot.info("Edit Conflict! Retrying...")
                 try:
                     self.put_mex_in_talk()
                 except Exception as e:
                     pywikibot.error(e)
-                    pywikibot.info(
-                        'Another error... skipping the user...')
+                    pywikibot.info("Another error... skipping the user...")
 
     @staticmethod
     def upload_bot_change_function(report_page_text, upload_bot_array) -> str:
@@ -608,26 +647,25 @@ class CheckImagesBot:
     def tag_image(self, put: bool = True) -> bool:
         """Add template to the Image page and find out the uploader."""
         # Get the image's description
-        report_page_object = pywikibot.FilePage(self.site,
-                                                self.image_to_report)
+        report_page_object = pywikibot.FilePage(self.site, self.image_to_report)
 
         try:
             report_page_text = report_page_object.get()
         except NoPageError:
-            pywikibot.info(self.image_name + ' has been deleted...')
+            pywikibot.info(self.image_name + " has been deleted...")
             return False
 
         # You can use this function also to find only the user that
         # has upload the image (FixME: Rewrite a bit this part)
         if put:
-            pywikibot.showDiff(report_page_text,
-                               self.newtext + '\n' + report_page_text)
+            pywikibot.showDiff(report_page_text, self.newtext + "\n" + report_page_text)
             pywikibot.info(self.comm_image)
             try:
-                report_page_object.put(self.newtext + '\n' + report_page_text,
-                                       summary=self.comm_image)
+                report_page_object.put(
+                    self.newtext + "\n" + report_page_text, summary=self.comm_image
+                )
             except LockedPageError:
-                pywikibot.info('File is locked. Skipping.')
+                pywikibot.info("File is locked. Skipping.")
                 return False
 
         # paginetta it's the image page object.
@@ -637,11 +675,12 @@ class CheckImagesBot:
             else:
                 nick = report_page_object.latest_file_info.user
         except PageRelatedError:
-            pywikibot.info(f'Seems that {self.image_to_report} has only the '
-                           f'description and not the file...')
+            pywikibot.info(
+                f"Seems that {self.image_to_report} has only the "
+                f"description and not the file..."
+            )
             repme = self.list_entry + "problems '''with the APIs'''"
-            self.report_image(self.image_to_report, self.rep_page, self.com,
-                              repme)
+            self.report_image(self.image_to_report, self.rep_page, self.com, repme)
             return False
 
         upload_bots = i18n.translate(self.site, UPLOAD_BOTS)
@@ -651,8 +690,9 @@ class CheckImagesBot:
         if upload_bots:
             for upload_bot in upload_bots:
                 if upload_bot[0] == luser:
-                    luser = self.upload_bot_change_function(report_page_text,
-                                                            upload_bot)
+                    luser = self.upload_bot_change_function(
+                        report_page_text, upload_bot
+                    )
                     user = pywikibot.User(self.site, luser)
         self.talk_page = user.getUserTalkPage()
         self.luser = luser
@@ -678,43 +718,44 @@ class CheckImagesBot:
         try:
             curr_text = self.talk_page.get()
             history = list(self.talk_page.revisions(total=10))
-            latest_user = history[0]['user']
+            latest_user = history[0]["user"]
             pywikibot.info(
-                'The latest user that has written something is: '
-                + latest_user)
+                "The latest user that has written something is: " + latest_user
+            )
             # A block to prevent the second message if the bot also
             # welcomed users...
             if latest_user in self.bots and len(history) > 1:
                 second_text = True
         except IsRedirectPageError:
             pywikibot.info(
-                'The user talk is a redirect, trying to get the right talk...')
+                "The user talk is a redirect, trying to get the right talk..."
+            )
             self.talk_page = self.talk_page.getRedirectTarget()
             if self.talk_page.exists():
                 curr_text = self.talk_page.get()
         except NoPageError:
-            pywikibot.info('The user page is blank')
+            pywikibot.info("The user page is blank")
 
         if curr_text is None:
             try:
-                curr_text = get_welcome_text(self.site) % '~~~~'
+                curr_text = get_welcome_text(self.site) % "~~~~"
             except KeyError:
-                curr_text = ''
+                curr_text = ""
 
-        new_text = f'{curr_text}\n\n'
+        new_text = f"{curr_text}\n\n"
         if second_text:
-            new_text += f'{self.notification2}'
+            new_text += f"{self.notification2}"
         else:
-            new_text += f'== {self.head} ==\n{self.notification}'
+            new_text += f"== {self.head} ==\n{self.notification}"
 
         # Check maximum number of notifications for this talk page
-        if (self.num_notify is not None
-                and self.num_notify[self.talk_page.title()] == 0):
-            pywikibot.info('Maximum notifications reached, skip.')
+        if self.num_notify is not None and self.num_notify[self.talk_page.title()] == 0:
+            pywikibot.info("Maximum notifications reached, skip.")
             return
 
         summary = self.comm_talk or i18n.twtranslate(
-            self.site.lang, 'checkimages-source-notice-comment')
+            self.site.lang, "checkimages-source-notice-comment"
+        )
         try:
             self.talk_page.put(new_text, summary=summary, minor=False)
         except PageSaveRelatedError as e:
@@ -731,7 +772,7 @@ class CheckImagesBot:
             err = None
         if err:
             pywikibot.error(err)
-            pywikibot.info(f'Skipping saving talk page {self.talk_page}')
+            pywikibot.info(f"Skipping saving talk page {self.talk_page}")
 
         if email_page_name and email_subj:
             email_page = pywikibot.Page(self.site, email_page_name)
@@ -740,13 +781,12 @@ class CheckImagesBot:
             except (NoPageError, IsRedirectPageError):
                 return
             if self.sendemail_active:
-                text_to_send = email_text.replace('__user-nickname__',
-                                                  self.luser)
+                text_to_send = email_text.replace("__user-nickname__", self.luser)
                 email_class = pywikibot.User(self.site, self.luser)
                 try:
                     email_class.send_email(email_subj, text_to_send)
                 except NotEmailableError:
-                    pywikibot.info('User is not mailable, aborted')
+                    pywikibot.info("User is not mailable, aborted")
 
     def regex_generator(
         self,
@@ -754,7 +794,7 @@ class CheckImagesBot:
         textrun,
     ) -> Generator[pywikibot.FilePage]:
         """Find page to yield using regex to parse text."""
-        regex = re.compile(fr'{regexp}', re.DOTALL)
+        regex = re.compile(rf"{regexp}", re.DOTALL)
         results = regex.findall(textrun)
         for image in results:
             yield pywikibot.FilePage(self.site, image)
@@ -763,23 +803,21 @@ class CheckImagesBot:
         """Function to load the white templates."""
         # A template as {{en is not a license! Adding also them in the
         # whitelist template...
-        for key in Family.load('wikipedia').langs:
-            self.hiddentemplates.add(pywikibot.Page(
-                self.site, f'Template:{key}'))
+        for key in Family.load("wikipedia").langs:
+            self.hiddentemplates.add(pywikibot.Page(self.site, f"Template:{key}"))
         # Hidden template loading
         if self.page_hidden:
             try:
-                page_hidden_text = pywikibot.Page(self.site,
-                                                  self.page_hidden).get()
+                page_hidden_text = pywikibot.Page(self.site, self.page_hidden).get()
             except (NoPageError, IsRedirectPageError):
-                page_hidden_text = ''
+                page_hidden_text = ""
 
             for element in self.load(page_hidden_text):
                 self.hiddentemplates.add(pywikibot.Page(self.site, element))
 
     @staticmethod
     def important_image(
-        list_given: list[tuple[float, pywikibot.FilePage]]
+        list_given: list[tuple[float, pywikibot.FilePage]],
     ) -> pywikibot.FilePage:
         """Get tuples of image and time, return the most used or oldest image.
 
@@ -810,54 +848,57 @@ class CheckImagesBot:
 
     def check_image_on_commons(self) -> bool:
         """Checking if the file is on commons."""
-        pywikibot.info(f'Checking if [[{self.image_name}]] is on commons...')
+        pywikibot.info(f"Checking if [[{self.image_name}]] is on commons...")
         try:
             hash_found = self.image.latest_file_info.sha1
         except NoPageError:
             return False  # Image deleted, no hash found. Skip the image.
 
-        site = pywikibot.Site('commons')
+        site = pywikibot.Site("commons")
         commons_image_with_this_hash = next(
-            site.allimages(sha1=hash_found, total=1), None)
+            site.allimages(sha1=hash_found, total=1), None
+        )
         if commons_image_with_this_hash:
-            service_template = pywikibot.translate(self.site,
-                                                   SERVICE_TEMPLATES)
+            service_template = pywikibot.translate(self.site, SERVICE_TEMPLATES)
             templates_in_the_image = self.image.templates()
             if service_template is not None:
                 for template in service_template:
-                    if pywikibot.Page(self.site,
-                                      template) in templates_in_the_image:
-                        pywikibot.info(f'{self.image_name} is on commons but '
-                                       f"it's a service image.")
+                    if pywikibot.Page(self.site, template) in templates_in_the_image:
+                        pywikibot.info(
+                            f"{self.image_name} is on commons but it's a service image."
+                        )
                         return True  # continue with the check-part
 
-            pywikibot.info(self.image_name + ' is on commons!')
+            pywikibot.info(self.image_name + " is on commons!")
             if self.image.file_is_shared():
-                pywikibot.info(
-                    "But, the file doesn't exist on your project! Skip...")
+                pywikibot.info("But, the file doesn't exist on your project! Skip...")
                 # We have to skip the check part for that image because
                 # it's on commons but someone has added something on your
                 # project.
                 return False
 
-            if re.findall(r'\bstemma\b',
-                          self.image_name.lower()) and self.site.code == 'it':
-                pywikibot.info(f"{self.image_name} has 'stemma' inside, means "
-                               f"that it's ok.")
+            if (
+                re.findall(r"\bstemma\b", self.image_name.lower())
+                and self.site.code == "it"
+            ):
+                pywikibot.info(
+                    f"{self.image_name} has 'stemma' inside, means that it's ok."
+                )
                 return True
 
             # It's not only on commons but the image needs a check
             # the second usually is a url or something like that.
             # Compare the two in equal way, both url.
-            repme = ((self.list_entry
-                      + "is also on '''Commons''': [[commons:File:%s]]")
-                     % (self.image_name,
-                        commons_image_with_this_hash.title(with_ns=False)))
-            if (self.image.title(as_url=True)
-                    == commons_image_with_this_hash.title(as_url=True)):
-                repme += ' (same name)'
-            self.report_image(self.image_name, self.rep_page, self.com, repme,
-                              addings=False)
+            repme = (
+                self.list_entry + "is also on '''Commons''': [[commons:File:%s]]"
+            ) % (self.image_name, commons_image_with_this_hash.title(with_ns=False))
+            if self.image.title(as_url=True) == commons_image_with_this_hash.title(
+                as_url=True
+            ):
+                repme += " (same name)"
+            self.report_image(
+                self.image_name, self.rep_page, self.com, repme, addings=False
+            )
         return True
 
     def check_image_duplicated(self, duplicates_rollback) -> bool:
@@ -867,14 +908,15 @@ class CheckImagesBot:
         dup_talk_text = i18n.translate(self.site, DUPLICATES_USER_TALK_TEXT)
 
         # Head of the message given to the author
-        dup_talk_head = i18n.twtranslate(
-            self.site, 'checkimages-doubles-head')
+        dup_talk_head = i18n.twtranslate(self.site, "checkimages-doubles-head")
         # Comment while bot reports the problem in the uploader's talk
         dup_comment_talk = i18n.twtranslate(
-            self.site, 'checkimages-doubles-talk-comment')
+            self.site, "checkimages-doubles-talk-comment"
+        )
         # Comment used by the bot while it reports the problem in the image
         dup_comment_image = i18n.twtranslate(
-            self.site, 'checkimages-doubles-file-comment')
+            self.site, "checkimages-doubles-file-comment"
+        )
 
         image_page = pywikibot.FilePage(self.site, self.image_name)
         hash_found = image_page.latest_file_info.sha1
@@ -885,19 +927,24 @@ class CheckImagesBot:
         if len(duplicates) <= 1:
             return bool(duplicates)
 
-        xdict = {'en':
-                 '%(name)s has {{PLURAL:count'
-                 '|a duplicate! Reporting it'
-                 '|%(count)s duplicates! Reporting them}}...'}
-        pywikibot.info(i18n.translate('en', xdict,
-                                      {'name': self.image_name,
-                                       'count': len(duplicates) - 1}))
+        xdict = {
+            "en": "%(name)s has {{PLURAL:count"
+            "|a duplicate! Reporting it"
+            "|%(count)s duplicates! Reporting them}}..."
+        }
+        pywikibot.info(
+            i18n.translate(
+                "en", xdict, {"name": self.image_name, "count": len(duplicates) - 1}
+            )
+        )
         if dup_text and dup_regex:
             time_image_list = []
 
             for dup_page in duplicates:
-                if dup_page.title(as_url=True) != self.image.title(
-                        as_url=True) or self.timestamp is None:
+                if (
+                    dup_page.title(as_url=True) != self.image.title(as_url=True)
+                    or self.timestamp is None
+                ):
                     try:
                         self.timestamp = dup_page.latest_file_info.timestamp
                     except PageRelatedError:
@@ -908,7 +955,7 @@ class CheckImagesBot:
             older_image_page = self.important_image(time_image_list)
             older_page_text = older_image_page.text
             # And if the images are more than two?
-            string = ''
+            string = ""
             images_to_tag_list = []
 
             for dup_page in duplicates:
@@ -921,33 +968,35 @@ class CheckImagesBot:
                 except NoPageError:
                     continue
 
-                if not (re.findall(dup_regex, dup_page_text)
-                        or re.findall(dup_regex, older_page_text)):
-                    pywikibot.info(
-                        f'{dup_page} is a duplicate and has to be tagged...')
+                if not (
+                    re.findall(dup_regex, dup_page_text)
+                    or re.findall(dup_regex, older_page_text)
+                ):
+                    pywikibot.info(f"{dup_page} is a duplicate and has to be tagged...")
                     images_to_tag_list.append(dup_page.title())
-                    string += (
-                        f'* {dup_page.title(as_link=True, textlink=True)}\n')
+                    string += f"* {dup_page.title(as_link=True, textlink=True)}\n"
                 else:
                     pywikibot.info(
                         "Already put the dupe-template in the files's page"
-                        " or in the dupe's page. Skip.")
+                        " or in the dupe's page. Skip."
+                    )
                     return False  # Ok - Let's continue the checking phase
 
             # true if the image are not to be tagged as dupes
             only_report = False
 
             # put only one image or the whole list according to the request
-            if '__images__' in dup_text:
+            if "__images__" in dup_text:
                 text_for_the_report = dup_text.replace(
-                    '__images__',
-                    '\n{}* {}\n'.format(string,
-                                        older_image_page.title(as_link=True,
-                                                               textlink=True)))
+                    "__images__",
+                    "\n{}* {}\n".format(
+                        string, older_image_page.title(as_link=True, textlink=True)
+                    ),
+                )
             else:
                 text_for_the_report = dup_text.replace(
-                    '__image__',
-                    older_image_page.title(as_link=True, textlink=True))
+                    "__image__", older_image_page.title(as_link=True, textlink=True)
+                )
 
             # Two iteration: report the "problem" to the user only once
             # (the last)
@@ -963,51 +1012,61 @@ class CheckImagesBot:
                     # Delete the image in the list where we're write on
                     image = self.image_namespace + image_to_tag
                     text_for_the_report = re.sub(
-                        fr'\n\*\[\[:{re.escape(image)}\]\]',
-                        '', text_for_the_report)
-                    self.report(text_for_the_report, image_to_tag,
-                                comm_image=dup_comment_image, unver=True)
+                        rf"\n\*\[\[:{re.escape(image)}\]\]", "", text_for_the_report
+                    )
+                    self.report(
+                        text_for_the_report,
+                        image_to_tag,
+                        comm_image=dup_comment_image,
+                        unver=True,
+                    )
 
             if images_to_tag_list and not only_report:
                 fp = pywikibot.FilePage(self.site, images_to_tag_list[-1])
                 already_reported_in_past = fp.revision_count(self.bots)
                 image_title = re.escape(self.image.title(as_url=True))
-                from_regex = (
-                    rf'\n\*\[\[:{self.image_namespace}{image_title}\]\]')
+                from_regex = rf"\n\*\[\[:{self.image_namespace}{image_title}\]\]"
                 # Delete the image in the list where we're write on
-                text_for_the_report = re.sub(from_regex, '',
-                                             text_for_the_report)
+                text_for_the_report = re.sub(from_regex, "", text_for_the_report)
                 # if you want only one edit, the edit found should be more
                 # than 0 -> num - 1
-                if already_reported_in_past > duplicates_rollback - 1 \
-                   or not dup_talk_text:
+                if (
+                    already_reported_in_past > duplicates_rollback - 1
+                    or not dup_talk_text
+                ):
                     only_report = True
                 else:
                     self.report(
-                        text_for_the_report, images_to_tag_list[-1],
-                        dup_talk_text % (older_image_page.title(with_ns=True),
-                                         string),
-                        dup_talk_head, comm_talk=dup_comment_talk,
-                        comm_image=dup_comment_image, unver=True)
+                        text_for_the_report,
+                        images_to_tag_list[-1],
+                        dup_talk_text % (older_image_page.title(with_ns=True), string),
+                        dup_talk_head,
+                        comm_talk=dup_comment_talk,
+                        comm_image=dup_comment_image,
+                        unver=True,
+                    )
 
         if self.duplicates_report or only_report:
-            has_duplicates = i18n.twtranslate(
-                self.site, 'checkimages-has-duplicates')
-            forced_mode = ' ' + i18n.twtranslate(
-                self.site, 'checkimages-forced-mode') if only_report else ''
+            has_duplicates = i18n.twtranslate(self.site, "checkimages-has-duplicates")
+            forced_mode = (
+                " " + i18n.twtranslate(self.site, "checkimages-forced-mode")
+                if only_report
+                else ""
+            )
             repme = self.list_entry % self.image.title(as_url=True)
-            repme += has_duplicates % {'force': forced_mode}
+            repme += has_duplicates % {"force": forced_mode}
 
             for dup_page in duplicates:
-                if dup_page.title(as_url=True) \
-                   == self.image.title(as_url=True):
+                if dup_page.title(as_url=True) == self.image.title(as_url=True):
                     # the image itself, not report also this as duplicate
                     continue
-                repme += (f'\n** [[:{self.image_namespace}'
-                          f'{dup_page.title(as_url=True)}]]')
+                repme += (
+                    f"\n** [[:{self.image_namespace}{dup_page.title(as_url=True)}]]"
+                )
 
-            result = self.report_image(self.image_name, self.rep_page,
-                                       self.com, repme, addings=False)
+            result = self.report_image(
+                self.image_name, self.rep_page, self.com, repme, addings=False
+            )
             if not result:
                 return True  # If Errors, exit (but continue the check)
 
@@ -1016,12 +1075,18 @@ class CheckImagesBot:
         # Otherwise ok - No problem. Let's continue the checking phase
         return older_image_page.title() == self.image_name
 
-    def report_image(self, image_to_report, rep_page=None, com=None,
-                     rep_text=None, addings: bool = True) -> bool:
+    def report_image(
+        self,
+        image_to_report,
+        rep_page=None,
+        com=None,
+        rep_text=None,
+        addings: bool = True,
+    ) -> bool:
         """Report the files to the report page when needed."""
         rep_page = rep_page or self.rep_page
         com = com or self.com
-        rep_text = rep_text or self.list_entry + '~~~~~'
+        rep_text = rep_text or self.list_entry + "~~~~~"
 
         if addings:
             # Adding the name of the image in the report if not done already
@@ -1031,36 +1096,37 @@ class CheckImagesBot:
         try:
             text_get = another_page.get()
         except NoPageError:
-            text_get = ''
+            text_get = ""
         except IsRedirectPageError:
             text_get = another_page.getRedirectTarget().get()
 
         # Don't care for differences inside brackets.
-        end = rep_text.find('(', max(0, rep_text.find(']]')))
+        end = rep_text.find("(", max(0, rep_text.find("]]")))
         if end < 0:
             end = None
-        short_text = rep_text[rep_text.find('[['):end].strip()
+        short_text = rep_text[rep_text.find("[[") : end].strip()
 
         reported = True
         # Skip if the message is already there.
         if short_text in text_get:
-            pywikibot.info(f'{image_to_report} is already in the report page.')
+            pywikibot.info(f"{image_to_report} is already in the report page.")
             reported = False
         elif len(text_get) >= self.log_full_number:
-            msg = (f'The log page ({another_page.title()}) is full! Please'
-                   ' delete the old files reported.')
+            msg = (
+                f"The log page ({another_page.title()}) is full! Please"
+                " delete the old files reported."
+            )
             if self.log_full_error:
                 raise LogIsFull(msg)
 
-            pywikibot.info(msg + ' Skip!')
+            pywikibot.info(msg + " Skip!")
             # Don't report, but continue with the check
             # (we don't know if this is the first time we check this file
             # or not)
         else:
             # Adding the log
-            another_page.put(text_get + rep_text, summary=com, force=True,
-                             minor=False)
-            pywikibot.info('...Reported...')
+            another_page.put(text_get + rep_text, summary=com, force=True, minor=False)
+            pywikibot.info("...Reported...")
         return reported
 
     def takesettings(self) -> None:
@@ -1069,19 +1135,17 @@ class CheckImagesBot:
 
         settings_page = i18n.translate(self.site, PAGE_WITH_SETTINGS)
         if not settings_page:
-            pywikibot.info('>> No additional settings found! <<')
+            pywikibot.info(">> No additional settings found! <<")
             return
 
         page = pywikibot.Page(self.site, settings_page)
         page_text = page.text
         if not page_text:
-            pywikibot.info(
-                'Either the settings page does not exist or is empty!')
+            pywikibot.info("Either the settings page does not exist or is empty!")
             return
 
         self.settings_data = []
-        for number, m in enumerate(SETTINGS_REGEX.finditer(page_text),
-                                   start=1):
+        for number, m in enumerate(SETTINGS_REGEX.finditer(page_text), start=1):
             name = str(m[1])
             find_type = str(m[2])
             find = str(m[3])
@@ -1090,18 +1154,28 @@ class CheckImagesBot:
             head = str(m[6])
             text = str(m[7])
             mexcatched = str(m[8])
-            settings = [number, name, find_type, find, imagechanges, summary,
-                        head, text, mexcatched]
+            settings = [
+                number,
+                name,
+                find_type,
+                find,
+                imagechanges,
+                summary,
+                head,
+                text,
+                mexcatched,
+            ]
             self.settings_data.append(settings)
 
         if not self.settings_data:
             pywikibot.info(
                 "You've set wrongly your settings, please take a look to the "
-                'relative page. (run without them)')
+                "relative page. (run without them)"
+            )
             self.settings_data = None
             return
 
-        pywikibot.info('>> Loaded the real-time page... <<')
+        pywikibot.info(">> Loaded the real-time page... <<")
 
     def load_licenses(self) -> set[pywikibot.Page]:
         """Load the list of the licenses.
@@ -1109,16 +1183,15 @@ class CheckImagesBot:
         .. versionchanged:: 7.2
            return a set instead of a list for quicker lookup.
         """
-        pywikibot.info('\nLoading the allowed licenses...\n')
+        pywikibot.info("\nLoading the allowed licenses...\n")
         licenses = set()
         for item in CATEGORIES_WITH_LICENSES:
             cat = self.site.page_from_repository(item)
             if cat:
                 licenses.update(cat.articles())
 
-        if self.site.code == 'commons':
-            no_licenses_to_skip = pywikibot.Category(self.site,
-                                                     'License-related tags')
+        if self.site.code == "commons":
+            no_licenses_to_skip = pywikibot.Category(self.site, "License-related tags")
             for license_given in no_licenses_to_skip.articles():
                 if license_given in licenses:
                     licenses.remove(license_given)
@@ -1126,8 +1199,7 @@ class CheckImagesBot:
         # Add the licenses set in the default page as licenses to check
         if self.page_allowed:
             try:
-                page_allowed_text = pywikibot.Page(self.site,
-                                                   self.page_allowed).get()
+                page_allowed_text = pywikibot.Page(self.site, self.page_allowed).get()
             except (NoPageError, IsRedirectPageError):
                 pass
             else:
@@ -1136,8 +1208,9 @@ class CheckImagesBot:
 
         if not licenses:
             raise pywikibot.Error(
-                'No allowed licenses categories provided. Add that category '
-                'to wikibase to make the script work correctly')
+                "No allowed licenses categories provided. Add that category "
+                "to wikibase to make the script work correctly"
+            )
 
         return licenses
 
@@ -1192,24 +1265,27 @@ class CheckImagesBot:
         self.license_found = None
         self.white_templates_found = False
         regex_find_licenses = re.compile(
-            r'(?<!\{)\{\{(?:[Tt]emplate:|)([^{]+?)[|\n<}]', re.DOTALL)
+            r"(?<!\{)\{\{(?:[Tt]emplate:|)([^{]+?)[|\n<}]", re.DOTALL
+        )
         regex_are_licenses = re.compile(
-            r'(?<!\{)\{\{(?:[Tt]emplate:|)([^{]+?)\}\}', re.DOTALL)
+            r"(?<!\{)\{\{(?:[Tt]emplate:|)([^{]+?)\}\}", re.DOTALL
+        )
         while True:
             self.load_hidden_templates()
             self.licenses_found = self.image.templates()
             templates_in_the_image_raw = regex_find_licenses.findall(
-                self.image_check_text)
+                self.image_check_text
+            )
 
             if not self.licenses_found and templates_in_the_image_raw:
                 # {{nameTemplate|something <- this is not a template, be sure
                 # that we haven't catch something like that.
-                licenses_test = regex_are_licenses.findall(
-                    self.image_check_text)
+                licenses_test = regex_are_licenses.findall(self.image_check_text)
                 if not self.licenses_found and licenses_test:
                     raise Error(
                         f"Invalid or broken templates found in the image's "
-                        f'page {self.image}!')
+                        f"page {self.image}!"
+                    )
             self.all_licenses = []
 
             # Found the templates ONLY in the image's description
@@ -1217,10 +1293,13 @@ class CheckImagesBot:
                 tp = pywikibot.Page(self.site, template_selected)
                 page_title = tp.title(as_url=True, with_ns=False).lower()
                 for template_real in self.licenses_found:
-                    template_title = template_real.title(as_url=True,
-                                                         with_ns=False).lower()
-                    if page_title == template_title \
-                       and template_real not in self.all_licenses:
+                    template_title = template_real.title(
+                        as_url=True, with_ns=False
+                    ).lower()
+                    if (
+                        page_title == template_title
+                        and template_real not in self.all_licenses
+                    ):
                         self.all_licenses.append(template_real)
             break
 
@@ -1230,8 +1309,11 @@ class CheckImagesBot:
             if not self.license_found and self.all_licenses:
                 self.all_licenses = [
                     template.getRedirectTarget()
-                    if template.isRedirectPage() else template
-                    for template in self.all_licenses if template.exists()]
+                    if template.isRedirectPage()
+                    else template
+                    for template in self.all_licenses
+                    if template.exists()
+                ]
 
                 if self.all_licenses:
                     self.license_found = self.all_licenses[0].title()
@@ -1245,38 +1327,49 @@ class CheckImagesBot:
 
         if self.some_problem:
             if self.mex_used in self.image_check_text:
-                pywikibot.info('File already fixed. Skipping.')
+                pywikibot.info("File already fixed. Skipping.")
             else:
-                pywikibot.info(f"The file's description for {self.image_name} "
-                               f'contains {self.name_used}...')
-                if self.mex_used.lower() == 'default':
+                pywikibot.info(
+                    f"The file's description for {self.image_name} "
+                    f"contains {self.name_used}..."
+                )
+                if self.mex_used.lower() == "default":
                     self.mex_used = self.unvertext
                 if self.imagestatus_used:
                     reported = True
                 else:
                     reported = self.report_image(self.image_name)
                 if reported:
-                    self.report(self.mex_used, self.image_name, self.text_used,
-                                self.head_used, None,
-                                self.imagestatus_used, self.summary_used)
+                    self.report(
+                        self.mex_used,
+                        self.image_name,
+                        self.text_used,
+                        self.head_used,
+                        None,
+                        self.imagestatus_used,
+                        self.summary_used,
+                    )
                 else:
-                    pywikibot.info('Skipping the file...')
+                    pywikibot.info("Skipping the file...")
                 self.some_problem = False
         elif not self.seems_ok and self.license_found:
-            rep_text_license_fake = ((self.list_entry
-                                      + "seems to have a ''fake license'',"
-                                      ' license detected:'
-                                      ' <nowiki>%s</nowiki>') %
-                                     (self.image_name, self.license_found))
+            rep_text_license_fake = (
+                self.list_entry + "seems to have a ''fake license'',"
+                " license detected:"
+                " <nowiki>%s</nowiki>"
+            ) % (self.image_name, self.license_found)
             print_with_time_zone(
-                f'{self.image_name} seems to have a fake license: '
-                f'{self.license_found}, reporting...')
-            self.report_image(self.image_name,
-                              rep_text=rep_text_license_fake,
-                              addings=False)
+                f"{self.image_name} seems to have a fake license: "
+                f"{self.license_found}, reporting..."
+            )
+            self.report_image(
+                self.image_name, rep_text=rep_text_license_fake, addings=False
+            )
         elif self.license_found:
-            pywikibot.info(f'[[{self.image_name}]] seems ok, license '
-                           f'found: {{{{{self.license_found}}}}}...')
+            pywikibot.info(
+                f"[[{self.image_name}]] seems ok, license "
+                f"found: {{{{{self.license_found}}}}}..."
+            )
         return (self.license_found, self.white_templates_found)
 
     @staticmethod
@@ -1288,7 +1381,7 @@ class CheckImagesBot:
         regl = r"(\"|\')(.*?)\1(?:,|\])"
         pl = re.compile(regl)
         for xl in pl.finditer(raw):
-            word = xl[2].replace('\\\\', '\\')
+            word = xl[2].replace("\\\\", "\\")
             if word not in list_loaded:
                 list_loaded.append(word)
         return list_loaded
@@ -1298,7 +1391,7 @@ class CheckImagesBot:
         # If the images to skip are more the images to check, make them the
         # same number
         if skip_number == 0:
-            pywikibot.info('\t\t>> No files to skip...<<')
+            pywikibot.info("\t\t>> No files to skip...<<")
             return False
 
         skip_number = min(skip_number, limit)
@@ -1306,12 +1399,14 @@ class CheckImagesBot:
         if not self.skip_list:
             pywikibot.info(
                 i18n.translate(
-                    'en',
-                    'Skipping the first {{PLURAL:num|file|%(num)s files}}:\n',
-                    {'num': skip_number}))
+                    "en",
+                    "Skipping the first {{PLURAL:num|file|%(num)s files}}:\n",
+                    {"num": skip_number},
+                )
+            )
         # If we still have pages to skip:
         if len(self.skip_list) < skip_number:
-            pywikibot.info(f'Skipping {self.image_name}...')
+            pywikibot.info(f"Skipping {self.image_name}...")
             self.skip_list.append(self.image_name)
             if skip_number == 1:
                 pywikibot.info()
@@ -1326,7 +1421,8 @@ class CheckImagesBot:
         Let the users to fix the image's problem alone in the first x seconds.
         """
         print_with_time_zone(
-            f'Skipping the files uploaded less than {wait_time} seconds ago..')
+            f"Skipping the files uploaded less than {wait_time} seconds ago.."
+        )
         for page in generator:
             image = pywikibot.FilePage(page)
             try:
@@ -1338,10 +1434,14 @@ class CheckImagesBot:
             if delta.total_seconds() > wait_time:
                 yield image
             else:
-                pywikibot.warning('Skipping {}, uploaded {} ago.'
-                                  .format(image.title(),
-                                          f'{delta.days} days' if delta.days
-                                          else f'{delta.seconds} seconds'))
+                pywikibot.warning(
+                    "Skipping {}, uploaded {} ago.".format(
+                        image.title(),
+                        f"{delta.days} days"
+                        if delta.days
+                        else f"{delta.seconds} seconds",
+                    )
+                )
 
     def is_tagged(self) -> bool:
         """Understand if a file is already tagged or not."""
@@ -1350,15 +1450,17 @@ class CheckImagesBot:
         no_license = i18n.translate(self.site, TXT_FIND)
         if not no_license:
             raise TranslationError(
-                'No no-license templates provided in "TXT_FIND" dict '
-                'for your project!')
+                'No no-license templates provided in "TXT_FIND" dict for your project!'
+            )
         for i in no_license:
             # If there are {{ use regex, otherwise no (if there's not the
             # {{ may not be a template and the regex will be wrong)
-            if '{{' in i:
+            if "{{" in i:
                 regex_pattern = re.compile(
-                    r'\{\{(?:template)?%s ?(?:\||\r?\n|\}|<|/) ?'
-                    % i.split('{{')[1].replace(' ', '[ _]'), re.IGNORECASE)
+                    r"\{\{(?:template)?%s ?(?:\||\r?\n|\}|<|/) ?"
+                    % i.split("{{")[1].replace(" ", "[ _]"),
+                    re.IGNORECASE,
+                )
                 result = regex_pattern.findall(self.image_check_text)
                 if result:
                     return True
@@ -1375,26 +1477,29 @@ class CheckImagesBot:
             find = tupla[3]
             find_list = self.load(find)
             imagechanges = tupla[4]
-            if imagechanges.lower() == 'false':
+            if imagechanges.lower() == "false":
                 imagestatus = False
-            elif imagechanges.lower() == 'true':
+            elif imagechanges.lower() == "true":
                 imagestatus = True
             else:
-                pywikibot.error('Imagechanges set wrongly!')
+                pywikibot.error("Imagechanges set wrongly!")
                 self.settings_data = None
                 break
             summary = tupla[5]
             head_2 = tupla[6]
-            if head_2.count('==') == 2:
-                head_2 = re.findall(r'\s*== *(.+?) *==\s*', head_2)[0]
+            if head_2.count("==") == 2:
+                head_2 = re.findall(r"\s*== *(.+?) *==\s*", head_2)[0]
             text = tupla[7] % self.image_name
             mex_catched = tupla[8]
             for k in find_list:
-                if find_type.lower() == 'findonly':
-                    search_results = re.findall(fr'{k.lower()}',
-                                                self.image_check_text.lower())
-                    if search_results \
-                       and search_results[0] == self.image_check_text.lower():
+                if find_type.lower() == "findonly":
+                    search_results = re.findall(
+                        rf"{k.lower()}", self.image_check_text.lower()
+                    )
+                    if (
+                        search_results
+                        and search_results[0] == self.image_check_text.lower()
+                    ):
                         self.some_problem = True
                         self.text_used = text
                         self.head_used = head_2
@@ -1403,9 +1508,9 @@ class CheckImagesBot:
                         self.summary_used = summary
                         self.mex_used = mex_catched
                         break
-                elif find_type.lower() == 'find' \
-                    and re.findall(fr'{k.lower()}',
-                                   self.image_check_text.lower()):
+                elif find_type.lower() == "find" and re.findall(
+                    rf"{k.lower()}", self.image_check_text.lower()
+                ):
                     self.some_problem = True
                     self.text_used = text
                     self.head_used = head_2
@@ -1423,28 +1528,28 @@ class CheckImagesBot:
         # MIT license is ok on italian wikipedia, let also this here
 
         # Don't put "}}" here, please. Useless and can give problems.
-        something = ['{{']
+        something = ["{{"]
         allowed_formats = self.site.file_extensions  # Allowed extensions
         brackets = False
         delete = False
         notification = None
         # get the extension from the image's name
-        extension = self.image_name.split('.')[-1]
+        extension = self.image_name.split(".")[-1]
         # Load the notification messages
         hidden_template_notification = i18n.translate(
-            self.site, HIDDEN_TEMPALTE_NOTIFICATION)
+            self.site, HIDDEN_TEMPALTE_NOTIFICATION
+        )
         self.unvertext = i18n.translate(self.site, N_TXT)
         di = i18n.translate(self.site, DELETE_IMMEDIATELY)
 
         # The header of the Unknown extension's message.
-        dih = i18n.twtranslate(self.site, 'checkimages-unknown-extension-head')
+        dih = i18n.twtranslate(self.site, "checkimages-unknown-extension-head")
         # Text that will be add if the bot find a unknown extension.
-        din = i18n.twtranslate(self.site,
-                               'checkimages-unknown-extension-msg') + ' ~~~~'
+        din = i18n.twtranslate(self.site, "checkimages-unknown-extension-msg") + " ~~~~"
         # Header that the bot will add if the image hasn't the license.
-        nh = i18n.twtranslate(self.site, 'checkimages-no-license-head')
+        nh = i18n.twtranslate(self.site, "checkimages-no-license-head")
         # Summary of the delete immediately.
-        dels = i18n.twtranslate(self.site, 'checkimages-deletion-comment')
+        dels = i18n.twtranslate(self.site, "checkimages-deletion-comment")
 
         nn = i18n.translate(self.site, NOTHING_NOTIFICATION)
         smwl = i18n.translate(self.site, SECOND_MESSAGE_WITHOUT_LICENSE)
@@ -1452,25 +1557,23 @@ class CheckImagesBot:
         try:
             self.image_check_text = self.image.get()
         except NoPageError:
-            pywikibot.info(
-                f'Skipping {self.image_name} because it has been deleted.')
+            pywikibot.info(f"Skipping {self.image_name} because it has been deleted.")
             return
 
         except IsRedirectPageError:
-            pywikibot.info(
-                f"Skipping {self.image_name} because it's a redirect.")
+            pywikibot.info(f"Skipping {self.image_name} because it's a redirect.")
             return
 
         # Delete the fields where the templates cannot be loaded
-        regex_nowiki = re.compile(r'<nowiki>(.*?)</nowiki>', re.DOTALL)
-        regex_pre = re.compile(r'<pre>(.*?)</pre>', re.DOTALL)
-        self.image_check_text = regex_nowiki.sub('', self.image_check_text)
-        self.image_check_text = regex_pre.sub('', self.image_check_text)
+        regex_nowiki = re.compile(r"<nowiki>(.*?)</nowiki>", re.DOTALL)
+        regex_pre = re.compile(r"<pre>(.*?)</pre>", re.DOTALL)
+        self.image_check_text = regex_nowiki.sub("", self.image_check_text)
+        self.image_check_text = regex_pre.sub("", self.image_check_text)
 
         # Deleting the useless template from the description (before adding
         # sth in the image the original text will be reloaded, don't worry).
         if self.is_tagged():
-            print_with_time_zone(f'{self.image_name} is already tagged.')
+            print_with_time_zone(f"{self.image_name} is already tagged.")
             return
 
         # something is the array with {{, MIT License and so on.
@@ -1490,40 +1593,42 @@ class CheckImagesBot:
             return
 
         if delete:
-            pywikibot.info(f'{self.image_name} is not a file!')
+            pywikibot.info(f"{self.image_name} is not a file!")
             if not di:
-                pywikibot.info('No localized message given for '
-                               "'DELETE_IMMEDIATELY'. Skipping.")
+                pywikibot.info(
+                    "No localized message given for 'DELETE_IMMEDIATELY'. Skipping."
+                )
                 return
 
             # Some formatting for delete immediately template
-            dels = dels % {'adding': di}
-            di = '\n' + di
+            dels = dels % {"adding": di}
+            di = "\n" + di
 
             # Modify summary text
             config.default_edit_summary = dels
 
             canctext = di % extension
-            notification = din % {'file': self.image.title(as_link=True,
-                                                           textlink=True)}
+            notification = din % {"file": self.image.title(as_link=True, textlink=True)}
             head = dih
             self.report(canctext, self.image_name, notification, head)
             return
 
         if not self.image_check_text.strip():  # empty image description
-            pywikibot.info(f"The file's description for {self.image_name} "
-                           f'does not contain a license  template!')
+            pywikibot.info(
+                f"The file's description for {self.image_name} "
+                f"does not contain a license  template!"
+            )
             if hidden_template_found and hidden_template_notification:
                 notification = hidden_template_notification % self.image_name
             elif nn:
                 notification = nn % self.image_name
             head = nh
-            self.report(self.unvertext, self.image_name, notification, head,
-                        smwl)
+            self.report(self.unvertext, self.image_name, notification, head, smwl)
             return
 
-        pywikibot.info(f'{self.image_name} has only text and not the specific '
-                       f'license...')
+        pywikibot.info(
+            f"{self.image_name} has only text and not the specific license..."
+        )
         if hidden_template_found and hidden_template_notification:
             notification = hidden_template_notification % self.image_name
         elif nn:
@@ -1561,70 +1666,83 @@ def main(*args: str) -> bool:
     site = pywikibot.Site()
     # Here below there are the local parameters.
     for arg in local_args:
-        option, _, value = arg.partition(':')
-        if option == '-limit':
-            limit = int(value or pywikibot.input(
-                'How many files do you want to check?'))
-        elif option == '-sleep':
-            time_sleep = int(value or pywikibot.input(
-                'How many seconds do you want runs to be apart?'))
-        elif option == '-break':
+        option, _, value = arg.partition(":")
+        if option == "-limit":
+            limit = int(
+                value or pywikibot.input("How many files do you want to check?")
+            )
+        elif option == "-sleep":
+            time_sleep = int(
+                value
+                or pywikibot.input("How many seconds do you want runs to be apart?")
+            )
+        elif option == "-break":
             repeat = False
-        elif option == '-nologerror':
+        elif option == "-nologerror":
             log_full_error = False
-        elif option == '-commons':
+        elif option == "-commons":
             commons_active = True
-        elif option == '-duplicatesreport':
+        elif option == "-duplicatesreport":
             duplicates_report = True
-        elif option == '-duplicates':
+        elif option == "-duplicates":
             duplicates_active = True
             duplicates_rollback = int(value or 1)
-        elif option == '-maxusernotify':
-            max_user_notify = int(value or pywikibot.input(
-                'What should be the maximum number of notifications per user '
-                'per check?'))
-        elif option == '-sendemail':
+        elif option == "-maxusernotify":
+            max_user_notify = int(
+                value
+                or pywikibot.input(
+                    "What should be the maximum number of notifications per user "
+                    "per check?"
+                )
+            )
+        elif option == "-sendemail":
             sendemail_active = True
-        elif option == '-skip':
-            skip_number = int(value or pywikibot.input(
-                'How many files do you want to skip?'))
-        elif option == '-wait':
-            wait_time = int(value or pywikibot.input(
-                'How many time do you want to wait before checking the '
-                'files?'))
-        elif option == '-start':
+        elif option == "-skip":
+            skip_number = int(
+                value or pywikibot.input("How many files do you want to skip?")
+            )
+        elif option == "-wait":
+            wait_time = int(
+                value
+                or pywikibot.input(
+                    "How many time do you want to wait before checking the files?"
+                )
+            )
+        elif option == "-start":
             first_page_title = value or pywikibot.input(
-                'From which page do you want to start?')
-            namespaces = tuple(
-                ns + ':' for ns in site.namespace(Namespace.FILE, True))
+                "From which page do you want to start?"
+            )
+            namespaces = tuple(ns + ":" for ns in site.namespace(Namespace.FILE, True))
             if first_page_title.startswith(namespaces):
-                first_page_title = first_page_title.split(':', 1)[1]
+                first_page_title = first_page_title.split(":", 1)[1]
             generator = site.allimages(start=first_page_title)
             repeat = False
-        elif option == '-page':
+        elif option == "-page":
             regex_page_name = value or pywikibot.input(
-                'Which page do you want to use for the regex?')
+                "Which page do you want to use for the regex?"
+            )
             repeat = False
             regex_gen = True
-        elif option == '-url':
+        elif option == "-url":
             regex_page_url = value or pywikibot.input(
-                'Which url do you want to use for the regex?')
+                "Which url do you want to use for the regex?"
+            )
             url_used = True
             repeat = False
             regex_gen = True
-        elif option == '-regex':
-            regexp_to_use = value or pywikibot.input(
-                'Which regex do you want to use?')
-            generator = 'regex'
+        elif option == "-regex":
+            regexp_to_use = value or pywikibot.input("Which regex do you want to use?")
+            generator = "regex"
             repeat = False
-        elif option == '-cat':
-            cat_name = value or pywikibot.input('In which category do I work?')
-            cat = pywikibot.Category(site, 'Category:' + cat_name)
+        elif option == "-cat":
+            cat_name = value or pywikibot.input("In which category do I work?")
+            cat = pywikibot.Category(site, "Category:" + cat_name)
             generator = cat.articles(namespaces=[6])
             repeat = False
-        elif option == '-ref':
+        elif option == "-ref":
             ref_name = value or pywikibot.input(
-                'The references of what page should I parse?')
+                "The references of what page should I parse?"
+            )
             ref = pywikibot.Page(site, ref_name)
             generator = ref.getReferences(namespaces=[6])
             repeat = False
@@ -1636,29 +1754,32 @@ def main(*args: str) -> bool:
 
     # Ensure that the bot is localized and right command args are given
     if site.code not in PROJECT_INSERTED:
-        additional_text = ('Your project is not supported by this script.\n'
-                           'To allow your project in the script you have to '
-                           'add a localization into the script and add your '
-                           'project to the "PROJECT_INSERTED" list!')
+        additional_text = (
+            "Your project is not supported by this script.\n"
+            "To allow your project in the script you have to "
+            "add a localization into the script and add your "
+            'project to the "PROJECT_INSERTED" list!'
+        )
     else:
-        additional_text = ''
-    if suggest_help(unknown_parameters=unknown,
-                    additional_text=additional_text):
+        additional_text = ""
+    if suggest_help(unknown_parameters=unknown, additional_text=additional_text):
         return False
 
     # Reading the log of the new images if another generator is not given.
     if normal:
         if limit == 1:
-            pywikibot.info('Retrieving the latest file for checking...')
+            pywikibot.info("Retrieving the latest file for checking...")
         else:
-            pywikibot.info(
-                f'Retrieving the latest {limit} files for checking...')
+            pywikibot.info(f"Retrieving the latest {limit} files for checking...")
     while True:
         # Defing the Main Class.
-        bot = CheckImagesBot(site, sendemail_active=sendemail_active,
-                             duplicates_report=duplicates_report,
-                             log_full_error=log_full_error,
-                             max_user_notify=max_user_notify)
+        bot = CheckImagesBot(
+            site,
+            sendemail_active=sendemail_active,
+            duplicates_report=duplicates_report,
+            log_full_error=log_full_error,
+            max_user_notify=max_user_notify,
+        )
         if normal:
             generator = pg.NewimagesPageGenerator(total=limit, site=site)
         # if url_used and regex_gen, get the source for the generator
@@ -1671,10 +1792,10 @@ def main(*args: str) -> bool:
                 text_regex = page.get()
             except NoPageError:
                 pywikibot.info(f"{page.title()} doesn't exist!")
-                text_regex = ''  # No source, so the bot will quit later.
+                text_regex = ""  # No source, so the bot will quit later.
         # If generator is the regex' one, use your own Generator using an url
         # or page and a regex.
-        if generator == 'regex' and regex_gen:
+        if generator == "regex" and regex_gen:
             generator = bot.regex_generator(regexp_to_use, text_regex)
 
         bot.takesettings()
@@ -1688,26 +1809,30 @@ def main(*args: str) -> bool:
                 continue
 
             # Check on commons if there's already an image with the same name
-            if commons_active and site.family.name != 'commons' \
-               and not bot.check_image_on_commons():
+            if (
+                commons_active
+                and site.family.name != "commons"
+                and not bot.check_image_on_commons()
+            ):
                 continue
 
             # Check if there are duplicates of the image on the project
-            if duplicates_active \
-               and not bot.check_image_duplicated(duplicates_rollback):
+            if duplicates_active and not bot.check_image_duplicated(
+                duplicates_rollback
+            ):
                 continue
 
             bot.check_step()
 
         if repeat:
-            pywikibot.info(f'Waiting for {time_sleep} seconds,')
+            pywikibot.info(f"Waiting for {time_sleep} seconds,")
             pywikibot.sleep(time_sleep)
         else:
             break
     return True
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     start = time.time()
     ret = False
     try:
@@ -1718,4 +1843,4 @@ if __name__ == '__main__':
         if ret is not False:
             final = time.time()
             delta = int(final - start)
-            pywikibot.info(f'Execution time: {delta} seconds\n')
+            pywikibot.info(f"Execution time: {delta} seconds\n")

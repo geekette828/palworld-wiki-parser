@@ -45,6 +45,7 @@ The following generators and filters are supported:
 
 &params;
 """
+
 # (C) Pywikibot team, 2008-2024
 #
 # Distributed under the terms of the MIT license.
@@ -83,61 +84,60 @@ except ModuleNotFoundError:
     from pywikibot_scripts import noreferences
 
 
-docuReplacements = {
-    '&params;': pagegenerators.parameterHelp
-}
+docuReplacements = {"&params;": pagegenerators.parameterHelp}
 
-localized_msg = ('fr', 'it', 'pl')  # localized message at MediaWiki
+localized_msg = ("fr", "it", "pl")  # localized message at MediaWiki
 
 # localized message at specific Wikipedia site
 # should be moved to MediaWiki Pywikibot manual
 
 
 stop_page = {
-    'fr': 'Utilisateur:DumZiBoT/EditezCettePagePourMeStopper',
-    'da': 'Bruger:DumZiBoT/EditThisPageToStopMe',
-    'de': 'Benutzer:DumZiBoT/EditThisPageToStopMe',
-    'fa': 'کاربر:Amirobot/EditThisPageToStopMe',
-    'it': 'Utente:Marco27Bot/EditThisPageToStopMe',
-    'ko': '사용자:GrassnBreadRefBot/EditThisPageToStopMe1',
-    'he': 'User:Matanyabot/EditThisPageToStopMe',
-    'hu': 'User:Damibot/EditThisPageToStopMe',
-    'en': 'User:DumZiBoT/EditThisPageToStopMe',
-    'pl': 'Wikipedysta:MastiBot/EditThisPageToStopMe',
-    'ru': 'User:Rubinbot/EditThisPageToStopMe',
-    'ur': 'صارف:Shuaib-bot/EditThisPageToStopMe',
-    'zh': 'User:Sz-iwbot',
+    "fr": "Utilisateur:DumZiBoT/EditezCettePagePourMeStopper",
+    "da": "Bruger:DumZiBoT/EditThisPageToStopMe",
+    "de": "Benutzer:DumZiBoT/EditThisPageToStopMe",
+    "fa": "کاربر:Amirobot/EditThisPageToStopMe",
+    "it": "Utente:Marco27Bot/EditThisPageToStopMe",
+    "ko": "사용자:GrassnBreadRefBot/EditThisPageToStopMe1",
+    "he": "User:Matanyabot/EditThisPageToStopMe",
+    "hu": "User:Damibot/EditThisPageToStopMe",
+    "en": "User:DumZiBoT/EditThisPageToStopMe",
+    "pl": "Wikipedysta:MastiBot/EditThisPageToStopMe",
+    "ru": "User:Rubinbot/EditThisPageToStopMe",
+    "ur": "صارف:Shuaib-bot/EditThisPageToStopMe",
+    "zh": "User:Sz-iwbot",
 }
 
 deadLinkTag = {
-    'ar': '[%s] {{وصلة مكسورة}}',
-    'fr': '[%s] {{lien mort}}',
-    'da': '[%s] {{dødt link}}',
-    'fa': '[%s] {{پیوند مرده}}',
-    'he': '{{קישור שבור}}',
-    'hi': '[%s] {{Dead link}}',
-    'hu': '[%s] {{halott link}}',
-    'ko': '[%s] {{죽은 바깥 고리}}',
-    'es': '{{enlace roto2|%s}}',
-    'it': '{{Collegamento interrotto|%s}}',
-    'en': '[%s] {{dead link}}',
-    'pl': '[%s] {{Martwy link}}',
-    'ru': '[%s] {{Недоступная ссылка}}',
-    'sr': '[%s] {{dead link}}',
-    'ur': '[%s] {{مردہ ربط}}',
+    "ar": "[%s] {{وصلة مكسورة}}",
+    "fr": "[%s] {{lien mort}}",
+    "da": "[%s] {{dødt link}}",
+    "fa": "[%s] {{پیوند مرده}}",
+    "he": "{{קישור שבור}}",
+    "hi": "[%s] {{Dead link}}",
+    "hu": "[%s] {{halott link}}",
+    "ko": "[%s] {{죽은 바깥 고리}}",
+    "es": "{{enlace roto2|%s}}",
+    "it": "{{Collegamento interrotto|%s}}",
+    "en": "[%s] {{dead link}}",
+    "pl": "[%s] {{Martwy link}}",
+    "ru": "[%s] {{Недоступная ссылка}}",
+    "sr": "[%s] {{dead link}}",
+    "ur": "[%s] {{مردہ ربط}}",
 }
 
 
 soft404 = re.compile(
-    r'\D404(\D|\Z)|error|errdoc|Not.{0,3}Found|sitedown|eventlog',
-    re.IGNORECASE)
+    r"\D404(\D|\Z)|error|errdoc|Not.{0,3}Found|sitedown|eventlog", re.IGNORECASE
+)
 # matches an URL at the index of a website
 dirIndex = re.compile(
-    r'\w+://[^/]+/((default|index)\.'
-    r'(asp|aspx|cgi|htm|html|phtml|mpx|mspx|php|shtml|var))?',
-    re.IGNORECASE)
+    r"\w+://[^/]+/((default|index)\."
+    r"(asp|aspx|cgi|htm|html|phtml|mpx|mspx|php|shtml|var))?",
+    re.IGNORECASE,
+)
 # Extracts the domain name
-domain = re.compile(r'^(\w+)://(?:www\.|)([^/]+)')
+domain = re.compile(r"^(\w+)://(?:www\.|)([^/]+)")
 
 globalbadtitles = r"""
 # is
@@ -181,34 +181,33 @@ globalbadtitles = r"""
 """
 # Language-specific bad titles
 badtitles = {
-    'en': '',
-    'fr': '.*(404|page|site).*en +travaux.*',
-    'es': '.*sitio.*no +disponible.*',
-    'it': '((pagina|sito) (non trovat[ao]|inesistente)|accedi|errore)',
-    'ru': '.*([Сс]траница.*(не[ ]*найдена|отсутствует)|Вы.*человек).*',
+    "en": "",
+    "fr": ".*(404|page|site).*en +travaux.*",
+    "es": ".*sitio.*no +disponible.*",
+    "it": "((pagina|sito) (non trovat[ao]|inesistente)|accedi|errore)",
+    "ru": ".*([Сс]траница.*(не[ ]*найдена|отсутствует)|Вы.*человек).*",
 }
 
 # Regex that match bare references
 linksInRef = re.compile(
     # bracketed URLs
-    r'(?i)<ref(?P<name>[^>]*)>\s*\[?(?P<url>(?:http|https)://(?:'
+    r"(?i)<ref(?P<name>[^>]*)>\s*\[?(?P<url>(?:http|https)://(?:"
     # unbracketed with()
     r'^\[\]\s<>"]+\([^\[\]\s<>"]+[^\[\]\s\.:;\\,<>\?"]+|'
     # unbracketed without ()
     r'[^\[\]\s<>"]+[^\[\]\s\)\.:;\\,<>\?"]+|[^\[\]\s<>"]+))'
-    r'[!?,\s]*\]?\s*</ref>')
+    r"[!?,\s]*\]?\s*</ref>"
+)
 
 # Download this file :
 # http://www.twoevils.org/files/wikipedia/404-links.txt.gz
 # ( maintained by User:Dispenser )
-listof404pages = '404-links.txt'
+listof404pages = "404-links.txt"
 
-XmlDumpPageGenerator = partial(
-    _XMLDumpPageGenerator, text_predicate=linksInRef.search)
+XmlDumpPageGenerator = partial(_XMLDumpPageGenerator, text_predicate=linksInRef.search)
 
 
 class RefLink:
-
     """Container to handle a single bare reference."""
 
     def __init__(self, link, name, site=None) -> None:
@@ -216,18 +215,19 @@ class RefLink:
         self.name = name
         self.link = link
         self.site = site or pywikibot.Site()
-        self.comment = i18n.twtranslate(self.site, 'reflinks-comment')
-        self.url = re.sub('#.*', '', self.link)
+        self.comment = i18n.twtranslate(self.site, "reflinks-comment")
+        self.url = re.sub("#.*", "", self.link)
         self.title = None
 
     def refTitle(self) -> str:
         """Return the <ref> with its new title."""
-        return (f'<ref{self.name}>[{self.link} {self.title}'
-                f'<!-- {self.comment} -->]</ref>')
+        return (
+            f"<ref{self.name}>[{self.link} {self.title}<!-- {self.comment} -->]</ref>"
+        )
 
     def refLink(self) -> str:
         """No title has been found, return the unbracketed link."""
-        return f'<ref{self.name}>{self.link}</ref>'
+        return f"<ref{self.name}>{self.link}</ref>"
 
     def refDead(self):
         """Dead link, tag it with a {{dead link}}."""
@@ -235,9 +235,9 @@ class RefLink:
         if not tag:
             dead_link = self.refLink()
         else:
-            if '%s' in tag:
+            if "%s" in tag:
                 tag %= self.link
-            dead_link = f'<ref{self.name}>{tag}</ref>'
+            dead_link = f"<ref{self.name}>{tag}</ref>"
         return dead_link
 
     def transform(self, ispdf: bool = False) -> None:
@@ -245,20 +245,20 @@ class RefLink:
         # convert html entities
         if not ispdf:
             self.title = pywikibot.html2unicode(self.title)
-        self.title = re.sub(r'-+', '-', self.title)
+        self.title = re.sub(r"-+", "-", self.title)
         # remove formatting, i.e long useless strings
-        self.title = re.sub(r'[\.+\-=]{4,}', ' ', self.title)
+        self.title = re.sub(r"[\.+\-=]{4,}", " ", self.title)
         # remove \n and \r and unicode spaces from titles
-        self.title = re.sub(r'\s', ' ', self.title)
+        self.title = re.sub(r"\s", " ", self.title)
         # remove extra whitespaces
         # remove leading and trailing ./;/,/-/_/+/ /
-        self.title = re.sub(r' +', ' ', self.title.strip(r'=.;,-+_ '))
+        self.title = re.sub(r" +", " ", self.title.strip(r"=.;,-+_ "))
 
         self.avoid_uppercase()
         # avoid closing the link before the end
-        self.title = self.title.replace(']', '&#93;')
+        self.title = self.title.replace("]", "&#93;")
         # avoid multiple } being interpreted as a template inclusion
-        self.title = self.title.replace('}}', '}&#125;')
+        self.title = self.title.replace("}}", "}&#125;")
         # prevent multiple quotes being interpreted as '' or '''
         self.title = self.title.replace("''", "'&#39;")
         self.title = string2html(self.title, self.site.encoding())
@@ -285,7 +285,6 @@ class RefLink:
 
 
 class IX(IntEnum):
-
     """Index class for references data."""
 
     name = 0
@@ -295,7 +294,6 @@ class IX(IntEnum):
 
 
 class DuplicateReferences:
-
     """Helper to de-duplicate references in text.
 
     When some references are duplicated in an article,
@@ -308,12 +306,11 @@ class DuplicateReferences:
             site = pywikibot.Site()
 
         # Match references
-        self.REFS = re.compile(
-            r'(?is)<ref(?P<params>[^>/]*)>(?P<content>.*?)</ref>')
+        self.REFS = re.compile(r"(?is)<ref(?P<params>[^>/]*)>(?P<content>.*?)</ref>")
         fmt = r'(?i){0}\s*=\s*(?P<quote>["\']?)\s*(?P<{0}>.+)\s*(?P=quote)'
-        self.NAMES = re.compile(fmt.format('name'))
-        self.GROUPS = re.compile(fmt.format('group'))
-        self.autogen = i18n.twtranslate(site, 'reflinks-autogen')
+        self.NAMES = re.compile(fmt.format("name"))
+        self.GROUPS = re.compile(fmt.format("group"))
+        self.autogen = i18n.twtranslate(site, "reflinks-autogen")
 
     def process(self, text):
         """Process the page."""
@@ -329,12 +326,12 @@ class DuplicateReferences:
 
         # Parse references
         for match in self.REFS.finditer(text):
-            content = match['content']
+            content = match["content"]
             if not content.strip():
                 continue
 
-            params = match['params']
-            group = self.GROUPS.search(params) or ''
+            params = match["params"]
+            group = self.GROUPS.search(params) or ""
             if group not in found_refs:
                 found_refs[group] = {}
 
@@ -347,8 +344,8 @@ class DuplicateReferences:
 
             found = self.NAMES.search(params)
             if found:
-                quoted = found['quote'] in ['"', "'"]
-                name = found['name']
+                quoted = found["quote"] in ['"', "'"]
+                name = found["name"]
 
                 if not v[IX.name]:
                     # First name associated with this content
@@ -374,12 +371,13 @@ class DuplicateReferences:
                 used_numbers.add(int(number))
 
         # generator to give the next free number for autogenerating names
-        free_number = (str(i) for i in itertools.count(start=1)
-                       if i not in used_numbers)
+        free_number = (
+            str(i) for i in itertools.count(start=1) if i not in used_numbers
+        )
 
         # Fix references
         for groupname, references in found_refs.items():
-            group = f'group="{groupname}" ' if groupname else ''
+            group = f'group="{groupname}" ' if groupname else ""
 
             for ref, v in references.items():
                 if len(v[IX.reflist]) == 1 and not v[IX.change_needed]:
@@ -391,7 +389,7 @@ class DuplicateReferences:
                 elif v[IX.quoted]:
                     name = f'"{name}"'
 
-                named = f'<ref {group}{name=!s}>{ref}</ref>'
+                named = f"<ref {group}{name=!s}>{ref}</ref>"
                 text = text.replace(v[IX.reflist][0], named, 1)
 
                 # make sure that the first (named ref) is not removed later
@@ -400,11 +398,12 @@ class DuplicateReferences:
                 end = text[pos:]
 
                 # replace multiple identical references with repeated ref
-                repeated_ref = f'<ref {group}{name=!s} />'
+                repeated_ref = f"<ref {group}{name=!s} />"
                 for ref in v[IX.reflist][1:]:
                     # Don't replace inside templates (T266411)
-                    end = replaceExcept(end, re.escape(ref), repeated_ref,
-                                        exceptions=['template'])
+                    end = replaceExcept(
+                        end, re.escape(ref), repeated_ref, exceptions=["template"]
+                    )
                 text = header + end
 
         # Fix references with different names
@@ -414,13 +413,16 @@ class DuplicateReferences:
             if v[IX.reflist]:
                 name = f'"{name}"'
 
-            text = re.sub(rf'<ref name\s*=\s*(?P<quote>["\']?)\s*{ref}\s*'
-                          r'(?P=quote)\s*/>', f'<ref {name=!s} />', text)
+            text = re.sub(
+                rf'<ref name\s*=\s*(?P<quote>["\']?)\s*{ref}\s*'
+                r"(?P=quote)\s*/>",
+                f"<ref {name=!s} />",
+                text,
+            )
         return text
 
 
 class ReferencesRobot(SingleSiteBot, ConfigParserBot, ExistingPageBot):
-
     """References bot.
 
     .. versionchanged:: 7.0
@@ -430,33 +432,34 @@ class ReferencesRobot(SingleSiteBot, ConfigParserBot, ExistingPageBot):
     use_redirects = False
 
     update_options = {
-        'ignorepdf': False,
-        'limit': 0,  # stop after n modified pages
-        'summary': '',
+        "ignorepdf": False,
+        "limit": 0,  # stop after n modified pages
+        "summary": "",
     }
 
     def __init__(self, **kwargs) -> None:
         """Initializer."""
         super().__init__(**kwargs)
         self._use_fake_user_agent = config.fake_user_agent_default.get(
-            'reflinks', False)
+            "reflinks", False
+        )
         # Check
-        manual = 'mw:Manual:Pywikibot/refLinks'
+        manual = "mw:Manual:Pywikibot/refLinks"
         code = None
         for alt in [self.site.code, *i18n._altlang(self.site.code)]:
             if alt in localized_msg:
                 code = alt
                 break
         if code:
-            manual += f'/{code}'
+            manual += f"/{code}"
 
         if self.opt.summary:
             self.msg = self.opt.summary
         else:
-            self.msg = i18n.twtranslate(self.site, 'reflinks-msg', locals())
+            self.msg = i18n.twtranslate(self.site, "reflinks-msg", locals())
 
         local = i18n.translate(self.site, badtitles)
-        bad = f'({globalbadtitles}|{local})' if local else globalbadtitles
+        bad = f"({globalbadtitles}|{local})" if local else globalbadtitles
 
         self.titleBlackList = re.compile(bad, re.I | re.S | re.X)
         self.norefbot = noreferences.NoReferencesBot(verbose=False)
@@ -469,62 +472,63 @@ class ReferencesRobot(SingleSiteBot, ConfigParserBot, ExistingPageBot):
                 self.stop_page_rev_id = self.stop_page.latest_revision_id
             else:
                 pywikibot.warning(
-                    f'The stop page {self.stop_page.title(as_link=True)} does'
-                    ' not exist'
+                    f"The stop page {self.stop_page.title(as_link=True)} does not exist"
                 )
 
         # Regex to grasp content-type meta HTML tag in HTML source
         self.META_CONTENT = re.compile(
-            br'(?i)<meta[^>]*(?:content\-type|charset)[^>]*>')
+            rb"(?i)<meta[^>]*(?:content\-type|charset)[^>]*>"
+        )
         # Extract html title from page
-        self.TITLE = re.compile(r'(?is)(?<=<title>).*?(?=</title>)')
+        self.TITLE = re.compile(r"(?is)(?<=<title>).*?(?=</title>)")
         # Matches content inside <script>/<style>/HTML comments
         self.NON_HTML = re.compile(
-            br'(?is)<script[^>]*>.*?</script>|<style[^>]*>.*?</style>|'
-            br'<!--.*?-->|<!\[CDATA\[.*?\]\]>')
+            rb"(?is)<script[^>]*>.*?</script>|<style[^>]*>.*?</style>|"
+            rb"<!--.*?-->|<!\[CDATA\[.*?\]\]>"
+        )
 
         # Authorized mime types for HTML pages
-        self.MIME = re.compile(
-            r'application/(?:xhtml\+xml|xml)|text/(?:ht|x)ml')
+        self.MIME = re.compile(r"application/(?:xhtml\+xml|xml)|text/(?:ht|x)ml")
 
     @staticmethod
     def httpError(err_num, link, pagetitleaslink) -> None:
         """Log HTTP Error."""
-        pywikibot.stdout(
-            f'HTTP error ({err_num}) for {link} on {pagetitleaslink}')
+        pywikibot.stdout(f"HTTP error ({err_num}) for {link} on {pagetitleaslink}")
 
     @staticmethod
     def getPDFTitle(ref, response) -> None:
         """Use pdfinfo to retrieve title from a PDF."""
         # pdfinfo is Unix-only
-        pywikibot.info('Reading PDF file...')
+        pywikibot.info("Reading PDF file...")
         infile = None
         try:
             fd, infile = tempfile.mkstemp()
-            urlobj = os.fdopen(fd, 'w+')
+            urlobj = os.fdopen(fd, "w+")
             urlobj.write(response.text)
-            pdfinfo_out = subprocess.Popen([r'pdfinfo', '/dev/stdin'],
-                                           stdin=urlobj,
-                                           stdout=subprocess.PIPE,
-                                           stderr=subprocess.PIPE,
-                                           shell=False).communicate()[0]
+            pdfinfo_out = subprocess.Popen(
+                [r"pdfinfo", "/dev/stdin"],
+                stdin=urlobj,
+                stdout=subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                shell=False,
+            ).communicate()[0]
         except ValueError:
-            pywikibot.info('pdfinfo value error.')
+            pywikibot.info("pdfinfo value error.")
         except OSError:
-            pywikibot.info('pdfinfo OS error.')
+            pywikibot.info("pdfinfo OS error.")
         except Exception as e:  # Ignore errors
-            pywikibot.info('PDF processing error.')
+            pywikibot.info("PDF processing error.")
             pywikibot.error(e)
         else:
             for aline in pdfinfo_out.splitlines():
                 if isinstance(aline, bytes):
                     aline = aline.decode()
-                if aline.lower().startswith('title'):
-                    ref.title = ' '.join(aline.split()[1:])
+                if aline.lower().startswith("title"):
+                    ref.title = " ".join(aline.split()[1:])
                     if ref.title:
-                        pywikibot.info('title: ' + ref.title)
+                        pywikibot.info("title: " + ref.title)
                         break
-            pywikibot.info('PDF done.')
+            pywikibot.info("PDF done.")
         finally:
             if infile is not None:
                 urlobj.close()
@@ -534,13 +538,14 @@ class ReferencesRobot(SingleSiteBot, ConfigParserBot, ExistingPageBot):
         """Read dead links from file."""
         try:
             path = Path(listof404pages)
-            self.dead_links = path.read_text(encoding='latin_1')
+            self.dead_links = path.read_text(encoding="latin_1")
         except OSError:
             raise NotImplementedError(
-                '404-links.txt is required for reflinks.py\n'
-                'You need to download\n'
-                'http://www.twoevils.org/files/wikipedia/404-links.txt.gz\n'
-                'and to unzip it in the same directory')
+                "404-links.txt is required for reflinks.py\n"
+                "You need to download\n"
+                "http://www.twoevils.org/files/wikipedia/404-links.txt.gz\n"
+                "and to unzip it in the same directory"
+            )
 
     def skip_page(self, page):
         """Skip unwanted pages."""
@@ -560,37 +565,39 @@ class ReferencesRobot(SingleSiteBot, ConfigParserBot, ExistingPageBot):
         raw_text = textlib.removeDisabledParts(new_text)
         # for each link to change
         for match in linksInRef.finditer(raw_text):
-            link = match['url']
-            if 'jstor.org' in link:
+            link = match["url"]
+            if "jstor.org" in link:
                 # TODO: Clean URL blacklist
                 continue
 
-            ref = RefLink(link, match['name'], site=self.site)
+            ref = RefLink(link, match["name"], site=self.site)
 
             try:
                 r = comms.http.fetch(
-                    ref.url, use_fake_user_agent=self._use_fake_user_agent)
+                    ref.url, use_fake_user_agent=self._use_fake_user_agent
+                )
 
                 # Try to get Content-Type from server
-                content_type = r.headers.get('content-type')
+                content_type = r.headers.get("content-type")
                 if content_type and not self.MIME.search(content_type):
-                    if ref.link.lower().endswith('.pdf') \
-                       and not self.opt.ignorepdf:
+                    if ref.link.lower().endswith(".pdf") and not self.opt.ignorepdf:
                         # If file has a PDF suffix
                         self.getPDFTitle(ref, r)
                     else:
-                        pywikibot.info(f'<<lightyellow>>WARNING<<default>> : '
-                                       f'media : {ref.link} ')
+                        pywikibot.info(
+                            f"<<lightyellow>>WARNING<<default>> : media : {ref.link} "
+                        )
 
                     if not ref.title:
                         repl = ref.refLink()
-                    elif not re.match('(?i) *microsoft (word|excel|visio)',
-                                      ref.title):
+                    elif not re.match("(?i) *microsoft (word|excel|visio)", ref.title):
                         ref.transform(ispdf=True)
                         repl = ref.refTitle()
                     else:
-                        pywikibot.info(f'<<lightyellow>>WARNING<<default>> : '
-                                       f'PDF title blacklisted : {ref.title} ')
+                        pywikibot.info(
+                            f"<<lightyellow>>WARNING<<default>> : "
+                            f"PDF title blacklisted : {ref.title} "
+                        )
                         repl = ref.refLink()
 
                     new_text = new_text.replace(match.group(), repl)
@@ -598,30 +605,32 @@ class ReferencesRobot(SingleSiteBot, ConfigParserBot, ExistingPageBot):
 
                 # Get the real url where we end (http redirects !)
                 redir = r.url
-                if redir != ref.link \
-                   and domain.findall(redir) == domain.findall(link):
-                    if soft404.search(redir) \
-                       and not soft404.search(ref.link):
-                        pywikibot.info(f'<<lightyellow>>WARNING<<default>> : '
-                                       f'Redirect 404 : {ref.link} ')
+                if redir != ref.link and domain.findall(redir) == domain.findall(link):
+                    if soft404.search(redir) and not soft404.search(ref.link):
+                        pywikibot.info(
+                            f"<<lightyellow>>WARNING<<default>> : "
+                            f"Redirect 404 : {ref.link} "
+                        )
                         continue
 
-                    if dirIndex.fullmatch(redir) \
-                       and not dirIndex.fullmatch(ref.link):
-                        pywikibot.info(f'<<lightyellow>>WARNING<<default>> : '
-                                       f'Redirect to root : {ref.link} ')
+                    if dirIndex.fullmatch(redir) and not dirIndex.fullmatch(ref.link):
+                        pywikibot.info(
+                            f"<<lightyellow>>WARNING<<default>> : "
+                            f"Redirect to root : {ref.link} "
+                        )
                         continue
 
                 if r.status_code != HTTPStatus.OK:
                     pywikibot.stdout(
-                        f'HTTP error ({r.status_code}) for {ref.url} on '
-                        f'{page.title(as_link=True)}'
+                        f"HTTP error ({r.status_code}) for {ref.url} on "
+                        f"{page.title(as_link=True)}"
                     )
                     # 410 Gone, indicates that the resource has been
                     # purposely removed
-                    if r.status_code == HTTPStatus.GONE \
-                       or (r.status_code == HTTPStatus.NOT_FOUND
-                           and f'\t{ref.url}\t' in self.dead_links):
+                    if r.status_code == HTTPStatus.GONE or (
+                        r.status_code == HTTPStatus.NOT_FOUND
+                        and f"\t{ref.url}\t" in self.dead_links
+                    ):
                         repl = ref.refDead()
                         new_text = new_text.replace(match.group(), repl)
                     continue
@@ -630,21 +639,23 @@ class ReferencesRobot(SingleSiteBot, ConfigParserBot, ExistingPageBot):
                 # example:
                 # http://www.adminet.com/jo/20010615¦/ECOC0100037D.html
                 # in [[fr:Cyanure]]
-                pywikibot.info(
-                    f'<<lightred>>Bad link<<default>> : {ref.url} in {page}')
+                pywikibot.info(f"<<lightred>>Bad link<<default>> : {ref.url} in {page}")
                 continue
 
-            except (ValueError,  # urllib3.LocationParseError derives from it
-                    OSError,
-                    httplib.error,
-                    ServerError) as err:
-                pywikibot.info(f"{err.__class__.__name__}: Can't retrieve url "
-                               f'{ref.url}: {err}')
+            except (
+                ValueError,  # urllib3.LocationParseError derives from it
+                OSError,
+                httplib.error,
+                ServerError,
+            ) as err:
+                pywikibot.info(
+                    f"{err.__class__.__name__}: Can't retrieve url {ref.url}: {err}"
+                )
                 continue
 
             linkedpagetext = r.content
             # remove <script>/<style>/comments/CDATA tags
-            linkedpagetext = self.NON_HTML.sub(b'', linkedpagetext)
+            linkedpagetext = self.NON_HTML.sub(b"", linkedpagetext)
 
             meta_content = self.META_CONTENT.search(linkedpagetext)
             encoding = None
@@ -672,12 +683,13 @@ class ReferencesRobot(SingleSiteBot, ConfigParserBot, ExistingPageBot):
                 r.encoding = encoding
 
             if not content_type:
-                pywikibot.info('No content-type found for ' + ref.link)
+                pywikibot.info("No content-type found for " + ref.link)
                 continue
 
             if not self.MIME.search(content_type):
-                pywikibot.info(f'<<lightyellow>>WARNING<<default>> : media : '
-                               f'{ref.link} ')
+                pywikibot.info(
+                    f"<<lightyellow>>WARNING<<default>> : media : {ref.link} "
+                )
                 repl = ref.refLink()
                 new_text = new_text.replace(match.group(), repl)
                 continue
@@ -694,18 +706,20 @@ class ReferencesRobot(SingleSiteBot, ConfigParserBot, ExistingPageBot):
             if not ref.title:
                 repl = ref.refLink()
                 new_text = new_text.replace(match.group(), repl)
-                pywikibot.info(f'{ref.link} : No title found...')
+                pywikibot.info(f"{ref.link} : No title found...")
                 continue
 
             if self.titleBlackList.match(ref.title):
                 repl = ref.refLink()
                 new_text = new_text.replace(match.group(), repl)
-                pywikibot.info(f'<<lightred>>WARNING<<default>> {ref.link} : '
-                               f'Blacklisted title ({ref.title})')
+                pywikibot.info(
+                    f"<<lightred>>WARNING<<default>> {ref.link} : "
+                    f"Blacklisted title ({ref.title})"
+                )
                 continue
 
             # Truncate long titles. 175 is arbitrary
-            ref.title = shorten(ref.title, width=178, placeholder='...')
+            ref.title = shorten(ref.title, width=178, placeholder="...")
 
             repl = ref.refTitle()
             new_text = new_text.replace(match.group(), repl)
@@ -720,25 +734,31 @@ class ReferencesRobot(SingleSiteBot, ConfigParserBot, ExistingPageBot):
         if old_text == new_text:
             return
 
-        self.userPut(page, old_text, new_text, summary=self.msg,
-                     ignore_save_related_errors=True,
-                     ignore_server_errors=True)
+        self.userPut(
+            page,
+            old_text,
+            new_text,
+            summary=self.msg,
+            ignore_save_related_errors=True,
+            ignore_server_errors=True,
+        )
 
-        if not self.counter['write']:
+        if not self.counter["write"]:
             return
 
-        if self.opt.limit and self.counter['write'] >= self.opt.limit:
-            pywikibot.info(f'Edited {self.opt.limit} pages, stopping.')
+        if self.opt.limit and self.counter["write"] >= self.opt.limit:
+            pywikibot.info(f"Edited {self.opt.limit} pages, stopping.")
             self.generator.close()
 
-        if self.site_stop_page and self.counter['write'] % 20 == 0:
+        if self.site_stop_page and self.counter["write"] % 20 == 0:
             self.stop_page = pywikibot.Page(self.site, self.site_stop_page)
             if self.stop_page.exists():
-                pywikibot.info('<<lightgreen>>Checking stop page...')
+                pywikibot.info("<<lightgreen>>Checking stop page...")
                 actual_rev = self.stop_page.latest_revision_id
                 if actual_rev != self.stop_page_rev_id:
-                    pywikibot.info(f'{self.stop_page} has been edited: '
-                                   f'Someone wants us to stop.')
+                    pywikibot.info(
+                        f"{self.stop_page} has been edited: Someone wants us to stop."
+                    )
                     self.generator.close()
 
 
@@ -759,23 +779,26 @@ def main(*args: str) -> None:
     gen_factory = pagegenerators.GeneratorFactory()
 
     for arg in local_args:
-        opt, _, value = arg.partition(':')
-        if opt in ('-summary', '-limit'):
+        opt, _, value = arg.partition(":")
+        if opt in ("-summary", "-limit"):
             options[opt[1:]] = value
-        elif opt in ('-always', '-ignorepdf'):
+        elif opt in ("-always", "-ignorepdf"):
             options[opt[1:]] = True
-        elif opt == '-xmlstart':
+        elif opt == "-xmlstart":
             xml_start = value or pywikibot.input(
-                'Please enter the dumped article to start with:')
-        elif opt == '-xml':
+                "Please enter the dumped article to start with:"
+            )
+        elif opt == "-xml":
             xml_filename = value or pywikibot.input(
-                "Please enter the XML dump's filename:")
+                "Please enter the XML dump's filename:"
+            )
         else:
             gen_factory.handle_arg(arg)
 
     if xml_filename:
-        generator = XmlDumpPageGenerator(xml_filename, xml_start,
-                                         gen_factory.namespaces)
+        generator = XmlDumpPageGenerator(
+            xml_filename, xml_start, gen_factory.namespaces
+        )
     if not generator:
         generator = gen_factory.getCombinedGenerator()
     if not generator:
@@ -788,5 +811,5 @@ def main(*args: str) -> None:
     bot.run()
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     main()

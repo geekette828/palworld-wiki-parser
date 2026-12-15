@@ -66,7 +66,10 @@ SUBTYPE_SUMMARIES = {
     ),
 }
 
-def get_item_page_blurb(item_type: Optional[str], item_subtype: Optional[str]) -> Optional[str]:
+
+def get_item_page_blurb(
+    item_type: Optional[str], item_subtype: Optional[str]
+) -> Optional[str]:
     if item_subtype and item_subtype in SUBTYPE_SUMMARIES:
         return SUBTYPE_SUMMARIES[item_subtype]
 

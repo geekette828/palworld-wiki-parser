@@ -24,6 +24,7 @@ Command line options:
 .. versionchanged:: 7.7
    watchlist is retrieved in parallel tasks.
 """
+
 #
 # (C) Pywikibot team, 2005-2024
 #
@@ -60,23 +61,26 @@ def count_watchlist(site=None) -> None:
     if site is None:
         site = pywikibot.Site()
     watchlist_count = len(refresh(site))
-    pywikibot.info(f'There are {watchlist_count} page(s) in the watchlist.')
+    pywikibot.info(f"There are {watchlist_count} page(s) in the watchlist.")
 
 
 def count_watchlist_all(quiet=False) -> None:
     """Count only the total number of page(s) in watchlist for all wikis."""
     if not quiet:
-        pywikibot.info('Counting pages in watchlists of all wikis...')
+        pywikibot.info("Counting pages in watchlists of all wikis...")
 
-    with BoundedPoolExecutor('ThreadPoolExecutor') as executor:
-        futures = {executor.submit(refresh, pywikibot.Site(lang, family))
-                   for family in config.usernames
-                   for lang in config.usernames[family]}
-        wl_count_all = sum(len(future.result())
-                           for future in as_completed(futures))
+    with BoundedPoolExecutor("ThreadPoolExecutor") as executor:
+        futures = {
+            executor.submit(refresh, pywikibot.Site(lang, family))
+            for family in config.usernames
+            for lang in config.usernames[family]
+        }
+        wl_count_all = sum(len(future.result()) for future in as_completed(futures))
     if not quiet:
-        pywikibot.info(f'There are a total of {wl_count_all} page(s) in the'
-                       ' watchlists for all wikis.')
+        pywikibot.info(
+            f"There are a total of {wl_count_all} page(s) in the"
+            " watchlists for all wikis."
+        )
 
 
 def isWatched(pageName, site=None):  # noqa: N802, N803
@@ -87,7 +91,7 @@ def isWatched(pageName, site=None):  # noqa: N802, N803
 
 def refresh(site):
     """Fetch the watchlist."""
-    pywikibot.info(f'Retrieving watchlist for {site}.')
+    pywikibot.info(f"Retrieving watchlist for {site}.")
     return list(site.watched_pages(force=True))
 
 
@@ -96,7 +100,7 @@ def refresh_all() -> None:
     cache_path = CachedRequest._get_cache_dir()
     files = os.scandir(cache_path)
     seen = set()
-    with BoundedPoolExecutor('ThreadPoolExecutor') as executor:
+    with BoundedPoolExecutor("ThreadPoolExecutor") as executor:
         for filename in files:
             entry = CacheEntry(cache_path, filename)
             entry._load_cache()
@@ -106,19 +110,19 @@ def refresh_all() -> None:
                 continue
 
             # for generator API usage we have to check the modules
-            modules = entry._params.get('modules', [])
-            modules_found = any(module.endswith('watchlistraw')
-                                for module in modules)
+            modules = entry._params.get("modules", [])
+            modules_found = any(module.endswith("watchlistraw") for module in modules)
             # for list API usage 'watchlistraw' is directly found
-            if modules_found or 'watchlistraw' in entry._data:
+            if modules_found or "watchlistraw" in entry._data:
                 executor.submit(refresh, entry.site)
                 seen.add(entry.site)
 
 
 def refresh_new() -> None:
     """Load watchlists of all wikis for accounts set in user config."""
-    pywikibot.info(f'Downloading all watchlists for your accounts in '
-                   f'{config.user_config_file}')
+    pywikibot.info(
+        f"Downloading all watchlists for your accounts in {config.user_config_file}"
+    )
     count_watchlist_all(quiet=True)
 
 
@@ -134,13 +138,13 @@ def main(*args: str) -> None:
     opt_count = False
     opt_count_all = False
     for arg in pywikibot.handle_args(args):
-        if arg in ('-all', '-update'):
+        if arg in ("-all", "-update"):
             opt_all = True
-        elif arg == '-new':
+        elif arg == "-new":
             opt_new = True
-        elif arg == '-count':
+        elif arg == "-count":
             opt_count = True
-        elif arg == '-count:all':
+        elif arg == "-count:all":
             opt_count_all = True
     if opt_all:
         refresh_all()
@@ -161,8 +165,9 @@ def main(*args: str) -> None:
                 pywikibot.error(e)
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     start = datetime.datetime.now()
     main()
-    pywikibot.info('\nExecution time: '
-                   f'{(datetime.datetime.now() - start).seconds} seconds')
+    pywikibot.info(
+        f"\nExecution time: {(datetime.datetime.now() - start).seconds} seconds"
+    )

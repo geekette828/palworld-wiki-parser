@@ -2,6 +2,7 @@
 
 .. versionadded:: 4.1
 """
+
 #
 # (C) Pywikibot team, 2020-2023
 #
@@ -13,14 +14,13 @@ from pywikibot import family
 
 
 class Family(family.Family):
-
     """Family class for Wikispore.
 
     .. versionadded:: 4.1
     """
 
-    name = 'wikispore'
+    name = "wikispore"
     langs = {
-        'en': 'wikispore.wmflabs.org',
-        'test': 'wikispore-test.wmflabs.org',
+        "en": "wikispore.wmflabs.org",
+        "test": "wikispore-test.wmflabs.org",
     }

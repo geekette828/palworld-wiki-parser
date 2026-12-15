@@ -7,18 +7,20 @@ from config import constants
 from builders.fishing_location import build_all_fishing_location_models
 from utils.console_utils import force_utf8_stdout
 from typing import List, Optional
+
 force_utf8_stdout()
 
-#Paths
+# Paths
 output_directory = os.path.join(constants.OUTPUT_DIRECTORY, "Wiki Formatted", "Fishing")
 output_file_detailed = os.path.join(output_directory, "Pal_Fishing_Locations.txt")
-output_file_deduped = os.path.join(output_directory, "Pal_Fishing_Locations_Deduped.txt")
+output_file_deduped = os.path.join(
+    output_directory, "Pal_Fishing_Locations_Deduped.txt"
+)
 output_file_wikiformat = os.path.join(output_directory, "fishing_wikiformat.txt")
 
-#Config
+# Config
 INCLUDE_WEIGHTS = True
 INCLUDE_PERCENT = True
-
 
 
 def write_text(path: str, text: str) -> None:
@@ -125,7 +127,7 @@ def render_pal_fishing_locations_deduped_text(model: dict) -> str:
     out.append("Columns: Zone, Spot Tier, Water Type, Time of Day\n")
 
     current_zone: Optional[str] = None
-    for (zone, tier, water, time_label) in all_keys:
+    for zone, tier, water, time_label in all_keys:
         if current_zone != zone:
             current_zone = zone
             out.append(f"== {zone} ==\n")
@@ -158,9 +160,11 @@ def render_pal_fishing_locations_wikiformat_text(model: dict) -> str:
     blocks.append("# rarity: c=common, r=rare")
     blocks.append("# tod: d=day, n=night, a=any\n")
 
-    keys_sorted = sorted(index.keys(), key=lambda k: (k[0].lower(), k[1].lower(), k[2].lower()))
+    keys_sorted = sorted(
+        index.keys(), key=lambda k: (k[0].lower(), k[1].lower(), k[2].lower())
+    )
 
-    for (zone, tier, water) in keys_sorted:
+    for zone, tier, water in keys_sorted:
         blocks.append(f"## {zone} | Tier {tier} | {water}")
         blocks.append("{{Fishing Chances")
 

@@ -1,4 +1,5 @@
 """Object representing a Wiki user."""
+
 #
 # (C) Pywikibot team, 2009-2024
 #
@@ -21,26 +22,25 @@ from pywikibot.page._revision import Revision
 from pywikibot.tools import is_ip_address, is_ip_network
 
 
-__all__ = ('User', )
+__all__ = ("User",)
 
 
 class User(Page):
-
     """A class that represents a Wiki user.
 
     This class also represents the Wiki page User:<username>
     """
 
-    def __init__(self, source, title: str = '') -> None:
+    def __init__(self, source, title: str = "") -> None:
         """Initializer for a User object.
 
         All parameters are the same as for Page() Initializer.
         """
         self._isAutoblock = True
-        if title.startswith('#'):
+        if title.startswith("#"):
             title = title[1:]
-        elif ':#' in title:
-            title = title.replace(':#', ':')
+        elif ":#" in title:
+            title = title.replace(":#", ":")
         else:
             self._isAutoblock = False
         super().__init__(source, title, ns=2)
@@ -49,8 +49,7 @@ class User(Page):
         if self._isAutoblock:
             # This user is probably being queried for purpose of lifting
             # an autoblock.
-            pywikibot.info(
-                'This is an autoblock ID, you can only use to unblock it.')
+            pywikibot.info("This is an autoblock ID, you can only use to unblock it.")
 
     @property
     def username(self) -> str:
@@ -60,7 +59,7 @@ class User(Page):
         namespace prefix omitted, which is the username.
         """
         if self._isAutoblock:
-            return '#' + self.title(with_ns=False)
+            return "#" + self.title(with_ns=False)
         return self.title(with_ns=False)
 
     def isRegistered(self, force: bool = False) -> bool:  # noqa: N802
@@ -75,8 +74,7 @@ class User(Page):
         :param force: if True, forces reloading the data from API
         """
         # T135828: the registration timestamp may be None but the key exists
-        return (not self.isAnonymous()
-                and 'registration' in self.getprops(force))
+        return not self.isAnonymous() and "registration" in self.getprops(force)
 
     def isAnonymous(self) -> bool:  # noqa: N802
         """Determine if the user is editing as an IP address."""
@@ -91,25 +89,24 @@ class User(Page):
 
         :param force: if True, forces reloading the data from API
         """
-        if force and hasattr(self, '_userprops'):
+        if force and hasattr(self, "_userprops"):
             del self._userprops
-        if not hasattr(self, '_userprops'):
+        if not hasattr(self, "_userprops"):
             self._userprops = list(self.site.users([self.username]))[0]
             if self.isAnonymous() or self.is_CIDR():
                 r = list(self.site.blocks(iprange=self.username, total=1))
                 if r:
-                    self._userprops['blockedby'] = r[0]['by']
-                    self._userprops['blockreason'] = r[0]['reason']
+                    self._userprops["blockedby"] = r[0]["by"]
+                    self._userprops["blockreason"] = r[0]["reason"]
         return self._userprops
 
-    def registration(self,
-                     force: bool = False) -> pywikibot.Timestamp | None:
+    def registration(self, force: bool = False) -> pywikibot.Timestamp | None:
         """Fetch registration date for this user.
 
         :param force: if True, forces reloading the data from API
         """
         if not self.isAnonymous():
-            reg = self.getprops(force).get('registration')
+            reg = self.getprops(force).get("registration")
             if reg:
                 return pywikibot.Timestamp.fromISOformat(reg)
         return None
@@ -121,7 +118,7 @@ class User(Page):
 
         :param force: if True, forces reloading the data from API
         """
-        return self.getprops(force).get('editcount', 0)
+        return self.getprops(force).get("editcount", 0)
 
     def is_blocked(self, force: bool = False) -> bool:
         """Determine whether the user is currently blocked.
@@ -132,7 +129,7 @@ class User(Page):
 
         :param force: if True, forces reloading the data from API
         """
-        return 'blockedby' in self.getprops(force)
+        return "blockedby" in self.getprops(force)
 
     def is_locked(self, force: bool = False) -> bool:
         """Determine whether the user is currently locked globally.
@@ -148,7 +145,7 @@ class User(Page):
 
         :param force: if True, forces reloading the data from API
         """
-        return not self.isAnonymous() and 'emailable' in self.getprops(force)
+        return not self.isAnonymous() and "emailable" in self.getprops(force)
 
     def groups(self, force: bool = False) -> list:
         """Return a list of groups to which this user belongs.
@@ -158,7 +155,7 @@ class User(Page):
         :param force: if True, forces reloading the data from API
         :return: groups property
         """
-        return self.getprops(force).get('groups', [])
+        return self.getprops(force).get("groups", [])
 
     def gender(self, force: bool = False) -> str:
         """Return the gender of the user.
@@ -167,8 +164,8 @@ class User(Page):
         :return: return 'male', 'female', or 'unknown'
         """
         if self.isAnonymous():
-            return 'unknown'
-        return self.getprops(force).get('gender', 'unknown')
+            return "unknown"
+        return self.getprops(force).get("gender", "unknown")
 
     def rights(self, force: bool = False) -> list:
         """Return user rights.
@@ -176,9 +173,9 @@ class User(Page):
         :param force: if True, forces reloading the data from API
         :return: return user rights
         """
-        return self.getprops(force).get('rights', [])
+        return self.getprops(force).get("rights", [])
 
-    def getUserPage(self, subpage: str = '') -> Page:  # noqa: N802
+    def getUserPage(self, subpage: str = "") -> Page:  # noqa: N802
         """Return a Page object relative to this user's main page.
 
         :param subpage: subpage part to be appended to the main
@@ -189,12 +186,13 @@ class User(Page):
             # This user is probably being queried for purpose of lifting
             # an autoblock, so has no user pages per se.
             raise AutoblockUserError(
-                'This is an autoblock ID, you can only use to unblock it.')
+                "This is an autoblock ID, you can only use to unblock it."
+            )
         if subpage:
-            subpage = '/' + subpage
+            subpage = "/" + subpage
         return Page(Link(self.title() + subpage, self.site))
 
-    def getUserTalkPage(self, subpage: str = '') -> Page:  # noqa: N802
+    def getUserTalkPage(self, subpage: str = "") -> Page:  # noqa: N802
         """Return a Page object relative to this user's main talk page.
 
         :param subpage: subpage part to be appended to the main
@@ -205,11 +203,11 @@ class User(Page):
             # This user is probably being queried for purpose of lifting
             # an autoblock, so has no user talk pages per se.
             raise AutoblockUserError(
-                'This is an autoblock ID, you can only use to unblock it.')
+                "This is an autoblock ID, you can only use to unblock it."
+            )
         if subpage:
-            subpage = '/' + subpage
-        return Page(Link(self.username + subpage,
-                         self.site, default_namespace=3))
+            subpage = "/" + subpage
+        return Page(Link(self.username + subpage, self.site, default_namespace=3))
 
     def send_email(self, subject: str, text: str, ccme: bool = False) -> bool:
         """Send an email to this user via MediaWiki's email interface.
@@ -224,23 +222,22 @@ class User(Page):
         if not self.isEmailable():
             raise NotEmailableError(self)
 
-        if not self.site.has_right('sendemail'):
+        if not self.site.has_right("sendemail"):
             raise UserRightsError("You don't have permission to send mail")
 
         params = {
-            'action': 'emailuser',
-            'target': self.username,
-            'token': self.site.tokens['csrf'],
-            'subject': subject,
-            'text': text,
+            "action": "emailuser",
+            "target": self.username,
+            "token": self.site.tokens["csrf"],
+            "subject": subject,
+            "text": text,
         }
         if ccme:
-            params['ccme'] = 1
+            params["ccme"] = 1
         mailrequest = self.site.simple_request(**params)
         maildata = mailrequest.submit()
 
-        return ('emailuser' in maildata
-                and maildata['emailuser']['result'] == 'Success')
+        return "emailuser" in maildata and maildata["emailuser"]["result"] == "Success"
 
     def block(self, *args, **kwargs):
         """Block user.
@@ -252,8 +249,8 @@ class User(Page):
         try:
             self.site.blockuser(self, *args, **kwargs)
         except APIError as err:
-            if err.code == 'invalidrange':
-                raise ValueError(f'{self.username} is not a valid IP range.')
+            if err.code == "invalidrange":
+                raise ValueError(f"{self.username} is not a valid IP range.")
 
             raise
 
@@ -299,14 +296,8 @@ class User(Page):
         return next(self.logevents(total=1), None)
 
     def contributions(
-        self,
-        total: int | None = 500,
-        **kwargs
-    ) -> Generator[
-        tuple[Page, int, pywikibot.Timestamp, str | None],
-        None,
-        None
-    ]:
+        self, total: int | None = 500, **kwargs
+    ) -> Generator[tuple[Page, int, pywikibot.Timestamp, str | None], None, None]:
         """Yield tuples describing this user edits.
 
         Each tuple is composed of a pywikibot.Page object, the revision
@@ -347,17 +338,18 @@ class User(Page):
         :return: tuple of pywikibot.Page, revid, pywikibot.Timestamp, comment
         """
         for contrib in self.site.usercontribs(
-                user=self.username, total=total, **kwargs):
-            ts = pywikibot.Timestamp.fromISOformat(contrib['timestamp'])
-            yield (Page(self.site, contrib['title'], contrib['ns']),
-                   contrib['revid'],
-                   ts,
-                   contrib.get('comment'))
+            user=self.username, total=total, **kwargs
+        ):
+            ts = pywikibot.Timestamp.fromISOformat(contrib["timestamp"])
+            yield (
+                Page(self.site, contrib["title"], contrib["ns"]),
+                contrib["revid"],
+                ts,
+                contrib.get("comment"),
+            )
 
     @property
-    def first_edit(
-        self
-    ) -> tuple[Page, int, pywikibot.Timestamp, str | None] | None:
+    def first_edit(self) -> tuple[Page, int, pywikibot.Timestamp, str | None] | None:
         """Return first user contribution.
 
         :return: first user contribution entry
@@ -366,9 +358,7 @@ class User(Page):
         return next(self.contributions(reverse=True, total=1), None)
 
     @property
-    def last_edit(
-        self
-    ) -> tuple[Page, int, pywikibot.Timestamp, str | None] | None:
+    def last_edit(self) -> tuple[Page, int, pywikibot.Timestamp, str | None] | None:
         """Return last user contribution.
 
         :return: last user contribution entry
@@ -392,10 +382,11 @@ class User(Page):
         :keyword reverse: Iterate oldest contributions first (default: newest)
         :keyword namespaces: Only iterate pages in these namespaces
         """
-        for data in self.site.alldeletedrevisions(user=self.username,
-                                                  total=total, **kwargs):
-            page = Page(self.site, data['title'], data['ns'])
-            for contrib in data['revisions']:
+        for data in self.site.alldeletedrevisions(
+            user=self.username, total=total, **kwargs
+        ):
+            page = Page(self.site, data["title"], data["ns"])
+            for contrib in data["revisions"]:
                 yield page, Revision(**contrib)
 
     def uploadedImages(self, total: int = 10):  # noqa: N802
@@ -409,11 +400,13 @@ class User(Page):
         """
         if not self.isRegistered():
             return
-        for item in self.logevents(logtype='upload', total=total):
-            yield (item.page(),
-                   str(item.timestamp()),
-                   item.comment(),
-                   item.pageid() > 0)
+        for item in self.logevents(logtype="upload", total=total):
+            yield (
+                item.page(),
+                str(item.timestamp()),
+                item.comment(),
+                item.pageid() > 0,
+            )
 
     @property
     def is_thankable(self) -> bool:
@@ -424,7 +417,7 @@ class User(Page):
            Privacy of thanks preferences is under discussion, please see
            :phab:`T57401#2216861` and :phab:`T120753#1863894`.
         """
-        return self.isRegistered() and 'bot' not in self.groups()
+        return self.isRegistered() and "bot" not in self.groups()
 
     def renamed_target(self) -> User:
         """Return a User object for the target this user was renamed to.
@@ -456,11 +449,10 @@ class User(Page):
 
         :raises NoRenameTargetError: user was not renamed
         """
-        gen = iter(self.site.logevents(logtype='renameuser',
-                                       page=self, total=1))
+        gen = iter(self.site.logevents(logtype="renameuser", page=self, total=1))
         try:
             renamed = next(gen)
         except StopIteration:
             raise NoRenameTargetError(self)
 
-        return User(self.site, renamed.params['newuser'])
+        return User(self.site, renamed.params["newuser"])

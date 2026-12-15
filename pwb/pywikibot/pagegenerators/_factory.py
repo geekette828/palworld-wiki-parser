@@ -1,4 +1,5 @@
 """GeneratorFactory module which handles pagegenerators options."""
+
 #
 # (C) Pywikibot team, 2008-2024
 #
@@ -73,11 +74,11 @@ if TYPE_CHECKING:
 
 # This is the function that will be used to de-duplicate page iterators.
 _filter_unique_pages = partial(
-    filter_unique, key=lambda page: '{}:{}:{}'.format(*page._cmpkey()))
+    filter_unique, key=lambda page: "{}:{}:{}".format(*page._cmpkey())
+)
 
 
 class GeneratorFactory:
-
     """Process command line arguments and return appropriate page generator.
 
     This factory is responsible for processing command line arguments
@@ -87,10 +88,13 @@ class GeneratorFactory:
        arguments are parsed except if site parameter is given.
     """
 
-    def __init__(self, site: BaseSite | None = None,
-                 positional_arg_name: str | None = None,
-                 enabled_options: Iterable[str] | None = None,
-                 disabled_options: Iterable[str] | None = None) -> None:
+    def __init__(
+        self,
+        site: BaseSite | None = None,
+        positional_arg_name: str | None = None,
+        enabled_options: Iterable[str] | None = None,
+        disabled_options: Iterable[str] | None = None,
+    ) -> None:
         """Initializer.
 
         :param site: Site for generator results
@@ -135,26 +139,27 @@ class GeneratorFactory:
         .. versionadded:: 7.3
         """
 
-    def _validate_options(self,
-                          enable: Iterable[str] | None,
-                          disable: Iterable[str] | None) -> None:
+    def _validate_options(
+        self, enable: Iterable[str] | None, disable: Iterable[str] | None
+    ) -> None:
         """Validate option restrictions."""
-        msg = '{!r} is not a valid pagegenerators option to be '
+        msg = "{!r} is not a valid pagegenerators option to be "
         enable = enable or []
         disable = disable or []
         self.enabled_options = set(enable)
         self.disabled_options = set(disable)
         for opt in enable:
-            if not hasattr(self, '_handle_' + opt):
-                pywikibot.warning((msg + 'enabled').format(opt))
+            if not hasattr(self, "_handle_" + opt):
+                pywikibot.warning((msg + "enabled").format(opt))
                 self.enabled_options.remove(opt)
         for opt in disable:
-            if not hasattr(self, '_handle_' + opt):
-                pywikibot.warning((msg + 'disabled').format(opt))
+            if not hasattr(self, "_handle_" + opt):
+                pywikibot.warning((msg + "disabled").format(opt))
                 self.disabled_options.remove(opt)
         if self.enabled_options and self.disabled_options:
-            pywikibot.warning('Ignoring disabled option because enabled '
-                              'options are set.')
+            pywikibot.warning(
+                "Ignoring disabled option because enabled options are set."
+            )
             self.disabled_options = set()
 
     @property
@@ -191,13 +196,14 @@ class GeneratorFactory:
             type such as NoneType or bool
         """
         if isinstance(self._namespaces, list):
-            self._namespaces = frozenset(
-                self.site.namespaces.resolve(self._namespaces))
+            self._namespaces = frozenset(self.site.namespaces.resolve(self._namespaces))
         return self._namespaces
 
-    def getCombinedGenerator(self,  # noqa: N802
-                             gen: OPT_GENERATOR_TYPE = None,
-                             preload: bool = False) -> OPT_GENERATOR_TYPE:
+    def getCombinedGenerator(
+        self,  # noqa: N802
+        gen: OPT_GENERATOR_TYPE = None,
+        preload: bool = False,
+    ) -> OPT_GENERATOR_TYPE:
         """Return the combination of all accumulated generators.
 
         Only call this after all arguments have been parsed.
@@ -218,13 +224,16 @@ class GeneratorFactory:
 
         for i, gen_item in enumerate(self.gens):
             if self.namespaces:
-                if (isinstance(gen_item, api.QueryGenerator)
-                        and gen_item.support_namespace()):
+                if (
+                    isinstance(gen_item, api.QueryGenerator)
+                    and gen_item.support_namespace()
+                ):
                     gen_item.set_namespace(self.namespaces)
                 # QueryGenerator does not support namespace param.
                 else:
                     self.gens[i] = NamespaceFilterPageGenerator(
-                        gen_item, self.namespaces, self.site)
+                        gen_item, self.namespaces, self.site
+                    )
 
             if self.limit:
                 try:
@@ -233,7 +242,9 @@ class GeneratorFactory:
                     self.gens[i] = itertools.islice(gen_item, self.limit)
 
         if not self.gens:
-            if any((self.titlefilter_list,
+            if any(
+                (
+                    self.titlefilter_list,
                     self.titlenotfilter_list,
                     self.articlefilter_list,
                     self.articlenotfilter_list,
@@ -241,17 +252,20 @@ class GeneratorFactory:
                     self.catfilter_list,
                     self.qualityfilter_list,
                     self.subpage_max_depth is not None,
-                    self.redirectfilter is not None)):
-                pywikibot.warning('filter(s) specified but no generators.')
+                    self.redirectfilter is not None,
+                )
+            ):
+                pywikibot.warning("filter(s) specified but no generators.")
             return None
 
         if len(self.gens) == 1:
             dupfiltergen = self.gens[0]
-            if hasattr(self, '_single_gen_filter_unique'):
+            if hasattr(self, "_single_gen_filter_unique"):
                 dupfiltergen = _filter_unique_pages(dupfiltergen)
             if self.intersect:
                 pywikibot.warning(
-                    '"-intersect" ignored as only one generator is specified.')
+                    '"-intersect" ignored as only one generator is specified.'
+                )
         elif self.intersect:
             # By definition no duplicates are possible.
             dupfiltergen = intersect_generators(*self.gens)
@@ -261,39 +275,42 @@ class GeneratorFactory:
 
         # Add on subpage filter generator
         if self.subpage_max_depth is not None:
-            dupfiltergen = SubpageFilterGenerator(
-                dupfiltergen, self.subpage_max_depth)
+            dupfiltergen = SubpageFilterGenerator(dupfiltergen, self.subpage_max_depth)
 
         if self.redirectfilter is not None:
             # Generator expects second parameter true to exclude redirects, but
             # our logic is true to assert it is a redirect, false when it isn't
             dupfiltergen = RedirectFilterPageGenerator(
-                dupfiltergen, not self.redirectfilter)
+                dupfiltergen, not self.redirectfilter
+            )
 
         if self.claimfilter_list:
             for claim in self.claimfilter_list:
-                dupfiltergen = ItemClaimFilterPageGenerator(dupfiltergen,
-                                                            claim[0], claim[1],
-                                                            claim[2], claim[3])
+                dupfiltergen = ItemClaimFilterPageGenerator(
+                    dupfiltergen, claim[0], claim[1], claim[2], claim[3]
+                )
 
         if self.qualityfilter_list:
             dupfiltergen = QualityFilterPageGenerator(
-                dupfiltergen, self.qualityfilter_list)
+                dupfiltergen, self.qualityfilter_list
+            )
 
         if self.titlefilter_list:
-            dupfiltergen = RegexFilterPageGenerator(
-                dupfiltergen, self.titlefilter_list)
+            dupfiltergen = RegexFilterPageGenerator(dupfiltergen, self.titlefilter_list)
 
         if self.titlenotfilter_list:
             dupfiltergen = RegexFilterPageGenerator(
-                dupfiltergen, self.titlenotfilter_list, 'none')
+                dupfiltergen, self.titlenotfilter_list, "none"
+            )
 
         if self.catfilter_list:
             dupfiltergen = CategoryFilterPageGenerator(
-                dupfiltergen, self.catfilter_list)
+                dupfiltergen, self.catfilter_list
+            )
 
         self.is_preloading = not self.nopreload and bool(
-            preload or self.articlefilter_list or self.articlenotfilter_list)
+            preload or self.articlefilter_list or self.articlenotfilter_list
+        )
 
         if self.is_preloading:
             if isinstance(dupfiltergen, DequeGenerator):
@@ -304,26 +321,30 @@ class GeneratorFactory:
 
         if self.articlefilter_list:
             dupfiltergen = RegexBodyFilterPageGenerator(
-                dupfiltergen, self.articlefilter_list)
+                dupfiltergen, self.articlefilter_list
+            )
 
         if self.articlenotfilter_list:
             dupfiltergen = RegexBodyFilterPageGenerator(
-                dupfiltergen, self.articlenotfilter_list, 'none')
+                dupfiltergen, self.articlenotfilter_list, "none"
+            )
 
         return dupfiltergen
 
-    def getCategory(self, category: str  # noqa: N802
-                    ) -> tuple[pywikibot.Category, str | None]:
+    def getCategory(
+        self,
+        category: str,  # noqa: N802
+    ) -> tuple[pywikibot.Category, str | None]:
         """Return Category and start as defined by category.
 
         :param category: category name with start parameter
         """
         if not category:
-            category = i18n.input('pywikibot-enter-category-name')
-        category = category.replace('#', '|')
+            category = i18n.input("pywikibot-enter-category-name")
+        category = category.replace("#", "|")
 
         startfrom: str | None = None
-        category, _, startfrom = category.partition('|')
+        category, _, startfrom = category.partition("|")
 
         if not startfrom:
             startfrom = None
@@ -331,18 +352,21 @@ class GeneratorFactory:
         # Insert "Category:" before category name to avoid parsing problems in
         # Link.parse() when categoryname contains ":";
         # Part before ":" might be interpreted as an interwiki prefix
-        prefix = category.split(':', 1)[0]  # whole word if ":" not present
+        prefix = category.split(":", 1)[0]  # whole word if ":" not present
         if prefix not in self.site.namespaces[14]:
-            category = f'{self.site.namespace(14)}:{category}'
-        cat = pywikibot.Category(pywikibot.Link(category,
-                                                source=self.site,
-                                                default_namespace=14))
+            category = f"{self.site.namespace(14)}:{category}"
+        cat = pywikibot.Category(
+            pywikibot.Link(category, source=self.site, default_namespace=14)
+        )
         return cat, startfrom
 
-    def getCategoryGen(self, category: str,  # noqa: N802
-                       recurse: int | bool = False,
-                       content: bool = False,
-                       gen_func: Callable | None = None) -> Any:
+    def getCategoryGen(
+        self,
+        category: str,  # noqa: N802
+        recurse: int | bool = False,
+        content: bool = False,
+        gen_func: Callable | None = None,
+    ) -> Any:
         """Return generator based on Category defined by category and gen_func.
 
         :param category: category name with start parameter
@@ -354,14 +378,11 @@ class GeneratorFactory:
             of each page (default False)
         """
         if gen_func is None:
-            raise ValueError('getCategoryGen requires a gen_func argument')
+            raise ValueError("getCategoryGen requires a gen_func argument")
 
         cat, startfrom = self.getCategory(category)
 
-        return gen_func(cat,
-                        start=startfrom,
-                        recurse=recurse,
-                        content=content)
+        return gen_func(cat, start=startfrom, recurse=recurse, content=content)
 
     @staticmethod
     def _parse_log_events(
@@ -385,8 +406,9 @@ class GeneratorFactory:
         :return: The generator or None if invalid 'start/total' or 'end'
             value.
         """
+
         def parse_start(
-            start: str | None
+            start: str | None,
         ) -> tuple[pywikibot.Timestamp | None, int | None]:
             """Parse start and return (start, total)."""
             if not start:
@@ -395,24 +417,28 @@ class GeneratorFactory:
             if len(start) >= 8:
                 return pywikibot.Timestamp.fromtimestampformat(start), None
 
-            instead = (f'-limit option like "-logevents:{logtype}'
-                       f'{"," if user else ""}{user} -limit:{start}"')
-            issue_deprecation_warning('-logevents with total argument',
-                                      instead,
-                                      warning_class=ArgumentDeprecationWarning,
-                                      since='9.2.0')
+            instead = (
+                f'-limit option like "-logevents:{logtype}'
+                f'{"," if user else ""}{user} -limit:{start}"'
+            )
+            issue_deprecation_warning(
+                "-logevents with total argument",
+                instead,
+                warning_class=ArgumentDeprecationWarning,
+                since="9.2.0",
+            )
             return None, int(start)
 
         try:
             start_, total = parse_start(start)
         except ValueError as err:
-            pywikibot.error(
-                f'{err}. Start parameter has wrong format!')
+            pywikibot.error(f"{err}. Start parameter has wrong format!")
             return None
 
         if total is not None and total < 0:
-            pywikibot.error(f'Total number of log ({start}) events must be a'
-                            ' positive int.')
+            pywikibot.error(
+                f"Total number of log ({start}) events must be a positive int."
+            )
             return None
 
         if end is None:
@@ -421,86 +447,89 @@ class GeneratorFactory:
             try:
                 end_ = pywikibot.Timestamp.fromtimestampformat(end)
             except ValueError as err:
-                pywikibot.error(
-                    f'{err}. End parameter has wrong format!')
+                pywikibot.error(f"{err}. End parameter has wrong format!")
                 return None
 
         if start_ or end_:
             pywikibot.info(
-                'Fetching log events in range: {} - {}.'
-                .format(end or 'beginning of time', start or 'now'))
+                "Fetching log events in range: {} - {}.".format(
+                    end or "beginning of time", start or "now"
+                )
+            )
 
         # 'user or None', because user might be an empty string when
         # 'foo,,bar' was used.
-        return LogeventsPageGenerator(logtype, user or None, total=total,
-                                      start=start_, end=end_)
+        return LogeventsPageGenerator(
+            logtype, user or None, total=total, start=start_, end=end_
+        )
 
     def _handle_filelinks(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-filelinks` argument."""
         if not value:
-            value = i18n.input('pywikibot-enter-file-links-processing')
-        if not value.startswith(self.site.namespace(6) + ':'):
-            value = 'Image:' + value
+            value = i18n.input("pywikibot-enter-file-links-processing")
+        if not value.startswith(self.site.namespace(6) + ":"):
+            value = "Image:" + value
         file_page = pywikibot.FilePage(self.site, value)
         return file_page.using_pages()
 
     def _handle_linter(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-linter` argument."""
-        if not self.site.has_extension('Linter'):
-            raise UnknownExtensionError(
-                '-linter needs a site with Linter extension.')
-        cats = self.site.siteinfo.get('linter')  # Get linter categories.
+        if not self.site.has_extension("Linter"):
+            raise UnknownExtensionError("-linter needs a site with Linter extension.")
+        cats = self.site.siteinfo.get("linter")  # Get linter categories.
         valid_cats = [c for _list in cats.values() for c in _list]
 
-        value = value or ''
+        value = value or ""
         lint_from: str | None = None
-        cat, _, lint_from = value.partition('/')
+        cat, _, lint_from = value.partition("/")
         lint_from = lint_from or None
 
-        def show_available_categories(cats: dict[
-                                      str, Sequence[pywikibot.Category]]
-                                      ) -> None:
-            _i = ' ' * 4
+        def show_available_categories(
+            cats: dict[str, Sequence[pywikibot.Category]],
+        ) -> None:
+            _i = " " * 4
             _2i = 2 * _i
-            txt = 'Available categories of lint errors:\n'
+            txt = "Available categories of lint errors:\n"
             for prio, _list in cats.items():
-                txt += f'{_i}{prio}\n'
-                txt += ''.join(
-                    f'{_2i}{c}\n' for c in _list)
+                txt += f"{_i}{prio}\n"
+                txt += "".join(f"{_2i}{c}\n" for c in _list)
             pywikibot.info(txt)
 
-        if cat == 'show':  # Display categories of lint errors.
+        if cat == "show":  # Display categories of lint errors.
             show_available_categories(cats)
             sys.exit(0)
 
         if not cat:
             lint_cats = valid_cats
-        elif cat in ['low', 'medium', 'high']:
+        elif cat in ["low", "medium", "high"]:
             lint_cats = cats[cat]
         else:
-            lint_cats = cat.split(',')
-            assert set(lint_cats) <= set(valid_cats), \
-                f'Invalid category of lint errors: {cat}'
+            lint_cats = cat.split(",")
+            assert set(lint_cats) <= set(valid_cats), (
+                f"Invalid category of lint errors: {cat}"
+            )
 
         return self.site.linter_pages(
-            lint_categories='|'.join(lint_cats), namespaces=self.namespaces,
-            lint_from=lint_from)
+            lint_categories="|".join(lint_cats),
+            namespaces=self.namespaces,
+            lint_from=lint_from,
+        )
 
     def _handle_querypage(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-querypage` argument."""
         if value is None:  # Display special pages.
-            pages = self.site._paraminfo.parameter('query+querypage',
-                                                   'page')
-            pages = sorted(pages['type'])
-            limit = self.site._paraminfo.parameter('query+querypage',
-                                                   'limit')
+            pages = self.site._paraminfo.parameter("query+querypage", "page")
+            pages = sorted(pages["type"])
+            limit = self.site._paraminfo.parameter("query+querypage", "limit")
 
             max_w = max(len(p) for p in pages[::2]) + 4
-            txt = 'Available special pages:\n'
-            for a, b in zip_longest(pages[::2], pages[1::2], fillvalue=''):
-                txt += '    {a:<{max_w}}{b}\n'.format(a=a, b=b, max_w=max_w)
-            txt += ('\nMaximum number of pages to return is {max} '
-                    '({highmax} for bots).\n'.format_map(limit))
+            txt = "Available special pages:\n"
+            for a, b in zip_longest(pages[::2], pages[1::2], fillvalue=""):
+                txt += "    {a:<{max_w}}{b}\n".format(a=a, b=b, max_w=max_w)
+            txt += (
+                "\nMaximum number of pages to return is {max} "
+                "({highmax} for bots).\n".format_map(limit)
+            )
             pywikibot.info(txt)
             sys.exit(0)
 
@@ -509,7 +538,7 @@ class GeneratorFactory:
     def _handle_url(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-url` argument."""
         if not value:
-            value = pywikibot.input('Please enter the URL:')
+            value = pywikibot.input("Please enter the URL:")
         return TextIOPageGenerator(value, site=self.site)
 
     def _handle_unusedfiles(self, value: str) -> HANDLER_GEN_TYPE:
@@ -543,20 +572,18 @@ class GeneratorFactory:
     def _handle_property(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-property` argument."""
         if not value:
-            question = 'Which property name to be used?'
-            value = pywikibot.input(question + ' (List [?])')
+            question = "Which property name to be used?"
+            value = pywikibot.input(question + " (List [?])")
             pnames = self.site.get_property_names()
             # also use the default by <enter> key
-            if value == '?' or value not in pnames:
-                _, value = pywikibot.input_choice(question,
-                                                  ShowingListOption(pnames))
+            if value == "?" or value not in pnames:
+                _, value = pywikibot.input_choice(question, ShowingListOption(pnames))
         return self.site.pages_with_property(value)
 
     def _handle_usercontribs(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-usercontribs` argument."""
         self._single_gen_filter_unique = True
-        return UserContributionsGenerator(
-            value, site=self.site, _filter_unique=None)
+        return UserContributionsGenerator(value, site=self.site, _filter_unique=None)
 
     def _handle_withoutinterwiki(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-withoutinterwiki` argument."""
@@ -565,7 +592,7 @@ class GeneratorFactory:
     def _handle_interwiki(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-interwiki` argument."""
         if not value:
-            value = i18n.input('pywikibot-enter-page-processing')
+            value = i18n.input("pywikibot-enter-page-processing")
         page = pywikibot.Page(pywikibot.Link(value, self.site))
         return LanguageLinksPageGenerator(page)
 
@@ -576,8 +603,9 @@ class GeneratorFactory:
         # before -randomredirect
         # otherwise default namespace is 0
         namespaces = self.namespaces or 0
-        return self.site.randompages(total=_int_none(value),
-                                     namespaces=namespaces, redirects=True)
+        return self.site.randompages(
+            total=_int_none(value), namespaces=namespaces, redirects=True
+        )
 
     def _handle_random(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-random` argument."""
@@ -586,8 +614,7 @@ class GeneratorFactory:
         # before -random
         # otherwise default namespace is 0
         namespaces = self.namespaces or 0
-        return self.site.randompages(total=_int_none(value),
-                                     namespaces=namespaces)
+        return self.site.randompages(total=_int_none(value), namespaces=namespaces)
 
     def _handle_recentchanges(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-recentchanges` argument."""
@@ -595,16 +622,16 @@ class GeneratorFactory:
         rcend = None
         rctag = None
         total = None
-        params = value.split(',') if value else []
+        params = value.split(",") if value else []
         if params and not params[0].isdigit():
             rctag = params.pop(0)
         if len(params) > 2:
-            raise ValueError('More than two parameters passed.')
+            raise ValueError("More than two parameters passed.")
         if len(params) == 2:
             offset = float(params[0])
             duration = float(params[1])
             if offset < 0 or duration < 0:
-                raise ValueError('Negative valued parameters passed.')
+                raise ValueError("Negative valued parameters passed.")
             ts_time = self.site.server_time()
             rcstart = ts_time - timedelta(minutes=offset)
             rcend = rcstart - timedelta(minutes=duration)
@@ -612,8 +639,13 @@ class GeneratorFactory:
             total = int(params[0])
         self._single_gen_filter_unique = True
         return RecentChangesPageGenerator(
-            namespaces=self.namespaces, total=total, start=rcstart, end=rcend,
-            site=self.site, tag=rctag)
+            namespaces=self.namespaces,
+            total=total,
+            start=rcstart,
+            end=rcend,
+            site=self.site,
+            tag=rctag,
+        )
 
     def _handle_liverecentchanges(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-liverecentchanges` argument."""
@@ -623,29 +655,29 @@ class GeneratorFactory:
     def _handle_file(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-file` argument."""
         if not value:
-            value = pywikibot.input('Please enter the local file name:')
+            value = pywikibot.input("Please enter the local file name:")
         return TextIOPageGenerator(value, site=self.site)
 
     def _handle_namespaces(self, value: str) -> Literal[True]:
         """Handle `-namespaces` argument."""
         if isinstance(self._namespaces, frozenset):
-            raise RuntimeError('-namespace/ns option must be provided before '
-                               '-newpages/-random/-randomredirect/-linter')
+            raise RuntimeError(
+                "-namespace/ns option must be provided before "
+                "-newpages/-random/-randomredirect/-linter"
+            )
         if not value:
-            value = pywikibot.input('What namespace are you filtering on?')
-        not_key = 'not:'
+            value = pywikibot.input("What namespace are you filtering on?")
+        not_key = "not:"
         if value.startswith(not_key):
             value = removeprefix(value, not_key)
             resolve = self.site.namespaces.resolve
-            not_ns = set(resolve(value.split(',')))
+            not_ns = set(resolve(value.split(",")))
             if not self._namespaces:
-                self._namespaces = list(
-                    set(self.site.namespaces.values()) - not_ns)
+                self._namespaces = list(set(self.site.namespaces.values()) - not_ns)
             else:
-                self._namespaces = list(
-                    set(resolve(self._namespaces)) - not_ns)
+                self._namespaces = list(set(resolve(self._namespaces)) - not_ns)
         else:
-            self._namespaces += value.split(',')
+            self._namespaces += value.split(",")
         return True
 
     _handle_ns = _handle_namespaces
@@ -654,31 +686,35 @@ class GeneratorFactory:
     def _handle_limit(self, value: str) -> Literal[True]:
         """Handle `-limit` argument."""
         if not value:
-            value = pywikibot.input('What is the limit value?')
+            value = pywikibot.input("What is the limit value?")
         self.limit = _int_none(value)
         return True
 
     def _handle_category(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-category` argument."""
         return self.getCategoryGen(
-            value, recurse=False, gen_func=CategorizedPageGenerator)
+            value, recurse=False, gen_func=CategorizedPageGenerator
+        )
 
     _handle_cat = _handle_category
 
     def _handle_catr(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-catr` argument."""
         return self.getCategoryGen(
-            value, recurse=True, gen_func=CategorizedPageGenerator)
+            value, recurse=True, gen_func=CategorizedPageGenerator
+        )
 
     def _handle_subcats(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-subcats` argument."""
         return self.getCategoryGen(
-            value, recurse=False, gen_func=SubCategoriesPageGenerator)
+            value, recurse=False, gen_func=SubCategoriesPageGenerator
+        )
 
     def _handle_subcatsr(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-subcatsr` argument."""
         return self.getCategoryGen(
-            value, recurse=True, gen_func=SubCategoriesPageGenerator)
+            value, recurse=True, gen_func=SubCategoriesPageGenerator
+        )
 
     def _handle_catfilter(self, value: str) -> Literal[True]:
         """Handle `-catfilter` argument."""
@@ -689,13 +725,13 @@ class GeneratorFactory:
     def _handle_page(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-page` argument."""
         if not value:
-            value = pywikibot.input('What page do you want to use?')
+            value = pywikibot.input("What page do you want to use?")
         return [pywikibot.Page(pywikibot.Link(value, self.site))]
 
     def _handle_pageid(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-pageid` argument."""
         if not value:
-            value = pywikibot.input('What pageid do you want to use?')
+            value = pywikibot.input("What pageid do you want to use?")
         return self.site.load_pages_from_pageids(value)
 
     def _handle_uncatfiles(self, value: str) -> HANDLER_GEN_TYPE:
@@ -713,49 +749,49 @@ class GeneratorFactory:
     def _handle_ref(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-ref` argument."""
         if not value:
-            value = pywikibot.input(
-                'Links to which page should be processed?')
+            value = pywikibot.input("Links to which page should be processed?")
         page = pywikibot.Page(pywikibot.Link(value, self.site))
         return page.getReferences()
 
     def _handle_links(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-links` argument."""
         if not value:
-            value = pywikibot.input(
-                'Links from which page should be processed?')
+            value = pywikibot.input("Links from which page should be processed?")
         page = pywikibot.Page(pywikibot.Link(value, self.site))
         return page.linkedPages()
 
     def _handle_weblink(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-weblink` argument."""
         if not value:
-            value = pywikibot.input(
-                'Pages with which weblink should be processed?')
+            value = pywikibot.input("Pages with which weblink should be processed?")
         return self.site.exturlusage(value)
 
     def _handle_transcludes(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-transcludes` argument."""
         if not value:
             value = pywikibot.input(
-                'Pages that transclude which page should be processed?')
-        page = pywikibot.Page(pywikibot.Link(value,
-                                             default_namespace=10,
-                                             source=self.site))
+                "Pages that transclude which page should be processed?"
+            )
+        page = pywikibot.Page(
+            pywikibot.Link(value, default_namespace=10, source=self.site)
+        )
         return page.getReferences(only_template_inclusion=True)
 
     def _handle_start(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-start` argument."""
         if not value:
-            value = '!'
+            value = "!"
         firstpagelink = pywikibot.Link(value, self.site)
         return self.site.allpages(
-            start=firstpagelink.title, namespace=firstpagelink.namespace,
-            filterredir=False)
+            start=firstpagelink.title,
+            namespace=firstpagelink.namespace,
+            filterredir=False,
+        )
 
     def _handle_prefixindex(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-prefixindex` argument."""
         if not value:
-            value = pywikibot.input('What page names are you looking for?')
+            value = pywikibot.input("What page names are you looking for?")
         return PrefixingPageGenerator(prefix=value, site=self.site)
 
     def _handle_newimages(self, value: str) -> HANDLER_GEN_TYPE:
@@ -770,7 +806,8 @@ class GeneratorFactory:
         # otherwise default namespace is 0
         namespaces = self.namespaces or 0
         return NewpagesPageGenerator(
-            namespaces=namespaces, total=_int_none(value), site=self.site)
+            namespaces=namespaces, total=_int_none(value), site=self.site
+        )
 
     def _handle_unconnectedpages(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-unconnectedpages` argument."""
@@ -782,25 +819,23 @@ class GeneratorFactory:
     ) -> Iterable[pywikibot.FilePage]:
         """Handle `-imagesused` argument."""
         if not value:
-            value = pywikibot.input(
-                'Images on which page should be processed?')
+            value = pywikibot.input("Images on which page should be processed?")
         page = pywikibot.Page(pywikibot.Link(value, self.site))
         return page.imagelinks()
 
     def _handle_searchitem(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-searchitem` argument."""
         if not value:
-            value = pywikibot.input('Text to look for:')
-        params = value.split(':')
+            value = pywikibot.input("Text to look for:")
+        params = value.split(":")
         value = params[-1]
         lang = params[0] if len(params) == 2 else None
-        return WikibaseSearchItemPageGenerator(
-            value, language=lang, site=self.site)
+        return WikibaseSearchItemPageGenerator(value, language=lang, site=self.site)
 
     def _handle_search(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-search` argument."""
         if not value:
-            value = pywikibot.input('What do you want to search for?')
+            value = pywikibot.input("What do you want to search for?")
         # In order to be useful, all namespaces are required
         return self.site.search(value, namespaces=[])
 
@@ -812,46 +847,44 @@ class GeneratorFactory:
     def _handle_titleregex(self, value: str) -> Literal[True]:
         """Handle `-titleregex` argument."""
         if not value:
-            value = pywikibot.input(
-                'What page names are you looking for?')
+            value = pywikibot.input("What page names are you looking for?")
         self.titlefilter_list.append(value)
         return True
 
     def _handle_titleregexnot(self, value: str) -> Literal[True]:
         """Handle `-titleregexnot` argument."""
         if not value:
-            value = pywikibot.input(
-                'All pages except which ones?')
+            value = pywikibot.input("All pages except which ones?")
         self.titlenotfilter_list.append(value)
         return True
 
     def _handle_grep(self, value: str) -> Literal[True]:
         """Handle `-grep` argument."""
         if not value:
-            value = pywikibot.input('Which pattern do you want to grep?')
+            value = pywikibot.input("Which pattern do you want to grep?")
         self.articlefilter_list.append(value)
         return True
 
     def _handle_grepnot(self, value: str) -> Literal[True]:
         """Handle `-grepnot` argument."""
         if not value:
-            value = pywikibot.input('Which pattern do you want to skip?')
+            value = pywikibot.input("Which pattern do you want to skip?")
         self.articlenotfilter_list.append(value)
         return True
 
     def _handle_ql(self, value: str) -> Literal[True]:
         """Handle `-ql` argument."""
-        if not self.site.has_extension('ProofreadPage'):
+        if not self.site.has_extension("ProofreadPage"):
             raise UnknownExtensionError(
-                'Ql filtering needs a site with ProofreadPage extension.')
-        int_values = [int(_) for _ in value.split(',')]
+                "Ql filtering needs a site with ProofreadPage extension."
+            )
+        int_values = [int(_) for _ in value.split(",")]
         if min(int_values) < 0 or max(int_values) > 4:  # Invalid input ql.
             valid_ql_list = [
-                '{}: {}'.format(*i)
-                for i in self.site.proofread_levels.items()]
-            valid_ql = ', '.join(valid_ql_list)
-            pywikibot.warning(
-                f'Acceptable values for -ql are:\n    {valid_ql}')
+                "{}: {}".format(*i) for i in self.site.proofread_levels.items()
+            ]
+            valid_ql = ", ".join(valid_ql_list)
+            pywikibot.warning(f"Acceptable values for -ql are:\n    {valid_ql}")
         self.qualityfilter_list = int_values
         return True
 
@@ -863,44 +896,41 @@ class GeneratorFactory:
         """Handle `-onlyifnot` argument."""
         return self._onlyif_onlyifnot_handler(value, True)
 
-    def _onlyif_onlyifnot_handler(self, value: str, ifnot: bool
-                                  ) -> Literal[True]:
+    def _onlyif_onlyifnot_handler(self, value: str, ifnot: bool) -> Literal[True]:
         """Handle `-onlyif` and `-onlyifnot` arguments."""
         if not value:
-            value = pywikibot.input('Which claim do you want to filter?')
-        p = re.compile(r'(?<!\\),')  # Match "," only if there no "\" before
+            value = pywikibot.input("Which claim do you want to filter?")
+        p = re.compile(r"(?<!\\),")  # Match "," only if there no "\" before
         temp = []  # Array to store split argument
         for arg in p.split(value):
-            key, value = arg.replace(r'\,', ',').split('=', 1)
+            key, value = arg.replace(r"\,", ",").split("=", 1)
             temp.append((key, value))
-        self.claimfilter_list.append(
-            (temp[0][0], temp[0][1], dict(temp[1:]), ifnot))
+        self.claimfilter_list.append((temp[0][0], temp[0][1], dict(temp[1:]), ifnot))
         return True
 
     def _handle_sparqlendpoint(self, value: str) -> Literal[True]:
         """Handle `-sparqlendpoint` argument."""
         if not value:
-            value = pywikibot.input('SPARQL endpoint:')
+            value = pywikibot.input("SPARQL endpoint:")
         self._sparql = value
         return True
 
     def _handle_sparql(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-sparql` argument."""
         if not value:
-            value = pywikibot.input('SPARQL query:')
-        return WikidataSPARQLPageGenerator(
-            value, site=self.site, endpoint=self._sparql)
+            value = pywikibot.input("SPARQL query:")
+        return WikidataSPARQLPageGenerator(value, site=self.site, endpoint=self._sparql)
 
     def _handle_mysqlquery(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-mysqlquery` argument."""
         if not value:
-            value = pywikibot.input('Mysql query string:')
+            value = pywikibot.input("Mysql query string:")
         return MySQLPageGenerator(value, site=self.site)
 
     def _handle_supersetquery(self, value: str) -> HANDLER_GEN_TYPE:
         """Handle `-supersetquery` argument."""
         if not value:
-            value = pywikibot.input('Superset SQL query string:')
+            value = pywikibot.input("Superset SQL query string:")
         return SupersetPageGenerator(value, site=self.site)
 
     def _handle_intersect(self, value: str) -> Literal[True]:
@@ -911,17 +941,15 @@ class GeneratorFactory:
     def _handle_subpage(self, value: str) -> Literal[True]:
         """Handle `-subpage` argument."""
         if not value:
-            value = pywikibot.input(
-                'Maximum subpage depth:')
+            value = pywikibot.input("Maximum subpage depth:")
         self.subpage_max_depth = int(value)
         return True
 
     def _handle_logevents(self, value: str) -> HANDLER_GEN_TYPE | None:
         """Handle `-logevents` argument."""
-        params = value.split(',')
+        params = value.split(",")
         if params[0] not in self.site.logtypes:
-            raise NotImplementedError(
-                f'Invalid -logevents parameter "{params[0]}"')
+            raise NotImplementedError(f'Invalid -logevents parameter "{params[0]}"')
         return self._parse_log_events(*params)
 
     def _handle_redirect(self, value: str) -> Literal[True]:
@@ -931,7 +959,7 @@ class GeneratorFactory:
         """
         if not value:
             # True by default
-            value = 'true'
+            value = "true"
         self.redirectfilter = strtobool(value)
         return True
 
@@ -941,8 +969,7 @@ class GeneratorFactory:
         .. versionadded:: 9.0
         """
         if not value.isnumeric():
-            raise ValueError(
-                f'PagePile id must be an int. It was given "{value}"')
+            raise ValueError(f'PagePile id must be an int. It was given "{value}"')
         return PagePilePageGenerator(int(value))
 
     def handle_args(self, args: Iterable[str]) -> list[str]:
@@ -953,10 +980,10 @@ class GeneratorFactory:
            Prioritize -namespaces options to solve problems with several
            generators like -newpages/-random/-randomredirect/-linter
         """
-        ordered_args = [arg for arg in args
-                        if arg.startswith(('-ns', '-namespace'))]
-        ordered_args += [arg for arg in args
-                         if not arg.startswith(('-ns', '-namespace'))]
+        ordered_args = [arg for arg in args if arg.startswith(("-ns", "-namespace"))]
+        ordered_args += [
+            arg for arg in args if not arg.startswith(("-ns", "-namespace"))
+        ]
         return [arg for arg in ordered_args if not self.handle_arg(arg)]
 
     def handle_arg(self, arg: str) -> bool:
@@ -976,11 +1003,11 @@ class GeneratorFactory:
         """
         value: str | None = None
 
-        if not arg.startswith('-') and self._positional_arg_name:
+        if not arg.startswith("-") and self._positional_arg_name:
             value = arg
-            arg = '-' + self._positional_arg_name
+            arg = "-" + self._positional_arg_name
         else:
-            arg, _, value = arg.partition(':')
+            arg, _, value = arg.partition(":")
 
         if not value:
             value = None
@@ -992,7 +1019,7 @@ class GeneratorFactory:
         if self.enabled_options and opt not in self.enabled_options:
             return False
 
-        handler = getattr(self, '_handle_' + opt, None)
+        handler = getattr(self, "_handle_" + opt, None)
         if not handler:
             return False
 

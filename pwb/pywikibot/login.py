@@ -1,4 +1,5 @@
 """Library to log the bot in to a wiki account."""
+
 #
 # (C) Pywikibot team, 2003-2024
 #
@@ -29,7 +30,6 @@ except ImportError as e:
 
 
 class _PasswordFileWarning(UserWarning):
-
     """The format of password file is incorrect."""
 
 
@@ -38,14 +38,11 @@ class _PasswordFileWarning(UserWarning):
 # If bots are listed in a template, the templates name must be given as
 # second parameter, otherwise it must be None
 botList = {
-    'wikipedia': {
-        'simple': ['Wikipedia:Bots', '/links']
-    },
+    "wikipedia": {"simple": ["Wikipedia:Bots", "/links"]},
 }
 
 
 class LoginStatus(IntEnum):
-
     """Enum for Login statuses.
 
     >>> LoginStatus.NOT_ATTEMPTED
@@ -69,16 +66,18 @@ class LoginStatus(IntEnum):
 
     def __repr__(self) -> str:
         """Return internal representation."""
-        return f'LoginStatus({self})'
+        return f"LoginStatus({self})"
 
 
 class LoginManager:
-
     """Site login manager."""
 
-    def __init__(self, password: str | None = None,
-                 site: pywikibot.site.BaseSite | None = None,
-                 user: str | None = None) -> None:
+    def __init__(
+        self,
+        password: str | None = None,
+        site: pywikibot.site.BaseSite | None = None,
+        user: str | None = None,
+    ) -> None:
         """Initializer.
 
         All parameters default to defaults in user-config.
@@ -95,21 +94,21 @@ class LoginManager:
         if not user:
             config_names = config.usernames
 
-            code_to_usr = config_names[site.family.name] or config_names['*']
+            code_to_usr = config_names[site.family.name] or config_names["*"]
             try:
-                user = code_to_usr.get(site.code) or code_to_usr['*']
+                user = code_to_usr.get(site.code) or code_to_usr["*"]
             except KeyError:
                 raise NoUsernameError(
-                    f'ERROR: username for {site.family.name}:{site.code} is'
-                    ' undefined.\nIf you have a username for that site,'
-                    ' please add a line to user config file (user-config.py)'
-                    ' as follows:\n'
+                    f"ERROR: username for {site.family.name}:{site.code} is"
+                    " undefined.\nIf you have a username for that site,"
+                    " please add a line to user config file (user-config.py)"
+                    " as follows:\n"
                     f"usernames['{site.family.name}']['{site.code}'] ="
                     " 'myUsername'"
                 )
         self.password = password
         self.login_name = self.username = user
-        if getattr(config, 'password_file', ''):
+        if getattr(config, "password_file", ""):
             self.readPassword()
 
     def __repr__(self):
@@ -117,7 +116,7 @@ class LoginManager:
 
         ..versionadded:: 10.0
         """
-        return f'{type(self).__name__}(user={self.username!r})'
+        return f"{type(self).__name__}(user={self.username!r})"
 
     def check_user_exists(self) -> None:
         """Check that the username exists on the site.
@@ -129,24 +128,27 @@ class LoginManager:
         """
         # convert any Special:BotPassword usernames to main account equivalent
         main_username = self.username
-        if '@' in self.username:
-            warn('When using BotPasswords it is recommended that you store'
-                 ' your login credentials in a password_file instead. See '
-                 f'{__url__}/BotPasswords for instructions and more'
-                 ' information.')
-            main_username = self.username.partition('@')[0]
+        if "@" in self.username:
+            warn(
+                "When using BotPasswords it is recommended that you store"
+                " your login credentials in a password_file instead. See "
+                f"{__url__}/BotPasswords for instructions and more"
+                " information."
+            )
+            main_username = self.username.partition("@")[0]
 
         try:
             data = self.site.allusers(start=main_username, total=1)
-            user = next(data, {'name': None})
+            user = next(data, {"name": None})
         except APIError as e:
-            if e.code == 'readapidenied':
-                pywikibot.warning(f"Could not check user '{main_username}' "
-                                  f'exists on {self.site}')
+            if e.code == "readapidenied":
+                pywikibot.warning(
+                    f"Could not check user '{main_username}' exists on {self.site}"
+                )
                 return
             raise
 
-        if user['name'] != main_username:
+        if user["name"] != main_username:
             # Report the same error as server error code NotExists
             raise NoUsernameError(
                 f"Username '{main_username}' does not exist on {self.site}"
@@ -163,8 +165,10 @@ class LoginManager:
             botlist_page = pywikibot.Page(self.site, botlist_pagetitle)
             if bot_template_title:
                 for template, params in botlist_page.templatesWithParams():
-                    if (template.title() == bot_template_title
-                            and params[0] == self.username):
+                    if (
+                        template.title() == bot_template_title
+                        and params[0] == self.username
+                    ):
                         return True
             else:
                 for linked_page in botlist_page.linkedPages():
@@ -219,13 +223,13 @@ class LoginManager:
         # We fix password file permission first.
         file_mode_checker(password_file, mode=config.private_files_permission)
 
-        with codecs.open(password_file, encoding='utf-8') as f:
+        with codecs.open(password_file, encoding="utf-8") as f:
             lines = f.readlines()
 
         line_nr = len(lines) + 1
         for line in reversed(lines):
             line_nr -= 1
-            if not line.strip() or line.startswith('#'):
+            if not line.strip() or line.startswith("#"):
                 continue
 
             try:
@@ -234,20 +238,25 @@ class LoginManager:
                 entry = None
 
             if not isinstance(entry, tuple):
-                warn(f'Invalid tuple in line {line_nr}',
-                     _PasswordFileWarning)
+                warn(f"Invalid tuple in line {line_nr}", _PasswordFileWarning)
                 continue
 
             if not 2 <= len(entry) <= 4:
-                warn(f'The length of tuple in line {line_nr} should be 2 to 4 '
-                     f'({entry} given)', _PasswordFileWarning)
+                warn(
+                    f"The length of tuple in line {line_nr} should be 2 to 4 "
+                    f"({entry} given)",
+                    _PasswordFileWarning,
+                )
                 continue
 
-            code, family, username, password = (
-                self.site.code, self.site.family.name)[:4 - len(entry)] + entry
-            if (normalize_username(username) == self.username
-                    and family == self.site.family.name
-                    and code == self.site.code):
+            code, family, username, password = (self.site.code, self.site.family.name)[
+                : 4 - len(entry)
+            ] + entry
+            if (
+                normalize_username(username) == self.username
+                and family == self.site.family.name
+                and code == self.site.code
+            ):
                 if isinstance(password, str):
                     self.password = password
                     break
@@ -257,14 +266,14 @@ class LoginManager:
                     self.login_name = password.login_name(self.username)
                     break
 
-                warn('Invalid password format', _PasswordFileWarning)
+                warn("Invalid password format", _PasswordFileWarning)
 
     _api_error = {
-        'NotExists': 'does not exist',
-        'Illegal': 'is invalid',
-        'readapidenied': 'does not have read permissions',
-        'Failed': 'does not have read permissions',
-        'FAIL': 'does not have read permissions',
+        "NotExists": "does not exist",
+        "Illegal": "is invalid",
+        "readapidenied": "does not have read permissions",
+        "Failed": "does not have read permissions",
+        "FAIL": "does not have read permissions",
     }
 
     def login(self, retry: bool = False, autocreate: bool = False) -> bool:
@@ -288,12 +297,12 @@ class LoginManager:
             # As we don't want the password to appear on the screen, we set
             # password = True
             self.password = pywikibot.input(
-                f'Password for user {self.login_name} on {self.site}'
-                ' (no characters will be shown):',
-                password=True
+                f"Password for user {self.login_name} on {self.site}"
+                " (no characters will be shown):",
+                password=True,
             )
         else:
-            pywikibot.info(f'Logging in to {self.site} as {self.login_name}')
+            pywikibot.info(f"Logging in to {self.site} as {self.login_name}")
 
         try:
             self.login_to_site()
@@ -302,27 +311,28 @@ class LoginManager:
 
             # TODO: investigate other unhandled API codes
             if error_code in self._api_error:
-                error_msg = (f'Username {self.login_name!r} '
-                             f'{self._api_error[error_code]} on {self.site}')
-                if error_code in ('Failed', 'FAIL'):
-                    error_msg += f'.\n{e.info}'
+                error_msg = (
+                    f"Username {self.login_name!r} "
+                    f"{self._api_error[error_code]} on {self.site}"
+                )
+                if error_code in ("Failed", "FAIL"):
+                    error_msg += f".\n{e.info}"
                 raise NoUsernameError(error_msg)
 
-            pywikibot.error(f'Login failed ({error_code}).')
+            pywikibot.error(f"Login failed ({error_code}).")
             if retry:
                 self.password = None
                 return self.login(retry=False)
 
         else:
             self.storecookiedata()
-            pywikibot.log('Should be logged in now')
+            pywikibot.log("Should be logged in now")
             return True
 
         return False
 
 
 class ClientLoginManager(LoginManager):
-
     """Supply login_to_site method to use API interface.
 
     .. versionchanged:: 8.0
@@ -332,44 +342,45 @@ class ClientLoginManager(LoginManager):
 
     # API login parameters mapping
     mapping = {
-        'user': ('lgname', 'username'),
-        'password': ('lgpassword', 'password'),
-        'ldap': ('lgdomain', 'domain'),
-        'token': ('lgtoken', 'logintoken'),
-        'result': ('result', 'status'),
-        'success': ('Success', 'PASS'),
-        'fail': ('Failed', 'FAIL'),
-        'reason': ('reason', 'message')
+        "user": ("lgname", "username"),
+        "password": ("lgpassword", "password"),
+        "ldap": ("lgdomain", "domain"),
+        "token": ("lgtoken", "logintoken"),
+        "result": ("result", "status"),
+        "success": ("Success", "PASS"),
+        "fail": ("Failed", "FAIL"),
+        "reason": ("reason", "message"),
     }
 
     def keyword(self, key):
         """Get API keyword from mapping."""
-        return self.mapping[key][self.action != 'login']
+        return self.mapping[key][self.action != "login"]
 
-    def _login_parameters(self, *, botpassword: bool = False
-                          ) -> dict[str, str]:
+    def _login_parameters(self, *, botpassword: bool = False) -> dict[str, str]:
         """Return login parameters."""
         if botpassword:
-            self.action = 'login'
+            self.action = "login"
         else:
-            self.action = 'clientlogin'
+            self.action = "clientlogin"
 
         # prepare default login parameters
-        parameters = {'action': self.action,
-                      self.keyword('user'): self.login_name,
-                      self.keyword('password'): self.password}
+        parameters = {
+            "action": self.action,
+            self.keyword("user"): self.login_name,
+            self.keyword("password"): self.password,
+        }
 
-        if self.action == 'login':
-            parameters['lgtoken'] = self.site.tokens['login']
+        if self.action == "login":
+            parameters["lgtoken"] = self.site.tokens["login"]
 
-        if self.action == 'clientlogin':
+        if self.action == "clientlogin":
             # clientlogin requires non-empty loginreturnurl
-            parameters['loginreturnurl'] = 'https://example.com'
-            parameters['rememberMe'] = '1'
-            parameters['logintoken'] = self.site.tokens['login']
+            parameters["loginreturnurl"] = "https://example.com"
+            parameters["rememberMe"] = "1"
+            parameters["logintoken"] = self.site.tokens["login"]
 
         if self.site.family.ldapDomain:
-            parameters[self.keyword('ldap')] = self.site.family.ldapDomain
+            parameters[self.keyword("ldap")] = self.site.family.ldapDomain
 
         return parameters
 
@@ -382,11 +393,11 @@ class ClientLoginManager(LoginManager):
         .. versionchanged:: 8.0
            2FA login was enabled.
         """
-        if hasattr(self, '_waituntil') \
-           and datetime.datetime.now() < self._waituntil:
+        if hasattr(self, "_waituntil") and datetime.datetime.now() < self._waituntil:
             diff = self._waituntil - datetime.datetime.now()
-            pywikibot.warning(f'Too many tries, waiting {diff.seconds}'
-                              ' seconds before retrying.')
+            pywikibot.warning(
+                f"Too many tries, waiting {diff.seconds} seconds before retrying."
+            )
             pywikibot.sleep(diff.seconds)
 
         self.site._loginstatus = LoginStatus.IN_PROGRESS
@@ -396,63 +407,63 @@ class ClientLoginManager(LoginManager):
         # @ in bot password is deprecated,
         # but we don't want to break bots using it.
         parameters = self._login_parameters(
-            botpassword='@' in self.login_name or '@' in self.password)
+            botpassword="@" in self.login_name or "@" in self.password
+        )
 
         # base login request
-        login_request = self.site._request(use_get=False,
-                                           parameters=parameters)
+        login_request = self.site._request(use_get=False, parameters=parameters)
         while True:
             # try to login
             try:
                 login_result = login_request.submit()
             except pywikibot.exceptions.APIError as e:  # pragma: no cover
-                login_result = {'error': e.__dict__}
+                login_result = {"error": e.__dict__}
 
             # clientlogin response can be clientlogin or error
             if self.action in login_result:
                 response = login_result[self.action]
-                result_key = self.keyword('result')
-            elif 'error' in login_result:
-                response = login_result['error']
-                result_key = 'code'
+                result_key = self.keyword("result")
+            elif "error" in login_result:
+                response = login_result["error"]
+                result_key = "code"
             else:
-                raise RuntimeError('Unexpected API login response key.')
+                raise RuntimeError("Unexpected API login response key.")
 
             status = response[result_key]
-            fail_reason = response.get(self.keyword('reason'), '')
-            if status == self.keyword('success'):
+            fail_reason = response.get(self.keyword("reason"), "")
+            if status == self.keyword("success"):
                 return
 
-            if status in ('NeedToken', 'WrongToken', 'badtoken'):
+            if status in ("NeedToken", "WrongToken", "badtoken"):
                 # if incorrect login token was used,
                 # force relogin and generate fresh one
-                pywikibot.error('Received incorrect login token. '
-                                'Forcing re-login.')
+                pywikibot.error("Received incorrect login token. Forcing re-login.")
                 # invalidate superior wiki cookies (T224712)
-                pywikibot.data.api._invalidate_superior_cookies(
-                    self.site.family)
+                pywikibot.data.api._invalidate_superior_cookies(self.site.family)
                 self.site.tokens.clear()
-                login_request[
-                    self.keyword('token')] = self.site.tokens['login']
+                login_request[self.keyword("token")] = self.site.tokens["login"]
                 continue
 
-            if status == 'UI':  # pragma: no cover
-                oathtoken = pywikibot.input(response['message'], password=True)
-                login_request['OATHToken'] = oathtoken
-                login_request['logincontinue'] = True
-                del login_request['username']
-                del login_request['password']
-                del login_request['rememberMe']
+            if status == "UI":  # pragma: no cover
+                oathtoken = pywikibot.input(response["message"], password=True)
+                login_request["OATHToken"] = oathtoken
+                login_request["logincontinue"] = True
+                del login_request["username"]
+                del login_request["password"]
+                del login_request["rememberMe"]
                 continue
 
-            login_throttled = response.get('messagecode') == 'login-throttled'
-            if (status == 'Throttled' or status == self.keyword('fail')
-                    and (login_throttled or 'wait' in fail_reason)):
-                wait = response.get('wait')
+            login_throttled = response.get("messagecode") == "login-throttled"
+            if (
+                status == "Throttled"
+                or status == self.keyword("fail")
+                and (login_throttled or "wait" in fail_reason)
+            ):
+                wait = response.get("wait")
                 if wait:
                     delta = datetime.timedelta(seconds=int(wait))
                 else:
-                    match = re.search(r'(\d+) (seconds|minutes)', fail_reason)
+                    match = re.search(r"(\d+) (seconds|minutes)", fail_reason)
                     if match:
                         delta = datetime.timedelta(**{match[2]: int(match[1])})
                     else:
@@ -461,12 +472,12 @@ class ClientLoginManager(LoginManager):
 
             break
 
-        if 'error' in login_result:
+        if "error" in login_result:
             raise pywikibot.exceptions.APIError(**response)
 
         raise pywikibot.exceptions.APIError(code=status, info=fail_reason)
 
-    @deprecated("site.tokens['login']", since='8.0.0')
+    @deprecated("site.tokens['login']", since="8.0.0")
     def get_login_token(self) -> str | None:
         """Fetch login token.
 
@@ -474,11 +485,10 @@ class ClientLoginManager(LoginManager):
 
         :return: login token
         """
-        return self.site.tokens['login']
+        return self.site.tokens["login"]
 
 
 class BotPassword:
-
     """BotPassword object for storage in password file."""
 
     def __init__(self, suffix: str, password: str) -> None:
@@ -492,9 +502,11 @@ class BotPassword:
 
         :raises _PasswordFileWarning: suffix improperly specified
         """
-        if '@' in suffix:
-            warn('The BotPassword entry should only include the suffix',
-                 _PasswordFileWarning)
+        if "@" in suffix:
+            warn(
+                "The BotPassword entry should only include the suffix",
+                _PasswordFileWarning,
+            )
         self.suffix = suffix
         self.password = password
 
@@ -503,19 +515,21 @@ class BotPassword:
 
         :param username: username (without suffix)
         """
-        return f'{username}@{self.suffix}'
+        return f"{username}@{self.suffix}"
 
 
 class OauthLoginManager(LoginManager):
-
     """Site login manager using OAuth."""
 
     # NOTE: Currently OauthLoginManager use mwoauth directly to complete OAuth
     # authentication process
 
-    def __init__(self, password: str | None = None,
-                 site: pywikibot.site.BaseSite | None = None,
-                 user: str | None = None) -> None:
+    def __init__(
+        self,
+        password: str | None = None,
+        site: pywikibot.site.BaseSite | None = None,
+        user: str | None = None,
+    ) -> None:
         """Initializer.
 
         All parameters default to defaults in user-config.
@@ -529,15 +543,15 @@ class OauthLoginManager(LoginManager):
         :raises ImportError: mwoauth isn't installed
         """
         if isinstance(mwoauth, ImportError):
-            raise ImportError(f'mwoauth is not installed: {mwoauth}.')
+            raise ImportError(f"mwoauth is not installed: {mwoauth}.")
         assert password is not None and user is not None
         super().__init__(password=None, site=site, user=None)
         if self.password:
             warn(
-                f'Password exists in password file for {self.site}: '
-                f'{self.username}. Password is unnecessary and should be'
-                ' removed if OAuth enabled.',
-                _PasswordFileWarning
+                f"Password exists in password file for {self.site}: "
+                f"{self.username}. Password is unnecessary and should be"
+                " removed if OAuth enabled.",
+                _PasswordFileWarning,
             )
         self._consumer_token = (user, password)
         self._access_token: tuple[str, str] | None = None
@@ -552,20 +566,22 @@ class OauthLoginManager(LoginManager):
         :param force: force to re-authenticate
         """
         if self.access_token is None or force:
-            pywikibot.info(f'Logging in to {self.site} via OAuth consumer '
-                           f'{self.consumer_token[0]}')
+            pywikibot.info(
+                f"Logging in to {self.site} via OAuth consumer {self.consumer_token[0]}"
+            )
             consumer_token = mwoauth.ConsumerToken(*self.consumer_token)
             handshaker = mwoauth.Handshaker(
-                self.site.base_url(self.site.path()), consumer_token)
+                self.site.base_url(self.site.path()), consumer_token
+            )
             try:
                 redirect, request_token = handshaker.initiate()
-                pywikibot.stdout('Authenticate via web browser..')
+                pywikibot.stdout("Authenticate via web browser..")
                 webbrowser.open(redirect)
                 pywikibot.stdout(
-                    'If your web browser does not open automatically, please '
-                    f'point it to: {redirect}'
+                    "If your web browser does not open automatically, please "
+                    f"point it to: {redirect}"
                 )
-                request_qs = pywikibot.input('Response query string: ')
+                request_qs = pywikibot.input("Response query string: ")
                 access_token = handshaker.complete(request_token, request_qs)
                 self._access_token = (access_token.key, access_token.secret)
                 return True
@@ -575,8 +591,9 @@ class OauthLoginManager(LoginManager):
                     return self.login(retry=True, force=force)
                 return False
         else:
-            pywikibot.info(f'Logged in to {self.site} via consumer '
-                           f'{self.consumer_token[0]}')
+            pywikibot.info(
+                f"Logged in to {self.site} via consumer {self.consumer_token[0]}"
+            )
             return True
 
     @property
@@ -616,16 +633,18 @@ class OauthLoginManager(LoginManager):
            increased to 30.0 seconds.
         """
         if self.access_token is None:
-            pywikibot.error('Access token not set')
+            pywikibot.error("Access token not set")
             return None
 
         consumer_token = mwoauth.ConsumerToken(*self.consumer_token)
         access_token = mwoauth.AccessToken(*self.access_token)
         try:
-            identity = mwoauth.identify(self.site.base_url(self.site.path()),
-                                        consumer_token,
-                                        access_token,
-                                        leeway=30.0)
+            identity = mwoauth.identify(
+                self.site.base_url(self.site.path()),
+                consumer_token,
+                access_token,
+                leeway=30.0,
+            )
         except Exception as e:
             pywikibot.error(e)
         else:

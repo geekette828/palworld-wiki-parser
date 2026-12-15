@@ -1,4 +1,5 @@
 """Module containing special bots reusable by scripts."""
+
 #
 # (C) Pywikibot team, 2020-2022
 #
@@ -11,7 +12,7 @@ from pywikibot.specialbots._upload import UploadRobot
 
 
 __all__ = (
-    'BaseUnlinkBot',
-    'InteractiveUnlink',
-    'UploadRobot',
+    "BaseUnlinkBot",
+    "InteractiveUnlink",
+    "UploadRobot",
 )

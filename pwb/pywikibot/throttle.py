@@ -1,4 +1,5 @@
 """Mechanics to slow down wiki read and/or write rate."""
+
 #
 # (C) Pywikibot team, 2008-2024
 #
@@ -21,7 +22,7 @@ from pywikibot.backports import Counter as CounterType
 from pywikibot.tools import deprecated
 
 
-FORMAT_LINE = '{module_id} {pid} {time} {site}\n'
+FORMAT_LINE = "{module_id} {pid} {time} {site}\n"
 
 pid: bool | int = False
 """global process identifier
@@ -33,7 +34,6 @@ this process.
 
 
 class ProcEntry(NamedTuple):
-
     """ProcEntry namedtuple."""
 
     module_id: str
@@ -43,7 +43,6 @@ class ProcEntry(NamedTuple):
 
 
 class Throttle:
-
     """Control rate of access to wiki server.
 
     Calling this object blocks the calling thread until at least
@@ -64,16 +63,20 @@ class Throttle:
     # The number of seconds entries of a process need to be counted
     expiry: int = 600
 
-    def __init__(self, site: pywikibot.site.BaseSite | str, *,
-                 mindelay: int | None = None,
-                 maxdelay: int | None = None,
-                 writedelay: int | float | None = None) -> None:
+    def __init__(
+        self,
+        site: pywikibot.site.BaseSite | str,
+        *,
+        mindelay: int | None = None,
+        maxdelay: int | None = None,
+        writedelay: int | float | None = None,
+    ) -> None:
         """Initializer."""
         self.lock = threading.RLock()
         self.lock_write = threading.RLock()
         self.lock_read = threading.RLock()
         self.mysite = str(site)
-        self.ctrlfilename = config.datafilepath('throttle.ctrl')
+        self.ctrlfilename = config.datafilepath("throttle.ctrl")
         self.mindelay = mindelay or config.minthrottle
         self.maxdelay = maxdelay or config.maxthrottle
         self.writedelay = writedelay or config.put_throttle
@@ -90,7 +93,7 @@ class Throttle:
         self.setDelays()
 
     @property
-    @deprecated('expiry', since='8.4.0')
+    @deprecated("expiry", since="8.4.0")
     def dropdelay(self):
         """Ignore processes that have not made a check in this many seconds.
 
@@ -100,7 +103,7 @@ class Throttle:
         return self.expiry
 
     @property
-    @deprecated('expiry', since='8.4.0')
+    @deprecated("expiry", since="8.4.0")
     def releasepid(self):
         """Free the process id after this many seconds.
 
@@ -131,12 +134,12 @@ class Throttle:
         for line in lines:
             # parse line; format is "module_id pid timestamp site"
             try:
-                _id, _pid, _time, _site = line.split(' ')
+                _id, _pid, _time, _site = line.split(" ")
                 proc_entry = ProcEntry(
                     module_id=_id,
                     pid=int(_pid),
                     time=int(float(_time)),
-                    site=_site.rstrip()
+                    site=_site.rstrip(),
                 )
             except (IndexError, ValueError):  # pragma: no cover
                 # Sometimes the file gets corrupted ignore that line
@@ -149,7 +152,7 @@ class Throttle:
             processes = list(processes)
         processes.sort(key=lambda p: (p.pid, p.site))
 
-        with suppress(IOError), open(self.ctrlfilename, 'w') as f:
+        with suppress(IOError), open(self.ctrlfilename, "w") as f:
             for p in processes:
                 f.write(FORMAT_LINE.format_map(p._asdict()))
 
@@ -161,7 +164,7 @@ class Throttle:
         """
         global pid
         mysite = self.mysite
-        pywikibot.debug(f'Checking multiplicity: pid = {pid}')
+        pywikibot.debug(f"Checking multiplicity: pid = {pid}")
         with self.lock:
             processes = []
             used_pids = set()
@@ -179,15 +182,19 @@ class Throttle:
                 if proc.site != mysite or proc.pid != pid:
                     processes.append(proc)
 
-            free_pid = (i for i in itertools.count(start=1)
-                        if i not in used_pids)
+            free_pid = (i for i in itertools.count(start=1) if i not in used_pids)
             if not pid:
                 pid = next(free_pid)
 
             self.checktime = time.time()
             processes.append(
-                ProcEntry(module_id=self._module_hash(), pid=pid,
-                          time=self.checktime, site=mysite))
+                ProcEntry(
+                    module_id=self._module_hash(),
+                    pid=pid,
+                    time=self.checktime,
+                    site=mysite,
+                )
+            )
             self.modules = Counter(p.module_id for p in processes)
 
             if not mysite:
@@ -196,15 +203,11 @@ class Throttle:
             self._write_file(sorted(processes, key=lambda p: p.pid))
 
             self.process_multiplicity = count
-            pywikibot.log(f'Found {count} {mysite} processes running,'
-                          ' including this one.')
+            pywikibot.log(
+                f"Found {count} {mysite} processes running, including this one."
+            )
 
-    def setDelays(
-        self,
-        delay=None,
-        writedelay=None,
-        absolute: bool = False
-    ) -> None:
+    def setDelays(self, delay=None, writedelay=None, absolute: bool = False) -> None:
         """Set the nominal delays in seconds. Defaults to config values."""
         with self.lock:
             delay = delay or self.mindelay
@@ -213,8 +216,7 @@ class Throttle:
                 self.maxdelay = delay
                 self.mindelay = delay
             self.delay = delay
-            self.writedelay = min(max(self.mindelay, writedelay),
-                                  self.maxdelay)
+            self.writedelay = min(max(self.mindelay, writedelay), self.maxdelay)
             # Start the delay count now, not at the next check
             self.last_read = self.last_write = time.time()
 
@@ -255,8 +257,9 @@ class Throttle:
         self.checktime = 0
 
         now = time.time()
-        processes = [p for p in self._read_file()
-                     if now - p.time <= self.expiry and p.pid != pid]
+        processes = [
+            p for p in self._read_file() if now - p.time <= self.expiry and p.pid != pid
+        ]
 
         self._write_file(processes)
 
@@ -269,11 +272,12 @@ class Throttle:
         if seconds <= 0:
             return
 
-        message = 'Sleeping for {seconds:.1f} seconds, {now}' \
-                  .format_map({
-                      'seconds': seconds,
-                      'now': time.strftime('%Y-%m-%d %H:%M:%S',
-                                           time.localtime())})
+        message = "Sleeping for {seconds:.1f} seconds, {now}".format_map(
+            {
+                "seconds": seconds,
+                "now": time.strftime("%Y-%m-%d %H:%M:%S", time.localtime()),
+            }
+        )
         if seconds > config.noisysleep:
             pywikibot.info(message)
         else:

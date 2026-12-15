@@ -7,22 +7,22 @@ Configuration parameters:
 
 Please do not commit this to the Git repository!
 """
+
 from pywikibot import family
 
 
 class Family(family.Family):  # noqa: D101
-
-    name = 'palworld'
+    name = "palworld"
     langs = {
-        'en': 'palworld.wiki.gg',
+        "en": "palworld.wiki.gg",
     }
 
     def scriptpath(self, code):
         return {
-            'en': '',
+            "en": "",
         }[code]
 
     def protocol(self, code):
         return {
-            'en': 'https',
+            "en": "https",
         }[code]

@@ -9,18 +9,31 @@ from typing import Any, Dict, List, Optional, TypedDict
 from utils.english_text_utils import EnglishText
 from utils.json_datatable_utils import extract_datatable_rows
 
-#Paths
-item_input_file = os.path.join(constants.INPUT_DIRECTORY, "Item", "DT_ItemDataTable.json")
+# Paths
+item_input_file = os.path.join(
+    constants.INPUT_DIRECTORY, "Item", "DT_ItemDataTable.json"
+)
 
-itemshop_lottery_input_file = os.path.join(constants.INPUT_DIRECTORY, "ItemShop", "DT_ItemShopLotteryData.json")
-itemshop_lottery_common_input_file = os.path.join(constants.INPUT_DIRECTORY, "ItemShop", "DT_ItemShopLotteryData_Common.json")
+itemshop_lottery_input_file = os.path.join(
+    constants.INPUT_DIRECTORY, "ItemShop", "DT_ItemShopLotteryData.json"
+)
+itemshop_lottery_common_input_file = os.path.join(
+    constants.INPUT_DIRECTORY, "ItemShop", "DT_ItemShopLotteryData_Common.json"
+)
 
-itemshop_create_input_file = os.path.join(constants.INPUT_DIRECTORY, "ItemShop", "DT_ItemShopCreateData.json")
-itemshop_create_common_input_file = os.path.join(constants.INPUT_DIRECTORY, "ItemShop", "DT_ItemShopCreateData_Common.json")
+itemshop_create_input_file = os.path.join(
+    constants.INPUT_DIRECTORY, "ItemShop", "DT_ItemShopCreateData.json"
+)
+itemshop_create_common_input_file = os.path.join(
+    constants.INPUT_DIRECTORY, "ItemShop", "DT_ItemShopCreateData_Common.json"
+)
 
-itemshop_setting_input_file = os.path.join(constants.INPUT_DIRECTORY, "ItemShop", "DT_ItemShopSettingData.json")
-itemshop_setting_common_input_file = os.path.join(constants.INPUT_DIRECTORY, "ItemShop", "DT_ItemShopSettingData_Common.json")
-
+itemshop_setting_input_file = os.path.join(
+    constants.INPUT_DIRECTORY, "ItemShop", "DT_ItemShopSettingData.json"
+)
+itemshop_setting_common_input_file = os.path.join(
+    constants.INPUT_DIRECTORY, "ItemShop", "DT_ItemShopSettingData_Common.json"
+)
 
 
 class MerchantItemModel(TypedDict, total=False):
@@ -35,6 +48,7 @@ class MerchantItemModel(TypedDict, total=False):
     productType: str
     stock: int
 
+
 class MerchantShopGroupModel(TypedDict, total=False):
     shopGroup: str
     groupWeight: int
@@ -42,18 +56,22 @@ class MerchantShopGroupModel(TypedDict, total=False):
     currencyId: str
     items: List[MerchantItemModel]
 
+
 class MerchantShopModel(TypedDict, total=False):
     merchantKey: str
     merchantName: str
     shopGroups: List[MerchantShopGroupModel]
 
+
 def _load_json(path: str) -> Any:
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
+
 def _load_rows(path: str) -> Dict[str, Dict[str, Any]]:
     raw = _load_json(path)
     return extract_datatable_rows(raw, source=os.path.basename(path)) or {}
+
 
 def _to_int(v: Any, default: int = 0) -> int:
     try:
@@ -61,14 +79,17 @@ def _to_int(v: Any, default: int = 0) -> int:
     except (TypeError, ValueError):
         return default
 
+
 def _trim(v: Any) -> str:
     return str(v or "").strip()
+
 
 def _english_item_name(en: EnglishText, item_id: str) -> str:
     item_id = _trim(item_id)
     if not item_id:
         return ""
     return en.get_item_name(item_id) or item_id
+
 
 def _merge_rows(*paths: str) -> Dict[str, Dict[str, Any]]:
     out: Dict[str, Dict[str, Any]] = {}
@@ -81,11 +102,13 @@ def _merge_rows(*paths: str) -> Dict[str, Dict[str, Any]]:
                 out[k] = v
     return out
 
+
 def _to_float(v: Any, default: float = 0.0) -> float:
     try:
         return float(v)
     except (TypeError, ValueError):
         return default
+
 
 def _load_item_price_map() -> Dict[str, int]:
     """
@@ -110,6 +133,7 @@ def _load_item_price_map() -> Dict[str, int]:
         out[item_id] = price
 
     return out
+
 
 def build_all_merchant_shop_models(
     *,
@@ -250,34 +274,52 @@ def build_all_merchant_shop_models(
                         # Cost: OverridePrice of 0 generally means "use item default price" for money shops.
                         cost_amount = override_price
                         if cost_amount <= 0 and currency_name == "Gold Coin":
-                            cost_amount = _to_int(item_price_map.get(item_id), default=0)
+                            cost_amount = _to_int(
+                                item_price_map.get(item_id), default=0
+                            )
 
-                        items.append(MerchantItemModel(
-                            itemName=item_name,
-                            itemId=item_id,
-                            itemWeight=None,
-                            costAmount=cost_amount,
-                            currency=currency_name,
-                            currencyId=currency_id,
-                            minQty=min_qty,
-                            maxQty=max_qty,
-                            productType=product_type,
-                            stock=stock,
-                        ))
+                        items.append(
+                            MerchantItemModel(
+                                itemName=item_name,
+                                itemId=item_id,
+                                itemWeight=None,
+                                costAmount=cost_amount,
+                                currency=currency_name,
+                                currencyId=currency_id,
+                                minQty=min_qty,
+                                maxQty=max_qty,
+                                productType=product_type,
+                                stock=stock,
+                            )
+                        )
 
             # Stable ordering for comparisons and exports
-            items_sorted = sorted(items, key=lambda d: (str(d.get("itemName") or "").casefold(), str(d.get("itemId") or "")))
+            items_sorted = sorted(
+                items,
+                key=lambda d: (
+                    str(d.get("itemName") or "").casefold(),
+                    str(d.get("itemId") or ""),
+                ),
+            )
 
-            shop_groups.append(MerchantShopGroupModel(
-                shopGroup=shop_group,
-                groupWeight=group_weight,
-                currency=currency_name,
-                currencyId=currency_id,
-                items=items_sorted,
-            ))
+            shop_groups.append(
+                MerchantShopGroupModel(
+                    shopGroup=shop_group,
+                    groupWeight=group_weight,
+                    currency=currency_name,
+                    currencyId=currency_id,
+                    items=items_sorted,
+                )
+            )
 
         # Stable ordering of groups
-        shop_groups_sorted = sorted(shop_groups, key=lambda d: (str(d.get("shopGroup") or "").casefold(), int(d.get("groupWeight") or 0)))
+        shop_groups_sorted = sorted(
+            shop_groups,
+            key=lambda d: (
+                str(d.get("shopGroup") or "").casefold(),
+                int(d.get("groupWeight") or 0),
+            ),
+        )
 
         out[merchant_key] = MerchantShopModel(
             merchantKey=merchant_key,

@@ -1,4 +1,5 @@
 """Family module for Translate Wiki."""
+
 #
 # (C) Pywikibot team, 2007-2023
 #
@@ -11,8 +12,7 @@ from pywikibot import family
 
 # The Wikimedia i18n family
 class Family(family.SingleSiteFamily):
-
     """Family class for Translate Wiki."""
 
-    name = 'i18n'
-    domain = 'translatewiki.net'
+    name = "i18n"
+    domain = "translatewiki.net"

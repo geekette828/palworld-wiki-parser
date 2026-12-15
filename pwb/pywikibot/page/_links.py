@@ -5,6 +5,7 @@
    :class:`pywikibot.Page` objects represent the page itself, including
    its contents.
 """
+
 #
 # (C) Pywikibot team, 2008-2024
 #
@@ -25,15 +26,14 @@ from pywikibot.tools import ComparableMixin, first_upper, is_ip_address
 
 
 __all__ = (
-    'BaseLink',
-    'Link',
-    'SiteLink',
-    'html2unicode',
+    "BaseLink",
+    "Link",
+    "SiteLink",
+    "html2unicode",
 )
 
 
 class BaseLink(ComparableMixin):
-
     """A MediaWiki link (local or interwiki).
 
     Has the following attributes:
@@ -45,7 +45,7 @@ class BaseLink(ComparableMixin):
     """
 
     # Components used for __repr__
-    _items = ('title', 'namespace', '_sitekey')
+    _items = ("title", "namespace", "_sitekey")
 
     def __init__(self, title: str, namespace=None, site=None) -> None:
         """Initializer.
@@ -80,7 +80,7 @@ class BaseLink(ComparableMixin):
         assert isinstance(self._items, tuple)
         assert all(isinstance(item, str) for item in self._items)
 
-        attrs = (f'{getattr(self, attr)!r}' for attr in self._items)
+        attrs = (f"{getattr(self, attr)!r}" for attr in self._items)
         return f"pywikibot.page.{type(self).__name__}({', '.join(attrs)})"
 
     def lookup_namespace(self):
@@ -104,8 +104,9 @@ class BaseLink(ComparableMixin):
                 ns = self.site.namespaces[default_nskey]
             return ns
 
-        raise TypeError(f'Invalid type "{type(self._nskey)}" for Page._nskey.'
-                        ' Must be int or str.')
+        raise TypeError(
+            f'Invalid type "{type(self._nskey)}" for Page._nskey. Must be int or str.'
+        )
 
     @property
     def site(self):
@@ -113,7 +114,7 @@ class BaseLink(ComparableMixin):
 
         :rtype: pywikibot.Site
         """
-        if not hasattr(self, '_site'):
+        if not hasattr(self, "_site"):
             self._site = pywikibot.site.APISite.fromDBName(self._sitekey)
         return self._site
 
@@ -123,7 +124,7 @@ class BaseLink(ComparableMixin):
 
         :rtype: pywikibot.Namespace
         """
-        if not hasattr(self, '_namespace'):
+        if not hasattr(self, "_namespace"):
             self._namespace = self.lookup_namespace()
         return self._namespace
 
@@ -131,7 +132,7 @@ class BaseLink(ComparableMixin):
         """Return full page title, including localized namespace."""
         # Avoid that ':' will be added to the title for Main ns.
         if self.namespace != Namespace.MAIN:
-            return f'{self.site.namespace(self.namespace)}:{self.title}'
+            return f"{self.site.namespace(self.namespace)}:{self.title}"
         return self.title
 
     def ns_title(self, onsite=None):
@@ -155,12 +156,12 @@ class BaseLink(ComparableMixin):
                     break
             else:
                 raise InvalidTitleError(
-                    'No corresponding title found for namespace '
-                    f'{self.namespace} on {onsite}.'
+                    "No corresponding title found for namespace "
+                    f"{self.namespace} on {onsite}."
                 )
 
         if self.namespace != Namespace.MAIN:
-            return f'{name}:{self.title}'
+            return f"{name}:{self.title}"
         return self.title
 
     def astext(self, onsite=None) -> str:
@@ -174,16 +175,16 @@ class BaseLink(ComparableMixin):
             onsite = self.site
         title = self.title
         if self.namespace != Namespace.MAIN:
-            title = onsite.namespace(self.namespace) + ':' + title
+            title = onsite.namespace(self.namespace) + ":" + title
         if onsite == self.site:
-            return f'[[{title}]]'
+            return f"[[{title}]]"
         if onsite.family == self.site.family:
-            return f'[[{self.site.code}:{title}]]'
+            return f"[[{self.site.code}:{title}]]"
         if self.site.family.name == self.site.code:
             # use this form for sites like commons, where the
             # code is the same as the family name
-            return f'[[{self.site.code}:{title}]]'
-        return f'[[{self.site.sitename}:{title}]]'
+            return f"[[{self.site.code}:{title}]]"
+        return f"[[{self.site.sitename}:{title}]]"
 
     def _cmpkey(self):
         """Key for comparison of BaseLink objects.
@@ -212,15 +213,12 @@ class BaseLink(ComparableMixin):
 
         :rtype: pywikibot.page.BaseLink
         """
-        title = page.title(with_ns=False,
-                           allow_interwiki=False,
-                           with_section=False)
+        title = page.title(with_ns=False, allow_interwiki=False, with_section=False)
 
         return cls(title, namespace=page.namespace(), site=page.site)
 
 
 class Link(BaseLink):
-
     """A MediaWiki wikitext link (local or interwiki).
 
     Constructs a Link object based on a wikitext link and a source site.
@@ -234,18 +232,18 @@ class Link(BaseLink):
     """
 
     # Components used for __repr__
-    _items = ('title', 'site')
+    _items = ("title", "site")
 
     illegal_titles_pattern = re.compile(
         # Matching titles will be held as illegal.
-        r'[\x00-\x1f\x23\x3c\x3e\x5b\x5d\x7b\x7c\x7d\x7f]'
+        r"[\x00-\x1f\x23\x3c\x3e\x5b\x5d\x7b\x7c\x7d\x7f]"
         # URL percent encoding sequences interfere with the ability
         # to round-trip titles -- you can't link to them consistently.
-        '|%[0-9A-Fa-f]{2}'
+        "|%[0-9A-Fa-f]{2}"
         # XML/HTML character references produce similar issues.
-        '|&[A-Za-z0-9\x80-\xff]+;'
-        '|&#[0-9]+;'
-        '|&#x[0-9A-Fa-f]+;'
+        "|&[A-Za-z0-9\x80-\xff]+;"
+        "|&#[0-9]+;"
+        "|&#x[0-9A-Fa-f]+;"
     )
 
     def __init__(self, text, source=None, default_namespace=0) -> None:
@@ -270,8 +268,9 @@ class Link(BaseLink):
         else:
             self._source = source or pywikibot.Site()
 
-        assert isinstance(self._source, pywikibot.site.BaseSite), \
-            'source parameter should be either a Site or Page object'
+        assert isinstance(self._source, pywikibot.site.BaseSite), (
+            "source parameter should be either a Site or Page object"
+        )
 
         self._text = text
         # See bug T104864, default_namespace might have been deleted.
@@ -282,8 +281,8 @@ class Link(BaseLink):
 
         # preprocess text (these changes aren't site-dependent)
         # First remove anchor, which is stored unchanged, if there is one
-        if '|' in self._text:
-            self._text, self._anchor = self._text.split('|', 1)
+        if "|" in self._text:
+            self._text, self._anchor = self._text.split("|", 1)
         else:
             self._anchor = None
 
@@ -291,7 +290,8 @@ class Link(BaseLink):
 
         # Convert URL-encoded characters to unicode
         self._text = pywikibot.tools.chars.url2string(
-            self._text, encodings=self._source.encodings())
+            self._text, encodings=self._source.encodings()
+        )
 
         # Clean up the name, it can come from anywhere.
         # Convert HTML entities to unicode
@@ -299,24 +299,24 @@ class Link(BaseLink):
 
         # Normalize unicode string to a NFC (composed) format to allow
         # proper string comparisons to strings output from MediaWiki API.
-        t = unicodedata.normalize('NFC', t)
+        t = unicodedata.normalize("NFC", t)
 
         # This code was adapted from Title.php : secureAndSplit()
-        if '\ufffd' in t:
-            raise InvalidTitleError(
-                fr'{t!r} contains illegal replacement char \ufffd')
+        if "\ufffd" in t:
+            raise InvalidTitleError(rf"{t!r} contains illegal replacement char \ufffd")
 
         # Cleanup whitespace
         sep = self._source.family.title_delimiter_and_aliases[0]
         t = re.sub(
-            f'[{self._source.family.title_delimiter_and_aliases}'
-            '\xa0\u1680\u180E\u2000-\u200A\u2028\u2029\u202F\u205F\u3000]+',
-            sep, t
+            f"[{self._source.family.title_delimiter_and_aliases}"
+            "\xa0\u1680\u180e\u2000-\u200a\u2028\u2029\u202f\u205f\u3000]+",
+            sep,
+            t,
         )
         # Strip spaces at both ends
         t = t.strip()
         # Remove left-to-right and right-to-left markers.
-        t = t.replace('\u200e', '').replace('\u200f', '')
+        t = t.replace("\u200e", "").replace("\u200f", "")
         self._text = t
 
         if source_is_page:
@@ -336,14 +336,14 @@ class Link(BaseLink):
         t = self._text
         fam = self._source.family
         code = self._source.code
-        while ':' in t:
+        while ":" in t:
             # Initial colon
-            if t.startswith(':'):
+            if t.startswith(":"):
                 # remove the colon but continue processing
                 # remove any subsequent whitespace
-                t = t.lstrip(':').lstrip(' ')
+                t = t.lstrip(":").lstrip(" ")
                 continue
-            prefix = t[:t.index(':')].lower()  # part of text before :
+            prefix = t[: t.index(":")].lower()  # part of text before :
             ns = self._source.namespaces.lookup_name(prefix)
             if ns:
                 # The prefix is a namespace in the source wiki
@@ -371,21 +371,21 @@ class Link(BaseLink):
         self._is_interwiki = False
         ns_prefix = False
 
-        old_position = int(self._text.startswith(':'))
-        colon_position = self._text.find(':', old_position)
+        old_position = int(self._text.startswith(":"))
+        colon_position = self._text.find(":", old_position)
         first_other_site = None
         while colon_position >= 0:
             prefix = self._text[old_position:colon_position].lower()
             # All spaces after a prefix are discarded
             colon_position += 1
-            while (len(self._text) > colon_position
-                    and self._text[colon_position] == ' '):
+            while (
+                len(self._text) > colon_position and self._text[colon_position] == " "
+            ):
                 colon_position += 1
             ns = self._site.namespaces.lookup_name(prefix)
             if ns:
                 if len(self._text) <= colon_position:
-                    raise InvalidTitleError(
-                        f"'{self._text}' has no title.")
+                    raise InvalidTitleError(f"'{self._text}' has no title.")
                 self._namespace = ns
                 ns_prefix = True
                 old_position = colon_position
@@ -397,30 +397,30 @@ class Link(BaseLink):
                 break  # text before : doesn't match any known prefix
             except SiteDefinitionError as e:
                 raise SiteDefinitionError(
-                    f'{self._text} is not a local page on {self._site}, and '
-                    f'the interwiki prefix {prefix} is not supported by '
-                    f'Pywikibot!\n{e}'
+                    f"{self._text} is not a local page on {self._site}, and "
+                    f"the interwiki prefix {prefix} is not supported by "
+                    f"Pywikibot!\n{e}"
                 )
             else:
                 if first_other_site:
                     if not self._site.local_interwiki(prefix):
                         raise InvalidTitleError(
-                            f'{self._text} links to a non local site '
-                            f'{newsite} via an interwiki link to '
-                            f'{first_other_site}.'
+                            f"{self._text} links to a non local site "
+                            f"{newsite} via an interwiki link to "
+                            f"{first_other_site}."
                         )
                 elif newsite != self._source:
                     first_other_site = newsite
                 self._site = newsite
                 self._is_interwiki = True
             old_position = colon_position
-            colon_position = self._text.find(':', old_position)
+            colon_position = self._text.find(":", old_position)
 
         # Remove any namespaces/interwiki prefixes
         t = self._text[old_position:]
 
-        if '#' in t:
-            t, sec = t.split('#', 1)
+        if "#" in t:
+            t, sec = t.split("#", 1)
             t, self._section = t.rstrip(), sec.lstrip()
         else:
             self._section = None
@@ -428,40 +428,40 @@ class Link(BaseLink):
         if ns_prefix:
             # 'namespace:' is not a valid title
             if not t:
-                raise InvalidTitleError(
-                    f"'{self._text}' has no title.")
+                raise InvalidTitleError(f"'{self._text}' has no title.")
 
-            if ':' in t and self._namespace >= 0:  # < 0 don't have talk
-                other_ns = self._site.namespaces[self._namespace - 1
-                                                 if self._namespace % 2 else
-                                                 self._namespace + 1]
-                if '' in other_ns:  # other namespace uses empty str as ns
-                    next_ns = t[:t.index(':')]
+            if ":" in t and self._namespace >= 0:  # < 0 don't have talk
+                other_ns = self._site.namespaces[
+                    self._namespace - 1 if self._namespace % 2 else self._namespace + 1
+                ]
+                if "" in other_ns:  # other namespace uses empty str as ns
+                    next_ns = t[: t.index(":")]
                     if self._site.namespaces.lookup_name(next_ns):
                         raise InvalidTitleError(
                             f"The (non-)talk page of '{self._text}' is a valid"
-                            ' title in another namespace.'
+                            " title in another namespace."
                         )
 
         # Reject illegal characters.
         m = Link.illegal_titles_pattern.search(t)
         if m:
-            raise InvalidTitleError(f'{t!r} contains illegal char(s) {m[0]!r}')
+            raise InvalidTitleError(f"{t!r} contains illegal char(s) {m[0]!r}")
 
         # Pages with "/./" or "/../" appearing in the URLs will
         # often be unreachable due to the way web browsers deal
         # * with 'relative' URLs. Forbid them explicitly.
 
-        if '.' in t and (t in ('.', '..')
-                         or t.startswith(('./', '../'))
-                         or '/./' in t
-                         or '/../' in t
-                         or t.endswith(('/.', '/..'))):
-            raise InvalidTitleError(
-                f"(contains . / combinations): '{self._text}'")
+        if "." in t and (
+            t in (".", "..")
+            or t.startswith(("./", "../"))
+            or "/./" in t
+            or "/../" in t
+            or t.endswith(("/.", "/.."))
+        ):
+            raise InvalidTitleError(f"(contains . / combinations): '{self._text}'")
 
         # Magic tilde sequences? Nu-uh!
-        if '~~~' in t:
+        if "~~~" in t:
             raise InvalidTitleError(f"(contains ~~~): '{self._text}'")
 
         if self._namespace != -1 and len(t) > 255:
@@ -469,14 +469,15 @@ class Link(BaseLink):
 
         # "empty" local links can only be self-links
         # with a fragment identifier.
-        if not t.strip(' ') and not self._is_interwiki:  # T197642
+        if not t.strip(" ") and not self._is_interwiki:  # T197642
             raise InvalidTitleError(
-                f'The link [[{self._text}]] does not contain a page title')
+                f"The link [[{self._text}]] does not contain a page title"
+            )
 
         # MediaWiki uses uppercase IP addresses
         if self._namespace in (2, 3) and is_ip_address(t):
             t = t.upper()
-        elif self._site.namespaces[self._namespace].case == 'first-letter':
+        elif self._site.namespaces[self._namespace].case == "first-letter":
             t = first_upper(t)
 
         self._title = t
@@ -489,7 +490,7 @@ class Link(BaseLink):
 
         :rtype: pywikibot.Site
         """
-        if not hasattr(self, '_site'):
+        if not hasattr(self, "_site"):
             self.parse()
         return self._site
 
@@ -499,28 +500,28 @@ class Link(BaseLink):
 
         :rtype: pywikibot.Namespace
         """
-        if not hasattr(self, '_namespace'):
+        if not hasattr(self, "_namespace"):
             self.parse()
         return self._namespace
 
     @property
     def title(self) -> str:
         """Return the title of the link."""
-        if not hasattr(self, '_title'):
+        if not hasattr(self, "_title"):
             self.parse()
         return self._title
 
     @property
     def section(self) -> str:
         """Return the section of the link."""
-        if not hasattr(self, '_section'):
+        if not hasattr(self, "_section"):
             self.parse()
         return self._section
 
     @property
     def anchor(self) -> str:
         """Return the anchor of the link."""
-        if not hasattr(self, '_anchor'):
+        if not hasattr(self, "_anchor"):
             self.parse()
         return self._anchor
 
@@ -594,15 +595,15 @@ class Link(BaseLink):
         link._source = source
 
         link._namespace = link._site.namespaces[0]
-        if ':' in title:
-            ns, t = title.split(':', 1)
+        if ":" in title:
+            ns, t = title.split(":", 1)
             ns = link._site.namespaces.lookup_name(ns)
             if ns:
                 link._namespace = ns
                 title = t
 
-        if '#' in title:
-            t, sec = title.split('#', 1)
+        if "#" in title:
+            t, sec = title.split("#", 1)
             title, link._section = t.rstrip(), sec.lstrip()
         else:
             link._section = None
@@ -610,8 +611,9 @@ class Link(BaseLink):
         return link
 
     @classmethod
-    def create_separated(cls, link, source, default_namespace=0, section=None,
-                         label=None):
+    def create_separated(
+        cls, link, source, default_namespace=0, section=None, label=None
+    ):
         """Create a new instance but overwrite section or label.
 
         The returned Link instance is already parsed.
@@ -638,12 +640,11 @@ class Link(BaseLink):
         if label:
             link._anchor = label
         elif label is not None:
-            link._anchor = ''
+            link._anchor = ""
         return link
 
 
 class SiteLink(BaseLink):
-
     """A single sitelink in a Wikibase item.
 
     Extends BaseLink by the following attribute:
@@ -654,7 +655,7 @@ class SiteLink(BaseLink):
     """
 
     # Components used for __repr__
-    _items = ('_sitekey', '_rawtitle', 'badges')
+    _items = ("_sitekey", "_rawtitle", "badges")
 
     def __init__(self, title, site=None, badges=None) -> None:
         """Initializer.
@@ -670,7 +671,7 @@ class SiteLink(BaseLink):
         # split of namespace from title
         namespace = None
         self._rawtitle = title
-        if ':' in title:
+        if ":" in title:
             site, namespace, title = SiteLink._parse_namespace(title, site)
 
         super().__init__(title, namespace, site)
@@ -696,10 +697,10 @@ class SiteLink(BaseLink):
         if not isinstance(site, pywikibot.site.BaseSite):
             site = pywikibot.site.APISite.fromDBName(site)
 
-        prefix = title[:title.index(':')].lower()  # part of text before :
+        prefix = title[: title.index(":")].lower()  # part of text before :
         ns = site.namespaces.lookup_name(prefix)
         if ns:  # The prefix is a namespace in the source wiki
-            namespace, _, title = title.partition(':')
+            namespace, _, title = title.partition(":")
         else:  # The ':' is part of the actual title see e.g. Q3700510
             namespace = None
 
@@ -725,9 +726,9 @@ class SiteLink(BaseLink):
         :param site: The Wikibase site
         :type site: pywikibot.site.DataSite
         """
-        sl = cls(data['title'], data['site'])
+        sl = cls(data["title"], data["site"])
         repo = site or sl.site.data_repository()
-        for badge in data.get('badges', []):
+        for badge in data.get("badges", []):
             sl._badges.add(pywikibot.ItemPage(repo, badge))
         return sl
 
@@ -737,9 +738,9 @@ class SiteLink(BaseLink):
         :return: Wikibase JSON
         """
         json = {
-            'site': self._sitekey,
-            'title': self._rawtitle,
-            'badges': [badge.title() for badge in self.badges]
+            "site": self._sitekey,
+            "title": self._rawtitle,
+            "badges": [badge.title() for badge in self.badges],
         }
         return json
 
@@ -749,23 +750,24 @@ class SiteLink(BaseLink):
 # This regular expression will match any decimal and hexadecimal entity and
 # also entities that might be named entities.
 _ENTITY_SUB = re.compile(
-    r'&(#(?P<decimal>\d+)|#x(?P<hex>[0-9a-fA-F]+)|(?P<name>[A-Za-z]+));').sub
+    r"&(#(?P<decimal>\d+)|#x(?P<hex>[0-9a-fA-F]+)|(?P<name>[A-Za-z]+));"
+).sub
 # These characters are Html-illegal, but sadly you *can* find some of
 # these and converting them to chr(decimal) is unsuitable
 _ILLEGAL_HTML_ENTITIES_MAPPING = {
     128: 8364,  # €
     130: 8218,  # ‚
-    131: 402,   # ƒ
+    131: 402,  # ƒ
     132: 8222,  # „
     133: 8230,  # …
     134: 8224,  # †
     135: 8225,  # ‡
-    136: 710,   # ˆ
+    136: 710,  # ˆ
     137: 8240,  # ‰
-    138: 352,   # Š
+    138: 352,  # Š
     139: 8249,  # ‹
-    140: 338,   # Œ
-    142: 381,   # Ž
+    140: 338,  # Œ
+    142: 381,  # Ž
     145: 8216,  # ‘
     146: 8217,  # ’
     147: 8220,  # “
@@ -773,19 +775,17 @@ _ILLEGAL_HTML_ENTITIES_MAPPING = {
     149: 8226,  # •
     150: 8211,  # –
     151: 8212,  # —
-    152: 732,   # ˜
+    152: 732,  # ˜
     153: 8482,  # ™
-    154: 353,   # š
+    154: 353,  # š
     155: 8250,  # ›
-    156: 339,   # œ
-    158: 382,   # ž
-    159: 376    # Ÿ
+    156: 339,  # œ
+    158: 382,  # ž
+    159: 376,  # Ÿ
 }
 
 
-def html2unicode(text: str,
-                 ignore: list[int] | None = None,
-                 exceptions=None) -> str:
+def html2unicode(text: str, ignore: list[int] | None = None, exceptions=None) -> str:
     """Replace HTML entities with equivalent unicode.
 
     :param ignore: HTML entities to ignore
@@ -794,8 +794,11 @@ def html2unicode(text: str,
         ignore = []
     # ensuring that illegal &#129; &#141; and &#157, which have no known
     # values, don't get converted to chr(129), chr(141) or chr(157)
-    ignore = {_ILLEGAL_HTML_ENTITIES_MAPPING.get(x, x)
-              for x in ignore} | {129, 141, 157}
+    ignore = {_ILLEGAL_HTML_ENTITIES_MAPPING.get(x, x) for x in ignore} | {
+        129,
+        141,
+        157,
+    }
 
     def handle_entity(match):
         if textlib.isDisabled(match.string, match.start(), tags=exceptions):
@@ -803,16 +806,17 @@ def html2unicode(text: str,
             # to pass it to handle_entity, ♥ Python
             return match[0]
 
-        if match['decimal']:
-            unicode_codepoint = int(match['decimal'])
-        elif match['hex']:
-            unicode_codepoint = int(match['hex'], 16)
-        elif match['name']:
-            name = match['name']
+        if match["decimal"]:
+            unicode_codepoint = int(match["decimal"])
+        elif match["hex"]:
+            unicode_codepoint = int(match["hex"], 16)
+        elif match["name"]:
+            name = match["name"]
             unicode_codepoint = name2codepoint.get(name, False)
 
         unicode_codepoint = _ILLEGAL_HTML_ENTITIES_MAPPING.get(
-            unicode_codepoint, unicode_codepoint)
+            unicode_codepoint, unicode_codepoint
+        )
 
         if unicode_codepoint and unicode_codepoint not in ignore:
             return chr(unicode_codepoint)

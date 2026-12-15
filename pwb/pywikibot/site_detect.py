@@ -1,4 +1,5 @@
 """Classes for detecting a MediaWiki site."""
+
 #
 # (C) Pywikibot team, 2010-2024
 #
@@ -23,14 +24,14 @@ from pywikibot.exceptions import ClientError, ServerError
 from pywikibot.tools import MediaWikiVersion
 
 
-SERVER_DB_ERROR_MSG = \
-    '<h1>Sorry! This site is experiencing technical difficulties.</h1>'
+SERVER_DB_ERROR_MSG = (
+    "<h1>Sorry! This site is experiencing technical difficulties.</h1>"
+)
 
-MIN_VERSION = MediaWikiVersion('1.31')
+MIN_VERSION = MediaWikiVersion("1.31")
 
 
 class MWSite:
-
     """Minimal wiki site class."""
 
     def __init__(self, fromurl, **kwargs) -> None:
@@ -42,13 +43,13 @@ class MWSite:
         :raises RuntimeError: Version not found or version less than
             1.31
         """
-        fromurl = removesuffix(fromurl, '$1')
+        fromurl = removesuffix(fromurl, "$1")
 
         r = fetch(fromurl, **kwargs)
         check_response(r)
 
         if fromurl != r.url:
-            pywikibot.log(f'{fromurl} redirected to {r.url}')
+            pywikibot.log(f"{fromurl} redirected to {r.url}")
             fromurl = r.url
 
         self.fromurl = fromurl
@@ -69,28 +70,28 @@ class MWSite:
             except (ServerError, RequestException):
                 raise
             except Exception as e:
-                pywikibot.log(f'MW detection failed: {e!r}')
+                pywikibot.log(f"MW detection failed: {e!r}")
 
             if not self.version:
                 self._fetch_old_version()
 
         if not self.api:
-            raise RuntimeError(f'Unsupported url: {self.fromurl}')
+            raise RuntimeError(f"Unsupported url: {self.fromurl}")
 
         if not self.version or self.version < MIN_VERSION:
-            raise RuntimeError(f'Unsupported version: {self.version}')
+            raise RuntimeError(f"Unsupported version: {self.version}")
 
         if not self.articlepath:
             if not self.private_wiki:
-                raise RuntimeError(
-                    f'Unable to determine articlepath: {self.fromurl}')
+                raise RuntimeError(f"Unable to determine articlepath: {self.fromurl}")
 
             if self.api == self.fromurl:
                 raise RuntimeError(
-                    'Unable to determine articlepath because the wiki is '
-                    'private. Use the Main Page URL instead of the API.')
+                    "Unable to determine articlepath because the wiki is "
+                    "private. Use the Main Page URL instead of the API."
+                )
 
-            self.articlepath = self.fromurl.rsplit('/', 1)[0] + '/$1'
+            self.articlepath = self.fromurl.rsplit("/", 1)[0] + "/$1"
 
     def __repr__(self) -> str:
         return f'{type(self).__name__}("{self.fromurl}")'
@@ -99,33 +100,34 @@ class MWSite:
     def langs(self):
         """Build interwikimap."""
         response = fetch(
-            self.api
-            + '?action=query&meta=siteinfo&siprop=interwikimap'
-              '&sifilteriw=local&format=json')
+            self.api + "?action=query&meta=siteinfo&siprop=interwikimap"
+            "&sifilteriw=local&format=json"
+        )
         iw = response.json()
 
-        error = iw.get('error')
+        error = iw.get("error")
         if error:
             raise RuntimeError(f"{error['code']} - {error['info']}")
 
-        return [wiki for wiki in iw['query']['interwikimap']
-                if 'language' in wiki]
+        return [wiki for wiki in iw["query"]["interwikimap"] if "language" in wiki]
 
     def _fetch_old_version(self) -> None:
         """Extract the version from API help with ?version enabled."""
         if self.version is None:
             try:
-                r = fetch(self.api + '?version&format=json')
+                r = fetch(self.api + "?version&format=json")
                 try:
                     d = r.json()
                 except JSONDecodeError:
                     # Fallback for old versions which didn't wrap help in json
-                    d = {'error': {'*': r.text}}
+                    d = {"error": {"*": r.text}}
 
-                self.version = list(filter(
-                    lambda x: x.startswith('MediaWiki'),
-                    (line.strip()
-                     for line in d['error']['*'].split('\n'))))[0].split()[1]
+                self.version = list(
+                    filter(
+                        lambda x: x.startswith("MediaWiki"),
+                        (line.strip() for line in d["error"]["*"].split("\n")),
+                    )
+                )[0].split()[1]
             except Exception:
                 pass
             else:
@@ -133,42 +135,41 @@ class MWSite:
 
     def _parse_site(self) -> None:
         """Parse siteinfo data."""
-        response = fetch(self.api + '?action=query&meta=siteinfo&format=json')
+        response = fetch(self.api + "?action=query&meta=siteinfo&format=json")
         check_response(response)
         # remove preleading newlines and Byte Order Mark (BOM), see T128992
-        content = response.text.strip().lstrip('\uFEFF')
+        content = response.text.strip().lstrip("\ufeff")
         info = json.loads(content)
-        self.private_wiki = ('error' in info
-                             and info['error']['code'] == 'readapidenied')
+        self.private_wiki = "error" in info and info["error"]["code"] == "readapidenied"
         if self.private_wiki:
             # user config is not loaded because PYWIKIBOT_NO_USER_CONFIG
             # is set to '2' by generate_family_file.py.
             # Prepare a temporary config for login.
             username = pywikibot.input(
-                'Private wiki detected. Login is required.\n'
-                'Please enter your username?')
+                "Private wiki detected. Login is required.\nPlease enter your username?"
+            )
             # Setup a dummy family so that we can create a site object
-            fam = pywikibot.family.AutoFamily('temporary_family',
-                                              self.server + self.scriptpath)
+            fam = pywikibot.family.AutoFamily(
+                "temporary_family", self.server + self.scriptpath
+            )
             site = pywikibot.Site(fam.code, fam, username)
             site.version = lambda: str(self.version)
             # Now the site object is able to login
             info = site.siteinfo
         else:
-            info = info['query']['general']
+            info = info["query"]["general"]
 
-        self.version = MediaWikiVersion.from_generator(info['generator'])
+        self.version = MediaWikiVersion.from_generator(info["generator"])
         if self.version < MIN_VERSION:
             return
 
-        self.server = urljoin(self.fromurl, info['server'])
-        for item in ['scriptpath', 'articlepath', 'lang']:
+        self.server = urljoin(self.fromurl, info["server"])
+        for item in ["scriptpath", "articlepath", "lang"]:
             setattr(self, item, info[item])
 
     def __eq__(self, other):
         """Return True if equal to other."""
-        return (self.server + self.scriptpath
-                == other.server + other.scriptpath)
+        return self.server + self.scriptpath == other.server + other.scriptpath
 
     def __hash__(self):
         """Get hashable representation."""
@@ -180,7 +181,7 @@ class MWSite:
         if self.server is None or self.scriptpath is None:
             return None
 
-        return self.server + self.scriptpath + '/api.php'
+        return self.server + self.scriptpath + "/api.php"
 
     @property
     def iwpath(self):
@@ -189,7 +190,6 @@ class MWSite:
 
 
 class WikiHTMLPageParser(HTMLParser):
-
     """Wiki HTML page parser."""
 
     def __init__(self, url) -> None:
@@ -211,17 +211,17 @@ class WikiHTMLPageParser(HTMLParser):
 
     def set_api_url(self, url) -> None:
         """Set api_url."""
-        url = url.split('.php', 1)[0]
+        url = url.split(".php", 1)[0]
         try:
-            value, script_name = url.rsplit('/', 1)
+            value, script_name = url.rsplit("/", 1)
         except ValueError:
             return
 
-        if script_name not in ('api', 'load', 'opensearch_desc'):
+        if script_name not in ("api", "load", "opensearch_desc"):
             return
 
-        if script_name == 'load':
-            self.set_version(MediaWikiVersion('1.17.0'))
+        if script_name == "load":
+            self.set_version(MediaWikiVersion("1.17.0"))
             if self._parsed_url:
                 # A Resource Loader link is less reliable than other links.
                 # Resource Loader can load resources from a different site.
@@ -235,42 +235,46 @@ class WikiHTMLPageParser(HTMLParser):
 
         if not new_parsed_url.scheme or not new_parsed_url.netloc:
             new_parsed_url = urlparse(
-                f'{new_parsed_url.scheme or self.url.scheme}://'
-                f'{new_parsed_url.netloc or self.url.netloc}'
-                f'{new_parsed_url.path}'
+                f"{new_parsed_url.scheme or self.url.scheme}://"
+                f"{new_parsed_url.netloc or self.url.netloc}"
+                f"{new_parsed_url.path}"
             )
         elif self._parsed_url:
             # allow upgrades to https, but not downgrades
-            if self._parsed_url.scheme == 'https' \
-               and new_parsed_url.scheme != self._parsed_url.scheme:
+            if (
+                self._parsed_url.scheme == "https"
+                and new_parsed_url.scheme != self._parsed_url.scheme
+            ):
                 return
 
             # allow http://www.brickwiki.info/ vs http://brickwiki.info/
-            if (new_parsed_url.netloc in self._parsed_url.netloc
-                    or self._parsed_url.netloc in new_parsed_url.netloc):
+            if (
+                new_parsed_url.netloc in self._parsed_url.netloc
+                or self._parsed_url.netloc in new_parsed_url.netloc
+            ):
                 return
 
-            assert new_parsed_url == self._parsed_url, \
-                   f'{self._parsed_url} != {new_parsed_url}'
+            assert new_parsed_url == self._parsed_url, (
+                f"{self._parsed_url} != {new_parsed_url}"
+            )
 
         self._parsed_url = new_parsed_url
-        self.server = f'{self._parsed_url.scheme}://{self._parsed_url.netloc}'
+        self.server = f"{self._parsed_url.scheme}://{self._parsed_url.netloc}"
         self.scriptpath = self._parsed_url.path
 
     def handle_starttag(self, tag, attrs) -> None:
         """Handle an opening tag."""
         attrs = dict(attrs)
-        if tag == 'meta':
-            if attrs.get('name') == 'generator':
-                self.generator = attrs['content']
+        if tag == "meta":
+            if attrs.get("name") == "generator":
+                self.generator = attrs["content"]
                 with suppress(ValueError):
-                    self.version = MediaWikiVersion.from_generator(
-                        self.generator)
-        elif tag == 'link' and 'rel' in attrs and 'href' in attrs:
-            if attrs['rel'] in ('EditURI', 'stylesheet', 'search'):
-                self.set_api_url(attrs['href'])
-        elif tag == 'script' and 'src' in attrs:
-            self.set_api_url(attrs['src'])
+                    self.version = MediaWikiVersion.from_generator(self.generator)
+        elif tag == "link" and "rel" in attrs and "href" in attrs:
+            if attrs["rel"] in ("EditURI", "stylesheet", "search"):
+                self.set_api_url(attrs["href"])
+        elif tag == "script" and "src" in attrs:
+            self.set_api_url(attrs["src"])
 
 
 def check_response(response):
@@ -284,22 +288,21 @@ def check_response(response):
        Raise a :class:`exceptions.ClientError` if status code is 4XX
     """
     for status_code, err_class, err_type in [
-        (HTTPStatus.INTERNAL_SERVER_ERROR, ServerError, 'Server'),
-        (HTTPStatus.BAD_REQUEST, ClientError, 'Client')
+        (HTTPStatus.INTERNAL_SERVER_ERROR, ServerError, "Server"),
+        (HTTPStatus.BAD_REQUEST, ClientError, "Client"),
     ]:  # highest http status code first
         if response.status_code >= status_code:
             try:
                 status = HTTPStatus(response.status_code)
             except ValueError as err:
-                m = re.search(r'\d{3}', err.args[0], flags=re.ASCII)
+                m = re.search(r"\d{3}", err.args[0], flags=re.ASCII)
                 if not m:
                     raise
-                msg = f'Generic {err_type} Error ({m.group()})'
+                msg = f"Generic {err_type} Error ({m.group()})"
             else:
-                msg = f'({status}) {status.description}'
+                msg = f"({status}) {status.description}"
 
             raise err_class(msg)
 
-    if response.status_code == HTTPStatus.OK \
-       and SERVER_DB_ERROR_MSG in response.text:
-        raise ServerError('Server cannot access the database')
+    if response.status_code == HTTPStatus.OK and SERVER_DB_ERROR_MSG in response.text:
+        raise ServerError("Server cannot access the database")

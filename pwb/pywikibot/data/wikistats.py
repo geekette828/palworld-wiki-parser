@@ -1,4 +1,5 @@
 """Objects representing WikiStats API."""
+
 #
 # (C) Pywikibot team, 2014-2024
 #
@@ -19,7 +20,6 @@ _data: dict[str, list[Any]] = {}
 
 
 class WikiStats:
-
     """Light wrapper around WikiStats data, caching responses and data.
 
     The methods accept a Pywikibot family name as the WikiStats table name,
@@ -30,56 +30,65 @@ class WikiStats:
     """
 
     FAMILY_MAPPING = {
-        'wikipedia': 'wikipedias',
-        'wikiquote': 'wikiquotes',
-        'wikisource': 'wikisources',
-        'wiktionary': 'wiktionaries',
+        "wikipedia": "wikipedias",
+        "wikiquote": "wikiquotes",
+        "wikisource": "wikisources",
+        "wiktionary": "wiktionaries",
     }
 
-    MISC_SITES_TABLE = 'mediawikis'
+    MISC_SITES_TABLE = "mediawikis"
 
     WMF_MULTILANG_TABLES = {
-        'wikipedias', 'wiktionaries', 'wikisources', 'wikinews',
-        'wikibooks', 'wikiquotes', 'wikivoyage', 'wikiversity',
+        "wikipedias",
+        "wiktionaries",
+        "wikisources",
+        "wikinews",
+        "wikibooks",
+        "wikiquotes",
+        "wikivoyage",
+        "wikiversity",
     }
 
     OTHER_MULTILANG_TABLES = {
-        'uncyclomedia',
-        'rodovid',
-        'wikifur',
-        'wikitravel',
-        'scoutwiki',
-        'opensuse',
-        'metapedias',
-        'lxde',
-        'pardus',
-        'gentoo',
+        "uncyclomedia",
+        "rodovid",
+        "wikifur",
+        "wikitravel",
+        "scoutwiki",
+        "opensuse",
+        "metapedias",
+        "lxde",
+        "pardus",
+        "gentoo",
     }
 
     OTHER_TABLES = {
         # Farms
-        'wikia',
-        'wikkii',
-        'wikisite',
-        'editthis',
-        'orain',
-        'shoutwiki',
-        'referata',
-
+        "wikia",
+        "wikkii",
+        "wikisite",
+        "editthis",
+        "orain",
+        "shoutwiki",
+        "referata",
         # Single purpose/manager sets
-        'wmspecials',
-        'gamepedias',
-        'w3cwikis',
-        'neoseeker',
-        'sourceforge',
+        "wmspecials",
+        "gamepedias",
+        "w3cwikis",
+        "neoseeker",
+        "sourceforge",
     }
 
-    ALL_TABLES = ({MISC_SITES_TABLE} | WMF_MULTILANG_TABLES
-                  | OTHER_MULTILANG_TABLES | OTHER_TABLES)
+    ALL_TABLES = (
+        {MISC_SITES_TABLE}
+        | WMF_MULTILANG_TABLES
+        | OTHER_MULTILANG_TABLES
+        | OTHER_TABLES
+    )
 
     ALL_KEYS = set(FAMILY_MAPPING.keys()) | ALL_TABLES
 
-    def __init__(self, url: str = 'https://wikistats.wmcloud.org/') -> None:
+    def __init__(self, url: str = "https://wikistats.wmcloud.org/") -> None:
         """Initializer."""
         self.url = url
 
@@ -92,10 +101,10 @@ class WikiStats:
             return _data[table]
 
         if table not in self.ALL_KEYS:
-            pywikibot.warning('WikiStats unknown table ' + table)
+            pywikibot.warning("WikiStats unknown table " + table)
 
         table = self.FAMILY_MAPPING.get(table, table)
-        path = '/api.php?action=dump&table={table}&format=csv'
+        path = "/api.php?action=dump&table={table}&format=csv"
         url = self.url + path
         r = http.fetch(url.format(table=table))
         f = StringIO(r.text)
@@ -109,10 +118,9 @@ class WikiStats:
 
         :param table: table of data to fetch
         """
-        return {data['prefix']: data for data in self.get(table)}
+        return {data["prefix"]: data for data in self.get(table)}
 
-    def sorted(self, table: str, key: str,
-               reverse: bool | None = None) -> list:
+    def sorted(self, table: str, key: str, reverse: bool | None = None) -> list:
         """Reverse numerical sort of data.
 
         :param table: name of table of data
@@ -127,10 +135,16 @@ class WikiStats:
         # take the first entry to determine the sorting key
         first_entry = table[0]
         if first_entry[key].isdigit():
-            def sort_key(d): return int(d[key])
+
+            def sort_key(d):
+                return int(d[key])
+
             reverse = reverse if reverse is not None else True
         else:
-            def sort_key(d): return d[key]
+
+            def sort_key(d):
+                return d[key]
+
             reverse = reverse if reverse is not None else False
 
         return sorted(table, key=sort_key, reverse=reverse)
@@ -138,4 +152,4 @@ class WikiStats:
     def languages_by_size(self, table: str):
         """Return ordered list of languages by size from WikiStats."""
         # This assumes they appear in order of size in the WikiStats dump.
-        return [d['prefix'] for d in self.get(table)]
+        return [d["prefix"] for d in self.get(table)]

@@ -9,16 +9,30 @@ sys.path.insert(0, os.path.abspath(os.path.join(os.path.dirname(__file__), "..")
 from config import constants
 from utils.console_utils import force_utf8_stdout
 from builders.entity_spawn import build_all_spawn_point_models, SpawnPointModel
-from builders.entity_spawn_datamap import (build_all_paldex_distribution_map_models, PaldexDistributionMapModel)
+from builders.entity_spawn_datamap import (
+    build_all_paldex_distribution_map_models,
+    PaldexDistributionMapModel,
+)
+
 force_utf8_stdout()
 
-#Paths
-output_directory = os.path.join(constants.OUTPUT_DIRECTORY, "Wiki Formatted", "Paldex Distribution")
+# Paths
+output_directory = os.path.join(
+    constants.OUTPUT_DIRECTORY, "Wiki Formatted", "Paldex Distribution"
+)
 
-ALPHA_FILE_PATH = os.path.join(output_directory, "paldex_distribution_markers_alpha.json")
-PREDATOR_FILE_PATH = os.path.join(output_directory, "paldex_distribution_markers_predator.json")
-STANDARD_FILE_PATH = os.path.join(output_directory, "paldex_distribution_markers_standard.json")
-BOUNTY_FILE_PATH = os.path.join(output_directory, "paldex_distribution_markers_bounty.json")
+ALPHA_FILE_PATH = os.path.join(
+    output_directory, "paldex_distribution_markers_alpha.json"
+)
+PREDATOR_FILE_PATH = os.path.join(
+    output_directory, "paldex_distribution_markers_predator.json"
+)
+STANDARD_FILE_PATH = os.path.join(
+    output_directory, "paldex_distribution_markers_standard.json"
+)
+BOUNTY_FILE_PATH = os.path.join(
+    output_directory, "paldex_distribution_markers_bounty.json"
+)
 
 
 _KEY_SAFE_RE = re.compile(r"[^A-Za-z0-9_]+")
@@ -33,6 +47,7 @@ def write_json(path: str, data: Any) -> None:
         json.dump(data, f, ensure_ascii=False, indent=4)
         f.write("\n")
 
+
 def _make_title_id_from_name(name: str) -> str:
     s = str(name or "").strip()
     if s == "":
@@ -41,12 +56,14 @@ def _make_title_id_from_name(name: str) -> str:
     s = _KEY_SAFE_RE.sub("", s)
     return s.strip("_")
 
+
 def _spawn_xy(model: SpawnPointModel) -> Optional[Tuple[float, float]]:
     x = model.get("datamap_x")
     y = model.get("datamap_y")
     if not isinstance(x, (int, float)) or not isinstance(y, (int, float)):
         return None
     return float(x), float(y)
+
 
 def render_alpha_datamap(spawn_points: List[SpawnPointModel]) -> Dict[str, Any]:
     markers_out: List[Dict[str, Any]] = []
@@ -102,10 +119,9 @@ def render_alpha_datamap(spawn_points: List[SpawnPointModel]) -> Dict[str, Any]:
                 "isCollectible": True,
             }
         },
-        "markers": {
-            "alpha_pals": markers_out
-        },
+        "markers": {"alpha_pals": markers_out},
     }
+
 
 def render_bounty_datamap(spawn_points: List[SpawnPointModel]) -> Dict[str, Any]:
     markers_out: List[Dict[str, Any]] = []
@@ -157,10 +173,9 @@ def render_bounty_datamap(spawn_points: List[SpawnPointModel]) -> Dict[str, Any]
                 "article": "Bounty Targets",
             }
         },
-        "markers": {
-            "bounties": markers_out
-        },
+        "markers": {"bounties": markers_out},
     }
+
 
 def render_predator_datamap(spawn_points: List[SpawnPointModel]) -> Dict[str, Any]:
     markers_out: List[Dict[str, Any]] = []
@@ -208,10 +223,9 @@ def render_predator_datamap(spawn_points: List[SpawnPointModel]) -> Dict[str, An
                 "article": "Predator Pals",
             }
         },
-        "markers": {
-            "predator_pals": markers_out
-        },
+        "markers": {"predator_pals": markers_out},
     }
+
 
 def render_standard_distribution_datamap(
     items: List[Tuple[str, PaldexDistributionMapModel]],
@@ -222,9 +236,8 @@ def render_standard_distribution_datamap(
         for marker_key, marker_list in (model.get("markers") or {}).items():
             markers[marker_key] = marker_list
 
-    return {
-        "markers": markers
-    }
+    return {"markers": markers}
+
 
 def main() -> None:
     print("🔄 Building paldex distribution marker exports...")

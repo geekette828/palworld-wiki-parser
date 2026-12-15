@@ -14,10 +14,16 @@ from pathlib import Path
 
 force_utf8_stdout()
 
-missing_pages_file = os.path.join(constants.OUTPUT_DIRECTORY, "Pywikibot", "Missing_Pals.txt")
-unmapped_internal_ids_file = os.path.join(constants.OUTPUT_DIRECTORY, "Pywikibot", "Unmapped_Pal_Internal_IDs.txt")
+missing_pages_file = os.path.join(
+    constants.OUTPUT_DIRECTORY, "Pywikibot", "Missing_Pals.txt"
+)
+unmapped_internal_ids_file = os.path.join(
+    constants.OUTPUT_DIRECTORY, "Pywikibot", "Unmapped_Pal_Internal_IDs.txt"
+)
 
-PARAM_INPUT_FILE = os.path.join(constants.INPUT_DIRECTORY, "Character", "DT_PalMonsterParameter.json")
+PARAM_INPUT_FILE = os.path.join(
+    constants.INPUT_DIRECTORY, "Character", "DT_PalMonsterParameter.json"
+)
 
 TEMPLATE_NAME = "Pal"
 
@@ -95,7 +101,9 @@ def build_pal_title_set() -> tuple[set[str], list[str]]:
     return out, unmapped
 
 
-def get_template_transclusion_titles(site: pywikibot.Site, template_name: str) -> set[str]:
+def get_template_transclusion_titles(
+    site: pywikibot.Site, template_name: str
+) -> set[str]:
     template_page = pywikibot.Page(site, f"Template:{template_name}")
     titles: set[str] = set()
 
@@ -126,19 +134,22 @@ def main() -> None:
     existing_folded = {t.casefold() for t in existing_titles}
 
     missing = [
-        t for t in sorted(data_pal_titles, key=lambda s: s.casefold())
+        t
+        for t in sorted(data_pal_titles, key=lambda s: s.casefold())
         if t.casefold() not in existing_folded
     ]
 
     ensure_directory(missing_pages_file)
     with open(missing_pages_file, "w", encoding="utf-8") as f:
         f.write("\n".join(missing).rstrip() + "\n")
-    
+
     ensure_directory(unmapped_internal_ids_file)
     with open(unmapped_internal_ids_file, "w", encoding="utf-8") as f:
         f.write("\n".join(unmapped).rstrip() + "\n")
 
-    print(f"✅ Wrote {len(unmapped)} unmapped internal IDs to: {Path(unmapped_internal_ids_file).as_uri()}")
+    print(
+        f"✅ Wrote {len(unmapped)} unmapped internal IDs to: {Path(unmapped_internal_ids_file).as_uri()}"
+    )
 
     file_uri = Path(missing_pages_file).as_uri()
     print(f"✅ Wrote {len(missing)} missing pages to: {file_uri}")

@@ -11,12 +11,16 @@ from collections import defaultdict
 from utils.json_datatable_utils import extract_datatable_rows
 from utils.english_text_utils import EnglishText
 
-#Paths
-item_lottery_input_file = os.path.join(constants.INPUT_DIRECTORY, "Item", "DT_ItemLotteryDataTable.json")
-dungeon_item_lottery_input_file = os.path.join(constants.INPUT_DIRECTORY, "Dungeon", "DT_DungeonItemLotteryDataTable.json")
+# Paths
+item_lottery_input_file = os.path.join(
+    constants.INPUT_DIRECTORY, "Item", "DT_ItemLotteryDataTable.json"
+)
+dungeon_item_lottery_input_file = os.path.join(
+    constants.INPUT_DIRECTORY, "Dungeon", "DT_DungeonItemLotteryDataTable.json"
+)
 
 
-#Mapping
+# Mapping
 ENEMY_BASE_BIOME_TO_FACTION = {
     "Volcano": "Brothers of the Eternal Pyre",
     "Grass": "Rayne Syndicate",
@@ -42,6 +46,7 @@ _ENEMY_CAMP_NAME_RE = re.compile(
     r"(?P<hi>_02)?$"
 )
 
+
 class ItemLotteryRow(TypedDict, total=False):
     FieldName: str
     SlotNo: Any
@@ -52,10 +57,12 @@ class ItemLotteryRow(TypedDict, total=False):
     NumUnit: Any
     TreasureBoxGrade: str
 
+
 class DungeonItemLotteryRow(TypedDict, total=False):
     SpawnAreaId: str
     Type: str
     ItemFieldLotteryName: str
+
 
 class ChestDropEntry(TypedDict, total=False):
     slot_number: int
@@ -65,18 +72,22 @@ class ChestDropEntry(TypedDict, total=False):
     max_num: int
     weight: float
 
+
 class ChestDropGroup(TypedDict, total=False):
     chest_name: str
     grade_number: str
     location: str
     entries: List[ChestDropEntry]
 
+
 def _load_json(path: str) -> Any:
     with open(path, "r", encoding="utf-8") as f:
         return json.load(f)
 
+
 def _trim(v: Any) -> str:
     return str(v or "").strip()
+
 
 def _to_int(v: Any) -> int:
     try:
@@ -84,11 +95,13 @@ def _to_int(v: Any) -> int:
     except (TypeError, ValueError):
         return 0
 
+
 def _to_float(v: Any) -> float:
     try:
         return float(v)
     except (TypeError, ValueError):
         return 0.0
+
 
 def _parse_enum_leaf(v: Any) -> str:
     s = _trim(v)
@@ -98,6 +111,7 @@ def _parse_enum_leaf(v: Any) -> str:
     if m:
         return m.group(1)
     return s
+
 
 def _parse_grade_number(treasure_box_grade: Any) -> str:
     s = _trim(treasure_box_grade)
@@ -110,6 +124,7 @@ def _parse_grade_number(treasure_box_grade: Any) -> str:
 
     digits = re.findall(r"(\d+)", s)
     return digits[-1] if digits else ""
+
 
 def build_enemy_base_location(field_name: str, grade_number: str) -> str:
     m = _ENEMY_CAMP_NAME_RE.match(field_name or "")
@@ -131,6 +146,7 @@ def build_enemy_base_location(field_name: str, grade_number: str) -> str:
     prefix = "High Level " if is_level_60_plus else ""
     return f"{prefix}{faction} Enemy Base ({chest_kind}: Grade {grade_number})"
 
+
 def _get_item_display_name(en: EnglishText, static_item_id: Any) -> str:
     internal = _trim(static_item_id)
     if not internal:
@@ -142,6 +158,7 @@ def _get_item_display_name(en: EnglishText, static_item_id: Any) -> str:
     name = en.get_item_name(internal)
     return name or internal
 
+
 def _load_item_lottery_rows(*, input_path: str) -> Dict[str, ItemLotteryRow]:
     raw = _load_json(input_path)
     rows = extract_datatable_rows(raw, source=os.path.basename(input_path)) or {}
@@ -151,7 +168,10 @@ def _load_item_lottery_rows(*, input_path: str) -> Dict[str, ItemLotteryRow]:
             out[str(row_id)] = row  # type: ignore[assignment]
     return out
 
-def _load_dungeon_item_lottery_rows(*, input_path: str) -> Dict[str, DungeonItemLotteryRow]:
+
+def _load_dungeon_item_lottery_rows(
+    *, input_path: str
+) -> Dict[str, DungeonItemLotteryRow]:
     raw = _load_json(input_path)
     rows = extract_datatable_rows(raw, source=os.path.basename(input_path)) or {}
     out: Dict[str, DungeonItemLotteryRow] = {}
@@ -159,6 +179,7 @@ def _load_dungeon_item_lottery_rows(*, input_path: str) -> Dict[str, DungeonItem
         if isinstance(row, dict):
             out[str(row_id)] = row  # type: ignore[assignment]
     return out
+
 
 def _build_group(
     *,
@@ -207,6 +228,7 @@ def _build_group(
         "entries": entries,
     }
 
+
 def build_enemy_base_chest_drop_groups(
     *,
     input_path: str = item_lottery_input_file,
@@ -232,7 +254,7 @@ def build_enemy_base_chest_drop_groups(
         return (fname.casefold(), _to_int(g))
 
     out: List[ChestDropGroup] = []
-    for (field_name, grade_number) in sorted(grouped.keys(), key=group_sort_key):
+    for field_name, grade_number in sorted(grouped.keys(), key=group_sort_key):
         location = build_enemy_base_location(field_name, grade_number)
 
         out.append(
@@ -246,6 +268,7 @@ def build_enemy_base_chest_drop_groups(
         )
 
     return out
+
 
 def build_oilrig_chest_drop_groups(
     *,
@@ -272,7 +295,7 @@ def build_oilrig_chest_drop_groups(
         return (fname.casefold(), _to_int(g))
 
     out: List[ChestDropGroup] = []
-    for (field_name, grade_number) in sorted(grouped.keys(), key=group_sort_key):
+    for field_name, grade_number in sorted(grouped.keys(), key=group_sort_key):
         out.append(
             _build_group(
                 chest_name=field_name,
@@ -284,6 +307,7 @@ def build_oilrig_chest_drop_groups(
         )
 
     return out
+
 
 def build_dungeon_chest_drop_groups(
     *,
@@ -336,7 +360,7 @@ def build_dungeon_chest_drop_groups(
         return (chest.casefold(), _to_int(g))
 
     out: List[ChestDropGroup] = []
-    for (chest_name, grade_number) in sorted(grouped.keys(), key=group_sort_key):
+    for chest_name, grade_number in sorted(grouped.keys(), key=group_sort_key):
         out.append(
             _build_group(
                 chest_name=chest_name,
@@ -348,6 +372,7 @@ def build_dungeon_chest_drop_groups(
         )
 
     return out
+
 
 def build_all_chest_drop_export_models() -> Dict[str, List[ChestDropGroup]]:
     out: Dict[str, List[ChestDropGroup]] = {}
